@@ -17,7 +17,11 @@ function healthyAnamnesis(array $attributes = []): Anamnesis
         'heart_problems', 'smoking', 'diabetes', 'infectious_disease', 'digestive_problems', 'active',
     ], false);
 
-    return Anamnesis::factory()->create([...$answers, 'back_problems' => true, 'comment_clinic' => null, ...$attributes]);
+    // De factory vult toelichtingen willekeurig; hier standaard leeg.
+    $notes = array_fill_keys(array_map(fn (string $field) => $field.'_notes', array_keys([...$answers, 'back_problems' => true])), null);
+    unset($notes['claustrophobia_notes'], $notes['active_notes']);
+
+    return Anamnesis::factory()->create([...$answers, ...$notes, 'back_problems' => true, 'comment_clinic' => null, ...$attributes]);
 }
 
 function renderPersonPanel(Anamnesis $anamnesis, Order $order, Person $person): string
@@ -45,6 +49,24 @@ test('findings list the notable answers with their note, including the inverted 
         ['field' => 'metals', 'label' => 'Metaal', 'note' => 'Stent'],
         ['field' => 'back_problems', 'label' => 'Kan niet stil liggen', 'note' => ''],
     ]);
+});
+
+test('person panel shows the note of a finding without compiling it as Vue template', function () {
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create();
+    $order = Order::factory()->create(['sales_lead_id' => SalesLead::factory()->create(['lead_id' => $lead->id])->id]);
+    $anamnesis = healthyAnamnesis([
+        'lead_id'       => $lead->id,
+        'person_id'     => $person->id,
+        'metals'        => true,
+        'metals_notes'  => 'Schroef in {{ knie }}',
+        'smoking_notes' => 'Gestopt in 2010',
+    ]);
+
+    expect(renderPersonPanel($anamnesis, $order, $person))
+        ->toContain("v-tooltip='\"Schroef in {{ knie }}\"'")
+        ->toMatch('/<dd[^>]*v-pre>Schroef in \{\{ knie \}\}<\/dd>/')
+        ->not->toContain('Gestopt in 2010');
 });
 
 test('person panel only reports nothing found after a completed questionnaire', function (?FormStatus $status, string $expected, string $unexpected) {

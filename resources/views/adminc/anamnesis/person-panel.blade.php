@@ -7,6 +7,8 @@
     'anamnesis' => null,
     'open' => false,
     'actions' => null,
+    'title' => null,
+    'diagnosisSalesLead' => null,
 ])
 @php
     use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
@@ -32,6 +34,7 @@
 
     $source = $anamnesis?->source_level;
     $sourceEntity = match ($source) {
+        'order' => ['name' => $anamnesis->order?->title ?: $anamnesis->order?->name, 'url' => route('admin.orders.view', $anamnesis->order_id).'#anamnese'],
         'sales' => ['name' => $anamnesis->sales?->name, 'url' => route('admin.sales-leads.view', $anamnesis->sales_id).'#anamnese'],
         'lead'  => $anamnesis->lead_id ? ['name' => $anamnesis->lead?->name, 'url' => route('admin.leads.view', $anamnesis->lead_id).'#anamnese'] : null,
         default => null,
@@ -42,14 +45,16 @@
     <summary class="cursor-pointer list-none px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/50">
         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <span class="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-white">
-                <span class="icon-down-arrow inline-block -rotate-90 text-sm text-gray-400 group-open/person:rotate-0" aria-hidden="true"></span>
-                <span v-pre>{{ $person->name }}</span>
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300" aria-hidden="true">
+                    <span class="icon-down-arrow inline-block -rotate-90 text-lg group-open/person:rotate-0"></span>
+                </span>
+                <span v-pre>{{ $title ?? $person->name }}</span>
             </span>
             <span class="text-sm text-gray-500 dark:text-gray-400">{{ $vitals }}</span>
         </div>
 
         {{-- Samenvatting: alleen dichtgeklapt, uitgeklapt staat alles hieronder. --}}
-        <div class="mt-1 space-y-1 pl-6 text-sm group-open/person:hidden">
+        <div class="mt-1 space-y-1 pl-9 text-sm group-open/person:hidden">
             @if ($findings !== [])
                 <div class="flex flex-wrap gap-x-3 font-medium text-red-700 dark:text-red-400">
                     @foreach ($findings as ['label' => $label, 'note' => $note])
@@ -91,7 +96,7 @@
         </div>
     </summary>
 
-    <div class="space-y-4 px-4 pb-4 pl-10 text-sm text-gray-700 dark:text-gray-300">
+    <div class="space-y-4 px-4 pb-4 pl-[3.25rem] text-sm text-gray-700 dark:text-gray-300">
         @if ($findings !== [])
             <dl class="space-y-1">
                 @foreach ($findings as ['label' => $label, 'note' => $note])
@@ -118,48 +123,40 @@
             :person="$person"
             :effectiveAnamnesis="$anamnesis"
             :personHasPortalAccount="!empty($person->keycloak_user_id)"
-            :showDiagnosisAttach="$entityType === 'sales' && $entity->getDepartment()?->isHernia()"
-            :salesLead="$entityType === 'sales' ? $entity : null"
+            :showDiagnosisAttach="$diagnosisSalesLead !== null"
+            :salesLead="$diagnosisSalesLead"
             :returnUrl="$returnUrl"
             :overview="$overview"
             :reuseCandidates="$reuseCandidates"
         />
 
-        <div class="flex flex-wrap items-start justify-between gap-3 border-t border-gray-100 pt-3 dark:border-gray-700">
-            <p class="text-xs text-gray-500 dark:text-gray-400">
-                @if ($anamnesis)
+        <div class="space-y-2 border-t border-gray-100 pt-3 dark:border-gray-700">
+            @if ($anamnesis)
+                <p class="text-xs text-gray-500 dark:text-gray-400">
                     @if ($source === $entityType)
-                        Alleen deze {{ $entityType }}
+                        {{ $entityType === 'lead' ? 'Van deze lead' : 'Alleen deze '.$entityType }}
                     @elseif ($sourceEntity)
                         Uit {{ $source }}
                         <a href="{{ $sourceEntity['url'] }}" class="hover:underline" v-pre>{{ $sourceEntity['name'] }}</a>
                     @endif
                     · gewijzigd {{ $anamnesis->updated_at?->format('d-m-Y H:i') ?? '-' }}
-                @endif
-            </p>
+                </p>
+            @endif
 
-            <div class="ml-auto flex flex-wrap items-start justify-end gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 @if ($anamnesis)
                     <a href="{{ route('admin.anamnesis.edit', ['id' => $anamnesis->id, 'return_url' => $returnUrl]) }}"
                        class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text">
                         <span class="icon-edit text-sm" aria-hidden="true"></span>
                         Bewerken
                     </a>
+                    <a href="{{ route('admin.leads.sync-anamnesis-to-older-update', ['personId' => $person->id, 'return_url' => $returnUrl]) }}"
+                       class="secondary-button border text-xs hover:border-neutral-text hover:text-neutral-text"
+                       v-tooltip="'Vergelijk de nieuwste anamnese van deze persoon met oudere anamneses en kies per veld welke waarde je wilt gebruiken. Er verandert niets totdat je opslaat.'">
+                        Synchroniseer met oudere Anamneses
+                    </a>
                 @endif
-
-                <details class="text-right">
-                    <summary class="secondary-button ml-auto w-fit cursor-pointer list-none border text-xs">Meer acties</summary>
-                    <div class="mt-2 flex flex-col items-end gap-2">
-                        @if ($anamnesis)
-                            <a href="{{ route('admin.leads.sync-anamnesis-to-older-update', ['personId' => $person->id, 'return_url' => $returnUrl]) }}"
-                               class="secondary-button border text-xs hover:border-neutral-text hover:text-neutral-text"
-                               v-tooltip="'Vergelijk de nieuwste anamnese van deze persoon met oudere anamneses en kies per veld welke waarde je wilt gebruiken. Er verandert niets totdat je opslaat.'">
-                                Synchroniseer met oudere Anamneses
-                            </a>
-                        @endif
-                        {{ $actions }}
-                    </div>
-                </details>
+                {{ $actions }}
             </div>
         </div>
     </div>

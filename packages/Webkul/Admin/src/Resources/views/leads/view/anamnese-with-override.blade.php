@@ -49,6 +49,7 @@
                 :overview="$overviews[$person->id]"
                 :open="$persons->count() === 1"
                 :returnUrl="$returnUrlAnamnese"
+                :diagnosisSalesLead="$isSales && $entity->getDepartment()?->isHernia() ? $entity : null"
             >
                 <x-slot:actions>
                         @if ($isOrder)
@@ -60,7 +61,7 @@
                                     <input type="hidden" name="person_id" value="{{ $person->id }}">
                                     <input type="hidden" name="return_url" value="{{ $returnUrlAnamnese }}">
                                     <button type="submit"
-                                            class="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                                            class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
                                             onclick="return confirm('Weet u zeker dat u de order-specifieke anamnese wilt verwijderen en wilt terugvallen op de Sales/Lead anamnese?')"
                                     >
                                         <span class="icon-undo text-sm"></span>
@@ -77,11 +78,10 @@
                                         <input type="hidden" name="source_anamnesis_id" value="{{ $personAnamnesis->id }}">
                                     @endif
                                     <button type="submit"
-                                            class="inline-flex items-center gap-1 rounded-md border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm transition hover:bg-blue-100 dark:border-blue-600 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/40"
+                                            class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
                                             onclick="return confirm('Er wordt een nieuwe anamnese aangemaakt specifiek voor deze order. De bestaande anamnese van de Sales/Lead blijft ongewijzigd. Zet daarna onder Formulieren de nieuwe vragenlijst uit.')"
                                             v-tooltip="'Nieuwe vragenlijst voor de patiënt nodig, bijvoorbeeld omdat de oude verouderd is of deze order een nieuwe momentopname vraagt? Klik hier om een aparte anamnese voor deze order te maken. Kies daarna onder Formulieren voor Koppel formulier.'"
                                     >
-                                        <span class="icon-edit text-sm"></span>
                                         Overschrijven voor Order
                                     </button>
                                 </form>
@@ -95,7 +95,7 @@
                                     <input type="hidden" name="person_id" value="{{ $person->id }}">
                                     <input type="hidden" name="return_url" value="{{ $returnUrlAnamnese }}">
                                     <button type="submit"
-                                            class="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                                            class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
                                             onclick="return confirm('Weet u zeker dat u de sales-specifieke anamnese wilt verwijderen en wilt terugvallen op de Lead anamnese?')"
                                     >
                                         <span class="icon-undo text-sm"></span>
@@ -112,10 +112,9 @@
                                         <input type="hidden" name="source_anamnesis_id" value="{{ $personAnamnesis->id }}">
                                     @endif
                                     <button type="submit"
-                                            class="inline-flex items-center gap-1 rounded-md border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm transition hover:bg-blue-100 dark:border-blue-600 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/40"
+                                            class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
                                             onclick="return confirm('Er wordt een nieuwe anamnese aangemaakt specifiek voor deze sales. De bestaande anamnese van de Lead blijft ongewijzigd.')"
                                     >
-                                        <span class="icon-edit text-sm"></span>
                                         Overschrijven voor Sales
                                     </button>
                                 </form>

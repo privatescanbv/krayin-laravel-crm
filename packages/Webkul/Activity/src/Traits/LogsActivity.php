@@ -2,6 +2,7 @@
 
 namespace Webkul\Activity\Traits;
 
+use App\Enums\ActivityType;
 use App\Models\Department;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +70,7 @@ trait LogsActivity
             // (merge transfers them; restore should still see the trail). Only hard delete wipes them.
             if (method_exists($entity, 'getTable') && $entity->getTable() === 'persons') {
                 if (method_exists($model, 'isForceDeleting') && $model->isForceDeleting()) {
-                    $model->activities()->delete();
+                    static::deleteActivities($model);
                 }
 
                 return;
@@ -79,8 +80,16 @@ trait LogsActivity
                 return;
             }
 
-            $model->activities()->delete();
+            static::deleteActivities($model);
         });
+    }
+
+    /**
+     * Verwijdert activiteiten van het record; systeemlogregels blijven altijd bestaan.
+     */
+    protected static function deleteActivities($model): void
+    {
+        $model->activities()->where('activities.type', '!=', ActivityType::SYSTEM->value)->delete();
     }
 
     /**

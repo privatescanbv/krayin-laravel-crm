@@ -3,6 +3,7 @@
 namespace App\Services\Anamnesis;
 
 use App\Models\AnamnesisGvlForm;
+use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 
 /**
@@ -20,14 +21,15 @@ class GvlAuditLogger
     ) {}
 
     /**
-     * @param  'aangemaakt'|'verwijderd'|'afgerond'|'overgenomen'  $verb
+     * @param  'aangemaakt'|'verwijderd'|'afgerond'|'overgenomen'|'verplaatst'|'gewijzigd'|'status gewijzigd'|'achteraf vastgelegd'  $verb
+     * @param  array<string, array{old: mixed, new: mixed}>  $changes
      */
-    public function log(AnamnesisGvlForm $form, string $verb): void
+    public function log(AnamnesisGvlForm $form, string $verb, array $changes = []): ?Activity
     {
         $anamnesis = $form->anamnesis()->with('person')->first();
 
         if ($anamnesis === null) {
-            return; // anamnesis itself already gone (cascade) — nothing to attach to
+            return null; // anamnesis already gone — nothing to attach to
         }
 
         $typeLabel = $form->gvl_form_type?->label() ?? 'GVL-formulier';
@@ -40,17 +42,41 @@ class GvlAuditLogger
             default                     => ['person_id' => $anamnesis->person_id],
         };
 
-        $this->activityRepository->createSystem(array_merge($fk, [
+        return $this->activityRepository->createSystem(array_merge($fk, [
             'title'      => sprintf('%s %s: %s', $typeLabel, $verb, $personName),
             'user_id'    => auth()->guard('user')->id(),
-            'additional' => [
+            'comment'    => $form->auditNote,
+            'additional' => array_filter([
                 'gvl_form_record_id' => $form->id,
                 'gvl_form_id'        => $form->gvl_form_id,
                 'gvl_form_type'      => $form->gvl_form_type?->value,
                 'anamnesis_id'       => $anamnesis->id,
                 'anamnesis_level'    => $anamnesis->order_id ? 'order' : ($anamnesis->sales_id ? 'sales' : 'lead'),
                 'person_id'          => $anamnesis->person_id,
-            ],
+                'lead_id'            => $anamnesis->lead_id,
+                'sales_id'           => $anamnesis->sales_id,
+                'order_id'           => $anamnesis->order_id,
+                'actor'              => $this->actor(),
+                'changes'            => $changes,
+            ], fn (mixed $value) => $value !== null && $value !== []),
         ]));
+    }
+
+    /**
+     * Vastgelegd als momentopname: gebruikers worden later hernoemd of verwijderd.
+     *
+     * @return array{type: string, id?: int, name?: string}
+     */
+    private function actor(): array
+    {
+        if ($user = auth()->guard('user')->user()) {
+            return ['type' => 'user', 'id' => $user->id, 'name' => $user->name];
+        }
+
+        if ($route = request()->route()) {
+            return ['type' => str_contains($route->uri(), 'webhook') ? 'webhook' : 'api'];
+        }
+
+        return ['type' => 'console:'.($_SERVER['argv'][1] ?? 'onbekend')];
     }
 }

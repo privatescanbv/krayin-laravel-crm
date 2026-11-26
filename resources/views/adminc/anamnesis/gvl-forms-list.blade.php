@@ -4,7 +4,11 @@
     'personHasPortalAccount' => false,
 ])
 @php
+    use App\Enums\FormType;
+    use App\Services\Anamnesis\GvlFormService;
     use App\Support\GvlFormLink;
+
+    $typeOptions = app(GvlFormService::class)->typeOptions($anamnesis, FormType::manualCases());
 
     $gvlForms = ($anamnesis->relationLoaded('gvlForms') ? $anamnesis->gvlForms : $anamnesis->gvlForms()->get())
         // Only GVL-flow forms belong here; diagnose forms have their own block.
@@ -62,16 +66,18 @@
                             <span>Voltooid: {{ $gvlForm->completed_at?->format('d-m-Y H:i') ?? '—' }}</span>
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        class="gvl-action shrink-0 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                        data-action="detach"
-                        data-url="{{ $detachUrl }}"
-                        data-confirm="Weet je zeker dat je dit GVL formulier wil ontkoppelen?"
-                        title="Ontkoppel formulier"
-                    >
-                        Ontkoppel
-                    </button>
+                    @if ($statusValue === 'new')
+                        <button
+                            type="button"
+                            class="gvl-action shrink-0 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                            data-action="detach"
+                            data-url="{{ $detachUrl }}"
+                            data-confirm="Weet je zeker dat je dit lege formulier wil ontkoppelen en verwijderen?"
+                            title="Ontkoppel formulier"
+                        >
+                            Ontkoppel
+                        </button>
+                    @endif
                 </div>
             @endforeach
         </div>
@@ -86,28 +92,35 @@
             Maak eerst een patiëntportaal account aan voor deze persoon om een formulier te koppelen.
         </p>
     @endif
-    <div class="flex items-center gap-2">
-        <select
-            class="gvl-form-type-select rounded-md border border-gray-300 px-2 py-1.5 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-            title="Formulier type"
-        >
-            @foreach (\App\Enums\FormType::manualCases() as $type)
-                <option
-                    value="{{ $type->value }}"
-                    @if ($type->value === $defaultFormType) selected @endif
-                >{{ $type->label() }}</option>
+    @if ($typeOptions['blocked'] !== [])
+        <ul class="space-y-0.5 text-xs text-gray-500 dark:text-gray-400">
+            @foreach (array_unique($typeOptions['blocked']) as $reason)
+                <li>{{ $reason }}</li>
             @endforeach
-        </select>
-        <button
-            type="button"
-            class="primary-button gvl-action"
-            data-action="attach"
-            data-url="{{ route('admin.anamnesis.gvl-form.attach', $anamnesis->id) }}"
-            data-entity-type="anamnesis"
-        >
-            Koppel nieuw formulier
-        </button>
-    </div>
+        </ul>
+    @endif
+
+    @if ($typeOptions['allowed'] !== [])
+        <div class="flex items-center gap-2">
+            <select
+                class="gvl-form-type-select rounded-md border border-gray-300 px-2 py-1.5 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                title="Formulier type"
+            >
+                @foreach ($typeOptions['allowed'] as $type)
+                    <option value="{{ $type->value }}" @selected($type->value === $defaultFormType)>{{ $type->label() }}</option>
+                @endforeach
+            </select>
+            <button
+                type="button"
+                class="primary-button gvl-action"
+                data-action="attach"
+                data-url="{{ route('admin.anamnesis.gvl-form.attach', $anamnesis->id) }}"
+                data-entity-type="anamnesis"
+            >
+                Koppel nieuw formulier
+            </button>
+        </div>
+    @endif
 </div>
 
 @pushOnce('scripts')

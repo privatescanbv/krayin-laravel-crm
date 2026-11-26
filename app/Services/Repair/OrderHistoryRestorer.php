@@ -84,7 +84,7 @@ class OrderHistoryRestorer
 
         $this->withoutQueryEvents(fn () => DB::transaction(function () use ($manifest) {
             foreach (array_chunk($manifest['activity_ids'], 1000) as $ids) {
-                DB::table('activities')->whereIn('id', $ids)->delete();
+                DB::table('activities')->whereIn('id', $ids)->whereNull('additional->gvl_form_id')->delete();
             }
 
             $salesLeadIds = [];

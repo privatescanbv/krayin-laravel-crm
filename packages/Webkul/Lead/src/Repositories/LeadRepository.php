@@ -11,6 +11,7 @@ use App\Enums\PipelineStageDefaultKeys;
 use App\Exceptions\CannotDeleteLeadWithSalesException;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
+use App\Services\Anamnesis\GvlFormService;
 use App\Models\Department;
 use App\Repositories\AddressRepository;
 use App\Services\LeadDuplicateCacheService;
@@ -310,8 +311,8 @@ class LeadRepository extends Repository
             if (!$hadPersons && $hasPersonsNow) {
                 // Anamnesis creation is now handled by the syncPersons method
             } elseif ($hadPersons && !$hasPersonsNow) {
-                // All persons removed - delete anamnesis
-                $this->deleteAnamnesisForLead($lead);
+                // All persons removed
+                $this->releaseEmptyGvlFormsForLead($lead);
             }
         }
 
@@ -506,6 +507,19 @@ class LeadRepository extends Repository
 
         $duplicateLeads = $this->findWhereIn('id', $duplicateLeadIds);
 
+        // Voor de transactie: eerst de keuzes controleren, dan pas lege formulieren verwijderen,
+        // want verwijderen in de Forms-app is niet terug te draaien.
+        $anamnesisMerge = $this->resolveAnamnesisChoices(
+            $primaryLead,
+            array_merge([(int) $primaryLeadId], array_map('intval', $duplicateLeadIds)),
+            $anamnesisChoices
+        );
+
+        app(GvlFormService::class)->removeRedundantBeforeMerge(
+            array_map(fn (array $conflict) => array_column($conflict['options'], 'id'), $anamnesisMerge),
+            preferred: array_column($anamnesisMerge, 'keep_id'),
+        );
+
         // Start transaction
         DB::beginTransaction();
 
@@ -568,7 +582,7 @@ class LeadRepository extends Repository
                 $this->replaceMarketingData($primaryLead, $duplicateLeads->firstWhere('id', $marketingCampaignSourceLeadId));
             }
 
-            $this->applyAnamnesisChoices($primaryLead, array_merge([(int) $primaryLeadId], array_map('intval', $duplicateLeadIds)), $anamnesisChoices);
+            $this->applyAnamnesisChoices($primaryLead, $anamnesisMerge);
 
             foreach ($duplicateLeads as $duplicateLead) {
                 // The audit activities are written first and without a try/catch: they are the only
@@ -795,8 +809,8 @@ class LeadRepository extends Repository
 
         $idsToTransfer = DB::table('activities')
             ->where($foreignKey, $duplicateId)
-            ->get(['id', 'title', 'status'])
-            ->reject(fn ($row) => in_array($row->title.'|'.$row->status, $existing, true))
+            ->get(['id', 'title', 'status', 'type'])
+            ->reject(fn ($row) => $row->type !== 'system' && in_array($row->title.'|'.$row->status, $existing, true))
             ->pluck('id');
 
         if ($idsToTransfer->isNotEmpty()) {
@@ -871,24 +885,25 @@ class LeadRepository extends Repository
     }
 
     /**
-     * Empty anamneses (nothing entered, no GVL forms) are dropped without asking. When more than one
-     * with content remains, the merge screen must say which one to keep; the code never picks one.
-     * The rows not chosen are deleted together with their GVL forms (cascade), and logged on the
-     * primary lead with the forms they held so they can be traced afterwards.
+     * Which anamnesis survives per person. Empty anamneses (nothing entered, no GVL forms) are
+     * interchangeable. When more than one with content remains, the merge screen must say which
+     * one to keep; the code never picks one.
      *
      * @param  array<int>  $leadIds
      * @param  array<int|string, string>  $choices
+     * @return array<int, array{person_id: int, person_name: ?string, options: array<int, array<string, mixed>>, keep_id: string}>
      */
-    private function applyAnamnesisChoices($primaryLead, array $leadIds, array $choices): void
+    private function resolveAnamnesisChoices($primaryLead, array $leadIds, array $choices): array
     {
-        foreach ($this->anamnesisConflicts($leadIds) as $conflict) {
-            $personName = $conflict['person_name'] ?? 'persoon #'.$conflict['person_id'];
+        return array_map(function (array $conflict) use ($primaryLead, $choices) {
             $withContent = array_values(array_filter($conflict['options'], fn (array $option) => ! $option['is_empty']));
 
             if (count($withContent) > 1) {
                 $keepId = $choices[$conflict['person_id']] ?? null;
 
                 if (! in_array($keepId, array_column($withContent, 'id'), true)) {
+                    $personName = $conflict['person_name'] ?? 'persoon #'.$conflict['person_id'];
+
                     throw new Exception("Kies welke anamnese van {$personName} behouden moet blijven.");
                 }
             } else {
@@ -898,10 +913,29 @@ class LeadRepository extends Repository
                     ?? $conflict['options'][0]['id'];
             }
 
+            return $conflict + ['keep_id' => $keepId];
+        }, $this->anamnesisConflicts($leadIds));
+    }
+
+    /**
+     * The rows not chosen are deleted after their GVL forms moved to the kept one, and logged on
+     * the primary lead with the forms they held so they can be traced afterwards.
+     *
+     * @param  array<int, array<string, mixed>>  $conflicts  from {@see resolveAnamnesisChoices()}
+     */
+    private function applyAnamnesisChoices($primaryLead, array $conflicts): void
+    {
+        foreach ($conflicts as $conflict) {
+            $personName = $conflict['person_name'] ?? 'persoon #'.$conflict['person_id'];
+            $keepId = $conflict['keep_id'];
+            $keep = Anamnesis::findOrFail($keepId);
+
             foreach ($conflict['options'] as $option) {
                 if ($option['id'] === $keepId) {
                     continue;
                 }
+
+                app(GvlFormService::class)->moveAll($option['id'], $keep);
 
                 if ($option['is_empty']) {
                     DB::table('anamnesis')->where('id', $option['id'])->delete();
@@ -913,9 +947,8 @@ class LeadRepository extends Repository
                     'lead_id'    => $primaryLead->id,
                     'title'      => "Anamnese verwijderd bij samenvoegen: {$personName}",
                     'comment'    => sprintf(
-                        'Anamnese van lead #%d verwijderd (%d GVL-formulier(en)); anamnese van lead #%d behouden.',
+                        'Anamnese van lead #%d verwijderd; anamnese van lead #%d behouden, inclusief de GVL-formulieren.',
                         $option['lead_id'],
-                        count($option['gvl_forms']),
                         collect($conflict['options'])->firstWhere('id', $keepId)['lead_id'],
                     ),
                     'user_id'    => auth()->id(),
@@ -1115,19 +1148,19 @@ class LeadRepository extends Repository
     }
 
     /**
-     * Delete anamnesis for a lead when all persons are removed.
+     * All persons removed: drop their empty GVL forms. The anamneses themselves are kept.
      */
-    private function deleteAnamnesisForLead(Lead $lead): void
+    private function releaseEmptyGvlFormsForLead(Lead $lead): void
     {
-        try {
-            if ($lead->anamnesis) {
-                $lead->anamnesis->delete();
+        foreach ($lead->anamnesis as $anamnesis) {
+            try {
+                app(GvlFormService::class)->releaseNewForms($anamnesis, 'alle personen van de lead gehaald');
+            } catch (Exception $e) {
+                Log::error('Failed to release GVL forms for lead: ' . $e->getMessage(), [
+                    'lead_id' => $lead->id,
+                    'anamnesis_id' => $anamnesis->id,
+                ]);
             }
-        } catch (Exception $e) {
-            Log::error('Failed to delete anamnesis for lead: ' . $e->getMessage(), [
-                'lead_id' => $lead->id,
-                'error' => $e->getMessage(),
-            ]);
         }
     }
 

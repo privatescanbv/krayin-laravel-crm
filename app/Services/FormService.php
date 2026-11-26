@@ -91,6 +91,33 @@ class FormService
     }
 
     /**
+     * All patient forms known to the forms app.
+     *
+     * @return list<array{id: int, user_crm_id: string, form_type: string, status: string}>
+     *
+     * @throws Exception
+     */
+    public function listPatientForms(): array
+    {
+        $forms = [];
+        $afterId = 0;
+
+        do {
+            $url = $this->buildApiUrl("/api/forms?after_id={$afterId}");
+            $response = $this->makeRequest('get', $url, ['url' => $url]);
+
+            if (! $response->successful() || ! is_array($response->json('data'))) {
+                throw new Exception("Formulierenlijst ophalen mislukt (HTTP {$response->status()}).");
+            }
+
+            $forms = array_merge($forms, $response->json('data'));
+            $afterId = $response->json('next_after_id');
+        } while ($afterId !== null);
+
+        return $forms;
+    }
+
+    /**
      * Create a diagnosis form for a lead via the forms API.
      *
      * @param  array  $fields  Question/answer pairs from the form submission

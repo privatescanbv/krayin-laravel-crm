@@ -204,67 +204,6 @@ class AnamnesisFormsOverviewBuilder
                 && ($excludeAnamnesisId === null || $entry['anamnesis_id'] !== $excludeAnamnesisId));
     }
 
-    /**
-     * Active form of same type on a different level than the target anamnesis.
-     *
-     * @return array{type: string, type_label: string, levels: list<string>}|null
-     */
-    public function activeDuplicateOnOtherLevel(
-        Lead|SalesLead|Order $entity,
-        Person $person,
-        string $entityType,
-        Anamnesis $targetAnamnesis,
-        FormType $type,
-    ): ?array {
-        $overview = $this->buildForPerson($entity, $person, $entityType);
-        $targetLevel = $targetAnamnesis->source_level;
-
-        $otherLevels = $this->allFormEntries($overview)
-            ->filter(fn (array $entry) => $entry['type_value'] === $type->value
-                && $entry['is_active']
-                && $entry['level'] !== $targetLevel)
-            ->pluck('level')
-            ->unique()
-            ->values()
-            ->all();
-
-        if ($otherLevels === []) {
-            return null;
-        }
-
-        return [
-            'type'       => $type->value,
-            'type_label' => $type->label(),
-            'levels'     => $otherLevels,
-        ];
-    }
-
-    /**
-     * Resolve entity + type from an anamnesis record for duplicate checks.
-     */
-    public function contextForAnamnesis(Anamnesis $anamnesis): ?array
-    {
-        if ($anamnesis->order_id) {
-            $order = Order::find($anamnesis->order_id);
-
-            return $order ? ['entity' => $order, 'type' => 'order'] : null;
-        }
-
-        if ($anamnesis->sales_id) {
-            $sales = SalesLead::find($anamnesis->sales_id);
-
-            return $sales ? ['entity' => $sales, 'type' => 'sales'] : null;
-        }
-
-        if ($anamnesis->lead_id) {
-            $lead = Lead::find($anamnesis->lead_id);
-
-            return $lead ? ['entity' => $lead, 'type' => 'lead'] : null;
-        }
-
-        return null;
-    }
-
     private function chainLeadId(Lead|SalesLead|Order $entity, string $entityType): ?int
     {
         return match ($entityType) {

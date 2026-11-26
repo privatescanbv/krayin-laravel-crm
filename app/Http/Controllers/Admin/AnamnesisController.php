@@ -4,8 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\FormStatus;
 use App\Enums\FormType;
-use App\Enums\NotificationReferenceType;
-use App\Events\PatientNotifyEvent;
+use App\Exceptions\GvlFormNotAllowedException;
 use App\Helpers\Comparable;
 use App\Http\Controllers\Concerns\HandlesReturnUrl;
 use App\Http\Controllers\Controller;
@@ -13,17 +12,18 @@ use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use App\Models\Department;
 use App\Models\Order;
-use App\Models\PatientNotification;
 use App\Models\SalesLead;
 use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
 use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
 use App\Services\Anamnesis\AnamnesisOrderResolver;
+use App\Services\Anamnesis\GvlFormService;
 use App\Services\FormService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -44,6 +44,7 @@ class AnamnesisController extends Controller
         protected AnamnesisOrderResolver $anamnesisOrderResolver,
         protected AnamnesisFormsOverviewBuilder $formsOverviewBuilder,
         protected AnamnesisGvlFormReuseService $gvlFormReuseService,
+        protected GvlFormService $gvlForms,
     ) {}
 
     /**
@@ -156,18 +157,21 @@ class AnamnesisController extends Controller
     public function attachGvlForm(Request $request, string $id): JsonResponse
     {
         $anamnesis = Anamnesis::with('person', 'lead', 'order', 'sales')->findOrFail($id);
-        $formTypeOverride = $request->input('form_type');
-        $force = $request->boolean('force');
+
+        if (! $anamnesis->person) {
+            return response()->json(['message' => 'Anamnesis heeft geen gekoppelde persoon.'], 422);
+        }
 
         try {
-            if (! $force) {
-                $duplicateResponse = $this->duplicateAttachConfirmationResponse($anamnesis, $formTypeOverride);
-                if ($duplicateResponse !== null) {
-                    return $duplicateResponse;
-                }
-            }
+            $form = $this->gvlForms->attach($anamnesis, $this->resolveFormType($anamnesis, $request->input('form_type')));
 
-            return $this->attachGvlFormToAnamnesis($anamnesis, $formTypeOverride);
+            return response()->json([
+                'message'            => 'GVL formulier is gekoppeld.',
+                'gvl_form_link'      => $form->gvl_form_link,
+                'gvl_form_record_id' => $form->id,
+            ]);
+        } catch (GvlFormNotAllowedException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
         } catch (Exception $e) {
             Log::error('AnamnesisController@attachGvlForm failed', [
                 'anamnesis_id' => $id,
@@ -195,7 +199,7 @@ class AnamnesisController extends Controller
                 'message'            => 'GVL formulier is overgenomen.',
                 'gvl_form_record_id' => $cloned->id,
             ]);
-        } catch (InvalidArgumentException $e) {
+        } catch (InvalidArgumentException|GvlFormNotAllowedException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (Exception $e) {
             Log::error('AnamnesisController@reuseGvlForm failed', [
@@ -222,7 +226,6 @@ class AnamnesisController extends Controller
                 fn (FormType $t) => $t->value,
                 FormType::diagnosisCases()
             )),
-            'force'     => 'sometimes|boolean',
         ]);
 
         $salesId = (int) $data['sales_id'];
@@ -256,27 +259,12 @@ class AnamnesisController extends Controller
             ]
         );
 
-        // Max one form per diagnose type — the other type is a separate action.
-        if ($anamnesis->gvlForms()->where('gvl_form_type', $data['form_type'])->exists()) {
-            return $this->redirectWithReturnUrl('admin.sales-leads.view', [$salesId], 'warning', 'Dit diagnoseformulier is al klaargezet. Ontkoppel het eerst om een nieuw exemplaar te maken.');
-        }
-
         $anamnesis->load('person');
 
-        if (! $request->boolean('force')) {
-            $duplicateResponse = $this->duplicateAttachConfirmationResponse($anamnesis, $data['form_type']);
-            if ($duplicateResponse !== null) {
-                return $this->redirectWithReturnUrl(
-                    'admin.sales-leads.view',
-                    [$salesId],
-                    'warning',
-                    $duplicateResponse->getData(true)['message'] ?? 'Formulier van hetzelfde type bestaat al op een ander niveau.'
-                );
-            }
-        }
-
         try {
-            $this->attachGvlFormToAnamnesis($anamnesis, $data['form_type']);
+            $this->gvlForms->attach($anamnesis, FormType::from($data['form_type']));
+        } catch (GvlFormNotAllowedException $e) {
+            return $this->redirectWithReturnUrl('admin.sales-leads.view', [$salesId], 'warning', $e->getMessage());
         } catch (Exception $e) {
             Log::error('AnamnesisController@attachDiagnosisFormForSales failed', [
                 'sales_id'  => $salesId,
@@ -307,7 +295,7 @@ class AnamnesisController extends Controller
             abort(404);
         }
 
-        $response = $this->doDetachGvlFormRecord($gvlForm);
+        $response = $this->detachResponse($gvlForm);
 
         return $response->getStatusCode() === 200
             ? $this->redirectWithReturnUrl('admin.sales-leads.view', [$salesId], 'success', 'Diagnoseformulier is ontkoppeld.')
@@ -322,7 +310,7 @@ class AnamnesisController extends Controller
             return response()->json(['message' => 'Formulier behoort niet tot deze anamnesis.'], 403);
         }
 
-        return $this->doDetachGvlFormRecord($gvlForm);
+        return $this->detachResponse($gvlForm);
     }
 
     public function cleanUpForLead(string $personId, string $leadId): void
@@ -335,14 +323,14 @@ class AnamnesisController extends Controller
             return;
         }
 
-        $incomplete = $anamnesis->gvlForms()
-            ->whereNotIn('gvl_form_status', [FormStatus::Completed->value])
-            ->get();
-
-        logger()->info('Running clean up for lead, incomplete gvl forms: '.$incomplete->count());
-
-        foreach ($incomplete as $gvlForm) {
-            $this->doDetachGvlFormRecord($gvlForm);
+        // Alleen lege formulieren verdwijnen; wat de patient (deels) invulde blijft staan.
+        try {
+            $this->gvlForms->releaseNewForms($anamnesis, 'lead of sales verloren');
+        } catch (Exception $e) {
+            Log::warning('AnamnesisController@cleanUpForLead: leeg formulier niet verwijderd', [
+                'anamnesis_id' => $anamnesis->id,
+                'error'        => $e->getMessage(),
+            ]);
         }
     }
 
@@ -534,15 +522,33 @@ class AnamnesisController extends Controller
             return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Geen overschrijving gevonden om terug te zetten.');
         }
 
-        $this->gvlFormReuseService->promoteCompletedGvlFormsToParent($anamnesis);
+        $statuses = $anamnesis->gvlForms()->get()->pluck('gvl_form_status');
 
-        $anamnesis->unsetRelation('gvlForms');
-
-        foreach ($anamnesis->gvlForms as $gvlForm) {
-            $this->doDetachGvlFormRecord($gvlForm);
+        if ($statuses->contains(fn (?FormStatus $status) => ! in_array($status, [null, FormStatus::New, FormStatus::Completed], true))) {
+            return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Een formulier wordt nu ingevuld door de patiënt; terugzetten kan niet.');
         }
 
-        $anamnesis->delete();
+        $parent = $statuses->contains(FormStatus::Completed)
+            ? $this->gvlFormReuseService->parentAnamnesisForOverride($anamnesis)
+            : null;
+
+        if ($statuses->contains(FormStatus::Completed) && $parent === null) {
+            return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Er is geen bovenliggende anamnese voor het ingevulde formulier; terugzetten kan niet.');
+        }
+
+        try {
+            $this->gvlForms->releaseNewForms($anamnesis, 'order-/sales-anamnese teruggezet');
+        } catch (Exception $e) {
+            return $this->redirectWithReturnUrl('admin.leads.view', [], 'error', 'Terugzetten is mislukt: '.$e->getMessage());
+        }
+
+        DB::transaction(function () use ($anamnesis, $parent) {
+            if ($parent) {
+                $this->gvlFormReuseService->promoteCompletedFormsToParent($anamnesis, $parent);
+            }
+
+            $anamnesis->delete();
+        });
 
         return $this->redirectWithReturnUrl('admin.leads.view', [], 'success', 'Anamnese overschrijving verwijderd. De anamnese van het bovenliggende niveau wordt nu weer gebruikt.');
     }
@@ -552,270 +558,33 @@ class AnamnesisController extends Controller
         return $department && $department->isHernia() ? FormType::HerniaNarcoseForm->value : FormType::PrivateScan->value;
     }
 
-    /**
-     * Create a form request for anamnesis and return the form link.
-     */
-    protected function createFormRequestForAnamnesis(Anamnesis $anamnesis, ?string $formTypeOverride = null): array
+    private function resolveFormType(Anamnesis $anamnesis, ?string $override): FormType
     {
-        if (! $anamnesis->person) {
-            throw new Exception('Anamnesis heeft geen gekoppelde persoon.');
-        }
-
-        $person = $anamnesis->person;
-
-        // Build form data
-        $email = $person->findDefaultEmail();
-        if (! $email) {
-            throw new Exception('Persoon heeft geen e-mailadres.');
-        }
-
-        $birthday = $person->date_of_birth
-            ? $person->date_of_birth->format('d-m-Y')
-            : '01-01-1900';
-
-        $firstName = $person->first_name ?? '';
-        $lastName = $person->last_name ?? '';
-
-        if (empty($firstName) && empty($lastName) && ! empty($person->name)) {
-            $nameParts = explode(' ', $person->name, 2);
-            $firstName = $nameParts[0] ?? '';
-            $lastName = $nameParts[1] ?? $firstName;
-        }
-
-        $lastNameWithPrefix = trim(($person->lastname_prefix ? $person->lastname_prefix.' ' : '').$lastName);
-        $maidenNameWithPrefix = trim(($person->married_name_prefix ? $person->married_name_prefix.' ' : '').($person->married_name ?? ''));
-
-        // Use explicit override if provided, otherwise derive from department
-        if ($formTypeOverride && FormType::tryFrom($formTypeOverride)) {
-            $formType = $formTypeOverride;
-        } else {
-            $department = $this->anamnesisOrderResolver->resolveFormDepartment($anamnesis);
-            $formType = $this->mapFormTypeFromDepartment($department);
-        }
-
-        // A Herniapoli diagnose form is only allowed from a Herniapoli Sale — never lead/order.
-        if (FormType::tryFrom($formType)?->isDiagnosisForm()
-            && (! $anamnesis->sales_id || ! SalesLead::isHerniaPoli((int) $anamnesis->sales_id))) {
-            throw new Exception('Een diagnoseformulier kan alleen vanuit een Herniapoli-Sale worden klaargezet.');
-        }
-
-        $formData = [
-            'user_crm_id'     => $person->id,
-            'user_firstname'  => $firstName ?: '-',
-            'user_lastname'   => $lastNameWithPrefix ?: '-',
-            'user_maidenname' => $maidenNameWithPrefix ?: '--',
-            'user_email'      => $email,
-            'user_birthday'   => $birthday,
-            'mri_research'    => 'Nee', // Default, can be updated later
-            'ct_scan'         => 'Nee', // Default, can be updated later
-            'form_type'       => $formType,
-        ];
-
-        $url = $this->formService->buildApiUrl('/api/forms');
-        $response = $this->formService->makeRequest('post', $url, ['url' => $url], $formData);
-        $result = $this->formService->parseResponse($response, ['url' => $url], true);
-
-        if ($result['is_html'] || ! $response->successful()) {
-            $errorMessage = 'Forms API fout';
-            $errorDetails = [
-                'anamnesis_id'     => $anamnesis->id,
-                'person_id'        => $person->id,
-                'lead_id'          => $anamnesis->lead_id,
-                'order_id'         => $anamnesis->order_id,
-                'sales_id'         => $anamnesis->sales_id,
-                'http_status'      => $result['status'],
-                'is_html'          => $result['is_html'],
-                'response'         => $result['json'],
-                'response_body'    => $response->body(),
-                'response_message' => $result['json']['message'] ?? null,
-                'response_errors'  => $result['json']['errors'] ?? null,
-            ];
-
-            Log::error('AnamnesisController: Forms API error', $errorDetails);
-
-            // Build a more descriptive error message
-            if ($result['is_html']) {
-                $errorMessage = 'Forms API authentication failed: received HTML login page instead of JSON. Please check FORMS_API_KEY configuration.';
-            } elseif ($result['json'] && isset($result['json']['message'])) {
-                $errorMessage .= ': '.$result['json']['message'];
-            } elseif ($result['json'] && isset($result['json']['errors'])) {
-                $errorMessage .= ': '.json_encode($result['json']['errors']);
-            } elseif (! $result['json']) {
-                $errorMessage .= ': API returned no response';
-                if ($result['status']) {
-                    $errorMessage .= " (HTTP {$result['status']})";
-                }
-            } else {
-                $errorMessage .= ': Server Error (HTTP '.$result['status'].')';
-            }
-
-            throw new Exception($errorMessage);
-        }
-
-        if (! isset($result['json']['data']['id'])) {
-            $errorDetails = [
-                'anamnesis_id'  => $anamnesis->id,
-                'person_id'     => $person->id,
-                'lead_id'       => $anamnesis->lead_id,
-                'order_id'      => $anamnesis->order_id,
-                'sales_id'      => $anamnesis->sales_id,
-                'http_status'   => $result['status'],
-                'response'      => $result['json'],
-                'response_body' => $response->body(),
-                'response_keys' => $result['json'] ? array_keys($result['json']) : null,
-            ];
-
-            Log::error('AnamnesisController: Forms API response missing form ID', $errorDetails);
-
-            throw new Exception('Forms API response mist formulier ID');
-        }
-
-        $formLink = $result['json']['form_url'] ?? throw new Exception('Missing form_url in API response');
-
-        $extractedFormId = $this->formService->extractFormIdFromUrl($formLink);
-
-        $gvlFormRecord = AnamnesisGvlForm::create([
-            'anamnesis_id'    => $anamnesis->id,
-            'gvl_form_id'     => $extractedFormId,
-            'gvl_form_type'   => $formType,
-            'gvl_form_status' => null, // boot hook sets to New
-        ]);
-
-        return [$gvlFormRecord, $formLink];
+        return ($override ? FormType::tryFrom($override) : null)
+            ?? FormType::from($this->mapFormTypeFromDepartment($this->anamnesisOrderResolver->resolveFormDepartment($anamnesis)));
     }
 
-    private function doDetachGvlFormRecord(AnamnesisGvlForm $gvlForm): JsonResponse
+    private function detachResponse(AnamnesisGvlForm $gvlForm): JsonResponse
     {
-        $formId = $gvlForm->gvl_form_id;
-        $anamnesisId = $gvlForm->anamnesis_id;
-        $personId = $gvlForm->anamnesis?->person_id ?? Anamnesis::find($anamnesisId)?->person_id;
-
-        $isLastReference = ! $this->gvlFormReuseService->hasOtherCrmReferences($gvlForm);
-
         try {
-            if ($formId && $isLastReference) {
-                $result = $this->formService->deleteForm($formId);
-                $status = $result['status'];
-                $json = $result['response'];
-
-                if ($status !== 200) {
-                    Log::warning('AnamnesisController@detachGvlForm Forms API fout', [
-                        'gvl_form_record_id' => $gvlForm->id,
-                        'form_id'            => $formId,
-                        'status'             => $status,
-                        'response_json'      => $json,
-                    ]);
-
-                    return response()->json([
-                        'message' => $json['message'] ?? 'GVL formulier ontkoppelen is mislukt.',
-                    ], $status ?: 500);
-                }
-            }
-
-            if ($personId && $formId && $isLastReference) {
-                PatientNotification::where('reference_id', $formId)
-                    ->whereIn('reference_type', [
-                        NotificationReferenceType::GVL_FORM,
-                        NotificationReferenceType::DIAGNOSIS_FORM,
-                    ])
-                    ->where('patient_id', $personId)
-                    ->delete();
-            }
-
-            $gvlForm->delete();
-
-            Log::info('AnamnesisController@detachGvlForm geslaagd', [
-                'gvl_form_record_id' => $gvlForm->id,
-                'anamnesis_id'       => $anamnesisId,
-            ]);
+            $this->gvlForms->detach($gvlForm);
 
             return response()->json(['message' => 'GVL formulier is ontkoppeld.']);
+        } catch (GvlFormNotAllowedException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
         } catch (Exception $e) {
             Log::error('AnamnesisController@detachGvlForm failed', [
                 'gvl_form_record_id' => $gvlForm->id,
                 'error'              => $e->getMessage(),
             ]);
 
+            // De status van de Forms-app doorgeven als die er een gaf.
+            $status = $e->getCode();
+
             return response()->json([
-                'message' => 'GVL formulier ontkoppelen is mislukt: '.$e->getMessage(),
-            ], 500);
+                'message' => $status ? $e->getMessage() : 'GVL formulier ontkoppelen is mislukt: '.$e->getMessage(),
+            ], is_int($status) && $status >= 400 && $status < 600 ? $status : 500);
         }
-    }
-
-    private function duplicateAttachConfirmationResponse(Anamnesis $anamnesis, ?string $formTypeOverride): ?JsonResponse
-    {
-        if (! $anamnesis->person) {
-            return null;
-        }
-
-        $formType = $formTypeOverride
-            ? FormType::fromValue($formTypeOverride)
-            : FormType::defaultForAnamnesis($anamnesis);
-
-        $context = $this->formsOverviewBuilder->contextForAnamnesis($anamnesis);
-
-        if ($context === null) {
-            return null;
-        }
-
-        $duplicate = $this->formsOverviewBuilder->activeDuplicateOnOtherLevel(
-            $context['entity'],
-            $anamnesis->person,
-            $context['type'],
-            $anamnesis,
-            $formType,
-        );
-
-        if ($duplicate === null) {
-            return null;
-        }
-
-        $levelLabels = ['lead' => 'Lead', 'sales' => 'Sales', 'order' => 'Order'];
-        $levels = collect($duplicate['levels'])
-            ->map(fn (string $level) => $levelLabels[$level] ?? $level)
-            ->join(', ');
-
-        return response()->json([
-            'message'               => sprintf(
-                '%s staat al open op %s-niveau. Weet je zeker dat je een tweede formulier van hetzelfde type wilt koppelen?',
-                $duplicate['type_label'],
-                $levels,
-            ),
-            'requires_confirmation' => true,
-        ], 409);
-    }
-
-    private function attachGvlFormToAnamnesis(Anamnesis $anamnesis, ?string $formTypeOverride = null): JsonResponse
-    {
-        if (! $anamnesis->person) {
-            return response()->json([
-                'message' => 'Anamnesis heeft geen gekoppelde persoon.',
-            ], 422);
-        }
-
-        [$gvlFormRecord, $formLink] = $this->createFormRequestForAnamnesis($anamnesis, $formTypeOverride);
-
-        PatientNotifyEvent::dispatch(
-            $anamnesis->person_id,
-            $formLink,
-            $this->notificationReferenceTypeFor($gvlFormRecord->gvl_form_type),
-            $gvlFormRecord->gvl_form_id,
-            false,
-            auth()->id()
-        );
-
-        return response()->json([
-            'message'            => 'GVL formulier is gekoppeld.',
-            'gvl_form_link'      => $formLink,
-            'gvl_form_record_id' => $gvlFormRecord->id,
-        ], 200);
-    }
-
-    private function notificationReferenceTypeFor(?FormType $formType): NotificationReferenceType
-    {
-        return $formType?->isDiagnosisForm()
-            ? NotificationReferenceType::DIAGNOSIS_FORM
-            : NotificationReferenceType::GVL_FORM;
     }
 
     private function entityViewUrlForAnamnesis(Anamnesis $anamnesis): string

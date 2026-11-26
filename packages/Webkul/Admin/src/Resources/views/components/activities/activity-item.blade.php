@@ -235,7 +235,7 @@
                                     @endif
 
                                     @if (bouncer()->hasPermission('activities.delete'))
-                                        <x-admin::dropdown.menu.item @click="remove(activity)">
+                                        <x-admin::dropdown.menu.item v-if="activity.type !== 'system'" @click="remove(activity)">
                                             <div class="flex items-center gap-2">
                                                 <span class="icon-delete text-2xl"></span>
 

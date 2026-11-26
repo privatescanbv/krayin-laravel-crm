@@ -101,11 +101,13 @@ test('inactive forms lists older forms at other levels', function () {
     ]);
 
     $salesAnamnesis = Anamnesis::factory()->create(['sales_id' => $salesLead->id, 'lead_id' => null, 'person_id' => $person->id]);
-    AnamnesisGvlForm::create([
+    // Een tweede open formulier bestaat alleen nog als historische dubbele.
+    AnamnesisGvlForm::forceCreate([
         'anamnesis_id'    => $salesAnamnesis->id,
         'gvl_form_id'     => 'sales-gvl',
         'gvl_form_status' => FormStatus::Step1_completed,
         'gvl_form_type'   => FormType::PrivateScan,
+        'duplicate_seq'   => 1,
     ]);
 
     $orderAnamnesis = Anamnesis::factory()->create(['order_id' => $order->id, 'lead_id' => null, 'person_id' => $person->id]);
@@ -208,12 +210,14 @@ test('duplicate warnings when same type active on multiple levels', function () 
     $leadAnamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
     $salesAnamnesis = Anamnesis::factory()->create(['sales_id' => $salesLead->id, 'lead_id' => null, 'person_id' => $person->id]);
 
-    foreach ([$leadAnamnesis, $salesAnamnesis] as $anamnesis) {
-        AnamnesisGvlForm::create([
+    // Een tweede open formulier bestaat alleen nog als historische dubbele (duplicate_seq > 0).
+    foreach ([$leadAnamnesis, $salesAnamnesis] as $sequence => $anamnesis) {
+        AnamnesisGvlForm::forceCreate([
             'anamnesis_id'    => $anamnesis->id,
             'gvl_form_id'     => 'gvl-'.$anamnesis->id,
             'gvl_form_status' => FormStatus::New,
             'gvl_form_type'   => FormType::PrivateScan,
+            'duplicate_seq'   => $sequence,
         ]);
     }
 
@@ -306,7 +310,7 @@ describe('attach duplicate HTTP', function () {
         ]);
     });
 
-    test('attach GVL returns 409 when same type active on another level', function () {
+    test('attach GVL refuses a second open form of the same type on another level', function () {
         $person = Person::factory()->create(['keycloak_user_id' => 'kc-test']);
         $lead = Lead::factory()->create();
         $salesLead = SalesLead::factory()->create(['lead_id' => $lead->id]);
@@ -324,11 +328,13 @@ describe('attach duplicate HTTP', function () {
         test()->postJson(route('admin.anamnesis.gvl-form.attach', $salesAnamnesis->id), [
             'form_type' => FormType::PrivateScan->value,
         ])
-            ->assertStatus(409)
-            ->assertJson(['requires_confirmation' => true]);
+            ->assertStatus(422);
+
+        expect($salesAnamnesis->fresh()->gvlForms()->count())->toBe(0);
+        Http::assertNothingSent();
     });
 
-    test('attach GVL succeeds with force when same type active elsewhere', function () {
+    test('attach GVL ignores force when the same type is open elsewhere', function () {
         $person = Person::factory()->create(['keycloak_user_id' => 'kc-test-2']);
         $lead = Lead::factory()->create();
         $salesLead = SalesLead::factory()->create(['lead_id' => $lead->id]);
@@ -346,9 +352,9 @@ describe('attach duplicate HTTP', function () {
         test()->postJson(route('admin.anamnesis.gvl-form.attach', $salesAnamnesis->id), [
             'form_type' => FormType::PrivateScan->value,
             'force'     => true,
-        ])->assertOk();
+        ])->assertStatus(422);
 
-        expect($salesAnamnesis->fresh()->gvlForms()->count())->toBe(1);
+        expect($salesAnamnesis->fresh()->gvlForms()->count())->toBe(0);
     });
 
     test('attach GVL does not warn for different form type', function () {

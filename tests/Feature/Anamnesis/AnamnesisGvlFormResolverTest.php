@@ -87,8 +87,9 @@ test('completedFormsForAnamnesis returns only completed forms', function () {
     $anamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
 
     AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '1', 'gvl_form_status' => FormStatus::Completed]);
-    AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '2', 'gvl_form_status' => FormStatus::Step1_completed]);
-    AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '3', 'gvl_form_status' => FormStatus::New]);
+    // Historische dubbelen van voor de unieke sleutel.
+    AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '2', 'gvl_form_status' => FormStatus::Step1_completed, 'duplicate_seq' => 1]);
+    AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '3', 'gvl_form_status' => FormStatus::New, 'duplicate_seq' => 2]);
 
     $anamnesis->load('gvlForms');
 
@@ -104,7 +105,7 @@ test('completedFormsForAnamnesis returns multiple completed forms sorted newest 
     $anamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
 
     $older = AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '10', 'gvl_form_status' => FormStatus::Completed]);
-    $newer = AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '11', 'gvl_form_status' => FormStatus::Completed]);
+    $newer = AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '11', 'gvl_form_status' => FormStatus::Completed, 'duplicate_seq' => 1]);
 
     $anamnesis->load('gvlForms');
 

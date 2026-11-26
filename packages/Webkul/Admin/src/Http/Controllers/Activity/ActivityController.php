@@ -675,6 +675,8 @@ class ActivityController extends Controller
             return $this->lockedDocumentResponse();
         }
 
+        abort_if($activity->type === ActivityType::SYSTEM, 403, 'Systeemlogregels kunnen niet worden verwijderd.');
+
         $leadId = $activity->lead_id;
         $orderId = $activity->order_id;
         $salesLeadId = $activity->sales_lead_id;
@@ -735,6 +737,12 @@ class ActivityController extends Controller
     public function massDestroy(MassDestroyRequest $massDestroyRequest): JsonResponse
     {
         $activities = $this->activityRepository->findWhereIn('id', $massDestroyRequest->input('indices'));
+
+        abort_if(
+            $activities->contains(fn ($activity) => $activity->type === ActivityType::SYSTEM),
+            403,
+            'Systeemlogregels kunnen niet worden verwijderd.'
+        );
 
         try {
             foreach ($activities as $activity) {

@@ -15,6 +15,12 @@ class AnamnesisGvlForm extends Model
 {
     use HasAuditTrail;
 
+    /** Werkwoord voor de logregel bij aanmaken (bv. "overgenomen"). */
+    public ?string $auditVerb = null;
+
+    /** Toelichting voor de eerstvolgende logregel. */
+    public ?string $auditNote = null;
+
     protected $fillable = [
         'anamnesis_id',
         'gvl_form_id',
@@ -29,6 +35,7 @@ class AnamnesisGvlForm extends Model
         'gvl_form_status' => FormStatus::class,
         'gvl_form_type'   => FormType::class,
         'completed_at'    => 'immutable_datetime',
+        'duplicate_seq'   => 'integer',
     ];
 
     protected static function booted(): void
@@ -37,6 +44,9 @@ class AnamnesisGvlForm extends Model
             if (! empty($model->gvl_form_id) && $model->gvl_form_status === null) {
                 $model->gvl_form_status = FormStatus::New;
             }
+
+            $model->gvl_form_type ??= FormType::PrivateScan;
+            $model->assignOpenSlot();
         });
     }
 
@@ -52,5 +62,31 @@ class AnamnesisGvlForm extends Model
     public function anamnesis(): BelongsTo
     {
         return $this->belongsTo(Anamnesis::class);
+    }
+
+    /**
+     * De unieke sleutel waarmee de database een tweede open formulier per patient en type weigert.
+     * Bij aanmaken botst een dubbele; bij verplaatsen van een bestaande dubbele blijft hij leeg.
+     */
+    private function assignOpenSlot(): void
+    {
+        if ($this->gvl_form_status === FormStatus::Completed) {
+            $this->open_slot = null;
+
+            return;
+        }
+
+        if ($this->exists && ! $this->isDirty(['anamnesis_id', 'gvl_form_type'])) {
+            return;
+        }
+
+        $personId = Anamnesis::whereKey($this->anamnesis_id)->value('person_id');
+        $slot = $personId && ! $this->duplicate_seq ? $personId.':'.$this->gvl_form_type->value : null;
+
+        if ($slot && $this->exists && static::where('open_slot', $slot)->whereKeyNot($this->getKey())->exists()) {
+            $slot = null;
+        }
+
+        $this->open_slot = $slot;
     }
 }

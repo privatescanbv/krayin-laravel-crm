@@ -15,6 +15,7 @@ use App\Models\PatientMessage;
 use App\Models\SalesLead;
 use App\Traits\HasAuditTrail;
 use Carbon\Carbon;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,27 @@ use Webkul\User\Models\UserProxy;
 class Activity extends Model implements ActivityContract
 {
     use HasAuditTrail;
+
+    /**
+     * Systeemlogregels zijn het wijzigingslogboek: inhoud staat vast en ze worden niet verwijderd.
+     * Opnieuw koppelen (lead_id, person_id, ...) bij samenvoegen mag wel.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (self $activity) {
+            if ($activity->getOriginal('type') === ActivityType::SYSTEM
+                && $activity->isDirty(['type', 'title', 'comment', 'additional', 'created_at'])) {
+                throw new AuthorizationException('Systeemlogregels kunnen niet worden gewijzigd.');
+            }
+        });
+
+        static::deleting(function (self $activity) {
+            if ($activity->type === ActivityType::SYSTEM) {
+                throw new AuthorizationException('Systeemlogregels kunnen niet worden verwijderd.');
+            }
+        });
+    }
+
     /**
      * Define table name of property
      *

@@ -15,7 +15,7 @@ Patterns:
 Component rules:
 - Use Tailwind utility classes
 - Extract reusable components
-- Mobile responsive
+- Responsive for tablet and desktop only; mobile is not important in this CRM (does not apply to the portals)
 - Accessible labels
 
 Focus on:

@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Enums\FormStatus;
 use App\Models\AnamnesisGvlForm;
 use App\Services\Anamnesis\GvlAuditLogger;
 
@@ -11,11 +12,38 @@ class AnamnesisGvlFormObserver
 
     public function created(AnamnesisGvlForm $form): void
     {
-        $this->logger->log($form, 'aangemaakt');
+        $this->logger->log($form, $form->auditVerb ?? 'aangemaakt');
+    }
+
+    public function updated(AnamnesisGvlForm $form): void
+    {
+        if ($form->wasChanged('anamnesis_id')) {
+            $this->logger->log($form, 'verplaatst', $this->change($form, 'anamnesis_id'));
+        }
+
+        if ($form->wasChanged('gvl_form_id')) {
+            $this->logger->log($form, 'gewijzigd', $this->change($form, 'gvl_form_id'));
+        }
+
+        // Voltooien logt LogGvlFormCompleted als "afgerond".
+        if ($form->wasChanged('gvl_form_status') && $form->gvl_form_status !== FormStatus::Completed) {
+            $this->logger->log($form, 'status gewijzigd', $this->change($form, 'gvl_form_status'));
+        }
     }
 
     public function deleted(AnamnesisGvlForm $form): void
     {
         $this->logger->log($form, 'verwijderd');
+    }
+
+    /**
+     * @return array<string, array{old: mixed, new: mixed}>
+     */
+    private function change(AnamnesisGvlForm $form, string $attribute): array
+    {
+        return [$attribute => [
+            'old' => $form->getRawOriginal($attribute),
+            'new' => $form->getAttributes()[$attribute] ?? null,
+        ]];
     }
 }

@@ -264,14 +264,12 @@ test('after overnemen AFB lookup finds the completed GVL on the new order and at
         ->and($email->attachments->first()->name)->toStartWith('gvl-');
 });
 
-test('detaching a reused GVL does not delete the portal form while the original still exists', function () {
+test('a reused completed GVL cannot be detached', function () {
     $ctx = makeGvlReuseOrders();
 
     $this->postJson(route('admin.anamnesis.gvl-form.reuse', $ctx['targetAnamnesis']->id), [
         'source_gvl_form_record_id' => $ctx['sourceForm']->id,
     ])->assertOk();
-
-    Http::fake();
 
     $cloned = AnamnesisGvlForm::query()
         ->where('anamnesis_id', $ctx['targetAnamnesis']->id)
@@ -281,16 +279,17 @@ test('detaching a reused GVL does not delete the portal form while the original 
     $this->deleteJson(route('admin.anamnesis.gvl-form.detach', [
         'id'               => $ctx['targetAnamnesis']->id,
         'gvlFormRecordId'  => $cloned->id,
-    ]))->assertOk();
+    ]))->assertStatus(422);
 
     Http::assertNotSent(fn ($request) => $request->method() === 'DELETE');
 
-    expect(AnamnesisGvlForm::find($cloned->id))->toBeNull()
+    expect(AnamnesisGvlForm::find($cloned->id))->not->toBeNull()
         ->and(AnamnesisGvlForm::find($ctx['sourceForm']->id))->not->toBeNull();
 });
 
-test('detaching the last CRM link deletes the portal form', function () {
+test('detaching the last CRM link of an empty form deletes the portal form', function () {
     $ctx = makeGvlReuseOrders();
+    $ctx['sourceForm']->update(['gvl_form_status' => FormStatus::New]);
 
     Http::fake([
         'http://forms/api/forms/*' => Http::response([], 200),
@@ -349,7 +348,7 @@ test('reverting an order override moves a completed GVL to sales instead of dele
         ->and($form->fresh()->gvl_form_status)->toBe(FormStatus::Completed);
 });
 
-test('reverting an order override still detaches incomplete GVL forms', function () {
+test('reverting an order override removes an empty form and refuses when one is being filled in', function (FormStatus $status, bool $removed) {
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();
     $sales = SalesLead::factory()->create(['lead_id' => $lead->id]);
@@ -370,7 +369,7 @@ test('reverting an order override still detaches incomplete GVL forms', function
     $form = AnamnesisGvlForm::create([
         'anamnesis_id'    => $orderAnamnesis->id,
         'gvl_form_id'     => '9001',
-        'gvl_form_status' => FormStatus::Step2_completed,
+        'gvl_form_status' => $status,
         'gvl_form_type'   => FormType::PrivateScan,
     ]);
 
@@ -380,8 +379,13 @@ test('reverting an order override still detaches incomplete GVL forms', function
         'return_url' => '/admin/orders/view/'.$order->id,
     ])->assertRedirect();
 
-    Http::assertSent(fn ($request) => $request->method() === 'DELETE'
-        && str_contains($request->url(), '/api/forms/9001'));
+    expect(AnamnesisGvlForm::find($form->id) === null)->toBe($removed)
+        ->and(Anamnesis::find($orderAnamnesis->id) === null)->toBe($removed);
 
-    expect(AnamnesisGvlForm::find($form->id))->toBeNull();
-});
+    $removed
+        ? Http::assertSent(fn ($request) => $request->method() === 'DELETE' && str_contains($request->url(), '/api/forms/9001'))
+        : Http::assertNothingSent();
+})->with([
+    'leeg'  => [FormStatus::New, true],
+    'bezig' => [FormStatus::Step2_completed, false],
+]);

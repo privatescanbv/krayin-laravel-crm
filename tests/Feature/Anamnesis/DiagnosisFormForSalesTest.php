@@ -36,7 +36,10 @@ beforeEach(function () {
     ]);
 
     Http::fake([
-        'http://forms/api/forms'   => Http::response(['data' => ['id' => 4321], 'form_url' => 'http://portal/patient/forms/4321/step/1'], 201),
+        // Elk nieuw formulier krijgt een eigen id, zoals de Forms-app doet.
+        'http://forms/api/forms'   => Http::sequence()
+            ->push(['data' => ['id' => 4321], 'form_url' => 'http://portal/patient/forms/4321/step/1'], 201)
+            ->push(['data' => ['id' => 9999], 'form_url' => 'http://portal/patient/forms/9999/step/1'], 201),
         'http://forms/api/forms/*' => Http::response([], 200),
     ]);
 });
@@ -114,10 +117,6 @@ it('allows both diagnose form types on the same patient side by side', function 
     [$salesLead, $person] = makeSaleWithPatient();
 
     attachDiagnosis($salesLead, $person, FormType::HerniaBackPainForm->value)->assertRedirect();
-    Http::fake([
-        'http://forms/api/forms'   => Http::response(['data' => ['id' => 9999], 'form_url' => 'http://portal/patient/forms/9999/step/1'], 201),
-        'http://forms/api/forms/*' => Http::response([], 200),
-    ]);
     attachDiagnosis($salesLead, $person, FormType::HerniaNeckPainForm->value)->assertRedirect();
 
     $anamnesis = Anamnesis::where('sales_id', $salesLead->id)->where('person_id', $person->id)->first();

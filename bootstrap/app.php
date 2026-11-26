@@ -107,6 +107,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $schedule->command('patient:send-notification-email')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('revops:check-lead-activity')->hourly()->withoutOverlapping();
         $schedule->command('forms:sync-anamnesis-status')->hourly()->withoutOverlapping();
+        $schedule->command('forms:reconcile')->dailyAt('06:00')->withoutOverlapping();
         $schedule->command('email-templates:verify-codes')->hourly();
         $schedule->command('queue:monitor-failed-jobs')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('ai:refresh-summaries')->daily()->withoutOverlapping();

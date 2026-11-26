@@ -17,11 +17,11 @@ class AnamnesisGvlFormReuseService
     public const AGE_WARNING_DAYS = 30;
 
     public function __construct(
-        private readonly GvlAuditLogger $auditLogger,
+        private readonly GvlFormService $gvlForms,
     ) {}
 
     /**
-     * Completed GVL-flow forms of this person that are not yet linked to the target anamnesis.
+     * Completed GVL-flow forms of this person that may still be linked to the target anamnesis.
      *
      * @return list<array{
      *     id: int,
@@ -41,19 +41,16 @@ class AnamnesisGvlFormReuseService
             return [];
         }
 
-        $alreadyLinkedIds = $target->gvlForms()
-            ->whereNotNull('gvl_form_id')
-            ->pluck('gvl_form_id')
-            ->all();
+        $linked = $target->gvlForms()->get();
+        $alreadyLinkedIds = $linked->pluck('gvl_form_id')->filter()->all();
+        $takenTypes = $linked->map(fn (AnamnesisGvlForm $form) => $form->gvl_form_type->value)->all();
 
         $forms = AnamnesisGvlForm::query()
             ->whereHas('anamnesis', fn ($q) => $q->where('person_id', $target->person_id))
             ->where('anamnesis_id', '!=', $target->id)
             ->where('gvl_form_status', FormStatus::Completed)
-            ->where(function ($q) {
-                $q->whereNull('gvl_form_type')
-                    ->orWhereIn('gvl_form_type', FormType::gvlValues());
-            })
+            ->whereIn('gvl_form_type', FormType::gvlValues())
+            ->whereNotIn('gvl_form_type', $takenTypes)
             ->when($alreadyLinkedIds !== [], fn ($q) => $q->whereNotIn('gvl_form_id', $alreadyLinkedIds))
             ->with(['anamnesis.order', 'anamnesis.sales', 'anamnesis.lead'])
             ->orderByDesc('completed_at')
@@ -99,65 +96,30 @@ class AnamnesisGvlFormReuseService
             throw new InvalidArgumentException('Dit formulier is al gekoppeld aan deze anamnese.');
         }
 
-        $cloned = AnamnesisGvlForm::withoutEvents(function () use ($target, $source) {
-            return AnamnesisGvlForm::create([
-                'anamnesis_id'    => $target->id,
-                'gvl_form_id'     => $source->gvl_form_id,
-                'gvl_form_status' => FormStatus::Completed,
-                'gvl_form_type'   => $source->gvl_form_type,
-                'completed_at'    => $source->completed_at,
-            ]);
-        });
-
-        $this->auditLogger->log($cloned, 'overgenomen');
-
-        return $cloned;
+        return $this->gvlForms->link($target, [
+            'gvl_form_id'     => $source->gvl_form_id,
+            'gvl_form_status' => FormStatus::Completed,
+            'gvl_form_type'   => $source->gvl_form_type,
+            'completed_at'    => $source->completed_at,
+        ], 'overgenomen');
     }
 
     /**
-     * Move completed GVL-flow forms from an override anamnesis to the parent (sales or lead).
-     * Incomplete forms are left in place for the caller to detach.
+     * Move completed forms from an override anamnesis to the parent (sales or lead).
      */
-    public function promoteCompletedGvlFormsToParent(Anamnesis $override): void
+    public function promoteCompletedFormsToParent(Anamnesis $override, Anamnesis $parent): void
     {
-        $parent = $this->parentAnamnesisForOverride($override);
+        $override->gvlForms()->get()
+            ->filter(fn (AnamnesisGvlForm $form) => $form->gvl_form_status === FormStatus::Completed)
+            ->each(function (AnamnesisGvlForm $form) use ($parent) {
+                if ($form->gvl_form_id && $parent->gvlForms()->where('gvl_form_id', $form->gvl_form_id)->exists()) {
+                    $this->gvlForms->removeSharedReference($form);
 
-        if ($parent === null) {
-            return;
-        }
+                    return;
+                }
 
-        $override->load('gvlForms');
-
-        foreach ($override->gvlForms as $form) {
-            if (! $this->isCompletedGvlFlow($form)) {
-                continue;
-            }
-
-            $alreadyOnParent = $parent->gvlForms()
-                ->where('gvl_form_id', $form->gvl_form_id)
-                ->exists();
-
-            if ($alreadyOnParent || empty($form->gvl_form_id)) {
-                $form->delete();
-
-                continue;
-            }
-
-            $form->anamnesis_id = $parent->id;
-            $form->save();
-        }
-    }
-
-    public function hasOtherCrmReferences(AnamnesisGvlForm $gvlForm): bool
-    {
-        if (empty($gvlForm->gvl_form_id)) {
-            return false;
-        }
-
-        return AnamnesisGvlForm::query()
-            ->where('gvl_form_id', $gvlForm->gvl_form_id)
-            ->where('id', '!=', $gvlForm->id)
-            ->exists();
+                $this->gvlForms->move($form, $parent);
+            });
     }
 
     public function parentAnamnesisForOverride(Anamnesis $override): ?Anamnesis
@@ -270,48 +232,12 @@ class AnamnesisGvlFormReuseService
             'type_label'        => $type->label(),
             'long_label'        => $longLabel,
             'completed_on'      => $completedAt?->format('d-m-Y') ?? '—',
-            'source_label'      => $this->sourceLabel($form->anamnesis),
+            'source_label'      => $this->gvlForms->entityLabel($form->anamnesis),
             'days_old'          => $daysOld,
             'needs_age_warning' => $needsAgeWarning,
             'age_warning'       => $needsAgeWarning
                 ? sprintf('Deze %s is %d dagen oud. Toch overnemen?', $longLabel, $daysOld)
                 : null,
         ];
-    }
-
-    private function sourceLabel(?Anamnesis $anamnesis): string
-    {
-        if ($anamnesis === null) {
-            return 'onbekend';
-        }
-
-        if ($anamnesis->order_id) {
-            $order = $anamnesis->order;
-            $ref = $order?->order_number ?: $order?->title ?: '#'.$anamnesis->order_id;
-
-            return 'order '.$ref;
-        }
-
-        if ($anamnesis->sales_id) {
-            $sales = $anamnesis->sales;
-            $ref = $sales?->name ?: '#'.$anamnesis->sales_id;
-
-            return 'sales '.$ref;
-        }
-
-        if ($anamnesis->lead_id) {
-            $lead = $anamnesis->lead;
-            $ref = $lead?->name ?: '#'.$anamnesis->lead_id;
-
-            return 'lead '.$ref;
-        }
-
-        return 'onbekend';
-    }
-
-    private function isCompletedGvlFlow(AnamnesisGvlForm $form): bool
-    {
-        return $form->gvl_form_status === FormStatus::Completed
-            && ($form->gvl_form_type === null || $form->gvl_form_type->isGvlForm());
     }
 }

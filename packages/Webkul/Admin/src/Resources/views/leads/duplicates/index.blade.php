@@ -150,7 +150,7 @@
                         <h3 class="text-lg font-semibold text-red-600">Anamnese kiezen</h3>
                         <p class="text-sm text-gray-600">
                             Meerdere leads hebben een ingevulde anamnese voor dezelfde persoon. Kies per persoon welke anamnese behouden blijft.
-                            De andere anamnese wordt verwijderd, inclusief de gekoppelde GVL-formulieren. Lege anamneses vallen automatisch weg.
+                            De andere anamnese wordt verwijderd; de GVL-formulieren gaan mee naar de behouden anamnese en lege dubbele formulieren worden verwijderd. Lege anamneses vallen automatisch weg.
                         </p>
                     </div>
 

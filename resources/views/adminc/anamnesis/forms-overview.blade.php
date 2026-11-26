@@ -12,6 +12,7 @@
     use App\Enums\FormType;
     use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
     use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
+    use App\Services\Anamnesis\GvlFormService;
 
     $builder = app(AnamnesisFormsOverviewBuilder::class);
     $overview = $builder->buildForPerson($entity, $person, $entityType);
@@ -36,9 +37,29 @@
         ? collect(FormType::diagnosisCases())->filter(fn (FormType $t) => ! $activeTypeValues->contains($t->value))
         : collect();
 
-    $canAttachGvl = $attachAnamnesisId && $personHasPortalAccount;
-    $canAttachDiagnosis = $showDiagnosisAttach && $salesLead && $personHasPortalAccount && $missingDiagnosisTypes->isNotEmpty();
+    $gvlFormService = app(GvlFormService::class);
+
+    // Alleen typen die nog mogen staan in de keuzelijst; de rest krijgt een reden.
+    $gvlOptions = $attachAnamnesisId && $personHasPortalAccount
+        ? $gvlFormService->typeOptions($effectiveAnamnesis, FormType::manualCases())
+        : ['allowed' => [], 'blocked' => []];
+
+    $diagnosisOptions = ['allowed' => [], 'blocked' => []];
+    if ($showDiagnosisAttach && $salesLead && $personHasPortalAccount && $missingDiagnosisTypes->isNotEmpty()) {
+        $salesTargetAnamnesis = \App\Models\Anamnesis::query()
+            ->where('sales_id', $salesLead->id)
+            ->where('person_id', $person->id)
+            ->first() ?? new \App\Models\Anamnesis([
+                'sales_id' => $salesLead->id,
+                'person_id' => $person->id,
+            ]);
+        $diagnosisOptions = $gvlFormService->typeOptions($salesTargetAnamnesis, $missingDiagnosisTypes);
+    }
+
+    $canAttachGvl = $gvlOptions['allowed'] !== [];
+    $canAttachDiagnosis = $diagnosisOptions['allowed'] !== [];
     $showAttachControls = $canAttachGvl || $canAttachDiagnosis;
+    $blockedReasons = array_unique(array_values($gvlOptions['blocked'] + $diagnosisOptions['blocked']));
 
     $reuseTargetLabel = match ($entityType) {
         'order' => 'deze order',
@@ -50,37 +71,11 @@
         : [];
 
     $diagnosisAttachConfig = [];
-    foreach ($missingDiagnosisTypes as $formType) {
-        $salesTargetAnamnesis = \App\Models\Anamnesis::query()
-            ->where('sales_id', $salesLead->id)
-            ->where('person_id', $person->id)
-            ->first() ?? new \App\Models\Anamnesis([
-                'sales_id' => $salesLead->id,
-                'person_id' => $person->id,
-            ]);
-        $diagDuplicate = $builder->activeDuplicateOnOtherLevel(
-            $salesLead,
-            $person,
-            'sales',
-            $salesTargetAnamnesis,
-            $formType,
-        );
-        $diagnosisAttachConfig[$formType->value] = [
-            'label' => $formType->label(),
-            'duplicateMessage' => $diagDuplicate
-                ? sprintf(
-                    '%s staat al open op %s-niveau. Toch klaarzetten?',
-                    $diagDuplicate['type_label'],
-                    collect($diagDuplicate['levels'])->map(fn ($l) => $levelLabels[$l] ?? $l)->join(', '),
-                )
-                : null,
-        ];
+    foreach ($diagnosisOptions['allowed'] as $formType) {
+        $diagnosisAttachConfig[$formType->value] = ['label' => $formType->label()];
     }
 
-    $selectableTypeValues = collect()
-        ->when($canAttachGvl, fn ($c) => $c->merge(collect(FormType::manualCases())->map->value))
-        ->when($canAttachDiagnosis, fn ($c) => $c->merge($missingDiagnosisTypes->map->value))
-        ->values();
+    $selectableTypeValues = collect($gvlOptions['allowed'])->merge($diagnosisOptions['allowed'])->map->value;
     $selectedFormType = $selectableTypeValues->contains($defaultFormType)
         ? $defaultFormType
         : ($selectableTypeValues->first() ?? $defaultFormType);
@@ -172,20 +167,18 @@
         <p class="text-sm text-gray-400 dark:text-gray-500">Geen formulieren gekoppeld.</p>
     @endif
 
+    @if ($blockedReasons !== [])
+        <ul class="space-y-0.5 text-xs text-gray-500 dark:text-gray-400">
+            @foreach ($blockedReasons as $reason)
+                <li>{{ $reason }}</li>
+            @endforeach
+        </ul>
+    @endif
+
     @if ($showAttachControls)
         <div class="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-2 dark:border-gray-600">
             <select class="forms-overview-type-select rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
-                @if ($canAttachGvl)
-                    @foreach (FormType::manualCases() as $type)
-                        @php
-                            $typeActive = $builder->hasActiveFormOfType($overview, $type);
-                        @endphp
-                        <option value="{{ $type->value }}" @selected($type->value === $selectedFormType) @disabled($typeActive)>
-                            {{ $type->label() }}{{ $typeActive ? ' (al actief)' : '' }}
-                        </option>
-                    @endforeach
-                @endif
-                @foreach ($missingDiagnosisTypes as $type)
+                @foreach (array_merge($gvlOptions['allowed'], $diagnosisOptions['allowed']) as $type)
                     <option value="{{ $type->value }}" @selected($type->value === $selectedFormType)>
                         {{ $type->label() }}
                     </option>
@@ -268,9 +261,9 @@
             }
         };
 
-        const doGvlAttach = async (url, force = false) => {
-            const payload = { force };
-            if (formTypeSelect && ! formTypeSelect.disabled) {
+        const doGvlAttach = async (url) => {
+            const payload = {};
+            if (formTypeSelect) {
                 payload.form_type = formTypeSelect.value;
             }
 
@@ -287,13 +280,6 @@
 
             const data = await res.json().catch(() => ({}));
 
-            if (res.status === 409 && data.requires_confirmation) {
-                if (window.confirm(data.message || 'Formulier van hetzelfde type bestaat al. Toch koppelen?')) {
-                    return doGvlAttach(url, true);
-                }
-                return false;
-            }
-
             if (res.ok) {
                 flash('success', data.message || 'Formulier gekoppeld.');
                 setTimeout(() => location.reload(), 400);
@@ -304,19 +290,10 @@
             return false;
         };
 
-        const doDiagnosisAttach = async (force = false) => {
+        const doDiagnosisAttach = async () => {
             const config = parseJsonDataset(overview.dataset.diagnosisConfig)[formType] ?? {};
-            const duplicateMessage = config.duplicateMessage;
 
-            if (! force && duplicateMessage) {
-                if (! window.confirm(duplicateMessage)) {
-                    return false;
-                }
-
-                return doDiagnosisAttach(true);
-            }
-
-            if (! force && ! window.confirm(`Er wordt een ${config.label ?? 'diagnoseformulier'} klaargezet in het patiëntenportaal voor deze patiënt.`)) {
+            if (! window.confirm(`Er wordt een ${config.label ?? 'diagnoseformulier'} klaargezet in het patiëntenportaal voor deze patiënt.`)) {
                 return false;
             }
 
@@ -326,7 +303,6 @@
             body.append('person_id', overview.dataset.diagnosisPersonId);
             body.append('form_type', formType);
             body.append('return_url', overview.dataset.diagnosisReturnUrl);
-            body.append('force', force ? '1' : '0');
 
             const res = await fetch(overview.dataset.diagnosisAttachUrl, {
                 method: 'POST',
@@ -350,7 +326,7 @@
                 let ok = false;
 
                 if (isDiagnosisFormType(overview, formType)) {
-                    ok = await doDiagnosisAttach(false);
+                    ok = await doDiagnosisAttach();
                 } else {
                     const url = btn.dataset.gvlAttachUrl;
                     if (! url) {
@@ -358,7 +334,7 @@
                         resetButton();
                         return;
                     }
-                    ok = await doGvlAttach(url, false);
+                    ok = await doGvlAttach(url);
                 }
 
                 if (! ok) {

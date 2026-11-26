@@ -2,6 +2,8 @@
 
 namespace Webkul\Contact\Repositories;
 
+use App\Services\Anamnesis\GvlFormService;
+use App\Models\Anamnesis;
 use App\Actions\Leads\SnapshotLeadCustomerTypeAction;
 use App\Enums\DuplicateEntityType;
 use App\Exceptions\CannotMergePersonWithPortalException;
@@ -345,6 +347,9 @@ class PersonRepository extends Repository
             ->values()
             ->all();
 
+        // Voor de transactie: verwijderen in de Forms-app is niet terug te draaien.
+        $this->removeRedundantGvlForms($mergeIds);
+
         try {
             DB::beginTransaction();
 
@@ -506,6 +511,8 @@ class PersonRepository extends Repository
             ->where('person_id', $duplicatePersonId)
             ->update(['person_id' => $primaryPersonId]);
 
+        app(GvlFormService::class)->refreshOpenSlots($primaryPersonId);
+
         $this->movePersonPivotRows('lead_persons', 'lead_id', $primaryPersonId, $duplicatePersonId);
         $this->movePersonPivotRows('saleslead_persons', 'saleslead_id', $primaryPersonId, $duplicatePersonId);
         $this->movePersonPivotRows('person_tags', 'tag_id', $primaryPersonId, $duplicatePersonId);
@@ -580,8 +587,8 @@ class PersonRepository extends Repository
 
         $idsToTransfer = DB::table('activities')
             ->where($foreignKey, $duplicateId)
-            ->get(['id', 'title', 'status'])
-            ->reject(fn ($row) => in_array($row->title.'|'.$row->status, $existing, true))
+            ->get(['id', 'title', 'status', 'type'])
+            ->reject(fn ($row) => $row->type !== 'system' && in_array($row->title.'|'.$row->status, $existing, true))
             ->pluck('id');
 
         if ($idsToTransfer->isNotEmpty()) {
@@ -680,6 +687,28 @@ class PersonRepository extends Repository
     }
 
     /**
+     * Lege GVL-formulieren die na het samenvoegen dubbel zouden zijn (zelfde anamnese, of twee open
+     * van hetzelfde type) worden vooraf verwijderd.
+     *
+     * @param  array<int>  $personIds
+     */
+    private function removeRedundantGvlForms(array $personIds): void
+    {
+        $anamneses = DB::table('anamnesis')
+            ->whereIn('person_id', $personIds)
+            ->get(['id', 'lead_id', 'sales_id', 'order_id']);
+
+        $groups = collect(['lead_id', 'sales_id', 'order_id'])
+            ->flatMap(fn (string $scope) => $anamneses->whereNotNull($scope)->groupBy($scope)->values())
+            ->filter(fn ($rows) => $rows->count() > 1)
+            ->map(fn ($rows) => $rows->pluck('id')->all())
+            ->values()
+            ->all();
+
+        app(GvlFormService::class)->removeRedundantBeforeMerge($groups, $anamneses->pluck('id')->all());
+    }
+
+    /**
      * Before reassigning anamnesis rows to the primary person, drop duplicates that would violate
      * unique(lead_id, person_id), unique(sales_id, person_id) or unique(order_id, person_id),
      * keeping the newest row.
@@ -714,8 +743,7 @@ class PersonRepository extends Repository
                 ->get();
 
             foreach ($rows->skip(1) as $row) {
-                // GVL forms cascade on delete; keep them on the surviving anamnesis.
-                DB::table('anamnesis_gvl_forms')->where('anamnesis_id', $row->id)->update(['anamnesis_id' => $rows->first()->id]);
+                app(GvlFormService::class)->moveAll($row->id, Anamnesis::findOrFail($rows->first()->id));
                 DB::table('anamnesis')->where('id', $row->id)->delete();
             }
         }

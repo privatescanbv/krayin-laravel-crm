@@ -15,6 +15,7 @@ use App\Traits\CreatesInlineOrganization;
 use BackedEnum;
 use Webkul\Admin\Http\Controllers\Concerns\HasAdvancedSearch;
 use App\Models\Anamnesis;
+use App\Services\Anamnesis\GvlFormService;
 use App\Models\Department;
 use Carbon\Carbon;
 use Exception;
@@ -1433,10 +1434,28 @@ class LeadController extends Controller
                 ->where('person_id', $personId)
                 ->delete();
 
-            // Delete anamnesis linked to this lead-person combination
+            // Delete anamnesis linked to this lead-person combination, unless it holds a filled-in form.
+            $keptAnamnesis = false;
+
             Anamnesis::where('lead_id', $leadId)
                 ->where('person_id', $personId)
-                ->delete();
+                ->get()
+                ->each(function (Anamnesis $anamnesis) use (&$keptAnamnesis) {
+                    try {
+                        if (app(GvlFormService::class)->releaseNewForms($anamnesis, 'persoon van lead ontkoppeld') === 0) {
+                            $anamnesis->delete();
+
+                            return;
+                        }
+                    } catch (Exception $e) {
+                        Log::warning('Leeg GVL-formulier niet verwijderd bij ontkoppelen persoon', [
+                            'anamnesis_id' => $anamnesis->id,
+                            'error'        => $e->getMessage(),
+                        ]);
+                    }
+
+                    $keptAnamnesis = true;
+                });
 
             // The raw delete above skips LeadPerson events, which keep the customer type current.
             if ($lead = $this->leadRepository->find($leadId)) {
@@ -1444,7 +1463,8 @@ class LeadController extends Controller
             }
 
             return response()->json([
-                'message' => 'Persoon succesvol ontkoppeld van lead.',
+                'message' => 'Persoon succesvol ontkoppeld van lead.'
+                    . ($keptAnamnesis ? ' De anamnese met de ingevulde vragenlijst is bewaard.' : ''),
                 'success' => true
             ]);
 

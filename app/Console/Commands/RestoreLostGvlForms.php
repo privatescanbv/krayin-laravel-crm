@@ -3,9 +3,11 @@
 namespace App\Console\Commands;
 
 use App\Enums\FormStatus;
+use App\Exceptions\GvlFormNotAllowedException;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use App\Services\Anamnesis\GvlAuditLogger;
+use App\Services\Anamnesis\GvlFormService;
 use App\Services\FormService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
@@ -29,7 +31,7 @@ class RestoreLostGvlForms extends Command
 
     protected $description = 'Reattach GVL forms whose anamnesis was deleted during a lead merge, using the GVL audit activities.';
 
-    public function handle(FormService $formService): int
+    public function handle(FormService $formService, GvlFormService $gvlForms): int
     {
         $dryRun = (bool) $this->option('dry-run');
         $rows = [];
@@ -44,6 +46,10 @@ class RestoreLostGvlForms extends Command
 
             if (Anamnesis::whereKey($info['anamnesis_id'] ?? null)->exists()) {
                 continue; // anamnesis survived, so the form was removed on purpose
+            }
+
+            if (str_contains($latest->title, ' verwijderd:')) {
+                continue; // deliberately detached
             }
 
             $target = Anamnesis::query()
@@ -63,13 +69,18 @@ class RestoreLostGvlForms extends Command
             $status = $completed ? FormStatus::Completed : $this->fetchStatus($formService, $gvlFormId);
 
             if (! $dryRun) {
-                AnamnesisGvlForm::create([
-                    'anamnesis_id'    => $target->id,
-                    'gvl_form_id'     => $gvlFormId,
-                    'gvl_form_type'   => $info['gvl_form_type'] ?? null,
-                    'gvl_form_status' => $status,
-                    'completed_at'    => $completed?->created_at,
-                ]);
+                try {
+                    $gvlForms->link($target, array_filter([
+                        'gvl_form_id'     => $gvlFormId,
+                        'gvl_form_type'   => $info['gvl_form_type'] ?? null,
+                        'gvl_form_status' => $status,
+                        'completed_at'    => $completed?->created_at,
+                    ]));
+                } catch (GvlFormNotAllowedException $exception) {
+                    $rows[] = [$gvlFormId, $latest->lead_id, $target->id, $status?->value ?? '-', 'OVERGESLAGEN: '.$exception->getMessage()];
+
+                    continue;
+                }
             }
 
             $rows[] = [$gvlFormId, $latest->lead_id, $target->id, $status?->value ?? '-', $dryRun ? 'zou herstellen' : 'hersteld'];

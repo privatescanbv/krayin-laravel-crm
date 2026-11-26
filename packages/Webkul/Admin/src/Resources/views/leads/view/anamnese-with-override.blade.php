@@ -94,7 +94,8 @@
                                     @endif
                                     <button type="submit"
                                             class="inline-flex items-center gap-1 rounded-md border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm transition hover:bg-blue-100 dark:border-blue-600 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/40"
-                                            onclick="return confirm('Er wordt een nieuwe anamnese aangemaakt specifiek voor deze order. De bestaande anamnese van de Sales/Lead blijft ongewijzigd.')"
+                                            onclick="return confirm('Er wordt een nieuwe anamnese aangemaakt specifiek voor deze order. De bestaande anamnese van de Sales/Lead blijft ongewijzigd. Zet daarna onder Formulieren de nieuwe vragenlijst uit.')"
+                                            v-tooltip="'Nieuwe vragenlijst voor de patiënt nodig, bijvoorbeeld omdat de oude verouderd is of deze order een nieuwe momentopname vraagt? Klik hier om een aparte anamnese voor deze order te maken. Kies daarna onder Formulieren voor Koppel formulier.'"
                                     >
                                         <span class="icon-edit text-sm"></span>
                                         Overschrijven voor Order

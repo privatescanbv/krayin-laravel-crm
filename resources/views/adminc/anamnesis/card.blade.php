@@ -10,16 +10,18 @@
         $returnUrl = request()->fullUrlWithoutQuery(['return_url']).'#anamnese';
     @endphp
     <div class="p-3 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
                 <i class="icon-activity text-blue-600"></i>
                 {{ $anamnesis->person->name }}
             </h3>
 
             <!-- Acties rechts -->
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('admin.leads.sync-anamnesis-to-older-update', ['personId' => $anamnesis->person->id, 'return_url' => $returnUrl]) }}"
-                   class="secondary-button flex items-center gap-1 border hover:border-neutral-text hover:text-neutral-text">
+                   class="secondary-button flex items-center gap-1 border hover:border-neutral-text hover:text-neutral-text"
+                   v-tooltip="'Vergelijk de nieuwste anamnese van deze persoon met oudere anamneses en kies per veld welke waarde je wilt gebruiken. Er verandert niets totdat je opslaat.'"
+                >
                     Synchroniseer met oudere Anamneses
                 </a>
 
@@ -104,8 +106,21 @@
                 @if ($conditions->isNotEmpty())
                     <div class="flex flex-wrap gap-2">
                         @foreach ($conditions as $field => $label)
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800">
+                            @php $note = trim((string) $anamnesis->{$field.'_notes'}); @endphp
+                            <span
+                                @class([
+                                    'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800',
+                                    'cursor-help underline decoration-dotted underline-offset-2' => $note !== '',
+                                ])
+                                @if ($note !== '')
+                                    tabindex="0"
+                                    v-tooltip='@json($note)'
+                                @endif
+                            >
                                 {{ $label }}
+                                @if ($note !== '')
+                                    <span class="sr-only" v-pre>: {{ $note }}</span>
+                                @endif
                             </span>
                         @endforeach
                     </div>

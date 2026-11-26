@@ -98,6 +98,10 @@ en geen enkele blade gebruikt `@vite`). `./build.sh` bouwt alleen de Admin packa
 `resources/css/email-templates.css` wordt níét gebouwd; die wordt direct van disk
 gelezen via `resource_path()` in `EmailTemplateRenderingService`.
 
+### Design: schermformaten
+In deze CRM-applicatie is mobiel niet belangrijk: ontwerp en controleer alleen voor **tablet en desktop**.
+Dit geldt niet voor de portalen (patiënt- en kliniekportaal).
+
 ### Key Patterns
 - Repository pattern for data access (`app/Repositories/`)
 - Form Request classes for validation (not inline controller validation)

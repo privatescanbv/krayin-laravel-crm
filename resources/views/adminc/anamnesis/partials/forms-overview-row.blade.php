@@ -1,4 +1,4 @@
-@props(['form', 'muted' => false])
+@props(['form', 'muted' => false, 'effectiveAnamnesisId' => null])
 <div @class([
     'forms-overview-row flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-2.5 py-1.5 text-sm',
     'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900' => ! $muted,
@@ -12,17 +12,22 @@
         {{ $form['status_label'] }}
     </span>
 
-    <a href="{{ $form['entity_url'] }}" class="truncate text-xs text-gray-500 hover:underline dark:text-gray-400" title="{{ $form['coupling_label'] }}">
-        {{ $form['coupling_label'] }}
-    </a>
+    {{-- Herkomst alleen tonen als het formulier niet bij de getoonde anamnese hoort. --}}
+    @if ($form['anamnesis_id'] !== $effectiveAnamnesisId)
+        <a href="{{ $form['entity_url'] }}" class="truncate text-xs text-gray-500 hover:underline dark:text-gray-400" title="{{ $form['coupling_label'] }}">
+            {{ $form['coupling_label'] }}
+        </a>
+    @endif
 
     <span class="truncate text-xs text-gray-500 dark:text-gray-400" title="Aangemaakt op {{ $form['created_at'] ?? '—' }}">
-        {{ $form['created_at'] ?? '—' }}
+        aangemaakt {{ $form['created_at'] ?? '—' }}
     </span>
 
-    <span class="truncate text-xs text-gray-500 dark:text-gray-400" title="Voltooid op {{ $form['completed_at'] ?? '—' }}">
-        {{ $form['completed_at'] ?? '—' }}
-    </span>
+    @if ($form['completed_at'])
+        <span class="truncate text-xs text-gray-500 dark:text-gray-400">
+            voltooid {{ $form['completed_at'] }}
+        </span>
+    @endif
 
     <span class="text-xs">
         @if ($form['open_url'])

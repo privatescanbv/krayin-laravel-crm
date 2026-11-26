@@ -1,0 +1,166 @@
+@props([
+    'entity',
+    'entityType',
+    'person',
+    'overview',
+    'returnUrl',
+    'anamnesis' => null,
+    'open' => false,
+    'actions' => null,
+])
+@php
+    use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
+    use Illuminate\Support\Str;
+
+    $findings = $anamnesis?->findings() ?? [];
+    $isConfirmed = (bool) $anamnesis?->isConfirmedByGvl();
+    $emptyLabel = match (true) {
+        ! $anamnesis  => 'Geen anamnese',
+        $isConfirmed  => 'Niets gemeld',
+        default       => 'Niet bevestigd',
+    };
+    $emptyClass = $anamnesis && ! $isConfirmed ? 'text-amber-700 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400';
+    $vitals = collect([
+        $anamnesis?->height ? $anamnesis->height.' cm' : null,
+        $anamnesis?->weight ? $anamnesis->weight.' kg' : null,
+    ])->filter()->join(' · ');
+    $comment = trim((string) $anamnesis?->comment_clinic);
+    $reuseCandidates = $anamnesis
+        ? app(AnamnesisGvlFormReuseService::class)->candidatesForAnamnesis($anamnesis)
+        : [];
+    $olderFormCount = count($overview['inactive_forms']);
+
+    $source = $anamnesis?->source_level;
+    $sourceEntity = match ($source) {
+        'sales' => ['name' => $anamnesis->sales?->name, 'url' => route('admin.sales-leads.view', $anamnesis->sales_id).'#anamnese'],
+        'lead'  => $anamnesis->lead_id ? ['name' => $anamnesis->lead?->name, 'url' => route('admin.leads.view', $anamnesis->lead_id).'#anamnese'] : null,
+        default => null,
+    };
+@endphp
+
+<details class="group/person" @if ($open) open @endif>
+    <summary class="cursor-pointer list-none px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/50">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+            <span class="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-white">
+                <span class="icon-down-arrow inline-block -rotate-90 text-sm text-gray-400 group-open/person:rotate-0" aria-hidden="true"></span>
+                <span v-pre>{{ $person->name }}</span>
+            </span>
+            <span class="text-sm text-gray-500 dark:text-gray-400">{{ $vitals }}</span>
+        </div>
+
+        {{-- Samenvatting: alleen dichtgeklapt, uitgeklapt staat alles hieronder. --}}
+        <div class="mt-1 space-y-1 pl-6 text-sm group-open/person:hidden">
+            @if ($findings !== [])
+                <div class="flex flex-wrap gap-x-3 font-medium text-red-700 dark:text-red-400">
+                    @foreach ($findings as ['label' => $label, 'note' => $note])
+                        @if ($note !== '')
+                            <span class="underline decoration-dotted underline-offset-2" v-tooltip='@json($note)'>{{ $label }}</span>
+                        @else
+                            <span>{{ $label }}</span>
+                        @endif
+                    @endforeach
+                </div>
+            @else
+                <div class="{{ $emptyClass }}">{{ $emptyLabel }}</div>
+            @endif
+
+            @if ($comment !== '')
+                <div class="truncate text-gray-500 dark:text-gray-400" v-pre>{{ Str::limit(Str::squish($comment), 160) }}</div>
+            @endif
+
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium">
+                @forelse ($overview['active_forms'] as $form)
+                    @if ($form['status'] === 'completed')
+                        <span class="text-green-700 dark:text-green-400">✓ {{ $form['type_label'] }} voltooid {{ Str::substr((string) $form['completed_at'], 0, 10) }}</span>
+                    @else
+                        <span class="text-amber-700 dark:text-amber-400">○ {{ $form['type_label'] }} {{ Str::lower($form['status_label']) }}</span>
+                    @endif
+                @empty
+                    <span class="text-gray-500 dark:text-gray-400">Geen vragenlijst</span>
+                @endforelse
+                @if ($olderFormCount > 0)
+                    <span class="text-gray-500 dark:text-gray-400">+{{ $olderFormCount }} ouder</span>
+                @endif
+                @if ($overview['duplicate_warnings'] !== [])
+                    <span class="text-amber-700 dark:text-amber-400">⚠ Dubbel formulier</span>
+                @endif
+                @if ($reuseCandidates !== [])
+                    <span class="text-activity-note-text">Formulier over te nemen</span>
+                @endif
+            </div>
+        </div>
+    </summary>
+
+    <div class="space-y-4 px-4 pb-4 pl-10 text-sm text-gray-700 dark:text-gray-300">
+        @if ($findings !== [])
+            <dl class="space-y-1">
+                @foreach ($findings as ['label' => $label, 'note' => $note])
+                    <div class="flex flex-wrap gap-x-3">
+                        <dt class="w-44 shrink-0 font-medium text-red-700 dark:text-red-400">{{ $label }}</dt>
+                        <dd class="min-w-[12rem] flex-1 whitespace-pre-line" v-pre>{{ $note !== '' ? $note : '—' }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        @else
+            <p class="{{ $emptyClass }}">{{ $emptyLabel }}</p>
+        @endif
+
+        @if ($comment !== '')
+            <div>
+                <p class="font-medium text-gray-900 dark:text-white">Opmerking voor kliniek</p>
+                <p class="whitespace-pre-line break-words" v-pre>{{ $comment }}</p>
+            </div>
+        @endif
+
+        <x-adminc::anamnesis.forms-overview
+            :entity="$entity"
+            :entityType="$entityType"
+            :person="$person"
+            :effectiveAnamnesis="$anamnesis"
+            :personHasPortalAccount="!empty($person->keycloak_user_id)"
+            :showDiagnosisAttach="$entityType === 'sales' && $entity->getDepartment()?->isHernia()"
+            :salesLead="$entityType === 'sales' ? $entity : null"
+            :returnUrl="$returnUrl"
+            :overview="$overview"
+            :reuseCandidates="$reuseCandidates"
+        />
+
+        <div class="flex flex-wrap items-start justify-between gap-3 border-t border-gray-100 pt-3 dark:border-gray-700">
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+                @if ($anamnesis)
+                    @if ($source === $entityType)
+                        Alleen deze {{ $entityType }}
+                    @elseif ($sourceEntity)
+                        Uit {{ $source }}
+                        <a href="{{ $sourceEntity['url'] }}" class="hover:underline" v-pre>{{ $sourceEntity['name'] }}</a>
+                    @endif
+                    · gewijzigd {{ $anamnesis->updated_at?->format('d-m-Y H:i') ?? '-' }}
+                @endif
+            </p>
+
+            <div class="ml-auto flex flex-wrap items-start justify-end gap-2">
+                @if ($anamnesis)
+                    <a href="{{ route('admin.anamnesis.edit', ['id' => $anamnesis->id, 'return_url' => $returnUrl]) }}"
+                       class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text">
+                        <span class="icon-edit text-sm" aria-hidden="true"></span>
+                        Bewerken
+                    </a>
+                @endif
+
+                <details class="text-right">
+                    <summary class="secondary-button ml-auto w-fit cursor-pointer list-none border text-xs">Meer acties</summary>
+                    <div class="mt-2 flex flex-col items-end gap-2">
+                        @if ($anamnesis)
+                            <a href="{{ route('admin.leads.sync-anamnesis-to-older-update', ['personId' => $person->id, 'return_url' => $returnUrl]) }}"
+                               class="secondary-button border text-xs hover:border-neutral-text hover:text-neutral-text"
+                               v-tooltip="'Vergelijk de nieuwste anamnese van deze persoon met oudere anamneses en kies per veld welke waarde je wilt gebruiken. Er verandert niets totdat je opslaat.'">
+                                Synchroniseer met oudere Anamneses
+                            </a>
+                        @endif
+                        {{ $actions }}
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+</details>

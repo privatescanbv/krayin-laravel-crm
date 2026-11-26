@@ -260,6 +260,59 @@ class Anamnesis extends Model
         return $this->person?->name ?? $this->order?->title ?? $this->sales?->name ?? $this->lead?->name ?? 'Onbekend';
     }
 
+    /**
+     * Antwoorden die aandacht vragen, in vaste volgorde, met hun toelichting.
+     *
+     * @return list<array{field: string, label: string, note: string}>
+     */
+    public function findings(): array
+    {
+        $labels = [
+            'metals'              => 'Metaal',
+            'medications'         => 'Medicatie',
+            'glaucoma'            => 'Glaucoom',
+            'claustrophobia'      => 'Claustrofobisch',
+            'dormicum'            => 'Rustgevend',
+            'heart_surgery'       => 'Hartoperatie',
+            'implant'             => 'Implantaat',
+            'surgeries'           => 'Operaties',
+            'hereditary_heart'    => 'Hartafwijking',
+            'hereditary_vascular' => 'Hart-/vaatziekten',
+            'hereditary_tumors'   => 'Kanker familie',
+            'allergies'           => 'Allergieën',
+            'heart_problems'      => 'Hartproblemen',
+            'smoking'             => 'Rookt',
+            'diabetes'            => 'Diabetes',
+            'infectious_disease'  => 'Infectieziekte (HIV/Hepatitis)',
+            'digestive_problems'  => 'Spijsverteringsklachten',
+            'active'              => 'Lichamelijk actief',
+        ];
+
+        $labels = array_filter($labels, fn (string $field) => $this->{$field} == 1, ARRAY_FILTER_USE_KEY);
+
+        // Omgekeerd veld: back_problems vraagt aandacht bij Nee.
+        if ($this->back_problems === false) {
+            $labels['back_problems'] = 'Kan niet stil liggen';
+        }
+
+        return array_map(fn (string $field, string $label) => [
+            'field' => $field,
+            'label' => $label,
+            'note'  => trim((string) $this->{$field.'_notes'}),
+        ], array_keys($labels), $labels);
+    }
+
+    /**
+     * Pas na een voltooide GVL/narcosevragenlijst betekent "geen aandachtspunten" ook echt niets gemeld.
+     */
+    public function isConfirmedByGvl(): bool
+    {
+        return $this->gvlForms->contains(
+            fn (AnamnesisGvlForm $form) => $form->gvl_form_status === FormStatus::Completed
+                && ($form->gvl_form_type ?? FormType::PrivateScan)->isGvlForm()
+        );
+    }
+
     public function gvlForms(): HasMany
     {
         return $this->hasMany(AnamnesisGvlForm::class);

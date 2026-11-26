@@ -7,6 +7,8 @@
     'showDiagnosisAttach' => false,
     'salesLead' => null,
     'returnUrl' => null,
+    'overview' => null,
+    'reuseCandidates' => null,
 ])
 @php
     use App\Enums\FormType;
@@ -15,7 +17,7 @@
     use App\Services\Anamnesis\GvlFormService;
 
     $builder = app(AnamnesisFormsOverviewBuilder::class);
-    $overview = $builder->buildForPerson($entity, $person, $entityType);
+    $overview ??= $builder->buildForPerson($entity, $person, $entityType);
     $contextType = $overview['context']['type'];
     $activeForms = $overview['active_forms'];
     $inactiveForms = $overview['inactive_forms'];
@@ -66,7 +68,7 @@
         'sales' => 'deze sale',
         default => 'deze lead',
     };
-    $reuseCandidates = $effectiveAnamnesis
+    $reuseCandidates ??= $effectiveAnamnesis
         ? app(AnamnesisGvlFormReuseService::class)->candidatesForAnamnesis($effectiveAnamnesis)
         : [];
 
@@ -83,7 +85,7 @@
 
 <div
     id="{{ $overviewId }}"
-    class="forms-overview space-y-2 rounded-lg border border-gray-200 bg-gray-50/50 p-3 dark:border-gray-700 dark:bg-gray-800/30"
+    class="forms-overview space-y-2"
     data-context="{{ $contextType }}"
     @if ($canAttachDiagnosis)
         data-diagnosis-attach-url="{{ route('admin.anamnesis.diagnosis-form.attach') }}"
@@ -143,7 +145,7 @@
         @if ($activeForms !== [])
             <div class="space-y-1 overflow-x-auto">
                 @foreach ($activeForms as $form)
-                    @include('adminc.anamnesis.partials.forms-overview-row', ['form' => $form])
+                    @include('adminc.anamnesis.partials.forms-overview-row', ['form' => $form, 'effectiveAnamnesisId' => $attachAnamnesisId])
                 @endforeach
             </div>
         @endif
@@ -158,7 +160,7 @@
                 </summary>
                 <div class="mt-1 space-y-1 overflow-x-auto">
                     @foreach ($inactiveForms as $form)
-                        @include('adminc.anamnesis.partials.forms-overview-row', ['form' => $form, 'muted' => true])
+                        @include('adminc.anamnesis.partials.forms-overview-row', ['form' => $form, 'muted' => true, 'effectiveAnamnesisId' => $attachAnamnesisId])
                     @endforeach
                 </div>
             </details>
@@ -170,13 +172,15 @@
     @if ($blockedReasons !== [])
         <ul class="space-y-0.5 text-xs text-gray-500 dark:text-gray-400">
             @foreach ($blockedReasons as $reason)
-                <li>{{ $reason }}</li>
+                <li class="text-xs">{{ $reason }}</li>
             @endforeach
         </ul>
     @endif
 
     @if ($showAttachControls)
-        <div class="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-2 dark:border-gray-600">
+        <details>
+            <summary class="cursor-pointer list-none text-sm font-medium text-activity-note-text hover:underline">+ Formulier toevoegen</summary>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
             <select class="forms-overview-type-select rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
                 @foreach (array_merge($gvlOptions['allowed'], $diagnosisOptions['allowed']) as $type)
                     <option value="{{ $type->value }}" @selected($type->value === $selectedFormType)>
@@ -195,6 +199,7 @@
                 <span class="forms-overview-action-label">Koppel formulier</span>
             </button>
         </div>
+        </details>
     @endif
 </div>
 

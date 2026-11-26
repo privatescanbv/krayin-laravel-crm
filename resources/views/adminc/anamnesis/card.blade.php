@@ -72,41 +72,12 @@
             @endif
             {{-- GVL formulieren: see forms-overview component on entity views --}}
             {{-- Conditions --}}
-            @php
-                $conditions = collect([
-                    'metals' => 'Metaal',
-                    'medications' => 'Medicatie',
-                    'glaucoma' => 'Glaucoom',
-                    'claustrophobia' => 'Claustrofobisch',
-                    'dormicum' => 'Rustgevend',
-                    'heart_surgery' => 'Hartoperatie',
-                    'implant' => 'Implantaat',
-                    'surgeries' => 'Operaties',
-                    'hereditary_heart' => 'Hartafwijking',
-                    'hereditary_vascular' => 'Hart-/vaatziekten',
-                    'hereditary_tumors' => 'Kanker familie',
-                    'allergies' => 'Allergieën',
-                    'heart_problems' => 'Hartproblemen',
-                    'smoking' => 'Rookt',
-                    'diabetes' => 'Diabetes',
-                    'infectious_disease' => 'Infectieziekte (HIV/Hepatitis)',
-                    'digestive_problems' => 'Spijsverteringsklachten',
-                    'active' => 'Lichamelijk actief'
-                ])->filter(function($label, $field) use ($anamnesis) {
-                    return $anamnesis->{$field} == 1;
-                });
-
-                // Inverted field: back_problems is notable when Nee (false)
-                if ($anamnesis->back_problems === false) {
-                    $conditions['back_problems'] = 'Kan niet stil liggen';
-                }
-            @endphp
+            @php $findings = $anamnesis->findings(); @endphp
 
             <div>
-                @if ($conditions->isNotEmpty())
+                @if ($findings !== [])
                     <div class="flex flex-wrap gap-2">
-                        @foreach ($conditions as $field => $label)
-                            @php $note = trim((string) $anamnesis->{$field.'_notes'}); @endphp
+                        @foreach ($findings as ['label' => $label, 'note' => $note])
                             <span
                                 @class([
                                     'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800',
@@ -124,10 +95,14 @@
                             </span>
                         @endforeach
                     </div>
-                @else
+                @elseif ($anamnesis->isConfirmedByGvl())
                     <div class="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                         <i class="icon-check-circle text-green-500"></i>
                         <span>Geen bijzonderheden gemeld</span>
+                    </div>
+                @else
+                    <div class="text-sm text-amber-700 dark:text-amber-400">
+                        Niet bevestigd: er is geen voltooide vragenlijst.
                     </div>
                 @endif
             </div>

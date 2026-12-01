@@ -38,6 +38,14 @@ class Person extends Model implements PersonContract
 {
     use CustomAttribute, HasAiSummary, HasDefaultContactInfo, HasFactory, HasPersonName, LogsActivity, SoftDeletes;
 
+    /** Secret columns => number of trailing characters the activity log may show. */
+    protected static array $activityMaskedColumns = ['national_identification_number' => 3, 'password' => 0];
+
+    protected static array $activityColumnLabels = [
+        'national_identification_number' => 'BSN',
+        'password'                       => 'Portaalwachtwoord',
+    ];
+
     /**
      * Database columns required to compute the name accessor (getNameAttribute).
      * Keep in sync with getNameAttribute whenever that method changes.

@@ -52,6 +52,11 @@ class Lead extends Model implements LeadContract
 {
     use HasAiSummary, HasDefaultContactInfo, HasFactory, HasPersonName, LogsActivity, SelectsBestContactPerson, SoftDeletes;
 
+    /** Secret columns => number of trailing characters the activity log may show. */
+    protected static array $activityMaskedColumns = ['national_identification_number' => 3];
+
+    protected static array $activityColumnLabels = ['national_identification_number' => 'BSN'];
+
     protected $casts = [
         'closed_at'                      => 'datetime',
         'date_of_birth'                  => 'date',

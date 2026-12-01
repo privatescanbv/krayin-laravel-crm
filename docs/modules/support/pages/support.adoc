@@ -33,6 +33,102 @@ De VPS'en worden beheerd via het klantportaal van IceHosting: link:https://www.i
 
 Alle benodigde secrets en inloggegevens (o.a. Mijn IceHosting, SSH-toegang tot de VPS'en en de back-upserver) worden gedeeld via *Keeper*. Bewaar geen inloggegevens in deze documentatie of in de repository.
 
+[#tls-certificaten]
+=== TLS-certificaten
+
+Traefik (`traefik:v2.11`, zie `docker-compose-prod.yml`) vraagt de certificaten aan bij Let's Encrypt en vernieuwt ze automatisch, onder andere dat van `patient.privatescan.nl`. Dit geldt voor alle routers met `tls.certresolver=myresolver`. Handmatig vernieuwen is niet nodig.
+
+* Een certificaat is 90 dagen geldig. Traefik vernieuwt het zodra er minder dan *30 dagen* over zijn.
+* De controle draait bij het opstarten van Traefik en daarna elke 24 uur.
+* De `traefik`-container moet draaien, poort 80 moet van buiten bereikbaar zijn (HTTP-challenge) en `./letsencrypt/acme.json` moet beschrijfbaar zijn.
+* Let's Encrypt stuurt sinds 2025 geen verloopmeldingen meer per e-mail.
+
+Voorbeeld: een certificaat dat verloopt op 4 januari 2027 wordt op 5 of 6 december 2026 vernieuwd.
+
+Verloopdatum controleren:
+
+[source,bash]
+----
+echo | openssl s_client -connect patient.privatescan.nl:443 -servername patient.privatescan.nl 2>/dev/null | openssl x509 -noout -dates
+----
+
+Zijn er minder dan 29 dagen over, dan is de vernieuwing mislukt. Zoek de oorzaak op de server:
+
+[source,bash]
+----
+docker logs traefik 2>&1 | grep -i acme
+----
+
+[#app-key]
+=== APP_KEY en Keeper
+
+CRM en forms versleutelen gevoelige gegevens met hun eigen `APP_KEY`.
+
+[WARNING]
+====
+Zonder de juiste `APP_KEY` zijn deze gegevens *niet te herstellen*, ook niet uit een back-up: die bevat dezelfde versleutelde waarden. Draai op acceptatie en productie nooit `php artisan key:generate` en pas de sleutel nooit met de hand aan.
+====
+
+|===
+| App | Waar op de server | Versleutelt | Omzetcommando
+
+| CRM | `APP_KEY` in `.env` | BSN (personen en leads), portaalwachtwoorden, formulierantwoorden voor de anamnese, ruwe AI-uitvoer | `crm:encrypt-data`
+| forms | `APP_KEY` in `.env.forms` | medische antwoorden en bestanden (PDF's, handtekeningen, uploads) | `forms:encrypt-data`
+|===
+
+De `APP_KEY` van het kliniekportaal valt hier niet onder.
+
+==== Keeper
+
+Record *`CRM STACK APP_KEY`*, met per app een veld: `CRM` en `forms`. Acceptatie en productie hebben elk hun eigen sleutels; leg ze per omgeving vast. Tijdens een rotatie staat de vorige sleutel tijdelijk in `CRM (oud)` of `forms (oud)`.
+
+==== Eerste keer vastleggen en controleren
+
+. Lees de sleutel op de server, in de map met de compose-bestanden: `grep '^APP_KEY=' .env` en `grep '^APP_KEY=' .env.forms`.
+. Zet de waarde (inclusief `base64:`) in het juiste veld in Keeper.
+. Controleer of Keeper klopt. Dit wijzigt niets; plak de sleutel uit Keeper als erom gevraagd wordt (de invoer is niet zichtbaar):
++
+[source,bash]
+----
+scripts/rotatie_password.sh --controle-keeper CRM_APP_KEY FORMS_APP_KEY
+----
+
+Gebruikt een server de sleutel uit `run.sh` (forms) of `.env.example` (CRM)? Die staan in git: roteer dan.
+
+==== Sleutel vervangen (rotatie)
+
+Doe dit per app, eerst op acceptatie. De `APP_KEY`'s zitten bewust niet in de standaardronde van het script.
+
+. Maak een back-up van de database en, voor forms, van `/home/apps/storage/forms`.
+. Draai het script met de naam van de sleutel:
++
+[source,bash]
+----
+scripts/rotatie_password.sh CRM_APP_KEY      # of FORMS_APP_KEY
+----
++
+Het vraagt eerst de huidige sleutel uit Keeper, toont dan eenmalig de nieuwe en vraagt die terug uit Keeper. Klopt iets niet, dan verandert er niets. De oude sleutel komt in `APP_PREVIOUS_KEYS`, zodat de applicatie bestaande gegevens blijft lezen.
+. Recreate de container: `docker compose -f docker-compose-<acc|prod>.yml up -d crm forms clinic-portal`.
+. Versleutel alles opnieuw met de nieuwe sleutel (voor forms: container `forms` en `forms:encrypt-data`):
++
+[source,bash]
+----
+docker exec -u www-data -w /usr/share/nginx/html crm php artisan crm:encrypt-data --reencrypt --force
+docker exec -u www-data -w /usr/share/nginx/html crm php artisan crm:encrypt-data --dry-run
+----
+. Controleer in de proefdraai dat *Alleen oude sleutel* en *Mislukt* overal `0` zijn. Zo niet: stop en laat `APP_PREVIOUS_KEYS` staan.
+. Maak `APP_PREVIOUS_KEYS` leeg in het env-bestand en recreate de container opnieuw.
+. Controleer in de applicatie dat een BSN en een formulier leesbaar zijn.
+. Controleer Keeper met `--controle-keeper`, verwijder daarna het veld `(oud)` en de `.bak.*`-bestanden. Back-ups van vóór de rotatie zijn alleen met de oude sleutel te lezen: bewaar die sleutel zolang je zulke back-ups wilt kunnen herstellen.
+
+==== Herstel
+
+* *Verkeerde of nieuwe sleutel op de server* (BSN leeg, formulieren onleesbaar): zet de juiste sleutel uit Keeper terug in het env-bestand en recreate de container. Er is niets verloren.
+* *Proefdraai meldt "Niet te ontsleutelen"*: die waarden zijn met een andere sleutel versleuteld (bijvoorbeeld geïmporteerd uit een andere omgeving). Zet die sleutel in `APP_PREVIOUS_KEYS`, recreate en draai `--reencrypt`.
+* *Sleutel nergens meer te vinden*: de gegevens zijn verloren. De formulierantwoorden in de CRM zijn opnieuw uit forms op te halen (`anamnesis:fetch-form-answers`, na het leegmaken van `gvl_form_answers`); BSN's, portaalwachtwoorden en alles in forms niet.
+
+Test minstens eenmaal per jaar een herstel: zet een back-up met de sleutel uit Keeper terug op een andere omgeving en open een formulier en een persoon met BSN.
+
 === Afspraken
 
 * **Backups & herstelprocedures**

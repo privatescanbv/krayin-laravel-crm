@@ -109,3 +109,33 @@ test('answers are removed together with the last link to the form', function () 
     $second->delete();
     expect(GvlFormAnswer::count())->toBe(0);
 });
+
+function runBackfillMigration(): void
+{
+    (require database_path('migrations/2026_12_01_100000_fetch_existing_gvl_form_answers.php'))->up();
+}
+
+test('the backfill migration fetches the history, including forms older than the safety net', function () {
+    answerLink('801', FormStatus::Completed)->update(['completed_at' => now()->subMonths(3)]);
+    fakeFormAnswers();
+
+    runBackfillMigration();
+
+    expect(GvlFormAnswer::pluck('gvl_form_id')->all())->toBe(['801']);
+});
+
+test('the backfill migration stays pending when the forms app is unreachable', function () {
+    answerLink('802', FormStatus::Completed);
+    Http::fake(['forms/*' => Http::response('storing', 500)]);
+
+    expect(fn () => runBackfillMigration())->toThrow(RuntimeException::class, 'mislukt: 1');
+});
+
+test('the backfill migration does nothing without a forms api token', function () {
+    answerLink('803', FormStatus::Completed);
+    config(['services.portal.patient.api_token' => null]);
+
+    runBackfillMigration();
+
+    Http::assertNothingSent();
+});

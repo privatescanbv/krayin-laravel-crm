@@ -20,7 +20,8 @@ class LeadValidationService
                 'last_name'                      => 'required|string|max:255',
                 'description'                    => 'nullable|string',
                 'mri_status'                     => ['nullable', new Enum(MRIStatus::class)],
-                'national_identification_number' => 'nullable|string|max:255',
+                // Longer input does not fit the column once encrypted.
+                'national_identification_number' => 'nullable|string|max:20',
             ],
             ContactValidationRules::personalNameRules(),
             ContactValidationRules::emailRules(),

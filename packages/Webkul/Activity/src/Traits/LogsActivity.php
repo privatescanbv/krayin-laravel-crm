@@ -6,6 +6,7 @@ use App\Enums\ActivityType;
 use App\Models\Department;
 use Exception;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Attribute\Contracts\AttributeValue;
 use Webkul\Attribute\Repositories\AttributeRepository;
@@ -112,6 +113,12 @@ trait LogsActivity
 
             $rawAttributeCode = $attributeCode;
 
+            // Secrets: the log never holds their values, at most the last few characters.
+            $visibleCharacters = property_exists(static::class, 'activityMaskedColumns')
+                ? (static::$activityMaskedColumns[$rawAttributeCode] ?? null)
+                : null;
+            $isMasked = $visibleCharacters !== null;
+
             $attributeCode = $model->attribute?->name ?: static::resolveColumnLabel($attributeCode);
 
             // Check if this is a Lead model and use the new direct relationship
@@ -119,11 +126,11 @@ trait LogsActivity
                 'title'      => trans('admin::app.activities.updated', ['attribute' => $attributeCode]),
                 'additional' => [
                     'attribute' => $attributeCode,
-                    'new'       => [
+                    'new'       => $isMasked ? static::maskedLogValue($model->getAttribute($rawAttributeCode), $attributeData['new'], $visibleCharacters) : [
                         'value' => $attributeData['new'],
                         'label' => static::getColumnValueLabel($rawAttributeCode, $attributeData['new'], $model->attribute),
                     ],
-                    'old'       => [
+                    'old'       => $isMasked ? static::maskedLogValue($model->getOriginal($rawAttributeCode), $model->getRawOriginal($rawAttributeCode), $visibleCharacters) : [
                         'value' => $attributeData['old'],
                         'label' => static::getColumnValueLabel($rawAttributeCode, $attributeData['old'], $model->attribute),
                     ],
@@ -161,6 +168,24 @@ trait LogsActivity
                 static::linkActivityToEntity($activity, $model instanceof AttributeValue ? $model->entity : $model);
             });
         }
+    }
+
+    /**
+     * Log entry for a secret column: no value, and a label showing only the last characters (e.g. ******345).
+     *
+     * @return array{value: null, label: string}
+     */
+    protected static function maskedLogValue(mixed $plain, mixed $stored, int $visibleCharacters): array
+    {
+        $length = mb_strlen((string) $plain);
+        // A value too short to show a part of is masked completely.
+        $hidden = $length > $visibleCharacters ? $length - $visibleCharacters : $length;
+
+        return ['value' => null, 'label' => match (true) {
+            blank($stored)                            => 'leeg',
+            $visibleCharacters === 0 || blank($plain) => 'verborgen', // hidden entirely, or unreadable
+            default                                   => Str::mask((string) $plain, '*', 0, $hidden),
+        }];
     }
 
     /**

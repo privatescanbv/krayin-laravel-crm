@@ -122,7 +122,7 @@ class AnamnesisFormsOverviewBuilder
                 $personAnamneses->first(fn (Anamnesis $a) => $a->lead_id === $chainLeadId && ! $a->sales_id && ! $a->order_id),
                 'lead',
                 $chainLeadId,
-                fn (int $id)      => route('admin.leads.view', $id).'#anamnese',
+                fn (int $id) => route('admin.leads.view', $id).'#anamnese',
                 fn (Anamnesis $a) => $a->lead?->name,
                 $person,
             )
@@ -134,7 +134,7 @@ class AnamnesisFormsOverviewBuilder
                     $personAnamneses->first(fn (Anamnesis $a) => $a->sales_id === $salesId && ! $a->order_id),
                     'sales',
                     $salesId,
-                    fn (int $id)      => route('admin.sales-leads.view', $id).'#anamnese',
+                    fn (int $id) => route('admin.sales-leads.view', $id).'#anamnese',
                     fn (Anamnesis $a) => $a->sales?->name,
                     $person,
                 );
@@ -149,7 +149,7 @@ class AnamnesisFormsOverviewBuilder
                     $personAnamneses->first(fn (Anamnesis $a) => $a->order_id === $orderId),
                     'order',
                     $orderId,
-                    fn (int $id)      => route('admin.orders.view', $id).'#anamnese',
+                    fn (int $id) => route('admin.orders.view', $id).'#anamnese',
                     fn (Anamnesis $a) => $a->order?->title ?: $a->order?->name,
                     $person,
                 );

@@ -16,7 +16,7 @@ Stappen voor de eerste keer:
  * run yarn install
 * run : sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain certs/local.pem
  * run ./start-dev.sh
- * run sail artisan key:generate (niet zeker, probeer eerst zonder. Als je dit doet, vergeet .env niet aan te passen (APP_KEY).
+ * run sail artisan key:generate (niet zeker, probeer eerst zonder. Als je dit doet, vergeet .env niet aan te passen (APP_KEY). *Alleen lokaal, nooit op acceptatie of productie*: met een andere sleutel zijn versleutelde gegevens onleesbaar, zie de sectie "APP_KEY en Keeper" in de supportpagina.
  * run sail artisan migrate --seed of met reset.sh (inclusief data import)
  * voeg toe aan je host file (etc/hosts):
  * API documentatie maken, run: sail artisan scribe:generate

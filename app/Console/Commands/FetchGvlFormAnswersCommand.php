@@ -52,6 +52,7 @@ class FetchGvlFormAnswersCommand extends Command
             Log::warning('anamnesis:fetch-form-answers: ophalen mislukt', ['errors' => $failed]);
         }
 
-        return self::SUCCESS;
+        // Losse missers zijn normaal; lukt er niets, dan is de Forms-app onbereikbaar.
+        return $failed !== [] && $fetched === 0 ? self::FAILURE : self::SUCCESS;
     }
 }

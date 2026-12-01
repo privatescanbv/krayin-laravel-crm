@@ -18,6 +18,9 @@ class PersonValidationService
                 'first_name' => 'nullable|string|max:255',
                 'last_name'  => 'required|string|max:255',
                 'job_title'  => 'nullable|string|max:255',
+
+                // Longer input does not fit the column once encrypted.
+                'national_identification_number' => 'nullable|string|max:20',
             ],
             ContactValidationRules::personalNameRules(),
             ContactValidationRules::emailRules(),

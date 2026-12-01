@@ -280,7 +280,8 @@ class Anamnesis extends Model
         return array_map(fn (string $field, string $label) => [
             'field' => $field,
             'label' => $label,
-            'note'  => trim((string) $this->{$field.'_notes'}),
+            // Niet elk veld heeft een toelichtingskolom (bv. claustrophobia); dan is de toelichting leeg.
+            'note'  => trim((string) $this->getAttribute($field.'_notes')),
         ], array_keys($labels), $labels);
     }
 

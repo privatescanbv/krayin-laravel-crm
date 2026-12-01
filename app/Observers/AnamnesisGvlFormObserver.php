@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Enums\FormStatus;
 use App\Models\AnamnesisGvlForm;
 use App\Services\Anamnesis\GvlAuditLogger;
+use App\Services\Anamnesis\GvlFormAnswerService;
 
 class AnamnesisGvlFormObserver
 {
@@ -34,6 +35,10 @@ class AnamnesisGvlFormObserver
     public function deleted(AnamnesisGvlForm $form): void
     {
         $this->logger->log($form, 'verwijderd');
+
+        if ($form->gvl_form_id && app(GvlFormAnswerService::class)->prune($form->gvl_form_id) > 0) {
+            $this->logger->log($form, 'antwoorden verwijderd');
+        }
     }
 
     /**

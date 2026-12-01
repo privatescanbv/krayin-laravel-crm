@@ -9,6 +9,7 @@ use App\Events\PatientFormCompletedEvent;
 use App\Events\PatientFormStatusUpdatedEvent;
 use App\Events\PatientNotifyEvent;
 use App\Exceptions\GvlFormNotAllowedException;
+use App\Jobs\FetchGvlFormAnswers;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use App\Models\PatientNotification;
@@ -356,6 +357,10 @@ class GvlFormService
                 $form->save();
             }
         });
+
+        if ($status === FormStatus::Completed && $forms->isNotEmpty()) {
+            FetchGvlFormAnswers::dispatch((string) $formId)->afterCommit();
+        }
 
         return $forms->count();
     }

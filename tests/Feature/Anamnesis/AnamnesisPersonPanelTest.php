@@ -2,6 +2,7 @@
 
 use App\Enums\FormStatus;
 use App\Models\Anamnesis;
+use App\Models\GvlFormAnswer;
 use App\Models\Order;
 use App\Models\SalesLead;
 use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
@@ -87,3 +88,25 @@ test('person panel only reports nothing found after a completed questionnaire', 
     'not yet filled'   => [FormStatus::New, 'Niet bevestigd', 'Niets gemeld'],
     'no questionnaire' => [null, 'Niet bevestigd', 'Niets gemeld'],
 ]);
+
+test('person panel compares the answers of the completed form with the anamnesis', function () {
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create();
+    $order = Order::factory()->create(['sales_lead_id' => SalesLead::factory()->create(['lead_id' => $lead->id])->id]);
+    $anamnesis = healthyAnamnesis(['lead_id' => $lead->id, 'person_id' => $person->id]);
+    $anamnesis->gvlForms()->create(['gvl_form_id' => '801', 'gvl_form_status' => FormStatus::Completed]);
+
+    expect(renderPersonPanel($anamnesis, $order, $person))
+        ->toContain('Antwoorden van een voltooid formulier zijn nog niet opgehaald.')
+        ->not->toContain('Verschil:');
+
+    GvlFormAnswer::factory()->create([
+        'gvl_form_id' => '801',
+        'answers'     => ['step2_rookt' => 'ja', 'step2_roken_beschrijving' => '{{ pakje }}'],
+    ]);
+
+    expect(renderPersonPanel($anamnesis, $order, $person))
+        ->toContain('⚠ Verschil: Rookt')
+        ->toContain('<span v-pre>{{ pakje }}</span>')
+        ->toContain('Toon alle vragen');
+});

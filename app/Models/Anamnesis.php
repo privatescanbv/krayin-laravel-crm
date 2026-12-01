@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\FormStatus;
 use App\Enums\FormType;
+use App\Support\Anamnesis\FormAnswerMap;
 use App\Traits\HasAuditTrail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,6 @@ use Webkul\Lead\Models\Lead;
 
 /**
  * @method static Builder forOrder(Order $order)
- *
  * @mixin IdeHelperAnamnesis
  */
 class Anamnesis extends Model
@@ -267,26 +267,8 @@ class Anamnesis extends Model
      */
     public function findings(): array
     {
-        $labels = [
-            'metals'              => 'Metaal',
-            'medications'         => 'Medicatie',
-            'glaucoma'            => 'Glaucoom',
-            'claustrophobia'      => 'Claustrofobisch',
-            'dormicum'            => 'Rustgevend',
-            'heart_surgery'       => 'Hartoperatie',
-            'implant'             => 'Implantaat',
-            'surgeries'           => 'Operaties',
-            'hereditary_heart'    => 'Hartafwijking',
-            'hereditary_vascular' => 'Hart-/vaatziekten',
-            'hereditary_tumors'   => 'Kanker familie',
-            'allergies'           => 'Allergieën',
-            'heart_problems'      => 'Hartproblemen',
-            'smoking'             => 'Rookt',
-            'diabetes'            => 'Diabetes',
-            'infectious_disease'  => 'Infectieziekte (HIV/Hepatitis)',
-            'digestive_problems'  => 'Spijsverteringsklachten',
-            'active'              => 'Lichamelijk actief',
-        ];
+        // "active" (beweegt regelmatig) is geen aandachtspunt; back_problems staat omgekeerd.
+        $labels = array_diff_key(FormAnswerMap::LABELS, array_flip(['back_problems', 'active', 'height', 'weight']));
 
         $labels = array_filter($labels, fn (string $field) => $this->{$field} == 1, ARRAY_FILTER_USE_KEY);
 

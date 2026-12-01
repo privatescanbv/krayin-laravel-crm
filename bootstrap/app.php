@@ -108,6 +108,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $schedule->command('revops:check-lead-activity')->hourly()->withoutOverlapping();
         $schedule->command('forms:sync-anamnesis-status')->hourly()->withoutOverlapping();
         $schedule->command('forms:reconcile')->dailyAt('06:00')->withoutOverlapping();
+        // Vangnet voor gemiste ophaalacties; de hele historie haal je eenmalig zonder --days op.
+        $schedule->command('anamnesis:fetch-form-answers --days=7')->hourly()->withoutOverlapping();
         $schedule->command('email-templates:verify-codes')->hourly();
         $schedule->command('queue:monitor-failed-jobs')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('ai:refresh-summaries')->daily()->withoutOverlapping();

@@ -4,11 +4,12 @@
 #
 # Elk project draait in een subshell: faalt er één (bv. de Vite-check van privateforms,
 # die met `exit 1` stopt), dan gaan de andere gewoon door en staat het resultaat onderaan.
-# Volgorde: privateforms als laatste, omdat zijn Vite-check (https://patientdev.local...)
-# pas slaagt als de andere stacks draaien.
+# Volgorde: de CRM als laatste, omdat die de Traefik-netwerken van privateforms en
+# clinic-portal als extern netwerk gebruikt. Stoppen gaat andersom.
 
 CRM="$(cd "$(dirname "$0")" && pwd)"
-PROJECTS=("$CRM/../../clinic-portal" "$CRM" "$CRM/../../privateforms")
+PROJECTS=("$CRM/../../privateforms" "$CRM/../../clinic-portal" "$CRM")
+[ "$1" = "stop" ] && PROJECTS=("$CRM" "$CRM/../../clinic-portal" "$CRM/../../privateforms")
 FAILED=()
 
 for dir in "${PROJECTS[@]}"; do

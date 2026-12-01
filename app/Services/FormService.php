@@ -91,6 +91,25 @@ class FormService
     }
 
     /**
+     * Status en antwoorden van een formulier. Logt de inhoud bewust niet (gezondheidsgegevens).
+     *
+     * @return array{status?: string, fields?: array<string, array{0: ?string, 1: ?string}>}
+     *
+     * @throws Exception
+     */
+    public function getFormAnswers(int $formId): array
+    {
+        $url = $this->buildApiUrl("/api/forms/$formId");
+        $response = $this->makeRequest('get', $url, ['form_id' => $formId, 'url' => $url]);
+
+        if (! $response->successful() || ! is_array($response->json('data'))) {
+            throw new Exception("Formulierantwoorden ophalen mislukt (HTTP {$response->status()}).");
+        }
+
+        return $response->json('data');
+    }
+
+    /**
      * All patient forms known to the forms app.
      *
      * @return list<array{id: int, user_crm_id: string, form_type: string, status: string}>

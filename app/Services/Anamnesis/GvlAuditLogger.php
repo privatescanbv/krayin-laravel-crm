@@ -21,7 +21,7 @@ class GvlAuditLogger
     ) {}
 
     /**
-     * @param  'aangemaakt'|'verwijderd'|'afgerond'|'overgenomen'|'verplaatst'|'gewijzigd'|'status gewijzigd'|'achteraf vastgelegd'  $verb
+     * @param  'aangemaakt'|'verwijderd'|'afgerond'|'overgenomen'|'verplaatst'|'gewijzigd'|'status gewijzigd'|'achteraf vastgelegd'|'antwoorden opgehaald'|'antwoorden verwijderd'  $verb
      * @param  array<string, array{old: mixed, new: mixed}>  $changes
      */
     public function log(AnamnesisGvlForm $form, string $verb, array $changes = []): ?Activity

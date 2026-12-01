@@ -29,7 +29,9 @@
 #   CRM_KEYCLOAK_CLIENT_SECRET             door Keycloak geregenereerd (client crm-app) + .env; SSO-login CRM
 #   FORMS_APP_KEY                          Laravel APP_KEY van forms; staat als APP_KEY in .env.forms
 #                                          (FORMS_ENV_FILE), wordt toegevoegd als hij ontbreekt.
-#                                          Patiënten worden één keer uitgelogd.
+#                                          Forms versleutelt hiermee medische gegevens: de oude sleutel
+#                                          gaat naar APP_PREVIOUS_KEYS en mag daar pas uit na
+#                                          `php artisan forms:encrypt-data --reencrypt` in forms.
 set -euo pipefail
 
 ENV_FILE="${ENV_FILE:-.env}"
@@ -94,10 +96,16 @@ rotate_env_value() {
 }
 
 # forms leest APP_KEY uit .env.forms. ENV_FILE is hier tijdelijk dat bestand (env_get/env_set gebruiken de variabele).
+# De oude sleutel moet bewaard blijven: forms heeft hem nodig om bestaande medische gegevens te lezen.
 rotate_forms_app_key() {
-    local ENV_FILE="$FORMS_ENV_FILE"
+    local ENV_FILE="$FORMS_ENV_FILE" old previous
     cp -p "$ENV_FILE" "${ENV_FILE}.bak.$(date +%Y%m%d%H%M%S)"
     echo "→ FORMS_APP_KEY (APP_KEY in $ENV_FILE)"
+    old="$(env_get APP_KEY || true)"
+    previous="$(env_get APP_PREVIOUS_KEYS || true)"
+    if [ -n "$old" ]; then
+        env_set APP_PREVIOUS_KEYS "${old}${previous:+,$previous}"
+    fi
     env_set APP_KEY "base64:$(openssl rand -base64 32)"
     echo "  ok: $ENV_FILE bijgewerkt"
 }
@@ -164,7 +172,10 @@ if rotated CRM_KEYCLOAK_CLIENT_SECRET; then
     echo "- Keycloak: het oude CRM-secret werkt al niet meer; SSO-login op de CRM faalt tot crm is gerecreate."
 fi
 if rotated FORMS_APP_KEY; then
-    echo "- FORMS_APP_KEY: ingelogde patiënten moeten na de recreate opnieuw inloggen."
-    echo "  Daarna: verwijder ook ${FORMS_ENV_FILE}.bak.* (bevat de oude APP_KEY)."
+    echo "- FORMS_APP_KEY: de oude sleutel staat nu in APP_PREVIOUS_KEYS in $FORMS_ENV_FILE. Haal hem niet zomaar weg:"
+    echo "  zonder die sleutel zijn bestaande medische gegevens onleesbaar. Na de recreate:"
+    echo "    docker exec -u www-data -w /usr/share/nginx/html forms php artisan forms:encrypt-data --reencrypt --force"
+    echo "  Meldt dat 0 mislukt? Dan mag APP_PREVIOUS_KEYS weg (bij een gelekte sleutel meteen doen) en forms opnieuw recreaten."
+    echo "  Bewaar de nieuwe APP_KEY buiten de server. Verwijder daarna ook ${FORMS_ENV_FILE}.bak.*."
 fi
 echo "Daarna: verwijder $backup (bevat de oude secrets)."

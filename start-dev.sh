@@ -114,5 +114,3 @@ if [ "$SKIP_GENERATE" != 1 ]; then
 else
   ./vendor/bin/sail composer dump-autoload
 fi
-
-./vendor/bin/sail artisan boost:mcp

@@ -771,6 +771,34 @@ namespace App\Models{
 
 namespace App\Models{
 /**
+ * Kopie van de antwoorden uit de Forms-app die nodig zijn om met de anamnese te vergelijken.
+ *
+ * @property int $id
+ * @property string $gvl_form_id
+ * @property \App\Enums\FormType $form_type
+ * @property array<array-key, mixed> $answers
+ * @property \Carbon\CarbonImmutable $fetched_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @method static \Database\Factories\GvlFormAnswerFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer whereAnswers($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer whereFetchedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer whereFormType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer whereGvlFormId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|GvlFormAnswer whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperGvlFormAnswer {}
+}
+
+namespace App\Models{
+/**
  * @property int $id
  * @property int $import_run_id
  * @property string $level

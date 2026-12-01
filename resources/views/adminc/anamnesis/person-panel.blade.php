@@ -11,7 +11,7 @@
     'diagnosisSalesLead' => null,
 ])
 @php
-    use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
+    use App\Services\Anamnesis\AnamnesisComparison;use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
     use Illuminate\Support\Str;
 
     $findings = $anamnesis?->findings() ?? [];
@@ -31,6 +31,8 @@
         ? app(AnamnesisGvlFormReuseService::class)->candidatesForAnamnesis($anamnesis)
         : [];
     $olderFormCount = count($overview['inactive_forms']);
+    $comparison = app(AnamnesisComparison::class)->forForms($anamnesis, $overview['active_forms']);
+    $differences = collect($comparison['rows'])->where('differs', true)->pluck('label');
 
     $source = $anamnesis?->source_level;
     $sourceEntity = match ($source) {
@@ -45,7 +47,9 @@
     <summary class="cursor-pointer list-none px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/50">
         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
             <span class="flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-white">
-                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300" aria-hidden="true">
+                <span
+                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                    aria-hidden="true">
                     <span class="icon-down-arrow inline-block -rotate-90 text-lg group-open/person:rotate-0"></span>
                 </span>
                 <span v-pre>{{ $title ?? $person->name }}</span>
@@ -59,7 +63,8 @@
                 <div class="flex flex-wrap gap-x-3 font-medium text-red-700 dark:text-red-400">
                     @foreach ($findings as ['label' => $label, 'note' => $note])
                         @if ($note !== '')
-                            <span class="underline decoration-dotted underline-offset-2" v-tooltip='@json($note)'>{{ $label }}</span>
+                            <span class="underline decoration-dotted underline-offset-2"
+                                  v-tooltip='@json($note)'>{{ $label }}</span>
                         @else
                             <span>{{ $label }}</span>
                         @endif
@@ -70,15 +75,23 @@
             @endif
 
             @if ($comment !== '')
-                <div class="truncate text-gray-500 dark:text-gray-400" v-pre>{{ Str::limit(Str::squish($comment), 160) }}</div>
+                <div class="truncate text-gray-500 dark:text-gray-400"
+                     v-pre>{{ Str::limit(Str::squish($comment), 160) }}</div>
+            @endif
+
+            @if ($differences->isNotEmpty())
+                <div class="font-medium text-amber-700 dark:text-amber-400">⚠
+                    Verschil: {{ $differences->join(', ') }}</div>
             @endif
 
             <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium">
                 @forelse ($overview['active_forms'] as $form)
                     @if ($form['status'] === 'completed')
-                        <span class="text-green-700 dark:text-green-400">✓ {{ $form['type_label'] }} voltooid {{ Str::substr((string) $form['completed_at'], 0, 10) }}</span>
+                        <span
+                            class="text-green-700 dark:text-green-400">✓ {{ $form['type_label'] }} voltooid {{ Str::substr((string) $form['completed_at'], 0, 10) }}</span>
                     @else
-                        <span class="text-amber-700 dark:text-amber-400">○ {{ $form['type_label'] }} {{ Str::lower($form['status_label']) }}</span>
+                        <span
+                            class="text-amber-700 dark:text-amber-400">○ {{ $form['type_label'] }} {{ Str::lower($form['status_label']) }}</span>
                     @endif
                 @empty
                     <span class="text-gray-500 dark:text-gray-400">Geen vragenlijst</span>
@@ -96,8 +109,18 @@
         </div>
     </summary>
 
-    <div class="space-y-4 px-4 pb-4 pl-[3.25rem] text-sm text-gray-700 dark:text-gray-300">
-        @if ($findings !== [])
+    <div class="space-y-4 px-4 pb-4 text-sm xl:pl-[3.25rem] text-gray-700 dark:text-gray-300">
+        @if ($comparison['awaiting'])
+            <p class="text-xs text-gray-500 dark:text-gray-400">Antwoorden van een voltooid formulier zijn nog niet
+                opgehaald.</p>
+        @endif
+
+        @if ($comparison['columns'] !== [])
+            @unless ($isConfirmed)
+                <p class="{{ $emptyClass }}">Niet bevestigd: deze anamnese heeft zelf geen voltooide vragenlijst.</p>
+            @endunless
+            <x-adminc::anamnesis.comparison :comparison="$comparison"/>
+        @elseif ($findings !== [])
             <dl class="space-y-1">
                 @foreach ($findings as ['label' => $label, 'note' => $note])
                     <div class="flex flex-wrap gap-x-3">
@@ -137,7 +160,8 @@
                         {{ $entityType === 'lead' ? 'Van deze lead' : 'Alleen deze '.$entityType }}
                     @elseif ($sourceEntity)
                         Uit {{ $source }}
-                        <a href="{{ $sourceEntity['url'] }}" class="hover:underline" v-pre>{{ $sourceEntity['name'] }}</a>
+                        <a href="{{ $sourceEntity['url'] }}" class="hover:underline"
+                           v-pre>{{ $sourceEntity['name'] }}</a>
                     @endif
                     · gewijzigd {{ $anamnesis->updated_at?->format('d-m-Y H:i') ?? '-' }}
                 </p>

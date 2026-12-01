@@ -40,6 +40,8 @@
         <server name="DB_DATABASE" value=":memory:" />
         <!-- Off by default, independent of the local .env; tests that need AFB dispatch enable it themselves -->
         <server name="AFB_DISPATCH_ENABLED" value="false" />
+        <!-- No outbound n8n calls from tests; they would also show up in Http::fake() assertions -->
+        <server name="WEBHOOKS_ENABLED" value="false" />
         <server name="METABASE_EMBED_URL" value="https://reports.example.test" />
         <server name="METABASE_EMBEDDING_SECRET_KEY" value="test-embedding-secret" />
         <ini name="memory_limit" value="512M"/>

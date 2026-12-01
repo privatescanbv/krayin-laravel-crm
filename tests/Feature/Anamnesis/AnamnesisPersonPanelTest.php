@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\SalesLead;
 use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Str;
 use Webkul\Contact\Models\Person;
 use Webkul\Lead\Models\Lead;
 
@@ -96,7 +97,8 @@ test('person panel compares the answers of the completed form with the anamnesis
     $anamnesis = healthyAnamnesis(['lead_id' => $lead->id, 'person_id' => $person->id]);
     $anamnesis->gvlForms()->create(['gvl_form_id' => '801', 'gvl_form_status' => FormStatus::Completed]);
 
-    expect(renderPersonPanel($anamnesis, $order, $person))
+    // squish: de Blade-formatter mag de zin over meerdere regels breken.
+    expect(Str::squish(renderPersonPanel($anamnesis, $order, $person)))
         ->toContain('Antwoorden van een voltooid formulier zijn nog niet opgehaald.')
         ->not->toContain('Verschil:');
 
@@ -105,7 +107,7 @@ test('person panel compares the answers of the completed form with the anamnesis
         'answers'     => ['step2_rookt' => 'ja', 'step2_roken_beschrijving' => '{{ pakje }}'],
     ]);
 
-    expect(renderPersonPanel($anamnesis, $order, $person))
+    expect(Str::squish(renderPersonPanel($anamnesis, $order, $person)))
         ->toContain('⚠ Verschil: Rookt')
         ->toContain('<span v-pre>{{ pakje }}</span>')
         ->toContain('Toon alle vragen');

@@ -909,6 +909,7 @@
 
                                 const formData = new FormData();
                                 formData.append('type', 'file');
+                                formData.append('document_type_id', '{{ \App\Models\DocumentType::idForKey(\App\Models\DocumentType::KEY_FINANCIAL) }}');
                                 if (this.orderId == null || this.orderId === '') {
                                     this.emitFlash('error', 'Order-ID ontbreekt; vernieuw de pagina en probeer opnieuw.');
                                     break;

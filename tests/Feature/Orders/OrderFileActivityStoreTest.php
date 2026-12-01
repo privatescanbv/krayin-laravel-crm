@@ -8,6 +8,8 @@ use App\Models\Order;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Activity\Models\Activity;
 use Webkul\User\Models\Group;
 use Webkul\User\Models\User;
@@ -94,4 +96,38 @@ test('file activity store rejects the to_migrate document type for new files', f
         'file'             => UploadedFile::fake()->create('scan.pdf', 12, 'application/pdf'),
         'document_type_id' => (string) $toMigrate->id,
     ])->assertStatus(422)->assertJsonValidationErrors('document_type_id');
+});
+
+test('file upload without document type gets the fallback type and logs a warning', function () {
+    Storage::fake();
+    Log::spy();
+    $this->actingAs(makeUser(), 'user');
+
+    $order = Order::factory()->create();
+
+    $this->postJson(route('admin.activities.store'), [
+        'type'     => 'file',
+        'order_id' => (string) $order->id,
+        'title'    => 'Bijlage',
+        'file'     => UploadedFile::fake()->create('bijlage.pdf', 12, 'application/pdf'),
+    ], ['X-Requested-With' => 'XMLHttpRequest'])->assertSuccessful();
+
+    expect(Activity::where('order_id', $order->id)->where('type', ActivityType::FILE)->value('document_type_id'))
+        ->toBe(DocumentType::fallbackId());
+
+    Log::shouldHaveReceived('warning')
+        ->withArgs(fn (string $message, array $context = []) => str_contains($message, 'without document_type_id')
+            && $context['route'] === 'admin.activities.store'
+            && $context['order_id'] === $order->id)
+        ->once();
+});
+
+test('the order confirmation screen uploads files as financial documents', function () {
+    $this->actingAs(makeUser(), 'user');
+
+    $financialId = DocumentType::idForKey(DocumentType::KEY_FINANCIAL);
+
+    $this->get(route('admin.orders.confirm', Order::factory()->create()->id))
+        ->assertOk()
+        ->assertSee("formData.append('document_type_id', '{$financialId}');", false);
 });

@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Webkul\Activity\Contracts\Activity as ActivityContract;
 use Webkul\Contact\Models\Person;
 use Webkul\Contact\Models\PersonProxy;
@@ -92,6 +93,27 @@ class Activity extends Model implements ActivityContract
         'updated_by',
         'created_by',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $activity) {
+            if ($activity->type === ActivityType::FILE && $activity->document_type_id === null) {
+                $activity->document_type_id = DocumentType::fallbackId();
+
+                // Callers should always send a type; this shows which ones still need fixing.
+                Log::warning('File activity created without document_type_id, using fallback', [
+                    'fallback'      => DocumentType::FALLBACK_NAME,
+                    'route'         => request()->route()?->getName(),
+                    'order_id'      => $activity->order_id,
+                    'sales_lead_id' => $activity->sales_lead_id,
+                    'lead_id'       => $activity->lead_id,
+                    'person_id'     => $activity->person_id,
+                    'clinic_id'     => $activity->clinic_id,
+                    'user_id'       => $activity->user_id,
+                ]);
+            }
+        });
+    }
 
     /**
      * Entity foreign key columns (derived from EntityType enum).

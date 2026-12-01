@@ -451,11 +451,13 @@ namespace App\Models{
  * @property string|null $gvl_form_id
  * @property \App\Enums\FormStatus|null $gvl_form_status
  * @property \Carbon\CarbonImmutable|null $completed_at
- * @property \App\Enums\FormType|null $gvl_form_type
+ * @property \App\Enums\FormType $gvl_form_type
  * @property int|null $created_by
  * @property int|null $updated_by
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property int $duplicate_seq
+ * @property string|null $open_slot
  * @property-read \App\Models\Anamnesis $anamnesis
  * @property-read \Webkul\User\Models\User|null $creator
  * @property-read string|null $gvl_form_link
@@ -467,10 +469,12 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereCompletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereDuplicateSeq($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereGvlFormId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereGvlFormStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereGvlFormType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereOpenSlot($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereUpdatedBy($value)
  * @mixin \Eloquent

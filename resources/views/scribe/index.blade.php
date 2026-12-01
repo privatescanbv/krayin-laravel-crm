@@ -357,7 +357,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: November 26, 2026</li>
+        <li>Last updated: December 1, 2026</li>
     </ul>
 </div>
 
@@ -685,7 +685,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 03d331ae-1eb9-4acd-87d3-c3d05e142324
+x-request-id: 4c696eb4-6068-4e8c-b32a-14cf11940325
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
@@ -3650,7 +3650,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d542385c-3a46-40d3-b058-ab7f0b1e8e22
+x-request-id: d58d7fb0-3a8a-4249-952d-fb76b6a7c55c
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
@@ -3827,7 +3827,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"salutation\": \"Dhr.\",
     \"first_name\": \"architecto\",
     \"last_name\": \"architecto\",
-    \"birthdate\": \"2026-11-26\",
+    \"birthdate\": \"2026-12-01\",
     \"email1\": \"zbailey@example.net\",
     \"phone_mobile\": \"0612345678\",
     \"primary_huisnr_c\": \"12\",
@@ -3876,7 +3876,7 @@ let body = {
     "salutation": "Dhr.",
     "first_name": "architecto",
     "last_name": "architecto",
-    "birthdate": "2026-11-26",
+    "birthdate": "2026-12-01",
     "email1": "zbailey@example.net",
     "phone_mobile": "0612345678",
     "primary_huisnr_c": "12",
@@ -4102,10 +4102,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="birthdate"                data-endpoint="POSTapi-leads-hernia"
-               value="2026-11-26"
+               value="2026-12-01"
                data-component="body">
     <br>
-<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-11-26</code></p>
+<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-12-01</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email1</code></b>&nbsp;&nbsp;
@@ -5217,7 +5217,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 0847a1ca-1bb5-4c2f-ad8a-c941cef72198
+x-request-id: af954f9e-06cb-4026-848c-ca212be57a9d
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
@@ -6244,7 +6244,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: b5f00869-b931-4fba-b34e-f8c885252898
+x-request-id: 0f39a270-c9dd-491f-a53c-c25d8aed3219
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
@@ -6402,7 +6402,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 67bcd9b6-3ba0-4fc4-88c9-f53ab5d9a309
+x-request-id: 82f31f9b-8f11-4d6f-b6f7-7d5e263b6138
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
@@ -6771,7 +6771,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a3146f55-5512-4738-98b8-d8edde804fa8
+x-request-id: d8f770c8-2be2-4f6c-89c6-ed29ad1b59f2
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
@@ -6899,11 +6899,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"meeting\",
+    \"type\": \"note\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-11-26 11:09:58\"
+    \"schedule_to\": \"2026-12-01 10:19:39\"
 }"
 </code></pre></div>
 
@@ -6920,11 +6920,11 @@ const headers = {
 };
 
 let body = {
-    "type": "meeting",
+    "type": "note",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-11-26 11:09:58"
+    "schedule_to": "2026-12-01 10:19:39"
 };
 
 fetch(url, {
@@ -7041,10 +7041,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="meeting"
+               value="note"
                data-component="body">
     <br>
-<p>Example: <code>meeting</code></p>
+<p>Example: <code>note</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7103,10 +7103,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-11-26 11:09:58"
+               value="2026-12-01 10:19:39"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-11-26 11:09:58</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-01 10:19:39</code></p>
         </div>
         </form>
 
@@ -10166,7 +10166,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 8998d2aa-c9b8-4a1d-900a-9de0b28fa3a3
+x-request-id: 8f944780-bf06-4b86-a600-bafcf2309f8e
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
@@ -10742,7 +10742,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=Bloeduitslag"\
     --form "description=Resultaten van het bloedonderzoek."\
-    --form "file=@/tmp/phpfhe514j9ob1adgQJGun" </code></pre></div>
+    --form "file=@/tmp/phprmgv2tb96cguf1dGWBf" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -10931,7 +10931,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Example: <code>/tmp/phpfhe514j9ob1adgQJGun</code></p>
+<p>The file to upload (max 20 MB). Example: <code>/tmp/phprmgv2tb96cguf1dGWBf</code></p>
         </div>
         </form>
 
@@ -10984,7 +10984,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d5700b77-accf-4633-b14b-87803c40a9ba
+x-request-id: bc1ecf88-cc57-44d7-a7db-d27bd90e234f
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
@@ -11716,7 +11716,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 6a583d03-fd4d-4455-9dce-028d4205e0fe
+x-request-id: af3e3379-21e9-43d3-b329-f6335861c04c
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
@@ -12204,7 +12204,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: e3c64240-07c8-490e-a063-ff00e84263e2
+x-request-id: 4308243a-1238-44b1-ab94-20c34382aa02
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
@@ -12385,7 +12385,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-11-26T11:09:58\"
+        \"onboarding_completed_at\": \"2026-12-01T10:19:39\"
     }
 }"
 </code></pre></div>
@@ -12406,7 +12406,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-11-26T11:09:58"
+        "onboarding_completed_at": "2026-12-01T10:19:39"
     }
 };
 
@@ -12578,10 +12578,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-11-26T11:09:58"
+               value="2026-12-01T10:19:39"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-11-26T11:09:58</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-01T10:19:39</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;

@@ -29,6 +29,9 @@ class DocumentType extends Model
 
     public const KEY_OWN_UPLOAD = 'own_upload';
 
+    /** Fallback for file activities saved without a type; found by name, so renaming that type breaks the fallback. */
+    public const FALLBACK_NAME = 'Te migreren';
+
     protected $fillable = [
         'key',
         'name',
@@ -59,6 +62,11 @@ class DocumentType extends Model
     public static function idForKey(string $key): int
     {
         return static::where('key', $key)->firstOrFail()->id;
+    }
+
+    public static function fallbackId(): int
+    {
+        return static::where('name', self::FALLBACK_NAME)->firstOrFail()->id;
     }
 
     public function activities(): HasMany

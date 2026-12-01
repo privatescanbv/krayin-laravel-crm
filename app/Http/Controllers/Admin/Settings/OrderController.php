@@ -795,7 +795,7 @@ class OrderController extends SimpleEntityController
             'files.*'           => 'file|max:20480',
             'check_ids'         => 'nullable|array',
             'check_ids.*'       => 'integer|exists:order_checks,id',
-            'document_type_id'  => 'required|integer|exists:document_types,id',
+            'document_type_id'  => 'nullable|integer|exists:document_types,id',
             'title'             => 'nullable|string|max:255',
             'comment'           => 'nullable|string',
             'publish_to_portal' => 'nullable|boolean',
@@ -827,7 +827,7 @@ class OrderController extends SimpleEntityController
                 'user_id'          => auth()->id(),
                 'order_id'         => $order->id,
                 'file'             => $file,
-                'document_type_id' => $request->integer('document_type_id'),
+                'document_type_id' => $request->input('document_type_id'),
             ]);
 
             if ($publishToPortal) {

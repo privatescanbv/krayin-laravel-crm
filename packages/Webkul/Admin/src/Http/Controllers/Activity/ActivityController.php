@@ -163,7 +163,7 @@ class ActivityController extends Controller
             'comment'           => 'required_if:type,note',
             'schedule_to'       => 'required_unless:type,note,file|date',
             'file'              => 'required_if:type,file',
-            'document_type_id'  => ['required_if:type,file', 'nullable', 'integer', Rule::exists('document_types', 'id')->where(
+            'document_type_id'  => ['nullable', 'integer', Rule::exists('document_types', 'id')->where(
                 fn ($q) => $q->whereNull('key')->orWhere('key', '!=', DocumentType::KEY_TO_MIGRATE)
             )],
         ]);

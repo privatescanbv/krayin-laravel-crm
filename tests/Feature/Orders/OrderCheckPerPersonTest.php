@@ -138,7 +138,7 @@ test('report upload succeeds without selecting checks', function () {
     expect(Activity::where('order_id', $order->id)->value('clinic_id'))->toBeNull();
 });
 
-test('report upload without document type is rejected', function () {
+test('report upload without document type gets the fallback type', function () {
     $this->actingAs(makeUser(), 'user');
 
     $order = Order::factory()->create();
@@ -147,7 +147,10 @@ test('report upload without document type is rejected', function () {
         route('admin.orders.report-upload.store', $order->id),
         ['files'  => [UploadedFile::fake()->create('rapport.pdf', 100, 'application/pdf')]],
         ['Accept' => 'application/json']
-    )->assertUnprocessable()->assertJsonValidationErrors('document_type_id');
+    )->assertOk();
+
+    expect(Activity::where('order_id', $order->id)->value('document_type_id'))
+        ->toBe(DocumentType::fallbackId());
 });
 
 test('report upload with checks marks them done', function () {

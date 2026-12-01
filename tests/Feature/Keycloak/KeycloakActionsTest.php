@@ -143,13 +143,26 @@ describe('DeleteKeycloakUserAction', function () {
 
     it('fails when user does not exist', function () {
         KeycloakHttpHelpers::fakeAdminToken();
-        // No user_by_id config means user lookup will return 404
+        KeycloakHttpHelpers::fakeUserOperations(); // no user_by_id: lookup returns 404
 
         $action = app(DeleteKeycloakUserAction::class);
         $result = $action->execute('nonexistent');
 
         expect($result['success'])->toBeFalse();
         expect($result['message'])->toContain('niet gevonden');
+        expect($result['user_missing'])->toBeTrue();
+    });
+});
+
+describe('DeleteKeycloakUserAction when Keycloak fails', function () {
+    it('does not report the user as missing on a server error', function () {
+        KeycloakHttpHelpers::fakeAdminToken();
+        Http::fake(['*/admin/realms/*/users/*' => Http::response('', 500)]);
+
+        $result = app(DeleteKeycloakUserAction::class)->execute('user-123');
+
+        expect($result['success'])->toBeFalse();
+        expect($result['user_missing'])->toBeFalse();
     });
 });
 

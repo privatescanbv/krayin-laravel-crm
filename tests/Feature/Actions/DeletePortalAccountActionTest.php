@@ -122,3 +122,40 @@ test('deleting portal account with deactivatePerson false keeps person active', 
         ->and($freshPerson->keycloak_user_id)->toBeNull()
         ->and($freshPerson->password)->toBeNull();
 });
+
+test('a user that is missing in keycloak is unlinked but still reported as error', function () {
+    $person = Person::factory()->create([
+        'is_active'        => true,
+        'keycloak_user_id' => 'kc-gone',
+    ]);
+
+    $personKeycloakService = Mockery::mock(PersonKeycloakService::class);
+    $personKeycloakService->shouldReceive('delete')->once()->andReturn([
+        'success'      => false,
+        'message'      => 'Gebruiker met ID kc-gone niet gevonden in Keycloak.',
+        'user_missing' => true,
+    ]);
+
+    $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class));
+
+    $result = $action->execute($person, null, null, false);
+
+    expect($result['success'])->toBeFalse()
+        ->and($result['message'])->toContain('niet gevonden')
+        ->and($person->fresh()->keycloak_user_id)->toBeNull();
+});
+
+test('another keycloak error keeps the link', function () {
+    $person = Person::factory()->create(['keycloak_user_id' => 'kc-user-1']);
+
+    $personKeycloakService = Mockery::mock(PersonKeycloakService::class);
+    $personKeycloakService->shouldReceive('delete')->once()->andReturn([
+        'success' => false,
+        'message' => 'Kon niet authenticeren met Keycloak admin.',
+    ]);
+
+    $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class));
+
+    expect($action->execute($person)['success'])->toBeFalse()
+        ->and($person->fresh()->keycloak_user_id)->toBe('kc-user-1');
+});

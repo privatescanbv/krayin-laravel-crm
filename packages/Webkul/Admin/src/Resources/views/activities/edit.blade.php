@@ -2,7 +2,10 @@
     use App\Enums\ActivityType;
     use App\Enums\LostReason;
 
-    $isReadOnly = (bool) $activity->is_done;
+    // Bestanden zijn een eenmalige actie: standaard afgerond, nooit heropenen en wel bewerkbaar (behalve recepten).
+    $isFile = $activity->type === ActivityType::FILE;
+    $isLockedDocument = $isFile && $activity->documentType?->key === \App\Models\DocumentType::KEY_PRESCRIPTION;
+    $isReadOnly = $isFile ? $isLockedDocument : (bool) $activity->is_done;
 @endphp
 <x-admin::layouts>
     <x-slot:title>
@@ -48,13 +51,13 @@
 
                 {!! view_render_event('admin.activities.edit.save_button.before') !!}
 
-                @if($activity->is_done)
-                    <button type="submit" form="activity-reopen-form" class="secondary-button">
-                        Heropenen
-                    </button>
-                @else
+                @if(! $activity->is_done)
                     <button type="submit" form="activity-complete-form" class="secondary-button">
                         Afronden
+                    </button>
+                @elseif(! $isFile)
+                    <button type="submit" form="activity-reopen-form" class="secondary-button">
+                        Heropenen
                     </button>
                 @endif
 
@@ -78,7 +81,11 @@
 
         @if($isReadOnly)
             <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
-                Deze activiteit is afgerond en daarom alleen-lezen. Heropen de activiteit om acties toe te voegen of gegevens te wijzigen.
+                @if($isLockedDocument)
+                    Dit document is een recept en kan niet gewijzigd of verwijderd worden.
+                @else
+                    Deze activiteit is afgerond en daarom alleen-lezen. Heropen de activiteit om acties toe te voegen of gegevens te wijzigen.
+                @endif
             </div>
         @endif
 
@@ -191,6 +198,31 @@
                                 class="w-full"
                             />
                         </x-admin::form.control-group>
+                        @endif
+
+                        <!-- Document Type -->
+                        @if($activity->type === ActivityType::FILE)
+                            @php
+                                // "Recept" and "Te migreren" cannot be picked, but stay listed when they are the current type.
+                                $documentTypes = \App\Models\DocumentType::ordered()->get()->filter(
+                                    fn ($type) => $type->id === $activity->document_type_id
+                                        || ! in_array($type->key, [\App\Models\DocumentType::KEY_PRESCRIPTION, \App\Models\DocumentType::KEY_TO_MIGRATE], true)
+                                );
+                            @endphp
+                            <x-adminc::components.field
+                                type="select"
+                                name="document_type_id"
+                                :label="trans('admin::app.settings.document_types.index.create.title')"
+                                :value="old('document_type_id', $activity->document_type_id)"
+                                rules="required"
+                            >
+                                <option value="">{{ trans('admin::app.components.activities.actions.file.select-document-type') }}</option>
+                                @foreach ($documentTypes as $documentType)
+                                    <option value="{{ $documentType->id }}" @selected(old('document_type_id', $activity->document_type_id) == $documentType->id)>
+                                        {{ $documentType->name }}
+                                    </option>
+                                @endforeach
+                            </x-adminc::components.field>
                         @endif
 
                         <!-- Description -->

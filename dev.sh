@@ -2,8 +2,9 @@
 # Gebruik: ./dev.sh        -> start clinic-portal, crm en privateforms
 #          ./dev.sh stop   -> docker compose down voor alle drie
 #
-# Elk project draait in een subshell: faalt er één (bv. de Vite-check van privateforms,
-# die met `exit 1` stopt), dan gaan de andere gewoon door en staat het resultaat onderaan.
+# start-dev.sh krijgt --no-wait mee: er wordt niet op de Vite dev servers gewacht.
+# Elk project draait in een subshell: faalt er één, dan gaan de andere gewoon door
+# en staat het resultaat onderaan.
 # Volgorde: de CRM als laatste, omdat die de Traefik-netwerken van privateforms en
 # clinic-portal als extern netwerk gebruikt. Stoppen gaat andersom.
 
@@ -18,7 +19,7 @@ for dir in "${PROJECTS[@]}"; do
   if [ "$1" = "stop" ]; then
     (cd "$dir" && docker compose down) || FAILED+=("$name")
   else
-    (cd "$dir" && ./start-dev.sh) || FAILED+=("$name")
+    (cd "$dir" && ./start-dev.sh --no-wait) || FAILED+=("$name")
   fi
 done
 

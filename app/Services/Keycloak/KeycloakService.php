@@ -569,6 +569,17 @@ class KeycloakService
     }
 
     /**
+     * True only when Keycloak confirms the user does not exist (404). Outages and auth errors
+     * return false, so callers never drop a link to an account that may still be there.
+     */
+    public function userIsMissing(string $userId, ?string $accessToken = null): bool
+    {
+        $url = $this->resolveKeycloakUrl('/admin/realms/'.$this->getRealm().'/users/'.$userId);
+
+        return $this->makeRequest('GET', $url, $accessToken)?->status() === 404;
+    }
+
+    /**
      * Get a realm role by name.
      */
     public function getRoleByName(string $roleName, ?string $accessToken = null): ?array

@@ -47,7 +47,8 @@
         }">
 
         <!-- Check / Reopen button -->
-        <template v-if="{!! $canBeMarkedAsDoneTypesJs !!}.includes(activity.type)">
+        <!-- Afgeronde bestanden worden niet heropend -->
+        <template v-if="{!! $canBeMarkedAsDoneTypesJs !!}.includes(activity.type) && ! (activity.type === 'file' && activity.is_done)">
             <button
                 class="group relative mt-2 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent p-0"
                 :title="activity.is_done ? 'Heropenen' : 'Markeer als afgerond'"

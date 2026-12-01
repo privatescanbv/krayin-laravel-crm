@@ -41,6 +41,24 @@ class Activity extends Model implements ActivityContract
      */
     protected static function booted(): void
     {
+        static::creating(function (self $activity) {
+            if ($activity->type === ActivityType::FILE && $activity->document_type_id === null) {
+                $activity->document_type_id = DocumentType::fallbackId();
+
+                // Callers should always send a type; this shows which ones still need fixing.
+                Log::warning('File activity created without document_type_id, using fallback', [
+                    'fallback'      => DocumentType::FALLBACK_NAME,
+                    'route'         => request()->route()?->getName(),
+                    'order_id'      => $activity->order_id,
+                    'sales_lead_id' => $activity->sales_lead_id,
+                    'lead_id'       => $activity->lead_id,
+                    'person_id'     => $activity->person_id,
+                    'clinic_id'     => $activity->clinic_id,
+                    'user_id'       => $activity->user_id,
+                ]);
+            }
+        });
+
         static::updating(function (self $activity) {
             if ($activity->getOriginal('type') === ActivityType::SYSTEM
                 && $activity->isDirty(['type', 'title', 'comment', 'additional', 'created_at'])) {
@@ -115,27 +133,6 @@ class Activity extends Model implements ActivityContract
         'updated_by',
         'created_by',
     ];
-
-    protected static function booted(): void
-    {
-        static::creating(function (self $activity) {
-            if ($activity->type === ActivityType::FILE && $activity->document_type_id === null) {
-                $activity->document_type_id = DocumentType::fallbackId();
-
-                // Callers should always send a type; this shows which ones still need fixing.
-                Log::warning('File activity created without document_type_id, using fallback', [
-                    'fallback'      => DocumentType::FALLBACK_NAME,
-                    'route'         => request()->route()?->getName(),
-                    'order_id'      => $activity->order_id,
-                    'sales_lead_id' => $activity->sales_lead_id,
-                    'lead_id'       => $activity->lead_id,
-                    'person_id'     => $activity->person_id,
-                    'clinic_id'     => $activity->clinic_id,
-                    'user_id'       => $activity->user_id,
-                ]);
-            }
-        });
-    }
 
     /**
      * Entity foreign key columns (derived from EntityType enum).

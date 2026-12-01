@@ -280,7 +280,7 @@ class ActivityController extends Controller
             return $this->lockedDocumentResponse();
         }
 
-        request()->validate(['document_type_id' => 'nullable|integer|exists:document_types,id']);
+        request()->validate(['document_type_id' => 'sometimes|required|integer|exists:document_types,id']);
 
         if (request()->filled('document_type_id')) {
             $newType = DocumentType::find(request('document_type_id'));
@@ -290,7 +290,8 @@ class ActivityController extends Controller
             }
         }
 
-        if ($activity->is_done) {
+        // Files are created as done and are never reopened, so they stay editable.
+        if ($activity->is_done && $activity->type !== ActivityType::FILE) {
             return $this->completedActivityResponse();
         }
 

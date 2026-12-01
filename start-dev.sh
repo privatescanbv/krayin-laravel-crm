@@ -2,10 +2,13 @@
 set -e
 
 # --no-generate: sla scribe:generate en ide-helper over (geen gewijzigde files in git)
+# --no-wait: niet wachten tot de Vite dev server draait
 SKIP_GENERATE=0
+SKIP_WAIT=0
 for arg in "$@"; do
   case "$arg" in
     --no-generate) SKIP_GENERATE=1 ;;
+    --no-wait) SKIP_WAIT=1 ;;
   esac
 done
 
@@ -89,6 +92,7 @@ docker-compose exec crm sh -lc "rm -f storage/framework/vite.hot storage/framewo
         VITE_HMR_HOST=$VITE_HMR_HOST npm run dev -- --host=0.0.0.0 --port=$VITE_ADMIN_PORT
     "
 #cd /usr/share/nginx/html/packages/Webkul/Admin && npm install --silent && npm run dev -- --host=0.0.0.0 --port=5174
+if [ "$SKIP_WAIT" != 1 ]; then
     echo "⏳ Checking Vite URLs…"
     for i in $(seq 1 30); do
       docker-compose exec crm test -f storage/framework/admin-vite.hot && break
@@ -97,6 +101,7 @@ docker-compose exec crm sh -lc "rm -f storage/framework/vite.hot storage/framewo
 
     echo "🟢 Admin Hotfile:"
     docker-compose exec crm cat storage/framework/admin-vite.hot || echo "⚠️  Hotfile nog niet geschreven (Vite nog aan het opstarten?)"
+fi
 
     echo "🎉 Ready! Visit:"
     echo "   https://crm.local.privatescan.nl"

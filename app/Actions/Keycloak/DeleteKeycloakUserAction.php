@@ -15,7 +15,7 @@ class DeleteKeycloakUserAction
      * Execute the action to delete a user from Keycloak.
      *
      * @param  string  $keycloakUserId  Keycloak user ID
-     * @return array{success: bool, message?: string}
+     * @return array{success: bool, message?: string, user_missing?: bool}
      */
     public function execute(string $keycloakUserId): array
     {
@@ -32,8 +32,9 @@ class DeleteKeycloakUserAction
         $existingUser = $this->keycloakService->getUserById($keycloakUserId, $accessToken);
         if (! $existingUser) {
             return [
-                'success' => false,
-                'message' => "Gebruiker met ID {$keycloakUserId} niet gevonden in Keycloak.",
+                'success'      => false,
+                'message'      => "Gebruiker met ID {$keycloakUserId} niet gevonden in Keycloak.",
+                'user_missing' => $this->keycloakService->userIsMissing($keycloakUserId, $accessToken),
             ];
         }
 

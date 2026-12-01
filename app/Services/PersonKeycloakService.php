@@ -200,7 +200,7 @@ class PersonKeycloakService
     /**
      * Remove the Keycloak account for the given person.
      *
-     * @return array{success: bool, message?: string}
+     * @return array{success: bool, message?: string, user_missing?: bool}
      */
     public function delete(Person $person): array
     {

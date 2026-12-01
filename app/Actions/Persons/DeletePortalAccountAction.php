@@ -17,6 +17,9 @@ class DeletePortalAccountAction
     ) {}
 
     /**
+     * When the account no longer exists in Keycloak the link is removed as well, so a new account
+     * can be created. The result then still reports the Keycloak error.
+     *
      * @return array{success: bool, message?: string}
      */
     public function execute(
@@ -34,7 +37,9 @@ class DeletePortalAccountAction
 
         $result = $this->personKeycloakService->delete($person);
 
-        if (! $result['success']) {
+        $userMissing = $result['user_missing'] ?? false;
+
+        if (! $result['success'] && ! $userMissing) {
             return $result;
         }
 
@@ -65,6 +70,13 @@ class DeletePortalAccountAction
             'reason'    => $reason?->value,
             'comment'   => $comment,
         ]);
+
+        if ($userMissing) {
+            return [
+                'success' => false,
+                'message' => $result['message'].' De koppeling in het CRM is wel verwijderd.',
+            ];
+        }
 
         return [
             'success' => true,

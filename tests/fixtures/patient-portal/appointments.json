@@ -1,0 +1,13 @@
+{
+    "data": [
+        {
+            "start_at": "2026-12-01T09:00:00+01:00",
+            "department": "Privatescan",
+            "registration_note": "Meld u bij de receptie.",
+            "clinic_ref": {
+                "name": "Kliniek Voorbeeld",
+                "address": "Voorbeeldstraat 1"
+            }
+        }
+    ]
+}

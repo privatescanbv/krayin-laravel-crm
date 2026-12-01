@@ -41,6 +41,8 @@ use Webkul\Product\Models\Product;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    config(['services.afb.dispatch_enabled' => true]);
+
     test()->withoutMiddleware(CanInstall::class);
 
     $this->seed(TestSeeder::class);

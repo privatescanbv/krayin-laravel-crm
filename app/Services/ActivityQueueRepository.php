@@ -21,11 +21,9 @@ class ActivityQueueRepository
      */
     public function counts(string $queueKey, ?string $department = null): array
     {
+        // No joins here: none are needed for counting (the department filter adds `groups` itself).
         $baseQuery = DB::table('activities')
-            ->leftJoin('leads', 'activities.lead_id', '=', 'leads.id')
-            ->leftJoin('orders', 'activities.order_id', '=', 'orders.id')
-            ->leftJoin('users', 'activities.user_id', '=', 'users.id')
-            ->leftJoin('groups', 'activities.group_id', '=', 'groups.id')
+            ->where('activities.is_done', false)
             ->whereIn('type', [
                 'call',
                 'meeting',
@@ -61,17 +59,16 @@ class ActivityQueueRepository
             ActivityDepartmentFilter::applyToQuery($baseQuery, $department);
         }
 
-        $openQuery = (clone $baseQuery)->where('activities.is_done', false);
-
-        $now = Carbon::now();
-
-        $overdueQuery = (clone $openQuery)
-            ->whereNotNull('activities.schedule_to')
-            ->where('activities.schedule_to', '<', $now);
+        $counts = $baseQuery
+            ->selectRaw(
+                'COUNT(activities.id) as open_count, SUM(CASE WHEN activities.schedule_to < ? THEN 1 ELSE 0 END) as overdue_count',
+                [Carbon::now()]
+            )
+            ->first();
 
         return [
-            'open'    => $openQuery->count('activities.id'),
-            'overdue' => $overdueQuery->count('activities.id'),
+            'open'    => (int) $counts->open_count,
+            'overdue' => (int) $counts->overdue_count,
         ];
     }
 }

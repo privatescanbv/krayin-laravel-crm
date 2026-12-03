@@ -719,7 +719,7 @@
                     },
                     "direction": "backward",
                     "editorMode": "code",
-                    "expr": "{service=\"crm\"}\n| json\n| channel!~\"laravel-scheduler|php-fpm|local|staging|production\"\n| label_format level=`{{ $l := or .level_name .level }}{{ if eq $l \"SEVERE\" }}error{{ else }}{{ $l }}{{ end }}`\n",
+                    "expr": "{service=\"crm\"}\n| json\n| channel!~\"laravel-scheduler|php-fpm|local|staging|production\"\n| label_format level=`{{ $l := or .level_name .level }}{{ if eq $l \"SEVERE\" }}error{{ else }}{{ $l }}{{ end }}`\n| drop __error__, __error_details__",
                     "queryType": "range",
                     "refId": "A"
                 }
@@ -764,7 +764,7 @@
                     },
                     "direction": "backward",
                     "editorMode": "code",
-                    "expr": "{app=\"$service\"} | json | level_name=~\"$level\"\n| label_format level=`{{ $l := or .level_name .level }}{{ if eq $l \"SEVERE\" }}error{{ else }}{{ $l }}{{ end }}`\n",
+                    "expr": "{app=\"$service\"} | json | level_name=~\"$level\"\n| label_format level=`{{ $l := or .level_name .level }}{{ if eq $l \"SEVERE\" }}error{{ else }}{{ $l }}{{ end }}`\n| drop __error__, __error_details__",
                     "queryType": "range",
                     "refId": "A"
                 }

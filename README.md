@@ -104,6 +104,19 @@ Alles draait in Docker. Je hebt op de host **geen** PHP en **geen** Composer nod
   geen bottles meer en compileert alles from source. Je hebt voor dit project
   geen brew-packages nodig.
 
+## Eric: app laden voor test-taken
+
+Moet de applicatie draaien en klaar zijn voordat je tests uitvoert? Gebruik
+**Eric** (`scripts/eric_load_app_for_test.sh`): hij start de containers en
+wacht daarna op een echte "pass" van `/health/ready` in plaats van een vaste
+sleep.
+
+```bash
+./scripts/eric_load_app_for_test.sh
+```
+
+Opties, zie `./scripts/eric_load_app_for_test.sh --help`.
+
 ---
 
 ## Notes setup ai models

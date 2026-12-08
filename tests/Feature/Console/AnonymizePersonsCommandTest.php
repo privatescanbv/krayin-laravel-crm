@@ -123,3 +123,30 @@ test('it refuses to run outside local and testing environments', function () {
 
     app()->detectEnvironment(fn () => 'testing');
 });
+
+test('it leaves the person with the excepted email and their shared address untouched', function () {
+    $address = Address::factory()->create(['city' => 'Amsterdam']);
+    $kept = Person::factory()->create([
+        'first_name' => 'Jan',
+        'emails'     => [['value' => 'Keep.Me@real-domain.nl', 'label' => 'Eigen', 'is_default' => true]],
+        'address_id' => $address->id,
+    ]);
+    $housemate = Person::factory()->create(['first_name' => 'Marie', 'address_id' => $address->id]);
+
+    $this->artisan('persons:anonymize', ['--force' => true, '--except-email' => 'keep.me@real-domain.nl'])
+        ->assertSuccessful();
+
+    expect($kept->fresh()->first_name)->toBe('Jan')
+        ->and($kept->fresh()->emails[0]['value'])->toBe($kept->emails[0]['value'])
+        ->and($address->fresh()->city)->toBe('Amsterdam')
+        ->and($housemate->fresh()->first_name)->not->toBe('Marie');
+});
+
+test('it changes nothing when the excepted email matches no person', function () {
+    $person = Person::factory()->create(['first_name' => 'Jan']);
+
+    $this->artisan('persons:anonymize', ['--force' => true, '--except-email' => 'typo@real-domain.nl'])
+        ->assertFailed();
+
+    expect($person->fresh()->first_name)->toBe('Jan');
+});

@@ -33,13 +33,13 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
-        RateLimiter::for('patient-forgot-password', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
-        });
-
-        RateLimiter::for('clinic-forgot-password', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
-        });
+        // Per address: the portals call from their own server IP, so per IP would be one shared limit.
+        foreach (['patient-forgot-password', 'clinic-forgot-password'] as $name) {
+            RateLimiter::for($name, fn (Request $request) => [
+                Limit::perMinute(5)->by('email:'.hash('sha256', mb_strtolower((string) json_encode($request->input('email'))))),
+                Limit::perMinute(60)->by('total'),
+            ]);
+        }
 
         RateLimiter::for('two-factor-code', function (Request $request) {
             return Limit::perMinute(10)->by((string) $request->input('email'));

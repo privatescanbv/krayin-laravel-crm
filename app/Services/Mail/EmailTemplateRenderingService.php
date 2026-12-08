@@ -50,8 +50,9 @@ class EmailTemplateRenderingService
      */
     public const SUPPORTED_VARIABLES = [
         'auth' => [
-            'reset_url' => 'Tijdelijk gesigneerde URL voor wachtwoord-reset (forgot-password flow)',
-            'code'      => 'Eenmalige 2FA-verificatiecode (two-factor flow)',
+            'reset_url'        => 'Tijdelijk gesigneerde URL voor wachtwoord-reset (forgot-password flow)',
+            'code'             => 'Eenmalige 2FA-verificatiecode (two-factor flow)',
+            'link_valid_hours' => 'Aantal uren dat de reset-link van het portaal geldig is',
         ],
         'user' => [
             'user.first_name' => 'Voornaam van de gebruiker',

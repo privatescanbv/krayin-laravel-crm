@@ -22,7 +22,9 @@ class AnonymizePersons extends Command
      *
      * @var string
      */
-    protected $signature = 'persons:anonymize {--force : Skip the confirmation prompt}';
+    protected $signature = 'persons:anonymize
+        {--except-email= : Leave the person(s) with this email address untouched}
+        {--force : Skip the confirmation prompt}';
 
     /**
      * The console command description.
@@ -42,6 +44,25 @@ class AnonymizePersons extends Command
             return self::FAILURE;
         }
 
+        $excluded = collect();
+        $exceptEmail = Str::lower(trim((string) $this->option('except-email')));
+
+        if ($exceptEmail !== '') {
+            $excluded = DB::table('persons')->select('id', 'emails', 'address_id')->lazyById()
+                ->filter(fn (object $person) => collect(json_decode((string) $person->emails, true))
+                    ->contains(fn ($email) => Str::lower(trim($email['value'] ?? '')) === $exceptEmail))
+                ->collect();
+
+            // Abort on a typo: otherwise the record meant to be kept is lost for good.
+            if ($excluded->isEmpty()) {
+                $this->error('No person found with the --except-email address; nothing was changed.');
+
+                return self::FAILURE;
+            }
+
+            $this->info("Leaving {$excluded->count()} person(s) untouched.");
+        }
+
         if (! $this->option('force') && ! $this->confirm(
             'This will irreversibly replace all personal data in the persons table (and linked addresses) with fake data. Continue?'
         )) {
@@ -55,8 +76,9 @@ class AnonymizePersons extends Command
         // observers: those create activity-log rows and push live updates to Keycloak,
         // which would both violate "no other tables changed" and leak fake data to an
         // external system.
-        DB::table('persons')->orderBy('id')->chunkById(200, function ($persons) use ($faker, &$anonymized) {
-            $addressIds = $persons->pluck('address_id')->filter()->unique()->values();
+        DB::table('persons')->whereNotIn('id', $excluded->pluck('id'))->orderBy('id')->chunkById(200, function ($persons) use ($faker, $excluded, &$anonymized) {
+            // An excluded person's address stays too, even when shared with someone else.
+            $addressIds = $persons->pluck('address_id')->filter()->unique()->diff($excluded->pluck('address_id'))->values();
 
             $addresses = $addressIds->isEmpty()
                 ? collect()

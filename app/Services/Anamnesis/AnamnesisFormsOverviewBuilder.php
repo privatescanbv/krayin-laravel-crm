@@ -170,8 +170,10 @@ class AnamnesisFormsOverviewBuilder
 
         $matrix = $this->buildMatrix($leadSlot, $salesSlots, $orderSlots);
         $duplicateWarnings = $this->buildDuplicateWarnings($matrix);
+        $hasOwnOrderAnamnesis = $entityType === 'order' && ($orderSlots[0]['anamnesis_id'] ?? null) !== null;
+
         ['active' => $activeForms, 'inactive' => $inactiveForms, 'total_count' => $formCount] = $this->buildFormLists(
-            $matrix,
+            $hasOwnOrderAnamnesis ? $this->withoutInheritedGvlForms($matrix) : $matrix,
             $entityType,
             (int) $entity->id,
             $chainOrderIds,
@@ -374,6 +376,23 @@ class AnamnesisFormsOverviewBuilder
                 'sales'  => collect($salesSlots)->map(fn (?array $slot) => $this->findFormInSlot($slot, $type))->filter()->values()->all(),
                 'orders' => collect($orderSlots)->map(fn (?array $slot) => $this->findFormInSlot($slot, $type))->filter()->values()->all(),
             ];
+        }
+
+        return $matrix;
+    }
+
+    /**
+     * Een order met een eigen anamnese toont geen GVL-formulieren van sales of lead;
+     * die worden alleen aangeboden om over te nemen.
+     *
+     * @param  array<string, array{lead: ?array, sales: list<array>, orders: list<array>}>  $matrix
+     * @return array<string, array{lead: ?array, sales: list<array>, orders: list<array>}>
+     */
+    private function withoutInheritedGvlForms(array $matrix): array
+    {
+        foreach (FormType::gvlValues() as $type) {
+            $matrix[$type]['lead'] = null;
+            $matrix[$type]['sales'] = [];
         }
 
         return $matrix;

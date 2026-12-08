@@ -9,6 +9,7 @@ use App\Mail\ClinicForgotPasswordMail;
 use App\Services\ClinicPortal\ClinicPortalPasswordResetClient;
 use App\Services\Mail\CrmMailService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -55,25 +56,50 @@ class SendClinicForgotPasswordMailAction
             return;
         }
 
-        $resetUrl = $this->clinicPortal->createResetLink($user->email, $user->keycloak_user_id);
+        // A new link invalidates the previous one, so repeated requests send nothing for a while.
+        $cooldownKey = "clinic-reset-mail:{$user->id}";
 
-        if ($resetUrl === null) {
+        if (! Cache::add($cooldownKey, true, now()->addMinutes(5))) {
+            Log::info('Clinic forgot-password skipped: mail sent recently', ['user_id' => $user->id]);
+
             return;
+        }
+
+        $sent = false;
+
+        try {
+            $sent = $this->sendResetMail($user);
+        } finally {
+            if (! $sent) {
+                Cache::forget($cooldownKey);
+            }
+        }
+    }
+
+    private function sendResetMail(User $user): bool
+    {
+        $resetLink = $this->clinicPortal->createResetLink($user->email, $user->keycloak_user_id);
+
+        if ($resetLink === null) {
+            return false;
         }
 
         try {
             $rendered = $this->crmMailService->renderTemplate(EmailTemplateCode::CLINIC_FORGOT_PASSWORD, [
-                'user'      => $user,
-                'reset_url' => $resetUrl,
+                'user'             => $user,
+                'reset_url'        => $resetLink['url'],
+                'link_valid_hours' => $resetLink['valid_hours'],
             ]);
 
             Mail::to($user->email)->send(new ClinicForgotPasswordMail($rendered['subject'], $rendered['html']));
         } catch (Throwable $e) {
             Log::error('Clinic forgot-password mail failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
 
-            return;
+            return false;
         }
 
         Log::info('Clinic forgot-password mail sent', ['user_id' => $user->id]);
+
+        return true;
     }
 }

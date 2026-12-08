@@ -4,6 +4,7 @@ namespace App\Actions\Patient;
 
 use App\Enums\EmailTemplateCode;
 use App\Services\Mail\CrmMailService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Webkul\Contact\Models\Person;
@@ -35,18 +36,41 @@ class SendForgotPasswordMailAction
             return;
         }
 
-        $resetUrl = $this->fetchResetUrlFromPortal($email, $person->keycloak_user_id);
+        // A new link invalidates the previous one, so repeated requests send nothing for a while.
+        $cooldownKey = "patient-reset-mail:{$person->id}";
 
-        if ($resetUrl === null) {
+        if (! Cache::add($cooldownKey, true, now()->addMinutes(5))) {
+            Log::info('Patient forgot-password skipped: mail sent recently', ['person_id' => $person->id]);
+
             return;
+        }
+
+        $sent = false;
+
+        try {
+            $sent = $this->sendResetMail($person, $email);
+        } finally {
+            if (! $sent) {
+                Cache::forget($cooldownKey);
+            }
+        }
+    }
+
+    private function sendResetMail(Person $person, string $email): bool
+    {
+        $resetLink = $this->fetchResetLinkFromPortal($email, $person->keycloak_user_id);
+
+        if ($resetLink === null) {
+            return false;
         }
 
         $sent = $this->crmMailService->sendToPersonTemplate(
             person: $person,
             templateIdentifier: EmailTemplateCode::PATIENT_FORGOT_PASSWORD,
             variables: [
-                'person'    => $person,
-                'reset_url' => $resetUrl,
+                'person'           => $person,
+                'reset_url'        => $resetLink['url'],
+                'link_valid_hours' => $resetLink['valid_hours'],
             ],
             isNotify: false,
         );
@@ -55,6 +79,8 @@ class SendForgotPasswordMailAction
             'person_id' => $person->id,
             'sent'      => $sent,
         ]);
+
+        return $sent;
     }
 
     /**
@@ -62,8 +88,10 @@ class SendForgotPasswordMailAction
      *
      * Returns null on failure so the caller can silently skip sending the mail
      * (avoids leaking that the account exists when the portal is unreachable).
+     *
+     * @return array{url: string, valid_hours: int}|null
      */
-    private function fetchResetUrlFromPortal(string $email, string $keycloakUserId): ?string
+    private function fetchResetLinkFromPortal(string $email, string $keycloakUserId): ?array
     {
         $apiUrl = rtrim((string) config('services.portal.patient.api_url'), '/');
         $apiToken = (string) config('services.portal.patient.api_token');
@@ -95,6 +123,7 @@ class SendForgotPasswordMailAction
             return null;
         }
 
-        return $resetUrl;
+        // 24 = the portals' default, for a portal that does not send valid_hours yet.
+        return ['url' => $resetUrl, 'valid_hours' => (int) $response->json('valid_hours', 24)];
     }
 }

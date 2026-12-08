@@ -31,7 +31,9 @@ Route::controller(PatientForgotPasswordController::class)
     ->prefix('patient')
     ->group(function () {
         Route::get('forgot-password', 'create')->name('patient.forgot-password.create');
-        Route::post('forgot-password', 'store')->name('patient.forgot-password.store');
+        Route::post('forgot-password', 'store')
+            ->middleware('throttle:patient-forgot-password')
+            ->name('patient.forgot-password.store');
 
         Route::middleware('signed')->group(function () {
             Route::get('reset-password', 'showResetForm')->name('patient.reset-password');

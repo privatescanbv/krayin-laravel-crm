@@ -210,7 +210,7 @@ HTML,
 <p>U heeft een verzoek ingediend om uw wachtwoord voor het Privatescan patiëntportaal te resetten.</p>
 <p>Klik op de onderstaande link om een nieuw wachtwoord in te stellen:</p>
 <p><a href="{{ reset_url }}">Wachtwoord resetten</a></p>
-<p>Deze link is <strong>1 uur</strong> geldig. Heeft u geen verzoek ingediend? Dan kunt u deze e-mail negeren.</p>
+<p>Deze link is <strong>{{ link_valid_hours }} uur</strong> geldig. Heeft u geen verzoek ingediend? Dan kunt u deze e-mail negeren.</p>
 <p>Met vriendelijke groet,<br>Privatescan</p>
 HTML,
             ],
@@ -248,7 +248,7 @@ HTML,
 <p>U heeft een verzoek ingediend om uw wachtwoord voor het Privatescan kliniekportaal te resetten.</p>
 <p>Klik op de onderstaande link om een nieuw wachtwoord in te stellen:</p>
 <p><a href="{{ reset_url }}">Wachtwoord resetten</a></p>
-<p>Deze link is <strong>1 uur</strong> geldig. Heeft u geen verzoek ingediend? Dan kunt u deze e-mail negeren.</p>
+<p>Deze link is <strong>{{ link_valid_hours }} uur</strong> geldig. Heeft u geen verzoek ingediend? Dan kunt u deze e-mail negeren.</p>
 <p>Met vriendelijke groet,<br>Privatescan</p>
 HTML,
             ],

@@ -86,7 +86,7 @@ it('order overview shows active form from most specific level', function () {
     expect($overview['form_count'])->toBe(1);
 });
 
-test('inactive forms lists older forms at other levels', function () {
+test('order with its own anamnesis hides inherited GVL forms', function () {
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();
     $salesLead = SalesLead::factory()->create(['lead_id' => $lead->id]);
@@ -121,12 +121,14 @@ test('inactive forms lists older forms at other levels', function () {
 
     $overview = $this->builder->buildForPerson($order, $person, 'order');
 
-    expect($overview['form_count'])->toBe(3);
+    expect($overview['form_count'])->toBe(1);
     expect($overview['active_forms'])->toHaveCount(1);
     expect($overview['active_forms'][0]['level'])->toBe('order');
-    expect($overview['inactive_forms'])->toHaveCount(2);
-    expect(collect($overview['inactive_forms'])->pluck('level')->sort()->values()->all())
-        ->toEqual(['lead', 'sales']);
+    expect($overview['inactive_forms'])->toBeEmpty();
+
+    $salesOverview = $this->builder->buildForPerson($salesLead, $person, 'sales');
+
+    expect($salesOverview['form_count'])->toBe(3);
 });
 
 test('active form prefers order level over lead', function () {

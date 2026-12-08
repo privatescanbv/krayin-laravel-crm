@@ -14,7 +14,10 @@ use Throwable;
  */
 class ClinicPortalPasswordResetClient
 {
-    public function createResetLink(string $email, string $keycloakUserId): ?string
+    /**
+     * @return array{url: string, valid_hours: int}|null
+     */
+    public function createResetLink(string $email, string $keycloakUserId): ?array
     {
         $response = $this->post('/api/password-reset-link', [
             'email'            => $email,
@@ -32,7 +35,8 @@ class ClinicPortalPasswordResetClient
             return null;
         }
 
-        return $resetUrl;
+        // 24 = the portals' default, for a portal that does not send valid_hours yet.
+        return ['url' => $resetUrl, 'valid_hours' => (int) $response->json('valid_hours', 24)];
     }
 
     public function verify(string $email, string $resetToken, string $keycloakUserId): bool

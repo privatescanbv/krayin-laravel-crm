@@ -29,7 +29,7 @@ beforeEach(function () {
     Http::fake(function (HttpRequest $request) {
         return match ($request->url()) {
             CLINIC_PORTAL.'/api/password-reset-link'   => $this->portalCreatesLink
-                ? Http::response(['reset_url' => CLINIC_PORTAL.'/reset-password?token=abc'], 201)
+                ? Http::response(['reset_url' => CLINIC_PORTAL.'/reset-password?token=abc', 'valid_hours' => 48], 201)
                 : Http::response(null, 500),
             CLINIC_PORTAL.'/api/password-reset/verify' => Http::response(null, $this->portalVerifies ? 204 : 404),
             // Keycloak admin API, called by UserObserver when the password changes.
@@ -80,6 +80,7 @@ it('mails the portal reset link to a clinic user', function (RoleCode $roleCode)
 
     Mail::assertSent(ClinicForgotPasswordMail::class, fn (ClinicForgotPasswordMail $mail) => $mail->hasTo('kliniek@example.com')
         && str_contains($mail->renderedHtml, CLINIC_PORTAL.'/reset-password?token=abc')
+        && str_contains($mail->renderedHtml, '48 uur')
         && $mail->subjectLine === 'Wachtwoord resetten voor het kliniekportaal');
 })->with([RoleCode::KLINIEK_MEDEWERKER, RoleCode::ARTS]);
 
@@ -104,6 +105,38 @@ it('mails nothing when the portal cannot create a link', function () {
     requestClinicReset()->assertOk();
 
     Mail::assertNothingSent();
+});
+
+it('sends one mail per five minutes so the first link stays valid', function () {
+    clinicUser();
+
+    requestClinicReset()->assertOk();
+    requestClinicReset()->assertOk();
+    Mail::assertSentCount(1);
+
+    $this->travel(6)->minutes();
+    requestClinicReset()->assertOk();
+    Mail::assertSentCount(2);
+});
+
+it('allows an immediate retry when the portal could not create a link', function () {
+    clinicUser();
+    $this->portalCreatesLink = false;
+    requestClinicReset()->assertOk();
+
+    $this->portalCreatesLink = true;
+    requestClinicReset()->assertOk();
+
+    Mail::assertSentCount(1);
+});
+
+it('limits the requests per email address', function () {
+    foreach (range(1, 5) as $attempt) {
+        requestClinicReset('iemand@example.com')->assertOk();
+    }
+
+    requestClinicReset('IEMAND@example.com')->assertTooManyRequests();
+    requestClinicReset('ander@example.com')->assertOk();
 });
 
 it('validates the email', function () {

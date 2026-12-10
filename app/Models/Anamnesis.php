@@ -23,6 +23,7 @@ use Webkul\Lead\Models\Lead;
 
 /**
  * @method static Builder forOrder(Order $order)
+ *
  * @mixin IdeHelperAnamnesis
  */
 class Anamnesis extends Model
@@ -294,6 +295,30 @@ class Anamnesis extends Model
             fn (AnamnesisGvlForm $form) => $form->gvl_form_status === FormStatus::Completed
                 && ($form->gvl_form_type ?? FormType::PrivateScan)->isGvlForm()
         );
+    }
+
+    /**
+     * Heeft een medewerker iets vastgelegd? Ja/nee-velden staan standaard al gevuld, dus die tellen
+     * alleen mee als ze een bevinding opleveren.
+     */
+    public function isFilledIn(): bool
+    {
+        return $this->height || $this->weight || trim((string) $this->comment_clinic) !== '' || $this->findings() !== [];
+    }
+
+    /**
+     * Waarom een eigen order-/sales-anamnese niet teruggezet kan worden, of null als het mag.
+     * Alleen een leeg formulier kan worden ontkoppeld; ingevulde antwoorden blijven hier staan.
+     */
+    public function revertBlockReason(): ?string
+    {
+        $forms = $this->gvlForms()->get();
+
+        return match (true) {
+            $forms->isEmpty()                                                                                             => null,
+            $forms->every(fn (AnamnesisGvlForm $form) => in_array($form->gvl_form_status, [null, FormStatus::New], true)) => 'Ontkoppel eerst de gekoppelde vragenlijst; daarna kun je terugzetten.',
+            default                                                                                                       => 'Er is een (deels) ingevulde vragenlijst gekoppeld; terugzetten kan niet.',
+        };
     }
 
     public function gvlForms(): HasMany

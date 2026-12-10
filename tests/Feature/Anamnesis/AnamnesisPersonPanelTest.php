@@ -90,6 +90,22 @@ test('person panel only reports nothing found after a completed questionnaire', 
     'no questionnaire' => [null, 'Anamnese niet ingevuld', 'Geen verschillen gevonden.'],
 ]);
 
+test('person panel reports an anamnesis nobody filled in, even with a completed questionnaire', function (?FormStatus $status, string $expected, string $unexpected) {
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create();
+    $order = Order::factory()->create(['sales_lead_id' => SalesLead::factory()->create(['lead_id' => $lead->id])->id]);
+    $anamnesis = healthyAnamnesis([
+        'height' => null, 'weight' => null, 'lead_id' => $lead->id, 'person_id' => $person->id]);
+
+    if ($status) {
+        $anamnesis->gvlForms()->create(['gvl_form_id' => 'form-1', 'gvl_form_status' => $status]);
+    }
+
+    expect(renderPersonPanel($anamnesis, $order, $person))
+        ->toContain($expected)
+        ->not->toContain($unexpected);
+})->with(['completed' => [FormStatus::Completed, 'Anamnese niet ingevuld', 'Geen verschillen gevonden.']]);
+
 test('person panel compares the answers of the completed form with the anamnesis', function () {
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();

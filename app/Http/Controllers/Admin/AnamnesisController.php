@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\FormStatus;
 use App\Enums\FormType;
 use App\Exceptions\GvlFormNotAllowedException;
 use App\Helpers\Comparable;
@@ -24,7 +23,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -547,33 +545,11 @@ class AnamnesisController extends Controller
             return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Geen eigen anamnese gevonden om terug te zetten.');
         }
 
-        $statuses = $anamnesis->gvlForms()->get()->pluck('gvl_form_status');
-
-        if ($statuses->contains(fn (?FormStatus $status) => ! in_array($status, [null, FormStatus::New, FormStatus::Completed], true))) {
-            return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Een formulier wordt nu ingevuld door de patiënt; terugzetten kan niet.');
+        if ($reason = $anamnesis->revertBlockReason()) {
+            return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', $reason);
         }
 
-        $parent = $statuses->contains(FormStatus::Completed)
-            ? $this->gvlFormReuseService->parentAnamnesisForOverride($anamnesis)
-            : null;
-
-        if ($statuses->contains(FormStatus::Completed) && $parent === null) {
-            return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Er is geen bovenliggende anamnese voor het ingevulde formulier; terugzetten kan niet.');
-        }
-
-        try {
-            $this->gvlForms->releaseNewForms($anamnesis, 'order-/sales-anamnese teruggezet');
-        } catch (Exception $e) {
-            return $this->redirectWithReturnUrl('admin.leads.view', [], 'error', 'Terugzetten is mislukt: '.$e->getMessage());
-        }
-
-        DB::transaction(function () use ($anamnesis, $parent) {
-            if ($parent) {
-                $this->gvlFormReuseService->promoteCompletedFormsToParent($anamnesis, $parent);
-            }
-
-            $anamnesis->delete();
-        });
+        $anamnesis->delete();
 
         return $this->redirectWithReturnUrl('admin.leads.view', [], 'success', 'Eigen anamnese verwijderd. De anamnese van het bovenliggende niveau wordt nu weer gebruikt.');
     }

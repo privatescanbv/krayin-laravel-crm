@@ -18,7 +18,8 @@
     use Illuminate\Support\Str;
 
     $findings = $anamnesis?->findings() ?? [];
-    $isConfirmed = (bool) $anamnesis?->isConfirmedByGvl();
+    // Ingevuld = door de medewerker vastgelegd en bevestigd met een voltooide vragenlijst.
+    $isConfirmed = $anamnesis?->isFilledIn() && $anamnesis->isConfirmedByGvl();
     $emptyLabel = match (true) {
         ! $anamnesis  => 'Geen anamnese',
         $isConfirmed  => 'Geen verschillen gevonden.',

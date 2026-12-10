@@ -306,7 +306,7 @@ test('detaching the last CRM link of an empty form deletes the portal form', fun
     expect(AnamnesisGvlForm::find($ctx['sourceForm']->id))->toBeNull();
 });
 
-test('reverting an order override moves a completed GVL to sales instead of deleting it', function () {
+test('reverting an order override is refused while a completed GVL is linked', function () {
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();
     $sales = SalesLead::factory()->create(['lead_id' => $lead->id]);
@@ -343,12 +343,12 @@ test('reverting an order override moves a completed GVL to sales instead of dele
 
     Http::assertNotSent(fn ($request) => $request->method() === 'DELETE');
 
-    expect(Anamnesis::find($orderAnamnesis->id))->toBeNull()
-        ->and($form->fresh()->anamnesis_id)->toBe($salesAnamnesis->id)
+    expect(Anamnesis::find($orderAnamnesis->id))->not->toBeNull()
+        ->and($form->fresh()->anamnesis_id)->toBe($orderAnamnesis->id)
         ->and($form->fresh()->gvl_form_status)->toBe(FormStatus::Completed);
 });
 
-test('reverting an order override removes an empty form and refuses when one is being filled in', function (FormStatus $status, bool $removed) {
+test('reverting an order override is only possible after the form is uncoupled', function (?FormStatus $status, bool $removed) {
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();
     $sales = SalesLead::factory()->create(['lead_id' => $lead->id]);
@@ -366,7 +366,7 @@ test('reverting an order override removes an empty form and refuses when one is 
         'person_id' => $person->id,
     ]);
 
-    $form = AnamnesisGvlForm::create([
+    $form = $status === null ? null : AnamnesisGvlForm::create([
         'anamnesis_id'    => $orderAnamnesis->id,
         'gvl_form_id'     => '9001',
         'gvl_form_status' => $status,
@@ -379,13 +379,11 @@ test('reverting an order override removes an empty form and refuses when one is 
         'return_url' => '/admin/orders/view/'.$order->id,
     ])->assertRedirect();
 
-    expect(AnamnesisGvlForm::find($form->id) === null)->toBe($removed)
-        ->and(Anamnesis::find($orderAnamnesis->id) === null)->toBe($removed);
-
-    $removed
-        ? Http::assertSent(fn ($request) => $request->method() === 'DELETE' && str_contains($request->url(), '/api/forms/9001'))
-        : Http::assertNothingSent();
+    expect(Anamnesis::find($orderAnamnesis->id) === null)->toBe($removed);
+    $form && expect($form->fresh())->not->toBeNull();
+    Http::assertNothingSent();
 })->with([
-    'leeg'  => [FormStatus::New, true],
-    'bezig' => [FormStatus::Step2_completed, false],
+    'geen formulier' => [null, true],
+    'leeg'           => [FormStatus::New, false],
+    'bezig'          => [FormStatus::Step2_completed, false],
 ]);

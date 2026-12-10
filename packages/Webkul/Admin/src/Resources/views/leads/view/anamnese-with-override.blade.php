@@ -47,6 +47,7 @@
                 ]);
                 $personAnamnesis = $row['anamnesis'];
                 $hasOverride = $row['has_override'];
+                $revertBlocked = $hasOverride ? $personAnamnesis?->revertBlockReason() : null;
             @endphp
 
             <x-adminc::anamnesis.person-panel
@@ -68,13 +69,18 @@
                                     <input type="hidden" name="order_id" value="{{ $entity->id }}">
                                     <input type="hidden" name="person_id" value="{{ $person->id }}">
                                     <input type="hidden" name="return_url" value="{{ $returnUrlAnamnese }}">
-                                    <button type="submit"
-                                            class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
+                                    <span class="inline-flex items-center gap-2" title="{{ $revertBlocked }}">
+                                    <button type="submit" @disabled($revertBlocked)
+                                            class="secondary-button disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
                                             onclick="return confirm('Weet u zeker dat u de order-specifieke anamnese wilt verwijderen en wilt terugvallen op de Sales/Lead anamnese?')"
                                     >
                                         <span class="icon-undo text-sm"></span>
                                         Terugzetten
                                     </button>
+                                        @if ($revertBlocked)
+                                            <span class="text-xs text-amber-700 dark:text-amber-400">{{ $revertBlocked }}</span>
+                                        @endif
+                                    </span>
                                 </form>
                             @else
                                 <form method="POST" action="{{ route('admin.anamnesis.override') }}" class="inline">
@@ -102,13 +108,18 @@
                                     <input type="hidden" name="sales_id" value="{{ $entity->id }}">
                                     <input type="hidden" name="person_id" value="{{ $person->id }}">
                                     <input type="hidden" name="return_url" value="{{ $returnUrlAnamnese }}">
-                                    <button type="submit"
-                                            class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
+                                    <span class="inline-flex items-center gap-2" title="{{ $revertBlocked }}">
+                                    <button type="submit" @disabled($revertBlocked)
+                                            class="secondary-button disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
                                             onclick="return confirm('Weet u zeker dat u de sales-specifieke anamnese wilt verwijderen en wilt terugvallen op de Lead anamnese?')"
                                     >
                                         <span class="icon-undo text-sm"></span>
                                         Terugzetten
                                     </button>
+                                        @if ($revertBlocked)
+                                            <span class="text-xs text-amber-700 dark:text-amber-400">{{ $revertBlocked }}</span>
+                                        @endif
+                                    </span>
                                 </form>
                             @else
                                 <form method="POST" action="{{ route('admin.anamnesis.override') }}" class="inline">

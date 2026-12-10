@@ -6,9 +6,6 @@ use App\Enums\FormStatus;
 use App\Enums\FormType;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
-use App\Models\Order;
-use App\Models\SalesLead;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Webkul\Contact\Models\Person;
 
@@ -101,105 +98,6 @@ class AnamnesisGvlFormReuseService
             'gvl_form_type'   => $source->gvl_form_type,
             'completed_at'    => $source->completed_at,
         ], 'overgenomen');
-    }
-
-    /**
-     * Move completed forms from an override anamnesis to the parent (sales or lead).
-     */
-    public function promoteCompletedFormsToParent(Anamnesis $override, Anamnesis $parent): void
-    {
-        $override->gvlForms()->get()
-            ->filter(fn (AnamnesisGvlForm $form) => $form->gvl_form_status === FormStatus::Completed)
-            ->each(function (AnamnesisGvlForm $form) use ($parent) {
-                if ($form->gvl_form_id && $parent->gvlForms()->where('gvl_form_id', $form->gvl_form_id)->exists()) {
-                    $this->gvlForms->removeSharedReference($form);
-
-                    return;
-                }
-
-                $this->gvlForms->move($form, $parent);
-            });
-    }
-
-    public function parentAnamnesisForOverride(Anamnesis $override): ?Anamnesis
-    {
-        $personId = (int) $override->person_id;
-
-        if ($personId === 0) {
-            return null;
-        }
-
-        if ($override->order_id) {
-            $order = $override->order ?? Order::find($override->order_id);
-            $salesId = $order?->sales_lead_id;
-            $leadId = $order?->salesLead?->lead_id;
-
-            return $this->findOrCreateParent($personId, $salesId, $leadId);
-        }
-
-        if ($override->sales_id) {
-            $sales = $override->sales ?? SalesLead::find($override->sales_id);
-            $leadId = $sales?->lead_id;
-
-            return $this->findOrCreateParent($personId, null, $leadId);
-        }
-
-        return null;
-    }
-
-    private function findOrCreateParent(int $personId, ?int $salesId, ?int $leadId): ?Anamnesis
-    {
-        if ($salesId) {
-            $salesParent = Anamnesis::query()
-                ->where('sales_id', $salesId)
-                ->where('person_id', $personId)
-                ->whereNull('order_id')
-                ->first();
-
-            if ($salesParent) {
-                return $salesParent;
-            }
-        }
-
-        if ($leadId) {
-            $leadParent = Anamnesis::query()
-                ->where('lead_id', $leadId)
-                ->where('person_id', $personId)
-                ->whereNull('sales_id')
-                ->whereNull('order_id')
-                ->first();
-
-            if ($leadParent) {
-                return $leadParent;
-            }
-        }
-
-        $personName = Person::find($personId)?->name ?? 'onbekend';
-        $userId = auth()->guard('user')->id() ?? auth()->id() ?? 1;
-
-        if ($salesId) {
-            return Anamnesis::create([
-                'id'         => (string) Str::uuid(),
-                'name'       => 'Anamnese voor '.$personName,
-                'sales_id'   => $salesId,
-                'person_id'  => $personId,
-                'created_by' => $userId,
-                'updated_by' => $userId,
-            ]);
-        }
-
-        if ($leadId) {
-            return Anamnesis::create([
-                'id'         => (string) Str::uuid(),
-                'name'       => 'Anamnese voor '.$personName,
-                'lead_id'    => $leadId,
-                'person_id'  => $personId,
-                'created_by' => $userId,
-                'updated_by' => $userId,
-            ]);
-        }
-
-        return null;
     }
 
     /**

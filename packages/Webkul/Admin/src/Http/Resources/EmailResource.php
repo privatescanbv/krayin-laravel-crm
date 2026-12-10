@@ -54,7 +54,9 @@ class EmailResource extends JsonResource
             ] : null,
             'parent_id'     => $this->parent_id,
             'parent'        => $this->parent ? new EmailResource($this->parent) : null,
+            'emails'        => EmailResource::collection($this->whenLoaded('emails')),
             'attachments'   => EmailAttachmentResource::collection($this->attachments),
+            'time_ago'      => $this->time_ago,
             'created_at'    => $this->created_at,
             'updated_at'    => $this->updated_at,
         ];

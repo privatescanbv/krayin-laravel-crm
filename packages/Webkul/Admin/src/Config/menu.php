@@ -256,6 +256,16 @@ return [
         'sort'       => 4,
         'icon-class' => 'icon-setting',
     ], [
+        // Not a grantable permission: only global admins (permission_type "all") get this item.
+        'key'          => 'settings.lead.lost_reasons',
+        'acl'          => 'settings.lead',
+        'global_admin' => true,
+        'name'       => 'admin::app.layouts.lost_reasons',
+        'info'       => 'admin::app.layouts.lost_reasons-info',
+        'route'      => 'admin.settings.lost_reasons.index',
+        'sort'       => 5,
+        'icon-class' => 'icon-setting',
+    ], [
         'key'        => 'settings.automation',
         'name'       => 'admin::app.layouts.automation',
         'info'       => 'admin::app.layouts.automation-info',

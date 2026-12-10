@@ -519,7 +519,7 @@ abstract class AiContextBuilder
         ];
 
         if ($record->stage?->is_lost && $record->lost_reason) {
-            $entry['lost_reason'] = $record->lost_reason->label();
+            $entry['lost_reason'] = $record->lost_reason_label;
         }
 
         return $entry;
@@ -572,7 +572,7 @@ abstract class AiContextBuilder
             'title'                => $order->title,
             'value'                => $order->payableTotal(),
             'stage'                => $order->stage?->name,
-            'lost_reason'          => $order->stage?->is_lost ? $order->lost_reason?->label() : null,
+            'lost_reason'          => $order->stage?->is_lost ? $order->lost_reason_label : null,
             'first_examination_at' => $this->date($order->first_examination_at),
             'closed_at'            => $this->date($order->closed_at),
         ];
@@ -607,7 +607,7 @@ abstract class AiContextBuilder
         }
 
         if ($order->stage?->is_lost && $order->lost_reason) {
-            $entry['lost_reason'] = $order->lost_reason->label();
+            $entry['lost_reason'] = $order->lost_reason_label;
         }
 
         return $entry;
@@ -1242,7 +1242,7 @@ abstract class AiContextBuilder
                 'updated_at'  => $this->date($lead->updated_at),
                 'description' => $lead->description,
                 'stage'       => $lead->stage?->name,
-                'lost_reason' => $lead->stage?->is_lost ? $lead->lost_reason?->label() : null,
+                'lost_reason' => $lead->stage?->is_lost ? $lead->lost_reason_label : null,
             ],
         );
     }

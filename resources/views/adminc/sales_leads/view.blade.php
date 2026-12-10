@@ -1,5 +1,5 @@
 @php
-    use App\Enums\LostReason;use App\Services\Ai\AiSubjectRegistry;
+    use App\Services\Ai\AiSubjectRegistry;
 
     $aiSummaryEnabled = app(AiSubjectRegistry::class)->isEnabled('sales_leads');
     $showTeamChat = ! $salesLead->getDepartment()?->isPrivatescan();

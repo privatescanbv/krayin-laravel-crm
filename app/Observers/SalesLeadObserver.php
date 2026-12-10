@@ -4,11 +4,11 @@ namespace App\Observers;
 
 use App\Actions\Sales\SalesToLostAction;
 use App\Enums\Departments;
-use App\Enums\LostReason;
 use App\Enums\PipelineDefaultKeys;
 use App\Enums\WebhookType;
 use App\Models\AssessmentOutcome;
 use App\Models\Department;
+use App\Models\LostReason;
 use App\Models\SalesLead;
 use App\Services\WebhookService;
 use BackedEnum;
@@ -163,12 +163,8 @@ class SalesLeadObserver
                 Person::find($newRaw)?->name,
             ],
             'lost_reason' => [
-                $oldRaw instanceof LostReason
-                    ? $oldRaw->label()
-                    : ($oldRaw !== null ? (LostReason::tryFrom((string) $oldRaw)?->label() ?? (string) $oldRaw) : null),
-                $newRaw instanceof LostReason
-                    ? $newRaw->label()
-                    : ($newRaw !== null ? (LostReason::tryFrom((string) $newRaw)?->label() ?? (string) $newRaw) : null),
+                LostReason::labelFor($oldRaw),
+                LostReason::labelFor($newRaw),
             ],
             'assessment_outcome' => [
                 AssessmentOutcome::labelFor($oldRaw),

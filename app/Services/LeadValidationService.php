@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Enums\LostReason;
 use App\Enums\MRIStatus;
+use App\Models\LostReason;
 use Illuminate\Validation\Rules\Enum;
 use Webkul\Lead\Models\Stage;
 
@@ -29,7 +29,7 @@ class LeadValidationService
             ContactValidationRules::addressRules(),
             [
                 // Lead specific fields
-                'lost_reason'            => ['nullable', new Enum(LostReason::class)],
+                'lost_reason'            => ['nullable', LostReason::rule()],
                 'lead_value'             => 'nullable|numeric|min:0',
                 'lead_source_id'         => 'nullable|numeric|exists:lead_sources,id',
                 'lead_channel_id'        => 'nullable|numeric|exists:lead_channels,id',

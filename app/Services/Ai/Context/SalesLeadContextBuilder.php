@@ -50,7 +50,7 @@ class SalesLeadContextBuilder extends AiContextBuilder
         ];
 
         if ($subject->stage?->is_lost && $subject->lost_reason) {
-            $data['lost_reason'] = $subject->lost_reason->label();
+            $data['lost_reason'] = $subject->lost_reason_label;
         }
 
         return $data;

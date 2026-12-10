@@ -119,8 +119,11 @@ class Menu
      */
     private function filterAdminMenuByPermissions(Collection $configMenu): array
     {
+        $isGlobalAdmin = auth()->guard('user')->user()?->role?->permission_type === 'all';
+
         $filtered = $configMenu->filter(
             fn ($item) => bouncer()->hasPermission($item['acl'] ?? $item['key'])
+                && (empty($item['global_admin']) || $isGlobalAdmin)
         );
 
         $allowedKeys = $filtered->pluck('key')->flip();

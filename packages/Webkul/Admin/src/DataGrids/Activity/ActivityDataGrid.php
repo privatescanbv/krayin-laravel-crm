@@ -71,6 +71,8 @@ class ActivityDataGrid extends DataGrid
             ->leftJoin('groups', 'activities.group_id', '=', 'groups.id')
             // Join persons directly via the person_id FK
             ->leftJoin('persons', 'activities.person_id', '=', 'persons.id')
+            // Audit records of the lost reason settings are for global admins only.
+            ->when(! auth()->guard('user')->user()?->isGlobalAdmin(), fn ($query) => $query->whereNull('activities.additional->audit'))
             ->when(! auth()->guard('user')->user()?->isGlobalAdmin(), function ($query) {
                 $query->where(function ($query) {
                     if ($userIds = bouncer()->getAuthorizedUserIds()) {

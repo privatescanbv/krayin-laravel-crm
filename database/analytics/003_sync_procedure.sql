@@ -461,37 +461,7 @@ BEGIN
         END,
         CASE
             WHEN m.ingepland_at IS NOT NULL THEN NULL
-            WHEN hs.pipeline_stage_id = 29 THEN CASE hs.lost_reason
-                WHEN 'geenMRI' THEN '(nog) geen MRI'
-                WHEN 'afval' THEN 'Afval'
-                WHEN 'prijs' THEN 'Prijs'
-                WHEN 'geen_vergoeding_zorgv' THEN 'Geen vergoeding verzekeraar'
-                WHEN 'afstand' THEN 'Afstand'
-                WHEN 'informatief' THEN 'Puur informatief'
-                WHEN 'prescan' THEN 'Naar Prescan'
-                WHEN 'ziek' THEN 'Ziek'
-                WHEN 'concurrent' THEN 'Naar Concurrent'
-                WHEN 'niet_planbaar' THEN 'Niet planbaar'
-                WHEN 'geen_vervoer' THEN 'Geen vervoer'
-                WHEN 'partner_niet' THEN 'Partner niet akkoord'
-                WHEN 'niet_uitvoerbaar' THEN 'Niet uitvoerbaar'
-                WHEN 'negatief_advies' THEN 'Negatief advies Privatescan'
-                WHEN 'geen_reactie' THEN 'Geen reactie meer'
-                WHEN 'betaalt_niet' THEN 'Betaalt niet'
-                WHEN 'verslapen' THEN 'Verslapen'
-                WHEN 'te_laat' THEN 'Te laat'
-                WHEN 'angst' THEN 'Angst'
-                WHEN 'ontevreden' THEN 'Ontevreden'
-                WHEN 'elders_nl_standaard' THEN 'Kan in NL zorg terecht'
-                WHEN 'uitstel_omstandigheden' THEN 'Uitstel door omstandigheden'
-                WHEN 'nieuwsbrief' THEN 'Alleen nieuwsbriefinschrijving'
-                WHEN 'foutief' THEN 'Foutief'
-                WHEN 'datainvoer' THEN 'Data invoer achteraf'
-                WHEN 'geen_reden' THEN 'Geen reden'
-                WHEN 'Spoort_niet' THEN 'Spoort niet'
-                WHEN 'Onjuiste actie interne medewerker' THEN 'Onjuiste actie interne medewerker'
-                ELSE 'Geen reden opgegeven'
-            END
+            WHEN hs.pipeline_stage_id = 29 THEN COALESCE(lr.label, 'Geen reden opgegeven')  -- privatescan.lost_reasons (beheerd in CRM-instellingen)
             ELSE st.name
         END,
         hs.lost_reason,
@@ -500,7 +470,8 @@ BEGIN
     JOIN mijlpaal m ON m.sl_id = hs.id
     JOIN privatescan.lead_pipeline_stages st ON st.id = hs.pipeline_stage_id
     LEFT JOIN regels r ON r.sl_id = hs.id
-    LEFT JOIN privatescan.assessment_outcomes ao ON ao.code = hs.assessment_outcome;
+    LEFT JOIN privatescan.assessment_outcomes ao ON ao.code = hs.assessment_outcome
+    LEFT JOIN privatescan.lost_reasons lr ON lr.code = hs.lost_reason;
 
     -- fact_aanvragen (Krayin-lead-grain) — zie 001_schema.sql
     -- Klanttype/eerdere leads/aankopen/contact komen uit de snapshot op leads (CustomerHistoryService,

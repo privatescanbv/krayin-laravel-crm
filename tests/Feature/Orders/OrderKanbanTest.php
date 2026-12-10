@@ -193,7 +193,7 @@ test('order kanban lost stage requires and persists lost_reason', function () {
 
     $order->refresh();
     expect($order->pipeline_stage_id)->toBe($this->stageLost->id)
-        ->and($order->lost_reason)->toBe(LostReason::Price)
+        ->and($order->lost_reason)->toBe(LostReason::Price->value)
         ->and($order->closed_at?->format('Y-m-d'))->toBe('2026-03-16');
 });
 

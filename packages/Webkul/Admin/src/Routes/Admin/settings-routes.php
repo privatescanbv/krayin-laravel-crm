@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\Settings\MarketingCampaignController;
 use App\Http\Controllers\Admin\Settings\ProductTypeController;
 use App\Http\Controllers\Admin\Settings\ResourceController;
 use App\Http\Controllers\Admin\Settings\AssessmentOutcomeController;
+use App\Http\Controllers\Admin\Settings\LostReasonController;
 use App\Http\Controllers\Admin\Settings\ResourceTypeController;
 use App\Http\Controllers\Admin\Settings\ShiftController;
 use App\Http\Controllers\Admin\ImpersonationController;
@@ -172,6 +173,17 @@ Route::prefix('settings')->group(function () {
         Route::put('edit/{id}', 'update')->name('admin.settings.assessment_outcomes.update');
         Route::put('reorder', 'reorder')->name('admin.settings.assessment_outcomes.reorder');
         Route::delete('{id}', 'destroy')->name('admin.settings.assessment_outcomes.delete');
+    });
+
+    /**
+     * Lost reason routes (global admin only, no delete).
+     */
+    Route::controller(LostReasonController::class)->prefix('lost-reasons')->group(function () {
+        Route::get('', 'index')->name('admin.settings.lost_reasons.index');
+        Route::get('create', 'create')->name('admin.settings.lost_reasons.create');
+        Route::post('create', 'store')->name('admin.settings.lost_reasons.store');
+        Route::get('edit/{id}', 'edit')->name('admin.settings.lost_reasons.edit');
+        Route::put('edit/{id}', 'update')->name('admin.settings.lost_reasons.update');
     });
 
     /**

@@ -56,7 +56,7 @@ class LeadContextBuilder extends AiContextBuilder
                 'updated_at'  => $this->date($subject->updated_at),
                 'description' => $subject->description,
                 'stage'       => $subject->stage?->name,
-                'lost_reason' => $subject->stage?->is_lost ? $subject->lost_reason?->label() : null,
+                'lost_reason' => $subject->stage?->is_lost ? $subject->lost_reason_label : null,
             ],
         );
 
@@ -73,7 +73,7 @@ class LeadContextBuilder extends AiContextBuilder
         ];
 
         if ($subject->stage?->is_lost && $subject->lost_reason) {
-            $data['lost_reason'] = $subject->lost_reason->label();
+            $data['lost_reason'] = $subject->lost_reason_label;
         }
 
         return $data;

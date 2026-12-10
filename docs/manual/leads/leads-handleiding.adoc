@@ -17,14 +17,17 @@ Deze handleiding beschrijft de *Leads-module* van het Privatescan CRM.
 De handleiding is bedoeld voor medewerkers die dagelijks werken met leads:
 het aanmaken, opvolgen en beheren van patiëntaanvragen.
 
-De handleiding bestaat uit drie hoofdstukken:
+De handleiding bestaat uit vier hoofdstukken:
 
 . *Overzicht* — uitleg van de leads-pagina en de paginaopbouw
 . *Kanban leads* — het kanbanbord en het werken met pipeline-fasen
 . *Lead aanmaken* — het invullen van het aanmaakformulier
+. *Verliesredenen beheren* — redenen toevoegen en hernoemen (beheerders)
 
 include::chapters/01-overzicht.adoc[]
 
 include::chapters/02-kanban.adoc[]
 
 include::chapters/03-lead-aanmaken.adoc[]
+
+include::chapters/04-verliesredenen.adoc[]

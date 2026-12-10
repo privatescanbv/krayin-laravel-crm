@@ -30,7 +30,7 @@ class LeadKanbanResource extends JsonResource
             'last_name'            => $this->last_name,
             'created_at'           => $this->created_at?->format('Y-m-d H:i:s'),
             'rotten_days'          => $this->rotten_days,
-            'lost_reason_label'    => $this->lost_reason?->label() ?? null,
+            'lost_reason_label'    => $this->lost_reason_label ?: null,
             'mri_status'           => $this->mri_status,
             'mri_status_label'     => $this->mri_status?->label() ?? null,
             'has_diagnosis_form'   => (bool) ($this->has_diagnosis_form ?? false),

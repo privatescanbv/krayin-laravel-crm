@@ -5,7 +5,7 @@ namespace Webkul\Lead\Models;
 use App\Actions\Leads\SnapshotLeadCustomerTypeAction;
 use App\Casts\EncryptedString;
 use App\Enums\CustomerType;
-use App\Enums\LostReason;
+use App\Models\LostReason;
 use App\Enums\MRIStatus;
 use App\Enums\PersonGender;
 use App\Enums\PersonSalutation;
@@ -65,7 +65,6 @@ class Lead extends Model implements LeadContract
         'gender'                         => PersonGender::class,
         'salutation'                     => PersonSalutation::class,
         'mri_status'                     => MRIStatus::class,
-        'lost_reason'                    => LostReason::class,
         'national_identification_number' => EncryptedString::class,
         'customer_type'                  => CustomerType::class,
         'last_purchase_at'               => 'date',
@@ -250,7 +249,7 @@ class Lead extends Model implements LeadContract
 
     public function getLostReasonLabelAttribute(): string
     {
-        return $this->lost_reason?->label() ?? '';
+        return LostReason::labelFor($this->lost_reason) ?? '';
     }
 
     public function getMRIStatusLabelAttribute(): string

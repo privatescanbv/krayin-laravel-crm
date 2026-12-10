@@ -6,7 +6,6 @@ use App\Actions\Activities\CreatePatientMessageFromActivityAction;
 use App\DataGrids\Settings\OrderDataGrid;
 use App\Enums\ActivityType;
 use App\Enums\Currency;
-use App\Enums\LostReason;
 use App\Enums\OrderItemStatus;
 use App\Enums\OrderPaymentStatus;
 use App\Enums\PaymentMethod;
@@ -16,6 +15,7 @@ use App\Enums\PipelineType;
 use App\Http\Requests\Admin\OrderPaymentRequest;
 use App\Http\Requests\Admin\OrderRequest;
 use App\Models\Anamnesis;
+use App\Models\LostReason;
 use App\Models\Order;
 use App\Models\OrderCheck;
 use App\Models\OrderItem;
@@ -44,7 +44,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use InvalidArgumentException;
@@ -878,7 +877,7 @@ class OrderController extends SimpleEntityController
     {
         request()->validate([
             'lead_pipeline_stage_id' => 'required|exists:lead_pipeline_stages,id',
-            'lost_reason'            => ['nullable', new Enum(LostReason::class)],
+            'lost_reason'            => ['nullable', LostReason::rule()],
             'closed_at'              => 'nullable',
             'user_id'                => 'nullable|integer|exists:users,id',
         ]);
@@ -918,7 +917,7 @@ class OrderController extends SimpleEntityController
             $attributes['lost_reason'] = null;
         } elseif ($targetStage->is_lost) {
             request()->validate([
-                'lost_reason' => ['required', new Enum(LostReason::class)],
+                'lost_reason' => ['required', LostReason::rule()],
             ]);
         }
 

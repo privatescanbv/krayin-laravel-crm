@@ -237,6 +237,8 @@ class ActivityController extends Controller
             'files', 'portalPersons', 'documentType', 'group', 'emails',
         ])->findOrFail($id);
 
+        abort_if($activity->isRestrictedAudit() && ! auth()->guard('user')->user()?->isGlobalAdmin(), 403);
+
         $groups = app(GroupRepository::class)->all();
 
         $leadId = old('lead_id') ?? $activity->lead_id;

@@ -1,7 +1,6 @@
 @php
     use App\Models\AssessmentOutcome;
     use App\Enums\Departments;
-    use App\Enums\LostReason;
     use App\Models\Department;
     use Webkul\User\Models\User;
 @endphp
@@ -207,10 +206,7 @@
                                                 v-model="nextStage.lost_reason"
                                                 required
                                             >
-                                                <option value="">Selecteer reden...</option>
-                                                @foreach(LostReason::cases() as $reason)
-                                                    <option value="{{ $reason->value }}">{{ $reason->label() }}</option>
-                                                @endforeach
+                                                @include('adminc.components.lost-reason-options')
                                             </select>
                                             <x-admin::form.control-group.label>
                                                 @lang('admin::app.leads.view.stages.lost-reason')

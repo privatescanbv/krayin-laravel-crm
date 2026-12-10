@@ -33,6 +33,8 @@ use Webkul\User\Models\UserProxy;
 
 class Activity extends Model implements ActivityContract
 {
+    public const AUDIT_LOST_REASON = 'lost_reason';
+
     use HasAuditTrail;
 
     /**
@@ -71,6 +73,19 @@ class Activity extends Model implements ActivityContract
                 throw new AuthorizationException('Systeemlogregels kunnen niet worden verwijderd.');
             }
         });
+    }
+
+    /**
+     * Audit records of the managed lost reasons: only visible to global admins.
+     */
+    public function scopeLostReasonAudit(Builder $query): Builder
+    {
+        return $query->where('type', ActivityType::SYSTEM)->where('additional->audit', self::AUDIT_LOST_REASON);
+    }
+
+    public function isRestrictedAudit(): bool
+    {
+        return ($this->additional['audit'] ?? null) === self::AUDIT_LOST_REASON;
     }
 
     /**

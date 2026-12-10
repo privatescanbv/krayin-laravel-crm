@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Contracts\Api\ApiHttpTrafficLogger;
 use App\Http\Middleware\CanInstall;
 use App\Models\AnamnesisGvlForm;
+use App\Models\LostReason;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPayment;
@@ -60,6 +61,9 @@ class AppServiceProvider extends ServiceProvider
         if (! class_exists(\Webkul\Installer\Http\Middleware\CanInstall::class, false)) {
             class_alias(CanInstall::class, \Webkul\Installer\Http\Middleware\CanInstall::class);
         }
+
+        // Scoped: read once per request or queue job, forgotten when a reason is saved.
+        $this->app->scoped(LostReason::OPTIONS_BINDING, fn () => LostReason::orderBy('id')->pluck('label', 'code')->all());
 
         $this->app->singleton(OrderCheckService::class);
         $this->app->bind(DocumentStorage::class, fn () => new LaravelDocumentStorage(config('filesystems.default', 'public')));

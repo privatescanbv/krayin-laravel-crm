@@ -119,7 +119,7 @@ CREATE TABLE analytics.fact_orders (
     status_categorie          VARCHAR(20)   NULL,
     is_verloren               BOOLEAN       NOT NULL DEFAULT 0 COMMENT 'fase = lost',
     is_gewonnen               BOOLEAN       NOT NULL DEFAULT 0 COMMENT 'fase = won',
-    lost_reason                VARCHAR(100)  NULL COMMENT 'orders.lost_reason (enum-code, App\\Enums\\LostReason)',
+    lost_reason                VARCHAR(100)  NULL COMMENT 'orders.lost_reason (code uit lost_reasons)',
     bron                       VARCHAR(255)  NULL COMMENT 'lead_sources.name via salesleads.lead_id, zelfde route als fact_leads.bron',
     campagne                   VARCHAR(255)  NULL COMMENT 'marketing_campaigns.name via lead_marketing_data key=campaign_id, zelfde route als fact_leads.campagne',
     landing_page                VARCHAR(500)  NULL COMMENT 'lead_marketing_data key=landing_page, querystring gestript',
@@ -153,7 +153,7 @@ CREATE TABLE analytics.fact_orders (
 --              (Webkul\Marketing\Models\Campaign, structured relation — de echte campagnenaam).
 --              Geen fallback op vrije tekst (key='campaign'/UTM) — zelfde bron als de CRM-leadview,
 --              zie leads:repair-campaign-links voor het herstellen van oude leads zonder campaign_id.
--- lost_reason = ruwe code (App\Enums\LostReason); label-vertaling hoort in het dashboard, niet hier.
+-- lost_reason = ruwe code (privatescan.lost_reasons.code); label-vertaling hoort in het dashboard, niet hier.
 CREATE TABLE analytics.fact_leads (
     lead_sk              BIGINT        NOT NULL COMMENT 'salesleads.id',
     naam                 VARCHAR(255)  NULL,

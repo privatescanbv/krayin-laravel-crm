@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\AfbDispatchStatus;
 use App\Enums\AppointmentTimeFilter;
 use App\Enums\Departments;
-use App\Enums\LostReason;
 use App\Enums\OrderItemStatus;
 use App\Enums\OrderPaymentStatus;
 use App\Enums\OrderPurchaseStatus;
@@ -67,7 +66,6 @@ class Order extends Model
         'pipeline_stage_id'                => 'integer',
         'first_examination_at'             => 'date',
         'closed_at'                        => 'date',
-        'lost_reason'                      => LostReason::class,
         'sales_lead_id'                    => 'integer',
         'user_id'                          => 'integer',
         'clinic_coordinator_user_id'       => 'integer',
@@ -214,7 +212,7 @@ class Order extends Model
      */
     public function getLostReasonLabelAttribute(): ?string
     {
-        return $this->lost_reason?->label() ?? null;
+        return LostReason::labelFor($this->lost_reason);
     }
 
     /**

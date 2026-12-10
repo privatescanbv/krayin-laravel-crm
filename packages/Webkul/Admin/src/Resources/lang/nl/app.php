@@ -1815,6 +1815,36 @@ return [
             ],
         ],
 
+        'lost_reasons' => [
+            'title' => 'Verliesredenen',
+            'create-btn' => 'Reden toevoegen',
+            'create-title' => 'Verliesreden toevoegen',
+            'edit-title' => 'Verliesreden bewerken',
+            'save-btn' => 'Opslaan',
+            'label' => 'Label',
+            'code' => 'Code',
+            'actions' => 'Acties',
+            'edit' => 'Bewerken',
+            'label-hint' => 'Gebruik een algemene omschrijving, zonder namen of medische gegevens.',
+            'create-success' => 'Verliesreden toegevoegd.',
+            'update-success' => 'Verliesreden bijgewerkt.',
+            'history' => [
+                'title' => 'Wijzigingshistorie',
+                'when' => 'Wanneer',
+                'who' => 'Wie',
+                'what' => 'Actie',
+                'old' => 'Oud label',
+                'new' => 'Nieuw label',
+                'empty' => 'Nog geen wijzigingen.',
+            ],
+            'validation' => [
+                'label-required' => 'Vul een label in.',
+                'label-max' => 'Het label mag maximaal 100 tekens zijn.',
+                'label-unique' => 'Er bestaat al een verliesreden met dit label.',
+                'code-prohibited' => 'De code van een verliesreden kan niet worden aangepast.',
+            ],
+        ],
+
         'assessment_outcomes' => [
             'index' => [
                 'title'           => 'Uitkomsten beoordeling',
@@ -2690,6 +2720,8 @@ return [
         'document_types'           => 'Documenttypen',
         'document_types-info'      => 'Beheer documenttypen voor het kliniek- en patiëntportaal',
         'assessment_outcomes-info' => 'Beheer de uitkomsten van de Herniapoli-beoordeling',
+        'lost_reasons' => 'Verliesredenen',
+        'lost_reasons-info' => 'Voeg verliesredenen toe en pas labels aan',
         'resource_types'        => 'Resource types',
         'resource_types-info'   => 'Beheer resource types',
         'resources'             => 'Resources',

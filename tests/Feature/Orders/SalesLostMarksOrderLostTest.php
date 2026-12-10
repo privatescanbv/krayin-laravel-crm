@@ -43,7 +43,7 @@ test('privatescan sales lost sets linked order to order-verloren and order view 
     $order->refresh();
 
     expect($order->pipeline_stage_id)->toBe(PipelineStage::ORDER_VERLOREN->id())
-        ->and($order->lost_reason)->toBe(LostReason::Price);
+        ->and($order->lost_reason)->toBe(LostReason::Price->value);
 
     $this->get(route('admin.orders.view', $order->id))->assertOk();
 });
@@ -72,7 +72,7 @@ test('hernia sales lost sets linked order to order-verloren-hernia and order vie
     $order->refresh();
 
     expect($order->pipeline_stage_id)->toBe(PipelineStage::ORDER_VERLOREN_HERNIA->id())
-        ->and($order->lost_reason)->toBe(LostReason::NoMRI);
+        ->and($order->lost_reason)->toBe(LostReason::NoMRI->value);
 
     $this->get(route('admin.orders.view', $order->id))->assertOk();
 });

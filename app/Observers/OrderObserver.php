@@ -2,9 +2,9 @@
 
 namespace App\Observers;
 
-use App\Enums\LostReason;
 use App\Enums\OrderItemStatus;
 use App\Enums\PipelineStage;
+use App\Models\LostReason;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\OrderNumberGenerator;
@@ -170,12 +170,8 @@ class OrderObserver
                 $newRaw !== null ? Carbon::parse($newRaw)->format('d-m-Y') : null,
             ],
             'lost_reason' => [
-                $oldRaw instanceof LostReason
-                    ? $oldRaw->label()
-                    : ($oldRaw !== null ? (LostReason::tryFrom((string) $oldRaw)?->label() ?? (string) $oldRaw) : null),
-                $newRaw instanceof LostReason
-                    ? $newRaw->label()
-                    : ($newRaw !== null ? (LostReason::tryFrom((string) $newRaw)?->label() ?? (string) $newRaw) : null),
+                LostReason::labelFor($oldRaw),
+                LostReason::labelFor($newRaw),
             ],
             'is_business', 'combine_order' => [
                 $oldRaw ? 'Ja' : 'Nee',

@@ -21,6 +21,6 @@
         :show-status-badge="true"
         :show-actions="$show_actions ?? true"
         :stage="$lead->stage"
-        :lost-reason="$lead->lost_reason"
+        :lost-reason="$lead->lost_reason_label"
         :closed-at="$lead->closed_at ?? null"
 />

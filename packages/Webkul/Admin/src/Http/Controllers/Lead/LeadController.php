@@ -3,7 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\Lead;
 
 use App\Actions\Leads\SnapshotLeadCustomerTypeAction;
-use App\Enums\LostReason;
+use App\Models\LostReason;
 use App\Enums\ActivityStatus;
 use App\Enums\PipelineDefaultKeys;
 use App\Enums\PipelineType;
@@ -26,7 +26,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Prettus\Repository\Criteria\RequestCriteria;
@@ -846,7 +845,7 @@ class LeadController extends Controller
         logger()->debug('update Stage for lead '.$leadId, ['request ' => request()->all()]);
         $this->validate(request(), [
             'lead_pipeline_stage_id' => 'required|exists:lead_pipeline_stages,id',
-            'lost_reason' => ['nullable', new Enum(LostReason::class)],
+            'lost_reason' => ['nullable', LostReason::rule()],
             'closed_at' => 'nullable|date',
             'user_id' => 'nullable|exists:users,id',
             'order_department_id_after_won' => 'nullable|exists:departments,id',
@@ -1576,7 +1575,7 @@ class LeadController extends Controller
     public function markAsLost(int $id): JsonResponse
     {
         $this->validate(request(), [
-            'lost_reason' => ['required', new Enum(LostReason::class)],
+            'lost_reason' => ['required', LostReason::rule()],
             'closed_at' => 'nullable|date',
         ]);
 

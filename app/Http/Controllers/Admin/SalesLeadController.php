@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\DataGrids\SalesLeadDataGrid;
 use App\Enums\ActivityStatus;
 use App\Enums\ActivityType;
-use App\Enums\LostReason;
+use App\Enums\LostReason as LostReasonCode;
 use App\Enums\PipelineStage;
 use App\Enums\PipelineType;
 use App\Enums\RoleCode;
 use App\Helpers\RequestHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Models\LostReason;
 use App\Models\Order;
 use App\Models\SalesLead;
 use App\Models\SalesLeadRelation;
@@ -26,7 +27,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Enum;
 use Illuminate\View\View;
 use Prettus\Repository\Criteria\RequestCriteria;
 use RuntimeException;
@@ -392,7 +392,7 @@ class SalesLeadController extends Controller
     {
         request()->validate([
             'lead_pipeline_stage_id'       => 'required|exists:lead_pipeline_stages,id',
-            'lost_reason'                  => ['nullable', new Enum(LostReason::class)],
+            'lost_reason'                  => ['nullable', LostReason::rule()],
             'assessment_outcome'           => ['nullable', Rule::exists('assessment_outcomes', 'code')],
             'additional_research_required' => 'nullable|boolean',
             'closed_at'                    => 'nullable',
@@ -429,7 +429,7 @@ class SalesLeadController extends Controller
 
         if ($targetStage->is_lost) {
             request()->validate([
-                'lost_reason' => ['required', new Enum(LostReason::class)],
+                'lost_reason' => ['required', LostReason::rule()],
             ]);
         }
 
@@ -452,7 +452,7 @@ class SalesLeadController extends Controller
     public function lost($id)
     {
         request()->validate([
-            'lost_reason' => ['required', new Enum(LostReason::class)],
+            'lost_reason' => ['required', LostReason::rule()],
             'closed_at'   => 'nullable|date',
         ]);
 
@@ -604,7 +604,7 @@ class SalesLeadController extends Controller
         $salesLead = SalesLead::findOrFail($id);
 
         request()->validate([
-            'lost_reason' => ['nullable', new Enum(LostReason::class)],
+            'lost_reason' => ['nullable', LostReason::rule()],
         ]);
 
         // Zoek de lost-stage op in de pipeline van deze sales
@@ -619,13 +619,11 @@ class SalesLeadController extends Controller
             ], 422);
         }
 
-        $lostReason = request('lost_reason')
-            ? LostReason::from(request('lost_reason'))
-            : LostReason::DataEntry;
+        $lostReason = request('lost_reason') ?: LostReasonCode::DataEntry->value;
 
         $salesLead->update([
             'pipeline_stage_id' => $lostStage->id,
-            'lost_reason'       => $lostReason->value,
+            'lost_reason'       => $lostReason,
             'closed_at'         => now(),
         ]);
 

@@ -812,6 +812,36 @@ return [
             ],
         ],
 
+        'lost_reasons' => [
+            'title' => 'Lost reasons',
+            'create-btn' => 'Add reason',
+            'create-title' => 'Add lost reason',
+            'edit-title' => 'Edit lost reason',
+            'save-btn' => 'Save',
+            'label' => 'Label',
+            'code' => 'Code',
+            'actions' => 'Actions',
+            'edit' => 'Edit',
+            'label-hint' => 'Use a general description, without names or medical details.',
+            'create-success' => 'Lost reason added.',
+            'update-success' => 'Lost reason updated.',
+            'history' => [
+                'title' => 'Change history',
+                'when' => 'When',
+                'who' => 'Who',
+                'what' => 'Action',
+                'old' => 'Old label',
+                'new' => 'New label',
+                'empty' => 'No changes yet.',
+            ],
+            'validation' => [
+                'label-required' => 'Enter a label.',
+                'label-max' => 'The label may not exceed 100 characters.',
+                'label-unique' => 'A lost reason with this label already exists.',
+                'code-prohibited' => 'The code of a lost reason cannot be changed.',
+            ],
+        ],
+
         'assessment_outcomes' => [
             'index' => [
                 'title'           => 'Assessment outcomes',
@@ -2687,6 +2717,8 @@ return [
         'partner_products-info'=> 'Manage partner products',
         'assessment_outcomes'      => 'Assessment outcomes',
         'assessment_outcomes-info' => 'Manage Herniapoli assessment outcomes',
+        'lost_reasons' => 'Lost reasons',
+        'lost_reasons-info' => 'Add lost reasons and change labels',
         'document_types'           => 'Document Types',
         'document_types-info'      => 'Manage document types for the clinic and patient portal',
         'resource_types'       => 'Resource Types',

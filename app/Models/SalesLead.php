@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\ActivityType;
-use App\Enums\LostReason;
 use App\Enums\PipelineDefaultKeys;
 use App\Models\Concerns\HasAiSummary;
 use App\Traits\HasAuditTrail;
@@ -77,7 +76,6 @@ class SalesLead extends Model
         'created_by'                   => 'integer',
         'updated_by'                   => 'integer',
         'closed_at'                    => 'date',
-        'lost_reason'                  => LostReason::class,
         'additional_research_required' => 'boolean',
     ];
 
@@ -268,7 +266,7 @@ class SalesLead extends Model
      */
     public function getLostReasonLabelAttribute(): ?string
     {
-        return $this->lost_reason?->label() ?? null;
+        return LostReason::labelFor($this->lost_reason);
     }
 
     /**

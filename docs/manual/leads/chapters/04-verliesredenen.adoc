@@ -1,0 +1,29 @@
+== Verliesredenen beheren
+
+Voor: beheerders met volledige rechten. Andere medewerkers zien dit onderdeel niet; zij kiezen de redenen wel bij het afsluiten van een lead, sales of order.
+
+=== Een reden toevoegen
+
+. Open *Instellingen* en kies onder *Lead* de optie *Verliesredenen* (`/admin/settings/lost-reasons`).
+. Klik op *Reden toevoegen*.
+. Vul het *Label* in (maximaal 100 tekens). Gebruik een algemene omschrijving, zonder namen of medische gegevens.
+. Klik op *Opslaan*.
+
+Resultaat: de melding *Verliesreden toegevoegd* verschijnt, de reden staat onderaan de lijst en is te kiezen bij *Reden verloren*.
+
+=== Een reden hernoemen
+
+. Open *Instellingen* → *Lead* → *Verliesredenen*.
+. Klik bij de reden op het potlood (*Bewerken*).
+. Pas het *Label* aan en klik op *Opslaan*.
+
+Resultaat: de melding *Verliesreden bijgewerkt* verschijnt. Ook bij eerder afgesloten leads, sales en orders zie je nu het nieuwe label. Eerdere regels in het logboek houden het oude label.
+
+Onderaan de pagina staat de *Wijzigingshistorie*: wie wanneer een reden heeft toegevoegd of hernoemd.
+
+Een reden verwijderen kan niet.
+
+=== Lukt het niet?
+
+* _Er bestaat al een verliesreden met dit label._ Kies een ander label; hoofdletters en spaties ervoor of erna tellen niet mee.
+* _Vul een label in._ Een leeg label of alleen spaties is niet toegestaan.

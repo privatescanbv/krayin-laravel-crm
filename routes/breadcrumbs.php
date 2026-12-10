@@ -548,6 +548,20 @@ Breadcrumbs::for('settings.assessment_outcomes.edit', function (BreadcrumbTrail 
     $trail->push('', route('admin.settings.assessment_outcomes.index'));
 });
 
+// Settings > Lost Reasons
+Breadcrumbs::for('settings.lost_reasons', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings');
+    $trail->push(trans('admin::app.layouts.lost_reasons'), route('admin.settings.lost_reasons.index'));
+});
+Breadcrumbs::for('settings.lost_reasons.create', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings.lost_reasons');
+    $trail->push('', route('admin.settings.lost_reasons.create'));
+});
+Breadcrumbs::for('settings.lost_reasons.edit', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings.lost_reasons');
+    $trail->push('', route('admin.settings.lost_reasons.index'));
+});
+
 // Settings > Resource Types
 Breadcrumbs::for('settings.resource_types', function (BreadcrumbTrail $trail) {
     $trail->parent('settings');

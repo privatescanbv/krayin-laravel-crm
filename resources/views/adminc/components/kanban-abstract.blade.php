@@ -1,7 +1,6 @@
 @php
     use App\Models\AssessmentOutcome;
     use App\Enums\Departments;
-    use App\Enums\LostReason;
     use App\Models\Department;
 
     $departmentOptions = Department::query()
@@ -634,10 +633,7 @@
                                         v-model="currentStageUpdate.lost_reason"
                                         required
                                     >
-                                        <option value="">Selecteer reden...</option>
-                                        @foreach (LostReason::cases() as $reason)
-                                            <option value="{{ $reason->value }}">{{ $reason->label() }}</option>
-                                        @endforeach
+                                        @include('adminc.components.lost-reason-options')
                                     </select>
                                 </x-admin::form.control-group>
                             </template>

@@ -11,7 +11,7 @@ Stappen voor de eerste keer:
  * Clone de repository
  * Kopieer .env.example naar .env en pas deze aan indien nodig
  * Zet TELESCOPE_ENABLED=false, of zie Telescope Monitoring
- * Zet APP_ENV=dev, optimale ontwikkelingsomgeving (Dan ook Vite met HMR)
+ * Zet APP_ENV=local, optimale ontwikkelingsomgeving (Dan ook Vite met HMR)
  * run composer install
  * run yarn install
 * run : sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain certs/local.pem
@@ -106,7 +106,7 @@ yarn config set nodeLinker node-modules
 
 === Bouwslag met Vite
 
-Indien je APP_ENV op dev hebt staan en je stack opstart met start-dev.sh, zal Vite met HMR (Hot Module Replacement) werken.
+Indien je APP_ENV op local hebt staan en je stack opstart met start-dev.sh, zal Vite met HMR (Hot Module Replacement) werken.
 Als je stack als productie wil testen. Zet je APP_ENV op production en bouw de assets met: ./build.sh. Start daarna je stack opnieuw met ./start-dev.sh.
 
 Je zult het verschil zien in de src link van css en js files in de html broncode.
@@ -267,6 +267,21 @@ include::cmd/cmd-keycloak-get-realm-public-key.adoc[]
 include::cmd/cmd-keycloak-sync-users.adoc[]
 
 include::cmd/cmd-keycloak-set-password.adoc[]
+
+==== Personen anonimiseren (alleen lokaal)
+
+Vervangt de persoonsgegevens in `persons` en de gekoppelde adressen door nepdata, en maakt het BSN leeg. Dit is niet terug te draaien. Het commando werkt alleen met `APP_ENV` `local` of `testing`.
+
+Voorbeeld waarbij je eigen persoon blijft staan:
+
+[source,bash]
+----
+sail artisan persons:anonymize --except-email=jij@domein.nl
+----
+
+* Komt het e-mailadres bij niemand voor, dan stopt het commando zonder iets te wijzigen.
+* Met `--force` sla je de bevestigingsvraag over.
+* Let op: leads, e-mails, activiteiten en anamneses worden niet geanonimiseerd.
 
 === Server installatie
 

@@ -80,7 +80,7 @@
                                     <button type="submit"
                                             class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
                                             onclick="return confirm('Er wordt een nieuwe anamnese aangemaakt specifiek voor deze order. De bestaande anamnese van de Sales/Lead blijft ongewijzigd. Zet daarna onder Formulieren de nieuwe vragenlijst uit.')"
-                                            v-tooltip="'Nieuwe vragenlijst voor de patiënt nodig, bijvoorbeeld omdat de oude verouderd is of deze order een nieuwe momentopname vraagt? Klik hier om een aparte anamnese voor deze order te maken. Kies daarna onder Formulieren voor Koppel formulier.'"
+                                            v-tooltip="'Maakt een aparte anamnese voor deze order, met een kopie van de gegevens. De oude en haar formulieren blijven bij de lead of sales. Kies daarna Koppel formulier; staat er nog een open vragenlijst van dat type, dan kan dat pas als die is ingevuld of (nog leeg) verwijderd.'"
                                     >
                                         Overschrijven voor Order
                                     </button>

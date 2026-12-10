@@ -85,9 +85,9 @@ test('person panel only reports nothing found after a completed questionnaire', 
         ->toContain($expected)
         ->not->toContain($unexpected);
 })->with([
-    'completed'        => [FormStatus::Completed, 'Niets gemeld', 'Niet bevestigd'],
-    'not yet filled'   => [FormStatus::New, 'Niet bevestigd', 'Niets gemeld'],
-    'no questionnaire' => [null, 'Niet bevestigd', 'Niets gemeld'],
+    'completed'        => [FormStatus::Completed, 'Niets gemeld', 'Niet ingevuld'],
+    'not yet filled'   => [FormStatus::New, 'Niet ingevuld', 'Niets gemeld'],
+    'no questionnaire' => [null, 'Niet ingevuld', 'Niets gemeld'],
 ]);
 
 test('person panel compares the answers of the completed form with the anamnesis', function () {

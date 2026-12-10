@@ -19,7 +19,7 @@
     $emptyLabel = match (true) {
         ! $anamnesis  => 'Geen anamnese',
         $isConfirmed  => 'Niets gemeld',
-        default       => 'Niet bevestigd',
+        default       => 'Niet ingevuld',
     };
     $emptyClass = $anamnesis && ! $isConfirmed ? 'text-amber-700 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400';
     $vitals = collect([
@@ -117,7 +117,7 @@
 
         @if ($comparison['columns'] !== [])
             @unless ($isConfirmed)
-                <p class="{{ $emptyClass }}">Niet bevestigd: deze anamnese heeft zelf geen voltooide vragenlijst.</p>
+                <p class="{{ $emptyClass }}">Anamnese is niet ingevuld.</p>
             @endunless
             <x-adminc::anamnesis.comparison :comparison="$comparison"/>
         @elseif ($findings !== [])

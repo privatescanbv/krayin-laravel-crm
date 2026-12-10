@@ -76,7 +76,10 @@ class AnonymizePersons extends Command
         // observers: those create activity-log rows and push live updates to Keycloak,
         // which would both violate "no other tables changed" and leak fake data to an
         // external system.
-        DB::table('persons')->whereNotIn('id', $excluded->pluck('id'))->orderBy('id')->chunkById(200, function ($persons) use ($faker, $excluded, &$anonymized) {
+        $query = DB::table('persons')->whereNotIn('id', $excluded->pluck('id'));
+        $progress = $this->output->createProgressBar($query->count());
+
+        $query->orderBy('id')->chunkById(200, function ($persons) use ($faker, $excluded, $progress, &$anonymized) {
             // An excluded person's address stays too, even when shared with someone else.
             $addressIds = $persons->pluck('address_id')->filter()->unique()->diff($excluded->pluck('address_id'))->values();
 
@@ -92,8 +95,12 @@ class AnonymizePersons extends Command
                 }
 
                 $anonymized++;
+                $progress->advance();
             }
         });
+
+        $progress->finish();
+        $this->newLine();
 
         $this->info("Anonymized {$anonymized} person(s).");
 

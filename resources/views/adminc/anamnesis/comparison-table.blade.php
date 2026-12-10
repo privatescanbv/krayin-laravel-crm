@@ -11,7 +11,7 @@
     <thead class="border-b border-gray-200 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
         <tr class="align-bottom">
             <th class="!px-0 !py-1 !text-xs font-medium">Onderwerp</th>
-            <th class="w-14 !px-0 !py-1 !text-xs font-medium" title="Medewerker">Mw.</th>
+            <th class="w-20 !px-0 !py-1 !text-xs font-medium" title="Medewerker">Anamnese</th>
             @foreach ($columns as $column)
                 <th class="w-16 !px-0 !py-1 !text-xs font-medium" title="{{ $column['label'] }} voltooid op {{ $column['date'] }}">
                     {{ $column['label'] }}

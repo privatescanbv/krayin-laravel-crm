@@ -120,6 +120,44 @@
     </summary>
 
     <div class="space-y-4 px-4 pb-4 text-sm xl:pl-[3.25rem] text-gray-700 dark:text-gray-300">
+        {{-- Acties rechtsboven, zoals op Algemeen / Checks. --}}
+        @if ($anamnesis || $actions)
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-gray-100 pb-3 dark:border-gray-700">
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                    @if ($anamnesis)
+                        @if ($source === $entityType)
+                            {{ $entityType === 'lead' ? 'Van deze lead' : 'Alleen deze '.$entityType }}
+                        @elseif ($sourceEntity)
+                            Uit {{ $source }}
+                            @if (! empty($sourceEntity['url']))
+                                <a href="{{ $sourceEntity['url'] }}" class="hover:underline"
+                                   v-pre>{{ $sourceEntity['name'] }}</a>
+                            @else
+                                <span class="italic text-amber-800 dark:text-amber-300" v-pre>{{ $sourceEntity['name'] }}</span>
+                            @endif
+                        @endif
+                        · gewijzigd {{ $anamnesis->updated_at?->format('d-m-Y H:i') ?? '-' }}
+                    @endif
+                </p>
+
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    @if ($anamnesis)
+                        <a href="{{ route('admin.anamnesis.edit', ['id' => $anamnesis->id, 'return_url' => $returnUrl]) }}"
+                           class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text">
+                            <span class="icon-edit text-sm" aria-hidden="true"></span>
+                            Bewerken
+                        </a>
+                        <a href="{{ route('admin.leads.sync-anamnesis-to-older-update', ['personId' => $person->id, 'return_url' => $returnUrl]) }}"
+                           class="secondary-button border text-xs hover:border-neutral-text hover:text-neutral-text"
+                           v-tooltip="'Vergelijk de nieuwste anamnese van deze persoon met oudere anamneses en kies per veld welke waarde je wilt gebruiken. Er verandert niets totdat je opslaat.'">
+                            Synchroniseer met oudere Anamneses
+                        </a>
+                    @endif
+                    {{ $actions }}
+                </div>
+            </div>
+        @endif
+
         @if ($comparison['awaiting'])
             <p class="text-xs text-gray-500 dark:text-gray-400">Antwoorden van een voltooid formulier zijn nog niet
                 opgehaald.</p>
@@ -162,40 +200,5 @@
             :overview="$overview"
             :reuseCandidates="$reuseCandidates"
         />
-
-        <div class="space-y-2 border-t border-gray-100 pt-3 dark:border-gray-700">
-            @if ($anamnesis)
-                <p class="text-xs text-gray-500 dark:text-gray-400">
-                    @if ($source === $entityType)
-                        {{ $entityType === 'lead' ? 'Van deze lead' : 'Alleen deze '.$entityType }}
-                    @elseif ($sourceEntity)
-                        Uit {{ $source }}
-                        @if (! empty($sourceEntity['url']))
-                            <a href="{{ $sourceEntity['url'] }}" class="hover:underline"
-                               v-pre>{{ $sourceEntity['name'] }}</a>
-                        @else
-                            <span class="italic text-amber-800 dark:text-amber-300" v-pre>{{ $sourceEntity['name'] }}</span>
-                        @endif
-                    @endif
-                    · gewijzigd {{ $anamnesis->updated_at?->format('d-m-Y H:i') ?? '-' }}
-                </p>
-            @endif
-
-            <div class="flex flex-wrap items-center gap-2">
-                @if ($anamnesis)
-                    <a href="{{ route('admin.anamnesis.edit', ['id' => $anamnesis->id, 'return_url' => $returnUrl]) }}"
-                       class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text">
-                        <span class="icon-edit text-sm" aria-hidden="true"></span>
-                        Bewerken
-                    </a>
-                    <a href="{{ route('admin.leads.sync-anamnesis-to-older-update', ['personId' => $person->id, 'return_url' => $returnUrl]) }}"
-                       class="secondary-button border text-xs hover:border-neutral-text hover:text-neutral-text"
-                       v-tooltip="'Vergelijk de nieuwste anamnese van deze persoon met oudere anamneses en kies per veld welke waarde je wilt gebruiken. Er verandert niets totdat je opslaat.'">
-                        Synchroniseer met oudere Anamneses
-                    </a>
-                @endif
-                {{ $actions }}
-            </div>
-        </div>
     </div>
 </details>

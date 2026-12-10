@@ -182,8 +182,8 @@ Route::prefix('settings')->group(function () {
         Route::get('', 'index')->name('admin.settings.lost_reasons.index');
         Route::get('create', 'create')->name('admin.settings.lost_reasons.create');
         Route::post('create', 'store')->name('admin.settings.lost_reasons.store');
-        Route::get('edit/{id}', 'edit')->name('admin.settings.lost_reasons.edit');
-        Route::put('edit/{id}', 'update')->name('admin.settings.lost_reasons.update');
+        Route::get('edit/{id}', 'edit')->where('id', '[0-9]{1,18}')->name('admin.settings.lost_reasons.edit');
+        Route::put('edit/{id}', 'update')->where('id', '[0-9]{1,18}')->name('admin.settings.lost_reasons.update');
     });
 
     /**

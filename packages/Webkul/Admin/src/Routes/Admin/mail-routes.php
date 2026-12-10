@@ -1,11 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\MailEmailLlmController;
+use App\Http\Middleware\ProtectAuditActivities;
 use Illuminate\Support\Facades\Route;
 use Webkul\Admin\Http\Controllers\Mail\EmailController;
 use Webkul\Admin\Http\Controllers\Mail\TagController;
 
-Route::prefix('mail')->group(function () {
+Route::prefix('mail')->middleware(ProtectAuditActivities::class.':activity_id')->group(function () {
     Route::controller(MailEmailLlmController::class)->group(function () {
         Route::post('{id}/llm-sender-extraction', 'runSenderExtraction')
             ->name('admin.mail.llm_sender_extraction');

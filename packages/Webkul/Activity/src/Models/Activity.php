@@ -15,6 +15,7 @@ use App\Models\PatientMessage;
 use App\Models\SalesLead;
 use App\Traits\HasAuditTrail;
 use Carbon\Carbon;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Webkul\Activity\Contracts\Activity as ActivityContract;
 use Webkul\Contact\Models\Person;
 use Webkul\Contact\Models\PersonProxy;
@@ -37,6 +39,8 @@ class Activity extends Model implements ActivityContract
 
     use HasAuditTrail;
 
+    private static bool $recordingAudit = false;
+
     /**
      * Systeemlogregels zijn het wijzigingslogboek: inhoud staat vast en ze worden niet verwijderd.
      * Opnieuw koppelen (lead_id, person_id, ...) bij samenvoegen mag wel.
@@ -44,6 +48,11 @@ class Activity extends Model implements ActivityContract
     protected static function booted(): void
     {
         static::creating(function (self $activity) {
+            // Request input reaches `additional` on several routes: audit records cannot be forged that way.
+            if ($activity->isRestrictedAudit() && ! self::$recordingAudit) {
+                throw new AccessDeniedHttpException('Auditregels kunnen niet handmatig worden aangemaakt.');
+            }
+
             if ($activity->type === ActivityType::FILE && $activity->document_type_id === null) {
                 $activity->document_type_id = DocumentType::fallbackId();
 
@@ -62,6 +71,11 @@ class Activity extends Model implements ActivityContract
         });
 
         static::updating(function (self $activity) {
+            // Audit records are append-only as a whole, including assignment and status.
+            if ($activity->isRestrictedAudit() || ($activity->getOriginal('additional')['audit'] ?? null) === self::AUDIT_LOST_REASON) {
+                throw new AccessDeniedHttpException('Auditregels kunnen niet worden gewijzigd.');
+            }
+
             if ($activity->getOriginal('type') === ActivityType::SYSTEM
                 && $activity->isDirty(['type', 'title', 'comment', 'additional', 'created_at'])) {
                 throw new AuthorizationException('Systeemlogregels kunnen niet worden gewijzigd.');
@@ -73,6 +87,20 @@ class Activity extends Model implements ActivityContract
                 throw new AuthorizationException('Systeemlogregels kunnen niet worden verwijderd.');
             }
         });
+    }
+
+    /**
+     * The only way to create an audit record.
+     */
+    public static function recordAudit(Closure $callback): mixed
+    {
+        self::$recordingAudit = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$recordingAudit = false;
+        }
     }
 
     /**

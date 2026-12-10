@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Exceptions;
 
 use App\Exceptions\Handler as AppExceptionHandler;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -96,6 +97,10 @@ class Handler extends AppExceptionHandler
      */
     private function renderCustomResponse(Throwable $exception)
     {
+        if ($exception instanceof AuthorizationException) {
+            return $this->response(403);
+        }
+
         if ($exception instanceof HttpException) {
             $statusCode = in_array($exception->getStatusCode(), [401, 403, 404, 503])
                 ? $exception->getStatusCode()

@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Webkul\Activity\Models\Activity;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\User\Models\User;
 
 /**
  * Lost reasons can be viewed, added and renamed by global admins only; there is no delete.
@@ -19,9 +20,13 @@ class LostReasonController extends Controller
     {
         $this->authorizeGlobalAdmin();
 
+        $history = Activity::lostReasonAudit()->latest('id')->paginate(20);
+
         return view('adminc.lost_reasons.index', [
             'reasons' => LostReason::orderBy('id')->get(),
-            'history' => Activity::lostReasonAudit()->with('user')->latest('id')->paginate(20),
+            'history' => $history,
+            // The actor recorded in the audit data, not the (assignable) user of the activity.
+            'actors'  => User::findMany($history->getCollection()->pluck('additional.actor.id')->filter()->unique())->keyBy('id'),
         ]);
     }
 

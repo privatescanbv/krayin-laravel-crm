@@ -15,7 +15,7 @@ class SyncActivityStatuses extends Command
     public function handle(): int
     {
         Activity::query()->chunkById(500, function ($activities) {
-            foreach ($activities as $activity) {
+            foreach ($activities->reject->isRestrictedAudit() as $activity) {
                 $computed = ActivityStatusService::computeStatus(null, $activity->schedule_to, $activity->status);
                 if ($computed->value !== ($activity->status?->value ?? null)) {
                     $activity->status = $computed;

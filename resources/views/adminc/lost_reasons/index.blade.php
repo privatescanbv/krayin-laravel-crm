@@ -31,7 +31,7 @@
                 <tbody>
                     @foreach ($reasons as $reason)
                         <tr class="border-b hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-950">
-                            <td class="p-4 font-medium" v-pre>{{ $reason->label }}</td>
+                            <td class="p-4 font-medium [overflow-wrap:anywhere]" v-pre>{{ $reason->label }}</td>
                             <td class="p-4"><code v-pre>{{ $reason->code }}</code></td>
                             <td class="p-4 text-right">
                                 <a
@@ -67,10 +67,10 @@
                     @forelse ($history as $entry)
                         <tr class="border-b dark:border-gray-800">
                             <td class="p-4">{{ $entry->created_at->timezone('Europe/Amsterdam')->format('d-m-Y H:i') }}</td>
-                            <td class="p-4" v-pre>{{ $entry->user?->name ?? '#'.($entry->additional['actor']['id'] ?? '?') }}</td>
+                            <td class="p-4 [overflow-wrap:anywhere]" v-pre>{{ $actors->get($entry->additional['actor']['id'] ?? null)?->name ?? '#'.($entry->additional['actor']['id'] ?? '?') }}</td>
                             <td class="p-4">{{ $entry->title }}</td>
-                            <td class="p-4" v-pre>{{ $entry->additional['old']['label'] ?? '' }}</td>
-                            <td class="p-4" v-pre>{{ $entry->additional['new']['label'] ?? '' }}</td>
+                            <td class="p-4 [overflow-wrap:anywhere]" v-pre>{{ $entry->additional['old']['label'] ?? '' }}</td>
+                            <td class="p-4 [overflow-wrap:anywhere]" v-pre>{{ $entry->additional['new']['label'] ?? '' }}</td>
                         </tr>
                     @empty
                         <tr>

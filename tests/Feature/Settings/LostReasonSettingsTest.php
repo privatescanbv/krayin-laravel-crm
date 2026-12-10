@@ -8,7 +8,10 @@ use App\Models\Order;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 use Webkul\Activity\Models\Activity;
+use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\Lead\Models\Lead;
 use Webkul\Lead\Models\Stage;
@@ -284,3 +287,160 @@ test('removing a sale defaults to datainvoer and passes a new reason on to the o
     expect($sales->fresh()->lost_reason)->toBe($code ?? 'datainvoer')
         ->and($order->fresh()->lost_reason)->toBe($code ?? 'datainvoer');
 })->with([true, false]);
+
+/** Every admin route that takes an activity id, so new routes are covered too. */
+function activityIdRoutes(int $activityId): array
+{
+    return collect(Route::getRoutes()->getRoutes())
+        ->filter(fn ($route) => str_starts_with($route->getName() ?? '', 'admin.activities.')
+            && array_intersect($route->parameterNames(), ['id', 'activityId'])
+            && $route->getName() !== 'admin.activities.file_download')
+        ->map(fn ($route) => [
+            $route->methods()[0],
+            route($route->getName(), collect($route->parameterNames())
+                ->mapWithKeys(fn ($name) => [$name => in_array($name, ['id', 'activityId']) ? $activityId : 1])
+                ->all()),
+        ])
+        ->values()
+        ->all();
+}
+
+function auditSnapshot(): array
+{
+    return DB::table('activities')->where('additional->audit', Activity::AUDIT_LOST_REASON)->orderBy('id')->get()
+        ->map(fn ($row) => (array) $row)->all();
+}
+
+function employeeWithAllActivityRights()
+{
+    $role = Role::create([
+        'name'            => 'Fictieve activiteitenmedewerker',
+        'permission_type' => 'custom',
+        'permissions'     => ['activities', 'activities.create', 'activities.edit', 'activities.delete', 'activities.takeover', 'mail', 'mail.compose', 'mail.edit'],
+    ]);
+
+    return makeUser(['role_id' => $role->id, 'view_permission' => 'global']);
+}
+
+test('no activity route shows or changes an audit record for an employee, with or without debug', function (bool $debug) {
+    config(['app.debug' => $debug]);
+    addReason();
+    $record = Activity::lostReasonAudit()->firstOrFail();
+    $before = auditSnapshot();
+    $routes = activityIdRoutes($record->id);
+
+    expect(count($routes))->toBeGreaterThan(14);
+
+    $this->actingAs(employeeWithAllActivityRights(), 'user');
+
+    foreach ($routes as [$method, $url]) {
+        foreach (['json', 'call'] as $style) {
+            $response = $style === 'json' ? $this->json($method, $url) : $this->call($method, $url);
+
+            expect($response->status())->toBe(403, "{$method} {$url}")
+                ->and($response->getContent())->not->toContain('Fictieve reden A');
+        }
+    }
+
+    $this->postJson(route('admin.activities.mass_update'), ['indices' => [$record->id], 'value' => 0])->assertForbidden();
+    $this->postJson(route('admin.activities.mass_delete'), ['indices' => [(string) $record->id]])->assertForbidden();
+    $this->postJson(route('admin.messages.store'), ['activity_id' => $record->id, 'body' => 'Fictief'])->assertForbidden();
+
+    expect(auditSnapshot())->toBe($before);
+})->with(['debug' => true, 'production' => false]);
+
+test('a global admin can open an audit record but no route changes it', function () {
+    addReason();
+    $record = Activity::lostReasonAudit()->firstOrFail();
+    $before = auditSnapshot();
+
+    $this->get(route('admin.activities.edit', $record->id))->assertOk();
+
+    foreach (activityIdRoutes($record->id) as [$method, $url]) {
+        if ($method !== 'GET') {
+            expect($this->json($method, $url)->status())->toBe(403, "{$method} {$url}");
+        }
+    }
+
+    $this->postJson(route('admin.activities.mass_update'), ['indices' => [$record->id], 'value' => 0])->assertForbidden();
+    $this->postJson(route('admin.mail.store'), ['activity_id' => $record->id])->assertForbidden();
+
+    expect(auditSnapshot())->toBe($before);
+});
+
+test('other activities keep working for an employee', function () {
+    $task = Activity::create(['type' => 'task', 'title' => 'Fictieve taak', 'schedule_to' => now()->addDay()]);
+    $this->actingAs(employeeWithAllActivityRights(), 'user');
+
+    $this->postJson(route('admin.activities.takeover', $task->id))->assertOk();
+    $this->post(route('admin.activities.mark-done', $task->id))->assertRedirect();
+
+    expect($task->fresh()->is_done)->toBeTrue();
+});
+
+test('an audit record cannot be changed or forged outside the lost reason action', function () {
+    addReason();
+    $record = Activity::lostReasonAudit()->firstOrFail();
+    $before = auditSnapshot();
+    $task = Activity::create(['type' => 'task', 'title' => 'Fictieve taak', 'schedule_to' => now()->addDay()]);
+    $forged = ['audit' => Activity::AUDIT_LOST_REASON, 'new' => ['label' => 'Vals']];
+
+    foreach (['user_id' => null, 'is_done' => 0, 'status' => 'active', 'lead_id' => Lead::factory()->create()->id, 'assigned_at' => now()] as $column => $value) {
+        expect(fn () => $record->fresh()->update([$column => $value]))->toThrow(Exception::class);
+    }
+
+    expect(fn () => app(ActivityRepository::class)->createSystem(['title' => 'Vals', 'additional' => $forged]))->toThrow(Exception::class)
+        ->and(fn () => $task->update(['additional' => $forged]))->toThrow(Exception::class);
+
+    config(['app.debug' => false]);
+
+    $this->postJson(route('admin.activities.store'), [
+        'type' => 'system', 'title' => 'Vals', 'schedule_to' => now()->toDateTimeString(), 'additional' => $forged,
+    ])->assertForbidden();
+
+    $this->artisan('activities:sync-statuses')->assertSuccessful();
+
+    expect(auditSnapshot())->toBe($before);
+});
+
+test('the history names the recorded actor, whoever the activity is assigned to', function () {
+    addReason();
+    $other = employeeWithAllActivityRights();
+    $other->update(['first_name' => 'Verkeerde', 'last_name' => 'Toewijzing']);
+    DB::table('activities')->where('additional->audit', Activity::AUDIT_LOST_REASON)->update(['user_id' => $other->id]);
+
+    $this->get(route('admin.settings.lost_reasons.index'))
+        ->assertOk()
+        ->assertSee($this->admin->name)
+        ->assertDontSee('Verkeerde Toewijzing');
+});
+
+test('a label added by a concurrent request gives a field error and no second audit record', function () {
+    $action = app(SaveLostReasonAction::class);
+    $action->create('Fictief gelijktijdig');
+
+    // Calls the action directly: this is the state after both requests passed validation.
+    expect(fn () => $action->create('Fictief gelijktijdig'))->toThrow(ValidationException::class)
+        ->and(fn () => $action->rename(LostReason::where('code', 'prijs')->firstOrFail(), 'Fictief gelijktijdig'))->toThrow(ValidationException::class)
+        ->and(LostReason::count())->toBe(29)
+        ->and(Activity::lostReasonAudit()->count())->toBe(1);
+});
+
+test('a code taken by a concurrent request is retried with the next code', function () {
+    $collided = false;
+    LostReason::creating(function (LostReason $reason) use (&$collided) {
+        if (! $collided) {
+            $collided = true;
+            $reason->code = 'prijs';
+        }
+    });
+
+    $reason = app(SaveLostReasonAction::class)->create('Fictief botsend');
+
+    expect($reason->code)->toBe('fictief_botsend')
+        ->and(Activity::lostReasonAudit()->count())->toBe(1);
+});
+
+test('a non numeric id is not found', function (string $method) {
+    $this->call($method, '/admin/settings/lost-reasons/edit/abc', ['label' => 'Fictief'])->assertNotFound();
+})->with(['GET', 'PUT']);

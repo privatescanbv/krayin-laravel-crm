@@ -2,9 +2,12 @@
 
 namespace App\Actions\LostReasons;
 
+use App\Enums\ActivityStatus;
 use App\Models\LostReason;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 
@@ -16,15 +19,31 @@ class SaveLostReasonAction
 {
     public function __construct(protected ActivityRepository $activityRepository) {}
 
+    /**
+     * A concurrent request can pass validation too; the unique indexes then decide.
+     */
     public function create(string $label): LostReason
     {
-        return DB::transaction(function () use ($label) {
-            $reason = LostReason::create(['code' => $this->uniqueCode($label), 'label' => $label]);
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return DB::transaction(function () use ($label) {
+                    $reason = LostReason::create(['code' => $this->uniqueCode($label), 'label' => $label]);
 
-            $this->audit($reason, 'created', 'Verliesreden toegevoegd', null);
+                    $this->audit($reason, 'created', 'Verliesreden toegevoegd', null);
 
-            return $reason;
-        });
+                    return $reason;
+                });
+            } catch (UniqueConstraintViolationException $exception) {
+                if (LostReason::where('label', $label)->exists()) {
+                    throw $this->duplicateLabel();
+                }
+
+                // Another label took the same code: try the next one.
+                if ($attempt === 5) {
+                    throw $exception;
+                }
+            }
+        }
     }
 
     public function rename(LostReason $reason, string $label): LostReason
@@ -33,15 +52,26 @@ class SaveLostReasonAction
             return $reason;
         }
 
-        return DB::transaction(function () use ($reason, $label) {
-            $oldLabel = $reason->label;
+        try {
+            return DB::transaction(function () use ($reason, $label) {
+                $oldLabel = $reason->label;
 
-            $reason->update(['label' => $label]);
+                $reason->update(['label' => $label]);
 
-            $this->audit($reason, 'updated', 'Verliesreden hernoemd', $oldLabel);
+                $this->audit($reason, 'updated', 'Verliesreden hernoemd', $oldLabel);
 
-            return $reason;
-        });
+                return $reason;
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw $this->duplicateLabel();
+        }
+    }
+
+    private function duplicateLabel(): ValidationException
+    {
+        return ValidationException::withMessages([
+            'label' => trans('admin::app.settings.lost_reasons.validation.label-unique'),
+        ]);
     }
 
     private function uniqueCode(string $label): string
@@ -62,8 +92,9 @@ class SaveLostReasonAction
     {
         $userId = auth()->guard('user')->id();
 
-        $this->activityRepository->createSystem([
+        Activity::recordAudit(fn () => $this->activityRepository->createSystem([
             'title'      => $title,
+            'status'     => ActivityStatus::DONE,
             'user_id'    => $userId,
             'additional' => [
                 'audit'            => Activity::AUDIT_LOST_REASON,
@@ -78,6 +109,6 @@ class SaveLostReasonAction
                 'old'              => ['value' => $oldLabel, 'label' => $oldLabel ?? 'Leeg'],
                 'new'              => ['value' => $reason->label, 'label' => $reason->label],
             ],
-        ]);
+        ]));
     }
 }

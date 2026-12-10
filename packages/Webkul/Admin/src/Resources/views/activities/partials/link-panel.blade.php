@@ -1,4 +1,6 @@
 @php
+    use App\Support\LeadReference;
+
     $activityData = [
         'id'            => $activity->id,
         'person_id'     => $activity->person_id,
@@ -7,6 +9,7 @@
         'order_id'      => $activity->order_id,
         'clinic_id'     => $activity->clinic_id,
         'person'        => $activity->person ? ['id' => $activity->person->id, 'name' => $activity->person->name] : null,
+        'lead_reference'=> $activity->lead_id ? LeadReference::presentation((int) $activity->lead_id) : null,
         'lead'          => $activity->lead ? ['id' => $activity->lead->id, 'name' => $activity->lead->name] : null,
         'sales_lead'    => $activity->salesLead ? ['id' => $activity->salesLead->id, 'name' => $activity->salesLead->name] : null,
         'order'         => $activity->order ? ['id' => $activity->order->id, 'name' => $activity->order->title ?? ('Order #' . $activity->order->id)] : null,
@@ -29,10 +32,15 @@
                     {{-- Label + name --}}
                     <div class="flex-1 min-w-0">
                         <div class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 leading-none mb-0.5">Gekoppeld aan</div>
-                        <a :href="primaryEntity.url"
+                        <a v-if="primaryEntity.url"
+                           :href="primaryEntity.url"
                            class="block font-semibold text-sm text-gray-900 dark:text-gray-100 hover:underline truncate leading-tight">
                             @{{ primaryEntity.label }}
                         </a>
+                        <span v-else
+                              class="block font-semibold text-sm italic text-amber-800 dark:text-amber-300 truncate leading-tight">
+                            @{{ primaryEntity.label }}
+                        </span>
                     </div>
 
                     {{-- Type badge --}}
@@ -201,13 +209,14 @@
                 linkedEntities() {
                     const links = [];
 
-                    if (this.activity.lead_id && this.activity.lead) {
+                    if (this.activity.lead_id) {
+                        const leadRef = this.activity.lead_reference;
                         links.push({
                             type:     'lead',
                             id:       this.activity.lead_id,
-                            label:    this.activity.lead.name,
+                            label:    leadRef?.name ?? this.activity.lead?.name ?? ('#' + this.activity.lead_id),
                             subtitle: 'Lead',
-                            url:      '{{ route('admin.leads.view', ':id') }}'.replace(':id', this.activity.lead_id),
+                            url:      leadRef?.url ?? null,
                         });
                     }
 

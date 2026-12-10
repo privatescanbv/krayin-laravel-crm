@@ -200,21 +200,22 @@ test('candidates list completed GVL from another order and hide it after reuse',
     expect($candidates)->toHaveCount(1)
         ->and($candidates[0]['id'])->toBe($ctx['sourceForm']->id)
         ->and($candidates[0]['needs_age_warning'])->toBeFalse()
-        ->and($candidates[0]['source_label'])->toContain('ORD-A');
+        ->and($candidates[0]['source_label'])->toContain('ORD-A')
+        ->and($candidates[0]['source_url'])->toBe(route('admin.orders.view', $ctx['sourceForm']->anamnesis->order_id).'#anamnese');
 
     $service->reuseOnto($ctx['targetAnamnesis'], $ctx['sourceForm']->id);
 
     expect($service->candidatesForAnamnesis($ctx['targetAnamnesis']->fresh()))->toBeEmpty();
 });
 
-test('candidates warn when the completed GVL is older than 30 days', function () {
+test('candidates warn when the completed GVL is older than the configured number of months', function () {
     $ctx = makeGvlReuseOrders();
-    $ctx['sourceForm']->update(['completed_at' => now()->subDays(45)]);
+    $ctx['sourceForm']->update(['completed_at' => now()->subMonths(7)]);
 
     $candidates = app(AnamnesisGvlFormReuseService::class)->candidatesForAnamnesis($ctx['targetAnamnesis']);
 
     expect($candidates[0]['needs_age_warning'])->toBeTrue()
-        ->and($candidates[0]['age_warning'])->toContain('45 dagen oud');
+        ->and($candidates[0]['age_warning'])->toContain('ouder dan 6 maanden');
 });
 
 test('after overnemen AFB lookup finds the completed GVL on the new order and attaches the PDF', function () {
@@ -226,8 +227,7 @@ test('after overnemen AFB lookup finds the completed GVL on the new order and at
 
     $resolver = app(AnamnesisGvlFormResolver::class);
     $records = $resolver->loadForOrder($ctx['targetOrder']->fresh(['salesLead']));
-    $anamnesis = $resolver->resolveForPerson($records, $ctx['targetOrder']->id, $ctx['person']->id);
-    $forms = $resolver->completedFormsForAnamnesis($anamnesis->load('gvlForms'));
+    $forms = $resolver->completedFormsForOrder($records, $ctx['targetOrder'], $ctx['person']->id);
 
     expect($forms)->toHaveCount(1)
         ->and($forms->first()->gvl_form_id)->toBe('9001');

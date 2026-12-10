@@ -15,6 +15,7 @@ use App\Models\AnamnesisGvlForm;
 use App\Models\PatientNotification;
 use App\Models\SalesLead;
 use App\Services\FormService;
+use App\Support\LeadReference;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,7 +51,7 @@ class GvlFormService
             $open = $own->first(fn (AnamnesisGvlForm $form) => $this->isOpen($form));
 
             return match (true) {
-                $open === null      => "{$type->label()} is al ingevuld op deze anamnese. Gebruik Overschrijven voor Order of Sales voor een nieuwe.",
+                $open === null      => "{$type->label()} is al ingevuld op deze anamnese. Gebruik Overnemen voor Order of Sales voor een nieuwe.",
                 $this->isNew($open) => "{$type->label()} staat al op deze anamnese. Ontkoppel dat formulier eerst.",
                 default             => "{$type->label()} wordt al ingevuld door de patiënt. Een tweede kan niet.",
             };
@@ -60,12 +61,7 @@ class GvlFormService
             return null;
         }
 
-        $elsewhere = AnamnesisGvlForm::query()
-            ->where('gvl_form_type', $type)
-            ->where(fn (Builder $query) => $this->whereOpen($query))
-            ->whereHas('anamnesis', fn (Builder $query) => $query->where('person_id', $anamnesis->person_id))
-            ->with(['anamnesis.order', 'anamnesis.sales', 'anamnesis.lead'])
-            ->first();
+        $elsewhere = $this->openElsewhere($anamnesis, $type);
 
         if ($elsewhere === null) {
             return null;
@@ -76,6 +72,24 @@ class GvlFormService
         return $this->isNew($elsewhere)
             ? "{$type->label()} staat al open bij {$where}. Ontkoppel dat formulier eerst."
             : "{$type->label()} wordt al ingevuld bij {$where}. Een tweede kan niet.";
+    }
+
+    /**
+     * Het open formulier van dit type van dezelfde patient op een andere anamnese.
+     */
+    public function openElsewhere(Anamnesis $anamnesis, FormType $type): ?AnamnesisGvlForm
+    {
+        if ($anamnesis->person_id === null) {
+            return null;
+        }
+
+        return AnamnesisGvlForm::query()
+            ->where('gvl_form_type', $type)
+            ->where('anamnesis_id', '!=', $anamnesis->id)
+            ->where(fn (Builder $query) => $this->whereOpen($query))
+            ->whereHas('anamnesis', fn (Builder $query) => $query->where('person_id', $anamnesis->person_id))
+            ->with(['anamnesis.order', 'anamnesis.sales', 'anamnesis.lead'])
+            ->first();
     }
 
     /**
@@ -227,6 +241,25 @@ class GvlFormService
     }
 
     /**
+     * Bij een verwijderde lead mag er niets leegs in het portaal blijven staan. Wat de patient (deels) invulde
+     * blijft bewaard. Een fout van de Forms-app houdt het verwijderen niet tegen.
+     */
+    public function releaseNewFormsOfDeletedLead(int $leadId): void
+    {
+        Anamnesis::where('lead_id', $leadId)->whereNull('sales_id')->whereNull('order_id')->get()
+            ->each(function (Anamnesis $anamnesis) {
+                try {
+                    $this->releaseNewForms($anamnesis, 'lead verwijderd');
+                } catch (Exception $e) {
+                    Log::warning('GvlFormService: leeg formulier van verwijderde lead niet verwijderd', [
+                        'anamnesis_id' => $anamnesis->id,
+                        'error'        => $e->getMessage(),
+                    ]);
+                }
+            });
+    }
+
+    /**
      * Verplaatst een formulier. Heeft het doel dit type al, dan blijft het als historisch formulier bewaard.
      */
     public function move(AnamnesisGvlForm $form, Anamnesis $target): void
@@ -242,6 +275,34 @@ class GvlFormService
             $form->anamnesis_id = $target->id;
             $form->save();
             $form->unsetRelation('anamnesis');
+        });
+    }
+
+    /**
+     * Verplaatst een nog niet ingevuld formulier van dezelfde patient naar deze anamnese.
+     *
+     * @throws GvlFormNotAllowedException
+     */
+    public function moveNewForm(AnamnesisGvlForm $form, Anamnesis $target): void
+    {
+        $type = $form->gvl_form_type;
+
+        if (! $type->isGvlForm() || $target->person_id === null || $form->anamnesis?->person_id !== $target->person_id) {
+            throw new GvlFormNotAllowedException('Dit formulier kan niet naar deze anamnese worden verplaatst.');
+        }
+
+        $this->locked($target->person_id, $type, function () use ($form, $target, $type) {
+            $current = $form->fresh() ?? throw new GvlFormNotAllowedException('Dit formulier is al ontkoppeld.');
+
+            if (! $this->isNew($current)) {
+                throw new GvlFormNotAllowedException('De patiënt is al begonnen met invullen. Verplaatsen kan niet meer.');
+            }
+
+            if ($this->formsOfType($target, $type)->isNotEmpty()) {
+                throw new GvlFormNotAllowedException("{$type->label()} staat al op deze anamnese.");
+            }
+
+            $this->move($current, $target);
         });
     }
 
@@ -367,13 +428,35 @@ class GvlFormService
 
     public function entityLabel(?Anamnesis $anamnesis): string
     {
+        $named = fn (?string $name, int $id) => $name ? "{$name} (#{$id})" : "#{$id}";
+
         return match (true) {
             $anamnesis === null            => 'onbekend',
-            (bool) $anamnesis->order_id    => 'order '.($anamnesis->order?->order_number ?: $anamnesis->order?->title ?: '#'.$anamnesis->order_id),
-            (bool) $anamnesis->sales_id    => 'sales '.($anamnesis->sales?->name ?: '#'.$anamnesis->sales_id),
-            (bool) $anamnesis->lead_id     => 'lead '.($anamnesis->lead?->name ?: '#'.$anamnesis->lead_id),
-            default                        => 'onbekend',
+            // Soft-deleted dossier: de relatie is dan leeg.
+            (bool) $anamnesis->order_id && ! $anamnesis->order => 'verwijderde order',
+            (bool) $anamnesis->sales_id && ! $anamnesis->sales => "verwijderde sales #{$anamnesis->sales_id}",
+            (bool) $anamnesis->lead_id && ! $anamnesis->lead   => "verwijderde lead #{$anamnesis->lead_id}",
+            (bool) $anamnesis->order_id                        => 'order '.($anamnesis->order?->order_number ?: $anamnesis->order?->title ?: '#'.$anamnesis->order_id),
+            (bool) $anamnesis->sales_id                        => 'sales '.$named($anamnesis->sales?->name, $anamnesis->sales_id),
+            (bool) $anamnesis->lead_id                         => 'lead '.$named($anamnesis->lead?->name, $anamnesis->lead_id),
+            default                                            => 'onbekend',
         };
+    }
+
+    public function entityUrl(?Anamnesis $anamnesis): ?string
+    {
+        if ($anamnesis === null) {
+            return null;
+        }
+
+        $url = match (true) {
+            (bool) $anamnesis->order_id && $anamnesis->order => route('admin.orders.view', $anamnesis->order_id).'#anamnese',
+            (bool) $anamnesis->sales_id && $anamnesis->sales => route('admin.sales-leads.view', $anamnesis->sales_id).'#anamnese',
+            (bool) $anamnesis->lead_id                       => LeadReference::viewUrl((int) $anamnesis->lead_id, '#anamnese'),
+            default                                          => null,
+        };
+
+        return $url ?: null;
     }
 
     private function assertAllowed(Anamnesis $anamnesis, FormType $type): void

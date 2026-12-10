@@ -1,11 +1,17 @@
 @props(['anamnesis'])
 
 @php
+    use App\Support\LeadReference;
+
+    $leadRef = $anamnesis->lead_id && LeadReference::isViewable((int) $anamnesis->lead_id)
+        ? LeadReference::presentation((int) $anamnesis->lead_id, '#anamnese')
+        : null;
+
     $couplings = collect([
         ['type' => 'Order', 'label' => $anamnesis->order?->title ?: $anamnesis->order?->name, 'url' => $anamnesis->order_id ? route('admin.orders.view', $anamnesis->order_id).'#anamnese' : null, 'id' => $anamnesis->order_id, 'primary' => $anamnesis->source_level === 'order'],
         ['type' => 'Sales', 'label' => $anamnesis->sales?->name, 'url' => $anamnesis->sales_id ? route('admin.sales-leads.view', $anamnesis->sales_id).'#anamnese' : null, 'id' => $anamnesis->sales_id, 'primary' => $anamnesis->source_level === 'sales'],
-        ['type' => 'Lead', 'label' => $anamnesis->lead?->name, 'url' => $anamnesis->lead_id ? route('admin.leads.view', $anamnesis->lead_id).'#anamnese' : null, 'id' => $anamnesis->lead_id, 'primary' => $anamnesis->source_level === 'lead'],
-    ])->filter(fn ($c) => $c['url']);
+        ['type' => 'Lead', 'label' => $leadRef['name'] ?? null, 'url' => $leadRef['url'] ?? null, 'id' => $leadRef ? $anamnesis->lead_id : null, 'primary' => $anamnesis->source_level === 'lead'],
+    ])->filter(fn ($c) => $c['id']);
 @endphp
 
 <div {{ $attributes->merge(['class' => 'flex flex-wrap items-center gap-1.5 text-xs']) }}>

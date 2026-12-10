@@ -34,9 +34,14 @@
                                 ← Terug naar Sales
                             </a>
                         @elseif ($anamnesis->lead_id)
-                            <a href="{{ route('admin.leads.view', $anamnesis->lead_id) }}#anamnese" class="text-activity-note-text hover:underline">
-                                ← Terug naar Lead
-                            </a>
+                            @php($leadBack = \App\Support\LeadReference::presentation((int) $anamnesis->lead_id, '#anamnese'))
+                            @if ($leadBack['url'])
+                                <a href="{{ $leadBack['url'] }}" class="text-activity-note-text hover:underline">
+                                    ← Terug naar Lead
+                                </a>
+                            @else
+                                <span class="italic text-amber-800 dark:text-amber-300">{{ $leadBack['name'] }}</span>
+                            @endif
                         @endif
                     </div>
 

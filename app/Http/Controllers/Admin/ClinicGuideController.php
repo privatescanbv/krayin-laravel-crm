@@ -132,8 +132,7 @@ class ClinicGuideController extends Controller
                 ->map(function ($items, $personId) use ($orderData, $salesLeadData, $orderUrl, $order, $anamnesisRecords, $afbByPerson, $selectedDate) {
                     $person = $items->first()->person;
 
-                    $anamnesis = $this->resolver->resolveForPerson($anamnesisRecords, $order->id, (int) $personId);
-                    $gvlForms = $this->resolver->completedFormsForAnamnesis($anamnesis)
+                    $gvlForms = $this->resolver->completedFormsForOrder($anamnesisRecords, $order, (int) $personId)
                         ->map(fn ($f) => [
                             'label'  => $f->gvl_form_type?->label() ?? 'GVL',
                             'link'   => GvlFormLink::adminOpenUrlForPerson($f->gvl_form_link, $person),

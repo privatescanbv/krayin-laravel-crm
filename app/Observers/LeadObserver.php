@@ -10,6 +10,7 @@ use App\Jobs\GenerateAiSummaryJob;
 use App\Repositories\SalesLeadRepository;
 use App\Services\Ai\AiSubjectRegistry;
 use App\Services\Ai\AiSummaryService;
+use App\Services\Anamnesis\GvlFormService;
 use App\Services\LeadDuplicateCacheService;
 use App\Services\WebhookService;
 use Exception;
@@ -152,6 +153,12 @@ class LeadObserver
 
         // Invalidate duplicate cache when lead is updated
         $this->invalidateDuplicateCache($lead);
+    }
+
+    public function deleted(Lead $lead): void
+    {
+        // Na de commit: een teruggedraaide merge mag niets uit het portaal hebben gehaald.
+        DB::afterCommit(fn () => app(GvlFormService::class)->releaseNewFormsOfDeletedLead((int) $lead->id));
     }
 
     /**

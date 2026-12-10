@@ -1,3 +1,5 @@
+@php use App\Support\LeadReference; @endphp
+
 <x-admin.sync.page-layout
     title="Anamnesis Gegevens Overnemen"
     :header-title="'Oudere Anamnesis overnemen voor ' . $person->name"
@@ -45,14 +47,20 @@
                                 ? route('admin.orders.view', $anamnesis->order_id)
                                 : ($anamnesis->sales_id
                                     ? route('admin.sales-leads.view', $anamnesis->sales_id)
-                                    : route('admin.leads.view', $anamnesis->lead_id));
-                            $currentEntityLabel = match($anamnesis->source_level) {
+                                    : LeadReference::viewUrl((int) $anamnesis->lead_id));
+                            $currentEntityLabel = match ($anamnesis->source_level) {
                                 'order' => 'Order',
                                 'sales' => 'Sales',
-                                default => 'Lead',
+                                default => $anamnesis->lead_id
+                                    ? LeadReference::presentation((int) $anamnesis->lead_id)['name']
+                                    : 'Lead',
                             };
                         @endphp
-                        <a href="{{ $currentEntityUrl }}" class="text-blue-500 hover:underline font-normal normal-case">{{ $currentEntityLabel }}</a>
+                        @if ($currentEntityUrl)
+                            <a href="{{ $currentEntityUrl }}" class="text-blue-500 hover:underline font-normal normal-case">{{ $currentEntityLabel }}</a>
+                        @else
+                            <span class="font-normal normal-case italic text-amber-800 dark:text-amber-300">{{ $currentEntityLabel }}</span>
+                        @endif
                     </th>
 
                     @foreach ($olderAnamnises as $oldAnamnesis)
@@ -61,18 +69,24 @@
                                 ? route('admin.orders.view', $oldAnamnesis->order_id)
                                 : ($oldAnamnesis->sales_id
                                     ? route('admin.sales-leads.view', $oldAnamnesis->sales_id)
-                                    : route('admin.leads.view', $oldAnamnesis->lead_id));
-                            $oldEntityLabel = match($oldAnamnesis->source_level) {
+                                    : LeadReference::viewUrl((int) $oldAnamnesis->lead_id));
+                            $oldEntityLabel = match ($oldAnamnesis->source_level) {
                                 'order' => 'Order',
                                 'sales' => 'Sales',
-                                default => 'Lead',
+                                default => $oldAnamnesis->lead_id
+                                    ? LeadReference::presentation((int) $oldAnamnesis->lead_id)['name']
+                                    : 'Lead',
                             };
                         @endphp
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider w-48">
                             <span class="font-normal normal-case text-gray-400">
                                 <a href="{{ route('admin.anamnesis.edit', $oldAnamnesis->id) }}">{{ $oldAnamnesis->created_at->format('d-m-Y H:i') }}</a>
                             </span><br>
-                            <a href="{{ $oldEntityUrl }}" class="text-blue-500 hover:underline font-normal normal-case">{{ $oldEntityLabel }}</a>
+                            @if ($oldEntityUrl)
+                                <a href="{{ $oldEntityUrl }}" class="text-blue-500 hover:underline font-normal normal-case">{{ $oldEntityLabel }}</a>
+                            @else
+                                <span class="font-normal normal-case italic text-amber-800 dark:text-amber-300">{{ $oldEntityLabel }}</span>
+                            @endif
                         </th>
                     @endforeach
                 </tr>

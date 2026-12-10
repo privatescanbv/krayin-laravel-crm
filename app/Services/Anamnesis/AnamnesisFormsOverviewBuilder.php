@@ -9,6 +9,7 @@ use App\Models\AnamnesisGvlForm;
 use App\Models\Order;
 use App\Models\SalesLead;
 use App\Support\GvlFormLink;
+use App\Support\LeadReference;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Webkul\Contact\Models\Person;
@@ -18,6 +19,7 @@ class AnamnesisFormsOverviewBuilder
 {
     public function __construct(
         private AnamnesisGvlFormResolver $resolver,
+        private GvlFormSharedOnPersonService $sharedOnPerson,
     ) {}
 
     /**
@@ -63,13 +65,14 @@ class AnamnesisFormsOverviewBuilder
                 })->first();
 
                 $leadId = $this->chainLeadIdFromAnamnesis($effective);
-                $lead = $leadId ? Lead::find($leadId) : null;
+                // Alleen actieve leads; verwijderde lead-dossiers tonen we niet op het persoonsscherm.
+                $lead = $leadId && LeadReference::isViewable($leadId)
+                    ? Lead::query()->find($leadId)
+                    : null;
 
                 $context = $this->resolveOverviewContext($lead, $effective);
 
                 if ($context === null) {
-                    // Orphaned anamnesis: its lead/sales/order was deleted. Skip the
-                    // chain rather than crash the whole person view.
                     Log::warning('Anamnesis has no resolvable overview context; skipping chain', [
                         'anamnesis_id' => $effective->id,
                         'person_id'    => $effective->person_id,
@@ -117,12 +120,12 @@ class AnamnesisFormsOverviewBuilder
         $chainSalesIds = $this->chainSalesIds($entity, $entityType);
         $chainOrderIds = $this->chainOrderIds($entity, $entityType);
 
-        $leadSlot = $chainLeadId
+        $leadSlot = $chainLeadId && LeadReference::isViewable($chainLeadId)
             ? $this->buildLevelSlot(
                 $personAnamneses->first(fn (Anamnesis $a) => $a->lead_id === $chainLeadId && ! $a->sales_id && ! $a->order_id),
                 'lead',
                 $chainLeadId,
-                fn (int $id) => route('admin.leads.view', $id).'#anamnese',
+                fn (int $id) => LeadReference::viewUrl($id, '#anamnese'),
                 fn (Anamnesis $a) => $a->lead?->name,
                 $person,
             )
@@ -177,7 +180,14 @@ class AnamnesisFormsOverviewBuilder
             $entityType,
             (int) $entity->id,
             $chainOrderIds,
+            $entityType === 'order'
+                ? $this->resolver->activeFormsForOrder($allAnamneses, $entity, $person->id)->pluck('id')->all()
+                : [],
         );
+
+        $personId = (int) $person->id;
+        $activeForms = $this->sharedOnPerson->enrichFormEntries($personId, $activeForms);
+        $inactiveForms = $this->sharedOnPerson->enrichFormEntries($personId, $inactiveForms);
 
         return [
             'context'             => ['type' => $entityType, 'id' => (int) $entity->id],
@@ -204,6 +214,30 @@ class AnamnesisFormsOverviewBuilder
             ->contains(fn (array $entry) => $entry['type_value'] === $type->value
                 && $entry['is_active']
                 && ($excludeAnamnesisId === null || $entry['anamnesis_id'] !== $excludeAnamnesisId));
+    }
+
+    public function statusLabel(string $status): string
+    {
+        return match ($status) {
+            'new'       => 'Nieuw',
+            'step1'     => 'Stap 1',
+            'step2'     => 'Stap 2',
+            'step3'     => 'Stap 3',
+            'completed' => 'Voltooid',
+            default     => 'Onbekend',
+        };
+    }
+
+    public function statusColor(string $status): string
+    {
+        return match ($status) {
+            'new'       => 'text-gray-600',
+            'step1'     => 'text-yellow-600',
+            'step2'     => 'text-activity-note-text',
+            'step3'     => 'text-status-active-text',
+            'completed' => 'text-status-active-text',
+            default     => 'text-gray-400',
+        };
     }
 
     private function chainLeadId(Lead|SalesLead|Order $entity, string $entityType): ?int
@@ -253,17 +287,25 @@ class AnamnesisFormsOverviewBuilder
         callable $labelFor,
         Person $person,
     ): ?array {
+        $entityUrl = $level === 'lead'
+            ? LeadReference::viewUrl($entityId, '#anamnese')
+            : $urlFor($entityId);
+
         $label = $anamnesis ? ($labelFor($anamnesis) ?: '#'.$entityId) : '#'.$entityId;
 
+        if ($level === 'lead' && $entityUrl === null) {
+            $label = LeadReference::presentation($entityId)['name'];
+        }
+
         $forms = $anamnesis
-            ? $this->formsFromAnamnesis($anamnesis, $level, $entityId, $label, $urlFor($entityId), $person)
+            ? $this->formsFromAnamnesis($anamnesis, $level, $entityId, $label, $entityUrl, $person)
             : [];
 
         if ($anamnesis === null && $forms === []) {
             return [
                 'entity_id'    => $entityId,
                 'entity_label' => $label,
-                'entity_url'   => $urlFor($entityId),
+                'entity_url'   => $entityUrl,
                 'anamnesis_id' => null,
                 'level'        => $level,
                 'forms'        => [],
@@ -273,7 +315,7 @@ class AnamnesisFormsOverviewBuilder
         return [
             'entity_id'    => $entityId,
             'entity_label' => $label,
-            'entity_url'   => $urlFor($entityId),
+            'entity_url'   => $entityUrl,
             'anamnesis_id' => $anamnesis?->id,
             'level'        => $level,
             'forms'        => $forms,
@@ -288,12 +330,12 @@ class AnamnesisFormsOverviewBuilder
         string $level,
         int $entityId,
         string $entityLabel,
-        string $entityUrl,
+        ?string $entityUrl,
         Person $person,
     ): array {
         $hasPortal = ! empty($person->keycloak_user_id);
 
-        return ($anamnesis->relationLoaded('gvlForms') ? $anamnesis->gvlForms : $anamnesis->gvlForms()->get())
+        return $this->resolver->newestFirst($anamnesis->relationLoaded('gvlForms') ? $anamnesis->gvlForms : $anamnesis->gvlForms()->get())
             ->map(fn (AnamnesisGvlForm $form) => $this->toFormEntry(
                 $form,
                 $anamnesis,
@@ -322,7 +364,7 @@ class AnamnesisFormsOverviewBuilder
      *     level: string,
      *     entity_id: int,
      *     entity_label: string,
-     *     entity_url: string,
+     *     entity_url: ?string,
      *     is_active: bool,
      *     detach_url: string
      * }
@@ -333,7 +375,7 @@ class AnamnesisFormsOverviewBuilder
         string $level,
         int $entityId,
         string $entityLabel,
-        string $entityUrl,
+        ?string $entityUrl,
         bool $hasPortal,
     ): array {
         $type = $form->gvl_form_type ?? FormType::PrivateScan;
@@ -342,6 +384,7 @@ class AnamnesisFormsOverviewBuilder
 
         return [
             'id'             => $form->id,
+            'gvl_form_id'    => $form->gvl_form_id,
             'type'           => $type,
             'type_value'     => $type->value,
             'type_label'     => $type->label(),
@@ -358,6 +401,7 @@ class AnamnesisFormsOverviewBuilder
             'entity_url'     => $entityUrl,
             'is_active'      => $status !== FormStatus::Completed,
             'detach_url'     => route('admin.anamnesis.gvl-form.detach', [$anamnesis->id, $form->id]),
+            'shared_with'    => [],
         ];
     }
 
@@ -403,7 +447,7 @@ class AnamnesisFormsOverviewBuilder
      * @param  list<int>  $chainOrderIds
      * @return array{active: list<array>, inactive: list<array>, total_count: int}
      */
-    private function buildFormLists(array $matrix, string $entityType, int $contextEntityId, array $chainOrderIds): array
+    private function buildFormLists(array $matrix, string $entityType, int $contextEntityId, array $chainOrderIds, array $activeIds): array
     {
         $activeForms = [];
         $inactiveForms = [];
@@ -415,7 +459,8 @@ class AnamnesisFormsOverviewBuilder
                 continue;
             }
 
-            $active = $this->resolveActiveFormForType($row, $entityType, $contextEntityId, $chainOrderIds);
+            $active = collect($allForType)->first(fn (array $form) => in_array($form['id'], $activeIds, true))
+                ?? $this->resolveActiveFormForType($row, $entityType, $contextEntityId, $chainOrderIds);
 
             if ($active !== null) {
                 $activeForms[] = $active;
@@ -443,21 +488,12 @@ class AnamnesisFormsOverviewBuilder
      */
     private function allFormsForTypeRow(array $row): array
     {
-        $forms = [];
-
-        if ($row['lead'] !== null) {
-            $forms[] = $this->withCouplingLabel($row['lead']);
-        }
-
-        foreach ($row['sales'] as $form) {
-            $forms[] = $this->withCouplingLabel($form);
-        }
-
-        foreach ($row['orders'] as $form) {
-            $forms[] = $this->withCouplingLabel($form);
-        }
-
-        return $forms;
+        return collect([$row['lead'], ...$row['sales'], ...$row['orders']])
+            ->filter()
+            ->flatMap(fn (array $form) => [$form, ...$form['older']])
+            ->map(fn (array $form) => $this->withCouplingLabel($form))
+            ->values()
+            ->all();
     }
 
     /**
@@ -514,13 +550,10 @@ class AnamnesisFormsOverviewBuilder
             return null;
         }
 
-        foreach ($slot['forms'] as $form) {
-            if ($form['type_value'] === $type->value) {
-                return $form;
-            }
-        }
+        $forms = array_values(array_filter($slot['forms'], fn (array $form) => $form['type_value'] === $type->value));
 
-        return null;
+        // 'older': dubbelen op dezelfde anamnese, getoond onder "Oudere formulieren".
+        return $forms === [] ? null : $forms[0] + ['older' => array_slice($forms, 1)];
     }
 
     /**
@@ -582,30 +615,6 @@ class AnamnesisFormsOverviewBuilder
         }
 
         return $entries;
-    }
-
-    private function statusLabel(string $status): string
-    {
-        return match ($status) {
-            'new'       => 'Nieuw',
-            'step1'     => 'Stap 1',
-            'step2'     => 'Stap 2',
-            'step3'     => 'Stap 3',
-            'completed' => 'Voltooid',
-            default     => 'Onbekend',
-        };
-    }
-
-    private function statusColor(string $status): string
-    {
-        return match ($status) {
-            'new'       => 'text-gray-600',
-            'step1'     => 'text-yellow-600',
-            'step2'     => 'text-activity-note-text',
-            'step3'     => 'text-status-active-text',
-            'completed' => 'text-status-active-text',
-            default     => 'text-gray-400',
-        };
     }
 
     private function chainKeyForAnamnesis(Anamnesis $anamnesis): string

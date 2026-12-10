@@ -1,13 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AnamnesisController;
 use Illuminate\Support\Facades\Route;
+use Webkul\Admin\Http\Controllers\Contact\Persons\PersonController;
 use Webkul\Admin\Http\Controllers\Lead\ActivityController;
 use Webkul\Admin\Http\Controllers\Lead\DuplicateController;
 use Webkul\Admin\Http\Controllers\Lead\EmailController;
 use Webkul\Admin\Http\Controllers\Lead\LeadController;
 use Webkul\Admin\Http\Controllers\Lead\TagController;
-use Webkul\Admin\Http\Controllers\Contact\Persons\PersonController;
-use App\Http\Controllers\Admin\AnamnesisController;
 
 Route::controller(LeadController::class)->prefix('leads')->group(function () {
     Route::get('', 'index')->name('admin.leads.index');
@@ -103,6 +103,7 @@ Route::prefix('anamnesis')->group(function () {
     Route::post('diagnosis-form/detach', [AnamnesisController::class, 'detachDiagnosisForm'])->name('admin.anamnesis.diagnosis-form.detach');
     Route::post('{id}/gvl-form', [AnamnesisController::class, 'attachGvlForm'])->name('admin.anamnesis.gvl-form.attach');
     Route::post('{id}/gvl-form/reuse', [AnamnesisController::class, 'reuseGvlForm'])->name('admin.anamnesis.gvl-form.reuse');
+    Route::post('{id}/gvl-form/move', [AnamnesisController::class, 'moveGvlForm'])->name('admin.anamnesis.gvl-form.move');
     Route::delete('{id}/gvl-form/{gvlFormRecordId}', [AnamnesisController::class, 'detachGvlForm'])->name('admin.anamnesis.gvl-form.detach');
     Route::get('{id}/gvl-form/{gvlFormRecordId}/status', [AnamnesisController::class, 'getGvlFormStatus'])->name('admin.anamnesis.gvl-form.status');
 });

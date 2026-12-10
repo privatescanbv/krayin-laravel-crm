@@ -10,6 +10,7 @@ use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use App\Models\SalesLead;
 use App\Services\Anamnesis\GvlFormService;
+use App\Support\LeadReference;
 use Database\Seeders\TestSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -340,3 +341,78 @@ test('only the service writes to the gvl form table', function () {
 
     expect($offenders)->toBe([]);
 });
+
+test('an empty open form can be moved to this anamnesis, a started one cannot', function (FormStatus $status, int $code) {
+    [$source, $person] = gvlAnamnesis();
+    [$target] = gvlAnamnesis($person);
+    $form = gvlForm($source, '1', $status);
+
+    $this->postJson(route('admin.anamnesis.gvl-form.move', $target->id), ['source_gvl_form_record_id' => $form->id])
+        ->assertStatus($code);
+
+    expect($form->fresh()->anamnesis_id)->toBe($code === 200 ? $target->id : $source->id);
+})->with(['leeg' => [FormStatus::New, 200], 'begonnen' => [FormStatus::Step1_completed, 422]]);
+
+test('a form of another patient cannot be moved here', function () {
+    [$source] = gvlAnamnesis();
+    [$target] = gvlAnamnesis();
+    $form = gvlForm($source, '1');
+
+    $this->postJson(route('admin.anamnesis.gvl-form.move', $target->id), ['source_gvl_form_record_id' => $form->id])
+        ->assertStatus(422);
+
+    expect($form->fresh()->anamnesis_id)->toBe($source->id);
+});
+
+test('the overview shows one row per type with the action that fits', function () {
+    [$source, $person] = gvlAnamnesis();
+    [$target, , $lead] = gvlAnamnesis($person);
+    $person->update(['keycloak_user_id' => 'kc-1']);
+    gvlForm($source, '1');
+
+    $this->blade(
+        '<x-adminc::anamnesis.forms-overview :entity="$entity" entityType="lead" :person="$person" :effectiveAnamnesis="$anamnesis" :personHasPortalAccount="true" />',
+        ['entity' => $lead, 'person' => $person, 'anamnesis' => $target],
+    )
+        ->assertSee('Staat klaar bij')
+        ->assertSee('Verplaats hierheen')
+        ->assertSee('Narcose')
+        ->assertSee('Nog niet toegevoegd.')
+        ->assertSee('Nieuwe vragenlijst');
+});
+
+test('a form on a deleted lead gets no link to that lead', function () {
+    [$anamnesis, , $lead] = gvlAnamnesis();
+    $lead->delete();
+    LeadReference::forgetCache(); // statische cache, lead-id's herhalen tussen tests
+
+    $service = app(GvlFormService::class);
+
+    expect($service->entityUrl($anamnesis->fresh()))->toBeNull()
+        ->and($service->entityLabel($anamnesis->fresh()))->toBe("verwijderde lead #{$lead->id}");
+});
+
+test('an empty form on a deleted lead can be removed from the overview', function () {
+    [$source, $person, $deleted] = gvlAnamnesis();
+    [$target, , $lead] = gvlAnamnesis($person);
+    $form = gvlForm($source, '1');
+    $deleted->delete();
+    LeadReference::forgetCache();
+
+    $this->blade(
+        '<x-adminc::anamnesis.forms-overview :entity="$entity" entityType="lead" :person="$person" :effectiveAnamnesis="$anamnesis" :personHasPortalAccount="false" />',
+        ['entity' => $lead, 'person' => $person, 'anamnesis' => $target],
+    )
+        ->assertSee('Verwijderen')
+        ->assertSee(route('admin.anamnesis.gvl-form.detach', [$source->id, $form->id]), false);
+});
+
+test('deleting a lead removes its empty forms and keeps the filled ones', function (FormStatus $status, bool $kept) {
+    Http::fake(['*' => Http::response([], 200)]);
+    [$anamnesis, , $lead] = gvlAnamnesis();
+    $form = gvlForm($anamnesis, '1', $status);
+
+    $lead->delete();
+
+    expect(AnamnesisGvlForm::whereKey($form->id)->exists())->toBe($kept);
+})->with(['leeg' => [FormStatus::New, false], 'begonnen' => [FormStatus::Step1_completed, true]]);

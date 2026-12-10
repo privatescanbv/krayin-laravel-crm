@@ -3,6 +3,7 @@
 namespace App\Services\Anamnesis;
 
 use App\Enums\FormStatus;
+use App\Enums\FormType;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use App\Models\Order;
@@ -74,19 +75,63 @@ class AnamnesisGvlFormResolver
             ?? $personAnamneses->first(fn ($a) => ! $a->order_id && ! $a->sales_id);
     }
 
-    /**
-     * Return all completed GVL forms from an already-loaded anamnesis, newest first.
+    /*
+     * Welk formulier geldt: zie "Domeinrequirements > Actief formulier" in
+     * AGENTS.md / CLAUDE.md. Die regel alleen hier implementeren.
      */
-    public function completedFormsForAnamnesis(?Anamnesis $anamnesis): Collection
-    {
-        if ($anamnesis === null) {
-            return collect();
-        }
 
-        return ($anamnesis->relationLoaded('gvlForms') ? $anamnesis->gvlForms : $anamnesis->gvlForms()->get())
-            ->filter(fn (AnamnesisGvlForm $f) => $f->gvl_form_status === FormStatus::Completed
-                && ($f->gvl_form_type === null || $f->gvl_form_type->isGvlForm()))
-            ->sortByDesc('id')
+    /**
+     * Voltooid gaat voor, daarna het meest recent (voltooid, anders aangemaakt).
+     *
+     * @param  Collection<int, AnamnesisGvlForm>  $forms
+     * @return Collection<int, AnamnesisGvlForm>
+     */
+    public function newestFirst(Collection $forms): Collection
+    {
+        return $forms
+            ->sortByDesc(fn (AnamnesisGvlForm $f) => [
+                $f->gvl_form_status === FormStatus::Completed,
+                $f->completed_at ?? $f->created_at,
+                $f->id,
+            ])
+            ->values();
+    }
+
+    /**
+     * Het actieve GVL- en narcoseformulier van een patient voor een order: een per type.
+     * Een eigen order-anamnese sluit die van sales en lead uit.
+     *
+     * @param  Collection<int, Anamnesis>  $allAnamneses  uit loadForOrder()
+     * @return Collection<int, AnamnesisGvlForm>
+     */
+    public function activeFormsForOrder(Collection $allAnamneses, Order $order, int $personId): Collection
+    {
+        $personAnamneses = $allAnamneses->where('person_id', $personId);
+        $own = $personAnamneses->where('order_id', $order->id);
+
+        $sources = $own->isNotEmpty() ? $own : $personAnamneses->filter(
+            fn (Anamnesis $a) => ! $a->order_id && (! $a->sales_id || $a->sales_id === $order->sales_lead_id)
+        );
+
+        $forms = $sources
+            ->flatMap(fn (Anamnesis $a) => $a->gvlForms)
+            ->filter(fn (AnamnesisGvlForm $f) => $f->gvl_form_type === null || $f->gvl_form_type->isGvlForm());
+
+        return $this->newestFirst($forms)
+            ->unique(fn (AnamnesisGvlForm $f) => $f->gvl_form_type ?? FormType::PrivateScan)
+            ->values();
+    }
+
+    /**
+     * De actieve formulieren die voltooid zijn: dit gaat naar de kliniek.
+     *
+     * @param  Collection<int, Anamnesis>  $allAnamneses  uit loadForOrder()
+     * @return Collection<int, AnamnesisGvlForm>
+     */
+    public function completedFormsForOrder(Collection $allAnamneses, Order $order, int $personId): Collection
+    {
+        return $this->activeFormsForOrder($allAnamneses, $order, $personId)
+            ->filter(fn (AnamnesisGvlForm $f) => $f->gvl_form_status === FormStatus::Completed)
             ->values();
     }
 

@@ -45,6 +45,7 @@ use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Contact\Models\Person;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\Lead\Helpers\MagicAI;
+use Webkul\Lead\Models\Lead;
 use Webkul\Lead\Models\Pipeline;
 use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\Lead\Repositories\PipelineRepository;
@@ -715,6 +716,10 @@ class LeadController extends Controller
      */
     public function view(int $id)
     {
+        if (! Lead::query()->whereKey($id)->exists()) {
+            abort(404);
+        }
+
         $lead = $this->leadRepository->with([
             'address',
             'organization',

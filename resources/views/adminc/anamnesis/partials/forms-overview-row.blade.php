@@ -1,10 +1,10 @@
-@props(['form', 'muted' => false, 'effectiveAnamnesisId' => null])
+@props(['form', 'muted' => false, 'effectiveAnamnesisId' => null, 'actions' => []])
 <div @class([
     'forms-overview-row flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-2.5 py-1.5 text-sm',
     'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900' => ! $muted,
     'border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50' => $muted,
 ])>
-    <span class="truncate font-medium text-gray-800 dark:text-gray-100" title="{{ $form['type_label'] }}">
+    <span class="w-20 shrink-0 truncate font-medium text-gray-800 dark:text-gray-100" title="{{ $form['type_label'] }}">
         {{ $form['type_label'] }}
     </span>
 
@@ -14,14 +14,41 @@
 
     {{-- Herkomst alleen tonen als het formulier niet bij de getoonde anamnese hoort. --}}
     @if ($form['anamnesis_id'] !== $effectiveAnamnesisId)
-        <a href="{{ $form['entity_url'] }}" class="truncate text-xs text-gray-500 hover:underline dark:text-gray-400" title="{{ $form['coupling_label'] }}">
-            {{ $form['coupling_label'] }}
-        </a>
+        @if (! empty($form['entity_url']))
+            <a href="{{ $form['entity_url'] }}" class="truncate text-xs text-gray-500 hover:underline dark:text-gray-400" title="{{ $form['coupling_label'] }}">
+                {{ $form['coupling_label'] }}
+            </a>
+        @else
+            <span class="truncate text-xs italic text-amber-800 dark:text-amber-300" title="{{ $form['coupling_label'] }}">
+                {{ $form['coupling_label'] }}
+            </span>
+        @endif
+    @endif
+
+    @if (! empty($form['gvl_form_id']))
+        <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400" title="CRM-koppelrij #{{ $form['id'] }}">
+            formulier #{{ $form['gvl_form_id'] }}
+        </span>
     @endif
 
     <span class="truncate text-xs text-gray-500 dark:text-gray-400" title="Aangemaakt op {{ $form['created_at'] ?? '—' }}">
         aangemaakt {{ $form['created_at'] ?? '—' }}
     </span>
+
+    @if (! empty($form['shared_with']))
+        <span class="w-full basis-full text-xs text-amber-800 dark:text-amber-300">
+            Zelfde formulier ook gekoppeld aan
+            @foreach ($form['shared_with'] as $placement)
+                @if ($loop->index > 0), @endif
+                @if (! empty($placement['url']))
+                    <a href="{{ $placement['url'] }}" class="font-medium underline hover:no-underline" v-pre>{{ $placement['label'] }}</a>
+                @else
+                    <span v-pre>{{ $placement['label'] }}</span>
+                @endif
+            @endforeach
+            (één invulling).
+        </span>
+    @endif
 
     @if ($form['completed_at'])
         <span class="truncate text-xs text-gray-500 dark:text-gray-400">
@@ -34,6 +61,8 @@
             <a href="{{ $form['open_url'] }}" target="_blank" class="text-activity-note-text hover:underline">Bekijken</a>
         @endif
     </span>
+
+    @include('adminc.anamnesis.partials.forms-overview-actions', ['actions' => $actions, 'type' => $form['type']])
 
     {{-- Alleen een leeg formulier kan weg; wat de patiënt invulde blijft bewaard. --}}
     @if ($form['status'] === 'new')

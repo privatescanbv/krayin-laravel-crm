@@ -269,28 +269,12 @@ class EmailDataGrid extends DataGrid
 
                 switch ($row->entity_type) {
                     case 'lead':
-                        $route = route('admin.leads.view', $row->lead_id);
-                        // Construct name similar to Lead model's name accessor
-                        $parts = [];
-                        if (! empty($row->lead_first_name)) {
-                            $parts[] = trim($row->lead_first_name);
+                        $leadRef = \App\Support\LeadReference::presentation((int) $row->lead_id);
+                        if ($leadRef['deleted'] || ! $leadRef['url']) {
+                            return "<span class='italic text-gray-500 dark:text-gray-400'>".e($leadRef['name']).'</span>';
                         }
-                        if (! empty($row->lead_lastname_prefix)) {
-                            $parts[] = trim($row->lead_lastname_prefix);
-                        }
-                        if (! empty($row->lead_last_name)) {
-                            $parts[] = trim($row->lead_last_name);
-                        }
-                        if (! empty($row->lead_married_name)) {
-                            $marriedParts = [];
-                            if (! empty($row->lead_married_name_prefix)) {
-                                $marriedParts[] = trim($row->lead_married_name_prefix);
-                            }
-                            $marriedParts[] = trim($row->lead_married_name);
-                            $parts[] = '/ '.implode(' ', array_filter($marriedParts));
-                        }
-                        $display = ! empty($parts) ? implode(' ', array_filter($parts)) : ('#'.$row->lead_id);
-                        $label = e($display);
+                        $route = $leadRef['url'];
+                        $label = e($leadRef['name']);
                         break;
                     case 'person':
                         $route = route('admin.contacts.persons.view', $row->person_id);

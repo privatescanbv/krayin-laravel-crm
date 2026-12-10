@@ -85,9 +85,9 @@ test('person panel only reports nothing found after a completed questionnaire', 
         ->toContain($expected)
         ->not->toContain($unexpected);
 })->with([
-    'completed'        => [FormStatus::Completed, 'Niets gemeld', 'Niet ingevuld'],
-    'not yet filled'   => [FormStatus::New, 'Niet ingevuld', 'Niets gemeld'],
-    'no questionnaire' => [null, 'Niet ingevuld', 'Niets gemeld'],
+    'completed'        => [FormStatus::Completed, 'Geen verschillen gevonden.', 'Anamnese niet ingevuld'],
+    'not yet filled'   => [FormStatus::New, 'Anamnese niet ingevuld', 'Geen verschillen gevonden.'],
+    'no questionnaire' => [null, 'Anamnese niet ingevuld', 'Geen verschillen gevonden.'],
 ]);
 
 test('person panel compares the answers of the completed form with the anamnesis', function () {
@@ -111,4 +111,20 @@ test('person panel compares the answers of the completed form with the anamnesis
         ->toContain('⚠ Verschil: Rookt')
         ->toContain('<span v-pre>{{ pakje }}</span>')
         ->toContain('Toon alle vragen');
+});
+
+test('the age warning lists only what is older than the configured months', function () {
+    config(['anamnesis.max_age_months' => 6]);
+
+    $this->blade('<x-adminc::anamnesis.age-warning :dossiers="$dossiers" />', ['dossiers' => [[
+        'name'      => 'Jan Jansen',
+        'anamnesis' => null,
+        'forms'     => [
+            ['type_label' => 'GVL', 'status' => 'completed', 'completed_at' => now()->subMonths(7)->format('d-m-Y H:i')],
+            ['type_label' => 'Narcose', 'status' => 'completed', 'completed_at' => now()->subMonths(5)->format('d-m-Y H:i')],
+        ],
+    ]]])
+        ->assertSee('Ouder dan 6 maanden')
+        ->assertSee('GVL (ingevuld')
+        ->assertDontSee('Narcose');
 });

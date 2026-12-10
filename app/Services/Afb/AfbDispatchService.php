@@ -517,8 +517,7 @@ class AfbDispatchService
             $personNames = $docs->mapWithKeys(fn ($doc) => [(int) $doc['person_id'] => $doc['patient_name'] ?? '']);
 
             foreach ($personNames->keys() as $personId) {
-                $anamnesis = $this->resolver->resolveForPerson($anamnesisRecords, (int) $orderObject->id, $personId);
-                $completedForms = $this->resolver->completedFormsForAnamnesis($anamnesis);
+                $completedForms = $this->resolver->completedFormsForOrder($anamnesisRecords, $orderObject, (int) $personId);
 
                 foreach ($completedForms as $gvlFormRecord) {
                     $formId = $gvlFormRecord->gvl_form_id;

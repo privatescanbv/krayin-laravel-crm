@@ -58,11 +58,6 @@
         $diagnosisOptions = $gvlFormService->typeOptions($salesTargetAnamnesis, $missingDiagnosisTypes);
     }
 
-    $canAttachGvl = $gvlOptions['allowed'] !== [];
-    $canAttachDiagnosis = $diagnosisOptions['allowed'] !== [];
-    $showAttachControls = $canAttachGvl || $canAttachDiagnosis;
-    $blockedReasons = array_unique(array_values($gvlOptions['blocked'] + $diagnosisOptions['blocked']));
-
     $reuseTargetLabel = match ($entityType) {
         'order' => 'deze order',
         'sales' => 'deze sale',
@@ -72,22 +67,95 @@
         ? app(AnamnesisGvlFormReuseService::class)->candidatesForAnamnesis($effectiveAnamnesis)
         : [];
 
+    $allowedValues = collect($gvlOptions['allowed'])->merge($diagnosisOptions['allowed'])->map->value;
+
+    // Een regel per formuliertype: wat er is, en anders wat je kunt doen.
+    $rows = collect(FormType::manualCases())->merge($missingDiagnosisTypes)
+        ->map(function (FormType $type) use ($activeForms, $reuseCandidates, $allowedValues, $diagnosisOptions, $effectiveAnamnesis, $gvlFormService, $reuseTargetLabel, $attachAnamnesisId, $personHasPortalAccount) {
+            $form = collect($activeForms)->firstWhere('type_value', $type->value);
+            $row = ['type' => $type, 'form' => $form, 'notes' => [], 'actions' => []];
+            $attach = ['action' => 'attach', 'label' => $type->isDiagnosisForm() ? 'Klaarzetten' : 'Nieuwe vragenlijst'];
+
+            if ($form === null && $effectiveAnamnesis && $type->isGvlForm()) {
+                if ($open = $gvlFormService->openElsewhere($effectiveAnamnesis, $type)) {
+                    $isNew = in_array($open->gvl_form_status?->value, [null, 'new'], true);
+                    $label = $gvlFormService->entityLabel($open->anamnesis);
+                    $url = $gvlFormService->entityUrl($open->anamnesis);
+                    $builder = app(\App\Services\Anamnesis\AnamnesisFormsOverviewBuilder::class);
+                    $status = $open->gvl_form_status?->value ?? 'new';
+                    $row['status'] = [
+                        'label'      => $builder->statusLabel($status),
+                        'color'      => $builder->statusColor($status),
+                        'created_at' => $open->created_at?->format('d-m-Y H:i'),
+                    ];
+                    $row['notes'][] = [
+                        'before' => $isNew ? 'Staat klaar bij' : 'Wordt ingevuld bij',
+                        'label'  => $label,
+                        'url'    => $url,
+                        'after'  => ($isNew ? ', nog niet ingevuld.' : '.').($url ? '' : ' De patiënt ziet hem nog wel.'),
+                    ];
+                    if ($isNew && $personHasPortalAccount) {
+                        $row['actions'][] = [
+                            'action'  => 'move',
+                            'label'   => 'Verplaats hierheen',
+                            'title'   => "Van deze vragenlijst kan er per patiënt maar één open staan. Hoort die bij dit dossier, bijvoorbeeld omdat {$label} niet doorgaat, verplaats hem dan: de patiënt vult hem in voor dit dossier.",
+                            'url'     => route('admin.anamnesis.gvl-form.move', $attachAnamnesisId),
+                            'source'  => $open->id,
+                            'confirm' => "{$type->label()} van {$label} naar {$reuseTargetLabel} verplaatsen? Daar verdwijnt het formulier.",
+                        ];
+                    }
+                    // Verwijderd dossier: het lege formulier mag daar niet blijven staan.
+                    if ($isNew && $url === null) {
+                        $row['actions'][] = [
+                            'action'  => 'detach',
+                            'label'   => 'Verwijderen',
+                            'title'   => 'Haalt deze vragenlijst ook uit het patiëntportaal.',
+                            'url'     => route('admin.anamnesis.gvl-form.detach', [$open->anamnesis_id, $open->id]),
+                            'source'  => $open->id,
+                            'confirm' => "{$type->label()} van {$label} verwijderen? De patiënt ziet de vragenlijst dan niet meer.",
+                        ];
+                    }
+                }
+
+                if ($candidate = collect($reuseCandidates)->firstWhere('type_value', $type->value)) {
+                    $row['notes'][] = [
+                        'before' => "Op {$candidate['completed_on']} ingevuld bij",
+                        'label'  => $candidate['source_label'],
+                        'url'    => $candidate['source_url'],
+                        'after'  => '.',
+                    ];
+                    $row['actions'][] = [
+                        'action'  => 'reuse',
+                        'label'   => 'Gebruik ook hier',
+                        'url'     => route('admin.anamnesis.gvl-form.reuse', $attachAnamnesisId),
+                        'source'  => $candidate['id'],
+                        'confirm' => $candidate['age_warning'],
+                    ];
+                }
+            }
+
+            if ($allowedValues->contains($type->value)) {
+                $row['actions'][] = $attach;
+            } elseif ($form === null && $row['notes'] === [] && isset($diagnosisOptions['blocked'][$type->value])) {
+                $row['notes'][] = ['before' => $diagnosisOptions['blocked'][$type->value], 'label' => null, 'url' => null, 'after' => ''];
+            }
+
+            return $row;
+        });
+
+    $otherForms = collect($activeForms)->whereNotIn('type_value', $rows->map(fn (array $row) => $row['type']->value));
+
     $diagnosisAttachConfig = [];
     foreach ($diagnosisOptions['allowed'] as $formType) {
         $diagnosisAttachConfig[$formType->value] = ['label' => $formType->label()];
     }
-
-    $selectableTypeValues = collect($gvlOptions['allowed'])->merge($diagnosisOptions['allowed'])->map->value;
-    $selectedFormType = $selectableTypeValues->contains($defaultFormType)
-        ? $defaultFormType
-        : ($selectableTypeValues->first() ?? $defaultFormType);
 @endphp
 
 <div
     id="{{ $overviewId }}"
     class="forms-overview space-y-2"
     data-context="{{ $contextType }}"
-    @if ($canAttachDiagnosis)
+    @if ($diagnosisAttachConfig !== [])
         data-diagnosis-attach-url="{{ route('admin.anamnesis.diagnosis-form.attach') }}"
         data-diagnosis-sales-id="{{ $salesLead->id }}"
         data-diagnosis-person-id="{{ $person->id }}"
@@ -96,7 +164,7 @@
     @endif
 >
     <h4 class="text-sm font-semibold text-gray-900 dark:text-white">
-        Formulieren{{ $formCount > 0 ? " ({$formCount})" : '' }}
+        Vragenlijsten{{ $formCount > 0 ? " ({$formCount})" : '' }}
     </h4>
 
     @if (! empty($duplicateWarnings))
@@ -116,39 +184,40 @@
         </p>
     @endunless
 
-    @if ($reuseCandidates !== [] && $attachAnamnesisId)
-        <div class="space-y-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-200">
-            @foreach ($reuseCandidates as $candidate)
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p>
-                        Er is een voltooide {{ $candidate['long_label'] }} van {{ $candidate['completed_on'] }}
-                        ({{ $candidate['source_label'] }}). Overnemen naar {{ $reuseTargetLabel }}?
-                    </p>
-                    <button
-                        type="button"
-                        class="forms-overview-action inline-flex items-center rounded-md border border-blue-300 bg-white px-2 py-1 text-xs font-medium text-blue-700 shadow-sm hover:bg-blue-100 dark:border-blue-600 dark:bg-blue-900/40 dark:text-blue-200 dark:hover:bg-blue-900/60"
-                        data-action="reuse"
-                        data-url="{{ route('admin.anamnesis.gvl-form.reuse', $attachAnamnesisId) }}"
-                        data-source-id="{{ $candidate['id'] }}"
-                        @if ($candidate['needs_age_warning'])
-                            data-confirm="{{ $candidate['age_warning'] }}"
-                        @endif
-                    >
-                        Overnemen
-                    </button>
+    <div class="space-y-1">
+        @foreach ($rows as $row)
+            @if ($row['form'])
+                @include('adminc.anamnesis.partials.forms-overview-row', ['form' => $row['form'], 'effectiveAnamnesisId' => $attachAnamnesisId, 'actions' => $row['actions']])
+            @else
+                <div class="forms-overview-row flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-900">
+                    <span class="w-20 shrink-0 font-medium text-gray-800 dark:text-gray-100">{{ $row['type']->label() }}</span>
+                    @isset($row['status'])
+                        <span class="{{ $row['status']['color'] }} text-xs font-medium">{{ $row['status']['label'] }}</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">aangemaakt {{ $row['status']['created_at'] ?? '—' }}</span>
+                    @endisset
+                    <span class="min-w-[12rem] flex-1 text-xs text-gray-600 dark:text-gray-400">
+                        @forelse ($row['notes'] as $note)
+                            <span class="block">
+                                {{ $note['before'] }}
+                                @if ($note['url'])
+                                    <a href="{{ $note['url'] }}" class="font-medium underline hover:no-underline" v-pre>{{ $note['label'] }}</a>{{ $note['after'] }}
+                                @elseif ($note['label'])
+                                    <span v-pre>{{ $note['label'] }}</span>{{ $note['after'] }}
+                                @endif
+                            </span>
+                        @empty
+                            Nog niet toegevoegd.
+                        @endforelse
+                    </span>
+                    @include('adminc.anamnesis.partials.forms-overview-actions', ['actions' => $row['actions'], 'type' => $row['type']])
                 </div>
-            @endforeach
-        </div>
-    @endif
+            @endif
+        @endforeach
 
-    @if ($activeForms !== [] || $inactiveForms !== [])
-        @if ($activeForms !== [])
-            <div class="space-y-1 overflow-x-auto">
-                @foreach ($activeForms as $form)
-                    @include('adminc.anamnesis.partials.forms-overview-row', ['form' => $form, 'effectiveAnamnesisId' => $attachAnamnesisId])
-                @endforeach
-            </div>
-        @endif
+        @foreach ($otherForms as $form)
+            @include('adminc.anamnesis.partials.forms-overview-row', ['form' => $form, 'effectiveAnamnesisId' => $attachAnamnesisId])
+        @endforeach
+    </div>
 
         @if ($inactiveForms !== [])
             <details class="group">
@@ -165,42 +234,6 @@
                 </div>
             </details>
         @endif
-    @else
-        <p class="text-sm text-gray-400 dark:text-gray-500">Geen formulieren gekoppeld.</p>
-    @endif
-
-    @if ($blockedReasons !== [])
-        <ul class="space-y-0.5 text-xs text-gray-500 dark:text-gray-400">
-            @foreach ($blockedReasons as $reason)
-                <li class="text-xs">{{ $reason }}</li>
-            @endforeach
-        </ul>
-    @endif
-
-    @if ($showAttachControls)
-        <details>
-            <summary class="cursor-pointer list-none text-sm font-medium text-activity-note-text hover:underline">+ Formulier toevoegen</summary>
-        <div class="mt-2 flex flex-wrap items-center gap-2">
-            <select class="forms-overview-type-select rounded-md border border-gray-300 px-2 py-1 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
-                @foreach (array_merge($gvlOptions['allowed'], $diagnosisOptions['allowed']) as $type)
-                    <option value="{{ $type->value }}" @selected($type->value === $selectedFormType)>
-                        {{ $type->label() }}
-                    </option>
-                @endforeach
-            </select>
-            <button
-                type="button"
-                class="primary-button forms-overview-action text-sm"
-                data-action="attach"
-                @if ($canAttachGvl)
-                    data-gvl-attach-url="{{ route('admin.anamnesis.gvl-form.attach', $attachAnamnesisId) }}"
-                @endif
-            >
-                <span class="forms-overview-action-label">Koppel formulier</span>
-            </button>
-        </div>
-        </details>
-    @endif
 </div>
 
 @pushOnce('scripts', 'forms-overview')
@@ -223,53 +256,27 @@
 
     const isDiagnosisFormType = (overview, formType) => formType in parseJsonDataset(overview.dataset.diagnosisConfig);
 
-    const updateAttachButtonLabel = (overview) => {
-        const select = overview.querySelector('.forms-overview-type-select');
-        const label = overview.querySelector('.forms-overview-action-label');
-        if (! select || ! label) return;
-
-        label.textContent = isDiagnosisFormType(overview, select.value) ? 'Klaarzetten' : 'Koppel formulier';
-    };
-
-    document.querySelectorAll('.forms-overview').forEach(updateAttachButtonLabel);
-
-    document.addEventListener('change', (e) => {
-        const select = e.target.closest('.forms-overview-type-select');
-        if (! select) return;
-        updateAttachButtonLabel(select.closest('.forms-overview'));
-    });
-
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('.forms-overview-action');
         if (! btn || btn.disabled) return;
 
         const { action } = btn.dataset;
         const overview = btn.closest('.forms-overview');
-        const formTypeSelect = overview?.querySelector('.forms-overview-type-select');
-        const formType = formTypeSelect?.value;
+        const { formType } = btn.dataset;
 
         btn.disabled = true;
-        const originalText = btn.querySelector('.forms-overview-action-label')?.textContent ?? btn.textContent;
-        const labelEl = btn.querySelector('.forms-overview-action-label');
-        if (labelEl) {
-            labelEl.textContent = 'Bezig...';
-        } else {
-            btn.textContent = 'Bezig...';
-        }
+        const originalText = btn.textContent;
+        btn.textContent = 'Bezig...';
 
         const resetButton = () => {
             btn.disabled = false;
-            if (labelEl) {
-                labelEl.textContent = originalText;
-            } else {
-                btn.textContent = originalText;
-            }
+            btn.textContent = originalText;
         };
 
         const doGvlAttach = async (url) => {
             const payload = {};
-            if (formTypeSelect) {
-                payload.form_type = formTypeSelect.value;
+            if (formType) {
+                payload.form_type = formType;
             }
 
             const res = await fetch(url, {
@@ -333,13 +340,7 @@
                 if (isDiagnosisFormType(overview, formType)) {
                     ok = await doDiagnosisAttach();
                 } else {
-                    const url = btn.dataset.gvlAttachUrl;
-                    if (! url) {
-                        flash('error', 'Geen anamnese beschikbaar om dit formulier te koppelen.');
-                        resetButton();
-                        return;
-                    }
-                    ok = await doGvlAttach(url);
+                    ok = await doGvlAttach(btn.dataset.url);
                 }
 
                 if (! ok) {
@@ -348,7 +349,7 @@
                 return;
             }
 
-            if (action === 'reuse') {
+            if (action === 'reuse' || action === 'move') {
                 const confirmMsg = btn.dataset.confirm;
                 if (confirmMsg && ! window.confirm(confirmMsg)) {
                     resetButton();
@@ -371,7 +372,7 @@
                 const data = await res.json().catch(() => ({}));
 
                 if (res.ok) {
-                    flash('success', data.message || 'Formulier overgenomen.');
+                    flash('success', data.message || 'Formulier gekoppeld.');
                     setTimeout(() => location.reload(), 400);
                     return;
                 }

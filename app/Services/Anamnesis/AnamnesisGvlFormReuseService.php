@@ -14,8 +14,6 @@ use Webkul\Contact\Models\Person;
 
 class AnamnesisGvlFormReuseService
 {
-    public const AGE_WARNING_DAYS = 30;
-
     public function __construct(
         private readonly GvlFormService $gvlForms,
     ) {}
@@ -26,11 +24,12 @@ class AnamnesisGvlFormReuseService
      * @return list<array{
      *     id: int,
      *     gvl_form_id: string,
+     *     type_value: string,
      *     type_label: string,
      *     long_label: string,
      *     completed_on: string,
      *     source_label: string,
-     *     days_old: int,
+     *     source_url: ?string,
      *     needs_age_warning: bool,
      *     age_warning: ?string
      * }>
@@ -207,11 +206,12 @@ class AnamnesisGvlFormReuseService
      * @return array{
      *     id: int,
      *     gvl_form_id: string,
+     *     type_value: string,
      *     type_label: string,
      *     long_label: string,
      *     completed_on: string,
      *     source_label: string,
-     *     days_old: int,
+     *     source_url: ?string,
      *     needs_age_warning: bool,
      *     age_warning: ?string
      * }
@@ -220,23 +220,21 @@ class AnamnesisGvlFormReuseService
     {
         $type = $form->gvl_form_type ?? FormType::PrivateScan;
         $completedAt = $form->completed_at ?? $form->created_at;
-        $daysOld = $completedAt
-            ? (int) round(abs($completedAt->diffInDays(now())))
-            : 0;
-        $needsAgeWarning = $daysOld >= self::AGE_WARNING_DAYS;
+        $needsAgeWarning = AnamnesisAge::isOutdated($completedAt);
         $longLabel = $type === FormType::PrivateScan ? 'Gezondheidsvragenlijst' : $type->label();
 
         return [
             'id'                => $form->id,
             'gvl_form_id'       => (string) $form->gvl_form_id,
+            'type_value'        => $type->value,
             'type_label'        => $type->label(),
             'long_label'        => $longLabel,
             'completed_on'      => $completedAt?->format('d-m-Y') ?? '—',
             'source_label'      => $this->gvlForms->entityLabel($form->anamnesis),
-            'days_old'          => $daysOld,
+            'source_url'        => $this->gvlForms->entityUrl($form->anamnesis),
             'needs_age_warning' => $needsAgeWarning,
             'age_warning'       => $needsAgeWarning
-                ? sprintf('Deze %s is %d dagen oud. Toch overnemen?', $longLabel, $daysOld)
+                ? sprintf('Deze %s is ouder dan %d maanden. Toch overnemen?', $longLabel, AnamnesisAge::months())
                 : null,
         ];
     }

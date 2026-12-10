@@ -56,7 +56,6 @@ Route::controller(OrderAfbController::class)->prefix('orders')->group(function (
     Route::get('{orderId}/afb-send', 'afbSendPage')->name('admin.orders.afb_send');
     Route::get('{orderId}/afb-send/{departmentId}/prepare', 'afbSendPrepare')->name('admin.orders.afb_send.prepare');
     Route::post('{orderId}/afb-send/{departmentId}/send', 'afbSendManual')->name('admin.orders.afb_send.send');
-    Route::get('{orderId}/afb-send/{departmentId}/attachment/{type}/{personId?}', 'afbSendAttachment')->name('admin.orders.afb_send.attachment');
 });
 
 /**

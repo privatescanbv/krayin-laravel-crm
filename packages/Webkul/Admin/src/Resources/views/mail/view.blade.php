@@ -598,7 +598,8 @@
                                     </template>
 
                                     <a
-                                        :href="'{{ route('admin.leads.view', ':id') }}'.replace(':id', email.lead_id)"
+                                        v-if="email.lead_reference?.url"
+                                        :href="email.lead_reference.url"
                                         target="_blank"
                                         class="icon-right-arrow flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-2xl hover:rounded-md hover:bg-neutral-bg dark:hover:bg-gray-950"
                                     ></a>
@@ -613,12 +614,16 @@
                            --}}
                             <!-- Lead Name (clickable to lead view) -->
                             <a
-                                :href="'{{ route('admin.leads.view', ':id') }}'.replace(':id', email.lead_id)"
+                                v-if="email.lead_reference?.url"
+                                :href="email.lead_reference.url"
                                 target="_blank"
                                 class="text-xs font-medium text-brandColor hover:underline"
                             >
-                                @{{ email.lead.name }}
+                                @{{ email.lead_reference.name }}
                             </a>
+                            <span v-else class="text-xs font-medium italic text-amber-800 dark:text-amber-300">
+                                @{{ email.lead_reference?.name ?? ('#' + email.lead_id) }}
+                            </span>
 
                             <!-- Lead Additional Information -->
                             <div
@@ -857,7 +862,7 @@
 
                 data() {
                     return {
-                        email: @json($email),
+                        email: @json((new \Webkul\Admin\Http\Resources\EmailResource($email))->resolve()),
                         hierarchicalFolders: @json($hierarchicalFolders ?? []),
 
                         action: {},

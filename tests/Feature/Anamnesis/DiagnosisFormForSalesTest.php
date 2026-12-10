@@ -193,10 +193,10 @@ it('shows a forms overview with both diagnose types on a Herniapoli sale', funct
 
     test()->get(route('admin.sales-leads.view', $salesLead->id))
         ->assertOk()
-        ->assertSee('Formulieren')
+        ->assertSee('Vragenlijsten')
         ->assertSee('Diagnose lage rugpijn')
         ->assertSee('Diagnose nekpijn')
-        ->assertSee('Koppel formulier');
+        ->assertSee('Klaarzetten');
 });
 
 it('does not show the diagnose block on a non-Herniapoli sale', function () {

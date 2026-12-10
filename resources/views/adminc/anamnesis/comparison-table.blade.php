@@ -1,4 +1,4 @@
-@props(['columns', 'rows'])
+@props(['columns', 'rows', 'anamnesisDate' => null])
 @php
     $format = fn (mixed $value) => match (true) {
         $value === null => '—',
@@ -11,7 +11,10 @@
     <thead class="border-b border-gray-200 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
         <tr class="align-bottom">
             <th class="!px-0 !py-1 !text-xs font-medium">Onderwerp</th>
-            <th class="w-20 !px-0 !py-1 !text-xs font-medium" title="Medewerker">Anamnese</th>
+            <th class="w-20 !px-0 !py-1 !text-xs font-medium" title="Medewerker{{ $anamnesisDate ? ', gewijzigd op '.$anamnesisDate->format('d-m-Y') : '' }}">
+                Anamnese
+                <span class="block font-normal">{{ $anamnesisDate?->format('d-m') }}</span>
+            </th>
             @foreach ($columns as $column)
                 <th class="w-16 !px-0 !py-1 !text-xs font-medium" title="{{ $column['label'] }} voltooid op {{ $column['date'] }}">
                     {{ $column['label'] }}

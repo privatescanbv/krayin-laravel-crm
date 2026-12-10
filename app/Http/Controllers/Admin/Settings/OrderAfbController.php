@@ -12,23 +12,19 @@ use App\Repositories\OrderRepository;
 use App\Services\Afb\AfbDispatchService;
 use App\Services\Afb\AfbDocumentGenerator;
 use App\Services\Anamnesis\AnamnesisGvlFormResolver;
-use App\Services\FormService;
 use App\Services\Mail\CrmMailService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
 /**
  * AFB (aanvraagformulier behandeling) dispatch endpoints for orders:
- * automatic dispatch, the manual send screen and attachment previews/downloads.
+ * automatic dispatch, the manual send screen and the attachment list.
  */
 class OrderAfbController extends Controller
 {
@@ -38,7 +34,6 @@ class OrderAfbController extends Controller
         private readonly AfbDocumentGenerator $afbDocumentGenerator,
         private readonly AnamnesisGvlFormResolver $anamnesisGvlFormResolver,
         private readonly CrmMailService $crmMailService,
-        private readonly FormService $formService,
     ) {}
 
     public function deleteAfbPersonDocument(int $orderId, int $personDocumentId): JsonResponse
@@ -158,8 +153,7 @@ class OrderAfbController extends Controller
 
         if ($person) {
             $anamnesisRecords = $this->anamnesisGvlFormResolver->loadForOrder($order);
-            $anamnesis = $this->anamnesisGvlFormResolver->resolveForPerson($anamnesisRecords, $order->id, $person->id);
-            $completedForms = $this->anamnesisGvlFormResolver->completedFormsForAnamnesis($anamnesis);
+            $completedForms = $this->anamnesisGvlFormResolver->completedFormsForOrder($anamnesisRecords, $order, $person->id);
             $formCount = $completedForms->count();
 
             foreach ($completedForms as $index => $gvlForm) {
@@ -298,63 +292,6 @@ class OrderAfbController extends Controller
                 'message' => 'AFB versturen mislukt: '.$e->getMessage(),
             ], 500);
         }
-    }
-
-    public function afbSendAttachment(int $orderId, int $departmentId, string $type, ?int $personId = null): Response
-    {
-        $order = Order::with([
-            'salesLead.persons',
-            'orderItems.product.partnerProducts.clinics',
-            'orderItems.person.address',
-            'orderItems.resourceOrderItems.resource.clinicDepartment.clinic',
-        ])->findOrFail($orderId);
-
-        $department = ClinicDepartment::with('clinic')->findOrFail($departmentId);
-
-        if ($type === 'afb') {
-            $person = $personId
-                ? $order->orderItems->pluck('person')->filter()->firstWhere('id', $personId)
-                : null;
-
-            $result = $this->afbDocumentGenerator->renderHtmlForOrderAndDepartment($order, $department, $person);
-
-            $pdf = Pdf::loadHTML($result['html'])
-                ->setPaper('A4', 'portrait');
-
-            return $pdf->download(sprintf('afb_%s_%s.pdf',
-                Str::slug($department->clinic->name),
-                $order->order_number ?: $order->id
-            ));
-        }
-
-        if ($type === 'gvl' && $personId) {
-            $anamnesisRecords = $this->anamnesisGvlFormResolver->loadForOrder($order);
-            $anamnesis = $this->anamnesisGvlFormResolver->resolveForPerson($anamnesisRecords, $order->id, $personId);
-            $gvlFormRecord = $this->anamnesisGvlFormResolver->completedFormsForAnamnesis($anamnesis)->first();
-
-            if (! $gvlFormRecord) {
-                abort(404, 'Geen GVL formulier gevonden.');
-            }
-
-            $formId = $gvlFormRecord->gvl_form_id;
-
-            if (! $formId) {
-                abort(404, 'Geen geldig GVL formulier ID.');
-            }
-
-            $response = $this->formService->downloadForm($formId);
-
-            if (! $response->successful()) {
-                abort(502, 'GVL PDF ophalen mislukt.');
-            }
-
-            return response($response->body(), 200, [
-                'Content-Type'        => 'application/pdf',
-                'Content-Disposition' => sprintf('attachment; filename="gvl-%d.pdf"', $personId),
-            ]);
-        }
-
-        abort(404);
     }
 
     private function dispatchDisabledResponse(): JsonResponse

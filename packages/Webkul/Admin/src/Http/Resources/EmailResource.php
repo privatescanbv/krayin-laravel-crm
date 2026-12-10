@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Resources;
 
+use App\Support\LeadReference;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class EmailResource extends JsonResource
@@ -38,8 +39,11 @@ class EmailResource extends JsonResource
             'llm_metadata'  => $this->llm_metadata,
             'person_id'     => $this->person_id,
             'person'        => $this->person ? new PersonResource($this->person) : null,
-            'lead_id'       => $this->lead_id,
-            'lead'          => $this->lead ? new LeadResource($this->lead) : null,
+            'lead_id'         => $this->lead_id,
+            'lead'            => $this->lead ? new LeadResource($this->lead) : null,
+            'lead_reference'  => $this->lead_id
+                ? LeadReference::presentation((int) $this->lead_id)
+                : null,
             'sales_lead_id' => $this->sales_lead_id,
             'clinic_id'     => $this->clinic_id,
             'activity_id'   => $this->activity_id,

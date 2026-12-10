@@ -9,6 +9,8 @@
     $isSales = $entityType === 'sales';
     $returnUrlAnamnese = strtok(url()->current(), '#') . '#anamnese';
 
+    $months = \App\Services\Anamnesis\AnamnesisAge::months();
+    $copyTooltip = fn (string $level, string $source) => "Maakt een kopie van de anamnese voor deze {$level}; die van de {$source} blijft ongewijzigd. Doe dit alleen als je andere antwoorden wilt vastleggen, of als de vorige ouder is dan {$months} maanden en je het opnieuw wilt vastleggen. Anders niet nodig: de bestaande geldt hier al.";
     $builder = app(\App\Services\Anamnesis\AnamnesisFormsOverviewBuilder::class);
     $overviews = $persons->mapWithKeys(fn ($person) => [$person->id => $builder->buildForPerson($entity, $person, $entityType)]);
     $openFormCount = $overviews->sum(fn (array $overview) => collect($overview['active_forms'])->where('status', '!=', 'completed')->count());
@@ -26,6 +28,12 @@
             @endif
         </div>
     </div>
+
+    <x-adminc::anamnesis.age-warning :dossiers="$persons->map(fn ($person) => [
+        'name'      => $person->name,
+        'anamnesis' => $anamnesisPerPerson->get($person->id)['anamnesis'] ?? null,
+        'forms'     => $overviews[$person->id]['active_forms'],
+    ])" />
 
     @if ($persons->count() > 0)
         <div class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-800 dark:bg-gray-900">
@@ -79,10 +87,10 @@
                                     @endif
                                     <button type="submit"
                                             class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
-                                            onclick="return confirm('Er wordt een nieuwe anamnese aangemaakt specifiek voor deze order. De bestaande anamnese van de Sales/Lead blijft ongewijzigd. Zet daarna onder Formulieren de nieuwe vragenlijst uit.')"
-                                            v-tooltip="'Maakt een aparte anamnese voor deze order, met een kopie van de gegevens. De oude en haar formulieren blijven bij de lead of sales. Kies daarna Koppel formulier; staat er nog een open vragenlijst van dat type, dan kan dat pas als die is ingevuld of (nog leeg) verwijderd.'"
+                                            onclick="return confirm('Er wordt een kopie van de anamnese gemaakt voor deze order. Die van de sales of lead blijft ongewijzigd. Alleen doen bij andere antwoorden of een te oude anamnese. Zet daarna onder Vragenlijsten de nieuwe vragenlijst uit.')"
+                                            v-tooltip="'{{ $copyTooltip('order', 'sales of lead') }} Kies daarna Nieuwe vragenlijst; staat er nog een lege klaar, dan kun je die verplaatsen.'"
                                     >
-                                        Overschrijven voor Order
+                                        Overnemen voor Order
                                     </button>
                                 </form>
                             @endif
@@ -113,9 +121,10 @@
                                     @endif
                                     <button type="submit"
                                             class="secondary-button flex items-center gap-1 border text-xs hover:border-neutral-text hover:text-neutral-text"
-                                            onclick="return confirm('Er wordt een nieuwe anamnese aangemaakt specifiek voor deze sales. De bestaande anamnese van de Lead blijft ongewijzigd.')"
+                                            onclick="return confirm('Er wordt een kopie van de anamnese gemaakt voor deze sales. Die van de lead blijft ongewijzigd. Alleen doen bij andere antwoorden of een te oude anamnese.')"
+                                            v-tooltip="'{{ $copyTooltip('sales', 'lead') }}'"
                                     >
-                                        Overschrijven voor Sales
+                                        Overnemen voor Sales
                                     </button>
                                 </form>
                             @endif

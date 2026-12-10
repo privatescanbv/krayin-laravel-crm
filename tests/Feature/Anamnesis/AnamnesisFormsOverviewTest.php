@@ -8,6 +8,8 @@ use App\Models\Order;
 use App\Models\SalesLead;
 use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
 use App\Services\Anamnesis\AnamnesisGvlFormResolver;
+use App\Services\Anamnesis\GvlFormSharedOnPersonService;
+use App\Support\LeadReference;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\Http;
 use Webkul\Contact\Models\Person;
@@ -15,6 +17,7 @@ use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\Lead\Models\Lead;
 
 beforeEach(function () {
+    LeadReference::forgetCache();
     $this->builder = app(AnamnesisFormsOverviewBuilder::class);
     $this->resolver = app(AnamnesisGvlFormResolver::class);
 });
@@ -84,6 +87,22 @@ it('order overview shows active form from most specific level', function () {
     expect($overview['active_forms'][0]['level'])->toBe('lead');
     expect($overview['inactive_forms'])->toBeEmpty();
     expect($overview['form_count'])->toBe(1);
+});
+
+test('a duplicate completed form is listed as older and the newest is active', function () {
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create();
+    $order = Order::factory()->create(['sales_lead_id' => SalesLead::factory()->create(['lead_id' => $lead->id])->id]);
+    $anamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
+
+    $older = AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '87', 'gvl_form_status' => FormStatus::Completed, 'completed_at' => '2026-06-09 13:09:37', 'duplicate_seq' => 1]);
+    $newer = AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '3507', 'gvl_form_status' => FormStatus::Completed, 'completed_at' => '2026-11-05 17:34:56']);
+
+    $overview = $this->builder->buildForPerson($order, $person, 'order');
+
+    expect(array_column($overview['active_forms'], 'id'))->toBe([$newer->id])
+        ->and(array_column($overview['inactive_forms'], 'id'))->toBe([$older->id])
+        ->and($overview['form_count'])->toBe(2);
 });
 
 test('order with its own anamnesis hides inherited GVL forms', function () {
@@ -275,7 +294,7 @@ test('chainsForPerson returns separate chains for unrelated leads', function () 
     expect($this->builder->chainsForPerson($person))->toHaveCount(2);
 });
 
-test('chainsForPerson skips an anamnesis whose lead/sales/order was deleted', function () {
+test('chainsForPerson omits an anamnesis whose lead was soft-deleted', function () {
     $person = Person::factory()->create();
 
     $liveLead = Lead::factory()->create();
@@ -289,6 +308,70 @@ test('chainsForPerson skips an anamnesis whose lead/sales/order was deleted', fu
 
     expect($chains)->toHaveCount(1)
         ->and($chains->first()['lead']->id)->toBe($liveLead->id);
+});
+
+test('lead overview flags when the same portal form is linked on two lead dossiers', function () {
+    $person = Person::factory()->create();
+    $leadA = Lead::factory()->create();
+    $leadB = Lead::factory()->create();
+
+    $anamnesisA = Anamnesis::factory()->create(['lead_id' => $leadA->id, 'person_id' => $person->id]);
+    $anamnesisB = Anamnesis::factory()->create(['lead_id' => $leadB->id, 'person_id' => $person->id]);
+
+    AnamnesisGvlForm::create([
+        'anamnesis_id'    => $anamnesisA->id,
+        'gvl_form_id'     => 'shared-portal-452',
+        'gvl_form_status' => FormStatus::Completed,
+        'gvl_form_type'   => FormType::HerniaNarcoseForm,
+        'completed_at'    => now(),
+    ]);
+
+    AnamnesisGvlForm::create([
+        'anamnesis_id'    => $anamnesisB->id,
+        'gvl_form_id'     => 'shared-portal-452',
+        'gvl_form_status' => FormStatus::Completed,
+        'gvl_form_type'   => FormType::HerniaNarcoseForm,
+        'completed_at'    => now(),
+    ]);
+
+    $overviewA = $this->builder->buildForPerson($leadA, $person, 'lead');
+    $narcose = collect($overviewA['active_forms'])->firstWhere('type_value', FormType::HerniaNarcoseForm->value);
+
+    expect($narcose)->not->toBeNull()
+        ->and($narcose['gvl_form_id'])->toBe('shared-portal-452')
+        ->and($narcose['shared_with'])->toHaveCount(1)
+        ->and($narcose['shared_with'][0]['label'])->toContain((string) $leadB->id);
+});
+
+test('cross dossier links lists portal forms on multiple anamneses for one person', function () {
+    $person = Person::factory()->create();
+    $leadA = Lead::factory()->create();
+    $leadB = Lead::factory()->create();
+
+    $anamnesisA = Anamnesis::factory()->create(['lead_id' => $leadA->id, 'person_id' => $person->id]);
+    $anamnesisB = Anamnesis::factory()->create(['lead_id' => $leadB->id, 'person_id' => $person->id]);
+
+    AnamnesisGvlForm::create([
+        'anamnesis_id'    => $anamnesisA->id,
+        'gvl_form_id'     => 'shared-1',
+        'gvl_form_status' => FormStatus::Completed,
+        'gvl_form_type'   => FormType::HerniaNarcoseForm,
+        'completed_at'    => now(),
+    ]);
+
+    AnamnesisGvlForm::create([
+        'anamnesis_id'    => $anamnesisB->id,
+        'gvl_form_id'     => 'shared-1',
+        'gvl_form_status' => FormStatus::Completed,
+        'gvl_form_type'   => FormType::HerniaNarcoseForm,
+        'completed_at'    => now(),
+    ]);
+
+    $links = app(GvlFormSharedOnPersonService::class)->crossDossierLinksForPerson((int) $person->id);
+
+    expect($links)->toHaveCount(1)
+        ->and($links[0]['gvl_form_id'])->toBe('shared-1')
+        ->and($links[0]['placements'])->toHaveCount(2);
 });
 
 // ---------------------------------------------------------------------------

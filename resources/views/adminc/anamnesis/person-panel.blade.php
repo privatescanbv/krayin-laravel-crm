@@ -8,18 +8,21 @@
     'open' => false,
     'actions' => null,
     'title' => null,
+    'titleUrl' => null,
     'diagnosisSalesLead' => null,
 ])
 @php
-    use App\Services\Anamnesis\AnamnesisComparison;use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
+    use App\Services\Anamnesis\AnamnesisComparison;
+    use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
+    use App\Support\LeadReference;
     use Illuminate\Support\Str;
 
     $findings = $anamnesis?->findings() ?? [];
     $isConfirmed = (bool) $anamnesis?->isConfirmedByGvl();
     $emptyLabel = match (true) {
         ! $anamnesis  => 'Geen anamnese',
-        $isConfirmed  => 'Niets gemeld',
-        default       => 'Niet ingevuld',
+        $isConfirmed  => 'Geen verschillen gevonden.',
+        default       => 'Anamnese niet ingevuld',
     };
     $emptyClass = $anamnesis && ! $isConfirmed ? 'text-amber-700 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400';
     $vitals = collect([
@@ -38,7 +41,9 @@
     $sourceEntity = match ($source) {
         'order' => ['name' => $anamnesis->order?->title ?: $anamnesis->order?->name, 'url' => route('admin.orders.view', $anamnesis->order_id).'#anamnese'],
         'sales' => ['name' => $anamnesis->sales?->name, 'url' => route('admin.sales-leads.view', $anamnesis->sales_id).'#anamnese'],
-        'lead'  => $anamnesis->lead_id ? ['name' => $anamnesis->lead?->name, 'url' => route('admin.leads.view', $anamnesis->lead_id).'#anamnese'] : null,
+        'lead'  => $anamnesis->lead_id && LeadReference::isViewable((int) $anamnesis->lead_id)
+            ? LeadReference::presentation((int) $anamnesis->lead_id, '#anamnese')
+            : null,
         default => null,
     };
 @endphp
@@ -53,6 +58,10 @@
                     <span class="icon-down-arrow inline-block -rotate-90 text-lg group-open/person:rotate-0"></span>
                 </span>
                 <span v-pre>{{ $title ?? $person->name }}</span>
+                @if ($titleUrl)
+                    <a href="{{ $titleUrl }}" class="icon-eye text-xl text-gray-500 hover:text-activity-note-text dark:text-gray-400"
+                       title="Bekijk dossier" aria-label="Bekijk dossier"></a>
+                @endif
             </span>
             <span class="text-sm text-gray-500 dark:text-gray-400">{{ $vitals }}</span>
         </div>
@@ -119,7 +128,7 @@
             @unless ($isConfirmed)
                 <p class="{{ $emptyClass }}">Anamnese is niet ingevuld.</p>
             @endunless
-            <x-adminc::anamnesis.comparison :comparison="$comparison"/>
+            <x-adminc::anamnesis.comparison :comparison="$comparison" :anamnesisDate="$anamnesis?->updated_at"/>
         @elseif ($findings !== [])
             <dl class="space-y-1">
                 @foreach ($findings as ['label' => $label, 'note' => $note])
@@ -160,8 +169,12 @@
                         {{ $entityType === 'lead' ? 'Van deze lead' : 'Alleen deze '.$entityType }}
                     @elseif ($sourceEntity)
                         Uit {{ $source }}
-                        <a href="{{ $sourceEntity['url'] }}" class="hover:underline"
-                           v-pre>{{ $sourceEntity['name'] }}</a>
+                        @if (! empty($sourceEntity['url']))
+                            <a href="{{ $sourceEntity['url'] }}" class="hover:underline"
+                               v-pre>{{ $sourceEntity['name'] }}</a>
+                        @else
+                            <span class="italic text-amber-800 dark:text-amber-300" v-pre>{{ $sourceEntity['name'] }}</span>
+                        @endif
                     @endif
                     · gewijzigd {{ $anamnesis->updated_at?->format('d-m-Y H:i') ?? '-' }}
                 </p>

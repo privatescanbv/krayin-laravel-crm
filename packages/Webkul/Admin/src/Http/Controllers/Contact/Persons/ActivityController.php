@@ -3,7 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Contact\Persons;
 
 use App\Enums\ActivityType;
+use App\Models\Anamnesis;
 use App\Models\Order;
+use App\Support\LeadReference;
 use App\Models\SalesLead;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
@@ -57,10 +59,10 @@ class ActivityController extends Controller
                 if ($orderIds->isNotEmpty())     $q->orWhereIn('order_id', $orderIds);
             });
 
-            return $this->paginateSystemActivities($query, function ($items) use ($leadNames, $salesNames, $orderTitles) {
-                $items->each(function ($a) use ($leadNames, $salesNames, $orderTitles) {
-                    if ($a->lead_id && $leadNames->has($a->lead_id)) {
-                        $a->entity_source = ['type' => 'lead',  'label' => 'Lead: '.$leadNames[$a->lead_id],          'url' => route('admin.leads.view', $a->lead_id)];
+            return $this->paginateSystemActivities($query, function ($items) use ($salesNames, $orderTitles) {
+                $items->each(function ($a) use ($salesNames, $orderTitles) {
+                    if ($a->lead_id) {
+                        $a->entity_source = LeadReference::activityEntitySource((int) $a->lead_id);
                     } elseif ($a->sales_lead_id && $salesNames->has($a->sales_lead_id)) {
                         $a->entity_source = ['type' => 'sales', 'label' => 'Sales: '.$salesNames[$a->sales_lead_id],  'url' => route('admin.sales-leads.view', $a->sales_lead_id)];
                     } elseif ($a->order_id && $orderTitles->has($a->order_id)) {
@@ -79,21 +81,20 @@ class ActivityController extends Controller
         }
         $personActivities = $personQuery->get();
 
-        // 2. Lead-activiteiten — label "Lead: naam"
-        $leadIds = DB::table('lead_persons')->where('person_id', $id)->pluck('lead_id');
+        // 2. Lead-activiteiten — label "Lead: naam" (ook leads met anamnese of verwijderde lead)
+        $leadIds = DB::table('lead_persons')->where('person_id', $id)->pluck('lead_id')
+            ->merge(Anamnesis::query()->where('person_id', $id)->whereNotNull('lead_id')->pluck('lead_id'))
+            ->unique()
+            ->values();
         $leadActivities = collect();
         if ($leadIds->isNotEmpty()) {
-            $leadNames = Lead::whereIn('id', $leadIds)->get(['id', 'first_name', 'last_name', 'lastname_prefix'])->pluck('name', 'id');
+            LeadReference::preload($leadIds->all());
             $leadQuery = Activity::whereIn('lead_id', $leadIds);
             if (! is_null($isDoneFilter)) {
                 $leadQuery->where('is_done', $isDoneFilter);
             }
             $leadActivities = $leadQuery->get();
-            $leadActivities->each(fn ($a) => $a->entity_source = [
-                'type'  => 'lead',
-                'label' => 'Lead: '.($leadNames[$a->lead_id] ?? $a->lead_id),
-                'url'   => route('admin.leads.view', $a->lead_id),
-            ]);
+            $leadActivities->each(fn ($a) => $a->entity_source = LeadReference::activityEntitySource((int) $a->lead_id));
         }
 
         // 3. SalesLead-activiteiten — label "Sales: naam"
@@ -187,4 +188,5 @@ class ActivityController extends Controller
     {
         return $this->concatEmailActivitiesFor('person', (int) $personId, $activities, $this->attachmentRepository);
     }
+
 }

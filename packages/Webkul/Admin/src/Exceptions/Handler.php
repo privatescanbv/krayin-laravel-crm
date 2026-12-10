@@ -6,6 +6,8 @@ use App\Exceptions\Handler as AppExceptionHandler;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -40,8 +42,8 @@ class Handler extends AppExceptionHandler
     /**
      * Render an exception into an HTTP response.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     public function render($request, Throwable $exception)
     {
@@ -68,14 +70,15 @@ class Handler extends AppExceptionHandler
         if (! config('app.debug')) {
             return $this->renderCustomResponse($exception);
         }
-            return parent::render($request, $exception);
+
+        return parent::render($request, $exception);
     }
 
     /**
      * Convert an authentication exception into a response.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @param  Request  $request
+     * @return Response
      */
     protected function unauthenticated($request, AuthenticationException $exception)
     {
@@ -89,7 +92,7 @@ class Handler extends AppExceptionHandler
     /**
      * Render custom HTTP response.
      *
-     * @return \Illuminate\Http\Response|null
+     * @return Response|null
      */
     private function renderCustomResponse(Throwable $exception)
     {
@@ -123,6 +126,8 @@ class Handler extends AppExceptionHandler
      */
     private function response($errorCode)
     {
+        $errorCode = (int) $errorCode;
+
         if (request()->expectsJson()) {
             return response()->json([
                 'message' => isset($this->jsonErrorMessages[$errorCode])
@@ -131,6 +136,6 @@ class Handler extends AppExceptionHandler
             ], $errorCode);
         }
 
-        return response()->view('admin::errors.index', ['errorCode'=>'errorCode'], $errorCode);
+        return response()->view('admin::errors.index', ['errorCode' => $errorCode], $errorCode);
     }
 }

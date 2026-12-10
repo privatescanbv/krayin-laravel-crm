@@ -24,6 +24,12 @@
         </div>
     </div>
 
+    <x-adminc::anamnesis.age-warning :dossiers="$persons->map(fn ($person) => [
+        'name'      => $person->name,
+        'anamnesis' => $anamneses->firstWhere('person_id', $person->id),
+        'forms'     => $overviews[$person->id]['active_forms'],
+    ])" />
+
     @if ($persons->count() > 0)
         <div class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-800 dark:bg-gray-900">
             @foreach ($persons as $person)

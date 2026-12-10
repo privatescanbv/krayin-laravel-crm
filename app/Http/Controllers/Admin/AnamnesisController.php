@@ -18,6 +18,7 @@ use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
 use App\Services\Anamnesis\AnamnesisOrderResolver;
 use App\Services\Anamnesis\GvlFormService;
 use App\Services\FormService;
+use App\Support\LeadReference;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -151,7 +152,9 @@ class AnamnesisController extends Controller
         $entityUrl = $this->entityViewUrlForAnamnesis($anamnesis);
         $resolvedReturnUrl = $this->resolveReturnUrl();
 
-        return redirect($resolvedReturnUrl ?: $entityUrl)->with('success', 'Anamnese is aangepast.');
+        $target = $resolvedReturnUrl ?: $entityUrl;
+
+        return ($target ? redirect($target) : redirect()->back())->with('success', 'Anamnese is aangepast.');
     }
 
     public function attachGvlForm(Request $request, string $id): JsonResponse
@@ -211,6 +214,26 @@ class AnamnesisController extends Controller
                 'message' => 'GVL formulier overnemen is mislukt: '.$e->getMessage(),
             ], 500);
         }
+    }
+
+    public function moveGvlForm(Request $request, string $id): JsonResponse
+    {
+        $anamnesis = Anamnesis::findOrFail($id);
+
+        $data = $request->validate([
+            'source_gvl_form_record_id' => 'required|integer|exists:anamnesis_gvl_forms,id',
+        ]);
+
+        try {
+            $this->gvlForms->moveNewForm(
+                AnamnesisGvlForm::with('anamnesis')->findOrFail($data['source_gvl_form_record_id']),
+                $anamnesis,
+            );
+        } catch (GvlFormNotAllowedException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => 'Formulier is verplaatst.']);
     }
 
     /**
@@ -439,7 +462,9 @@ class AnamnesisController extends Controller
 
         $resolvedReturnUrl = $this->resolveReturnUrl();
 
-        return redirect($resolvedReturnUrl ?: $entityUrl)
+        $target = $resolvedReturnUrl ?: $entityUrl;
+
+        return ($target ? redirect($target) : redirect()->back())
             ->with('success', 'Anamnesis succesvol bijgewerkt.');
     }
 
@@ -484,14 +509,14 @@ class AnamnesisController extends Controller
 
         $createData = array_merge($copyFields, $lookupKey, [
             'id'         => (string) Str::uuid(),
-            'name'       => 'Anamnese (overschrijving) voor '.Person::findOrFail($personId)->name,
+            'name'       => 'Anamnese (kopie) voor '.Person::findOrFail($personId)->name,
             'created_by' => auth()->id() ?? 1,
             'updated_by' => auth()->id() ?? 1,
         ]);
 
         Anamnesis::create($createData);
 
-        return $this->redirectWithReturnUrl('admin.leads.view', [], 'success', 'Anamnese overschrijving aangemaakt.');
+        return $this->redirectWithReturnUrl('admin.leads.view', [], 'success', 'Anamnese overgenomen.');
     }
 
     /**
@@ -519,7 +544,7 @@ class AnamnesisController extends Controller
         $anamnesis = Anamnesis::where($lookupKey)->first();
 
         if (! $anamnesis) {
-            return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Geen overschrijving gevonden om terug te zetten.');
+            return $this->redirectWithReturnUrl('admin.leads.view', [], 'warning', 'Geen eigen anamnese gevonden om terug te zetten.');
         }
 
         $statuses = $anamnesis->gvlForms()->get()->pluck('gvl_form_status');
@@ -550,7 +575,7 @@ class AnamnesisController extends Controller
             $anamnesis->delete();
         });
 
-        return $this->redirectWithReturnUrl('admin.leads.view', [], 'success', 'Anamnese overschrijving verwijderd. De anamnese van het bovenliggende niveau wordt nu weer gebruikt.');
+        return $this->redirectWithReturnUrl('admin.leads.view', [], 'success', 'Eigen anamnese verwijderd. De anamnese van het bovenliggende niveau wordt nu weer gebruikt.');
     }
 
     public function mapFormTypeFromDepartment(?Department $department): string
@@ -587,7 +612,7 @@ class AnamnesisController extends Controller
         }
     }
 
-    private function entityViewUrlForAnamnesis(Anamnesis $anamnesis): string
+    private function entityViewUrlForAnamnesis(Anamnesis $anamnesis): ?string
     {
         if ($anamnesis->order_id) {
             return route('admin.orders.view', $anamnesis->order_id).'#anamnese';
@@ -597,7 +622,11 @@ class AnamnesisController extends Controller
             return route('admin.sales-leads.view', $anamnesis->sales_id).'#anamnese';
         }
 
-        return route('admin.leads.view', $anamnesis->lead_id).'#anamnese';
+        if ($anamnesis->lead_id) {
+            return LeadReference::viewUrl((int) $anamnesis->lead_id, '#anamnese');
+        }
+
+        return null;
     }
 
     // todo move to repro

@@ -2,6 +2,7 @@ s
 <?php
 
 use App\Enums\FormStatus;
+use App\Enums\FormType;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use App\Models\Order;
@@ -78,45 +79,60 @@ test('resolveForPerson returns null when no anamnesis exists for this person', f
 });
 
 // ---------------------------------------------------------------------------
-// completedFormsForAnamnesis
+// activeFormsForOrder: requirement "actief formulier"
 // ---------------------------------------------------------------------------
 
-test('completedFormsForAnamnesis returns only completed forms', function () {
-    $lead = Lead::factory()->create();
+function activeFormsOrder(): array
+{
     $person = Person::factory()->create();
+    $lead = Lead::factory()->create();
+    $salesLead = SalesLead::factory()->create(['lead_id' => $lead->id]);
+    $order = Order::factory()->create(['sales_lead_id' => $salesLead->id]);
+
+    return [$order, $person, $lead, $salesLead];
+}
+
+function activeFormsFor(Order $order, Person $person): array
+{
+    $resolver = app(AnamnesisGvlFormResolver::class);
+
+    return $resolver->activeFormsForOrder($resolver->loadForOrder($order), $order, $person->id)->pluck('gvl_form_id')->all();
+}
+
+test('one form per type is active: the most recently completed one, even when an older open one exists', function () {
+    [$order, $person, $lead] = activeFormsOrder();
     $anamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
 
-    AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '1', 'gvl_form_status' => FormStatus::Completed]);
-    // Historische dubbelen van voor de unieke sleutel.
-    AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '2', 'gvl_form_status' => FormStatus::Step1_completed, 'duplicate_seq' => 1]);
-    AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '3', 'gvl_form_status' => FormStatus::New, 'duplicate_seq' => 2]);
+    // Historische dubbelen van voor de unieke sleutel; het hoogste id is niet het nieuwste.
+    foreach ([
+        ['10', FormStatus::Completed, '2026-11-05 17:34:56', FormType::PrivateScan, 0],
+        ['11', FormStatus::Completed, '2026-06-09 13:09:37', FormType::PrivateScan, 1],
+        ['12', FormStatus::New, null, FormType::PrivateScan, 2],
+        ['13', FormStatus::Completed, '2026-07-01 10:00:00', FormType::HerniaNarcoseForm, 0],
+        ['14', FormStatus::Completed, '2026-12-01 10:00:00', FormType::HerniaBackPainForm, 0],
+    ] as [$formId, $status, $completedAt, $type, $seq]) {
+        AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => $formId, 'gvl_form_status' => $status, 'completed_at' => $completedAt, 'gvl_form_type' => $type, 'duplicate_seq' => $seq]);
+    }
 
-    $anamnesis->load('gvlForms');
-
-    $forms = $this->resolver->completedFormsForAnamnesis($anamnesis);
-
-    expect($forms)->toHaveCount(1);
-    expect($forms->first()->gvl_form_id)->toBe('1');
+    expect(activeFormsFor($order, $person))->toBe(['10', '13']);
 });
 
-test('completedFormsForAnamnesis returns multiple completed forms sorted newest first', function () {
-    $lead = Lead::factory()->create();
-    $person = Person::factory()->create();
-    $anamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
+test('without an own anamnesis the most recent form of sales and lead is active', function () {
+    [$order, $person, $lead, $salesLead] = activeFormsOrder();
+    $leadAnamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
+    Anamnesis::factory()->create(['sales_id' => $salesLead->id, 'lead_id' => null, 'person_id' => $person->id]);
+    AnamnesisGvlForm::create(['anamnesis_id' => $leadAnamnesis->id, 'gvl_form_id' => '20', 'gvl_form_status' => FormStatus::Completed]);
 
-    $older = AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '10', 'gvl_form_status' => FormStatus::Completed]);
-    $newer = AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '11', 'gvl_form_status' => FormStatus::Completed, 'duplicate_seq' => 1]);
-
-    $anamnesis->load('gvlForms');
-
-    $forms = $this->resolver->completedFormsForAnamnesis($anamnesis);
-
-    expect($forms)->toHaveCount(2);
-    expect($forms->first()->id)->toBe($newer->id);
+    expect(activeFormsFor($order, $person))->toBe(['20']);
 });
 
-test('completedFormsForAnamnesis returns empty collection for null anamnesis', function () {
-    expect($this->resolver->completedFormsForAnamnesis(null)->isEmpty())->toBeTrue();
+test('an own order anamnesis excludes inherited forms', function () {
+    [$order, $person, $lead] = activeFormsOrder();
+    $leadAnamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
+    Anamnesis::factory()->create(['order_id' => $order->id, 'lead_id' => null, 'person_id' => $person->id]);
+    AnamnesisGvlForm::create(['anamnesis_id' => $leadAnamnesis->id, 'gvl_form_id' => '30', 'gvl_form_status' => FormStatus::Completed]);
+
+    expect(activeFormsFor($order, $person))->toBe([]);
 });
 
 // ---------------------------------------------------------------------------
@@ -158,4 +174,20 @@ test('loadForOrder eager-loads gvlForms relation', function () {
 
     expect($records->first()->relationLoaded('gvlForms'))->toBeTrue();
     expect($records->first()->gvlForms)->toHaveCount(1);
+});
+
+test('a newer form of another order is not used for this order', function () {
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create();
+    $salesLead = SalesLead::factory()->create(['lead_id' => $lead->id]);
+    [$order, $otherOrder] = Order::factory()->count(2)->create(['sales_lead_id' => $salesLead->id]);
+
+    foreach ([[$order, '1', '2026-06-09'], [$otherOrder, '2', '2026-11-05']] as [$formOrder, $formId, $completedAt]) {
+        $anamnesis = Anamnesis::factory()->create(['order_id' => $formOrder->id, 'lead_id' => null, 'person_id' => $person->id]);
+        AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => $formId, 'gvl_form_status' => FormStatus::Completed, 'completed_at' => $completedAt]);
+    }
+
+    $forms = $this->resolver->completedFormsForOrder($this->resolver->loadForOrder($order), $order, $person->id);
+
+    expect($forms->pluck('gvl_form_id')->all())->toBe(['1']);
 });

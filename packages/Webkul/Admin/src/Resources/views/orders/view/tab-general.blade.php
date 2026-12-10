@@ -444,10 +444,15 @@
                     Lead
                 </span>
 
-                    <a href="{{ route('admin.leads.view', $order->salesLead->lead->id) }}"
-                       class="font-medium text-brandColor hover:underline">
-                        {{ $order->salesLead->getContactPersonOrFirstPerson()?->name ?? $order->salesLead->lead->name }}
-                    </a>
+                    @php $orderLead = $order->salesLead->lead_id ? \App\Support\LeadReference::presentation((int) $order->salesLead->lead_id) : null; @endphp
+                    @if ($orderLead && $orderLead['url'])
+                        <a href="{{ $orderLead['url'] }}"
+                           class="font-medium text-brandColor hover:underline">
+                            {{ $order->salesLead->getContactPersonOrFirstPerson()?->name ?? $orderLead['name'] }}
+                        </a>
+                    @elseif ($orderLead)
+                        <span class="font-medium italic text-amber-800 dark:text-amber-300">{{ $orderLead['name'] }}</span>
+                    @endif
                 </div>
             </div>
 

@@ -140,6 +140,24 @@ Dit geldt niet voor de portalen (patiënt- en kliniekportaal).
 - `phpunit.xml` - Test configuration (SQLite in-memory)
 - `.env` - Environment variables (copy from `.env.example`)
 
+## Domeinrequirements
+
+Houd hier bij elke wijziging rekening mee.
+
+### Actief formulier (GVL / Narcose)
+
+Per order, per patiënt en per formuliertype (GVL, Narcose) is altijd precies **1 formulier actief**.
+
+1. Heeft de order een eigen anamnese, dan tellen alleen de formulieren daarvan. Anders die van de sales en de lead. Formulieren van andere orders tellen nooit.
+2. Het actieve formulier is het **laatst ingevulde**: de form status telt dus mee. Een voltooid formulier gaat voor, en daarvan het meest recent voltooide. Is er geen voltooid formulier, dan het meest recent aangemaakte. Een nieuwer, nog niet voltooid formulier verdringt een voltooid formulier dus niet.
+3. Overige formulieren blijven zichtbaar onder "Oudere formulieren" en worden niet naar de kliniek gestuurd.
+4. Bij het verzenden naar de kliniek (AFB-mail, kliniekgids) telt de form status: alleen een actief formulier met status voltooid gaat mee. Nieuw of deels ingevuld (stap 1-3) gaat niet mee. Diagnoseformulieren gaan niet mee.
+5. Orderscherm, AFB-verzendscherm, AFB-mail en kliniekgids gebruiken dezelfde regel. Die staat op één plek in de code: `AnamnesisGvlFormResolver` (`activeFormsForOrder`, `completedFormsForOrder`). Nieuwe schermen of mails gebruiken die ook en kiezen niet zelf.
+
+### Ouderdom van anamnese en vragenlijsten
+
+Eén instelling voor beide: `config('anamnesis.max_age_months')`, standaard 6. Oudere gegevens geven alleen een waarschuwing, geen blokkade; de medewerker beslist of ze nog bruikbaar zijn. De regel staat in `App\Services\Anamnesis\AnamnesisAge`.
+
 ===
 
 <laravel-boost-guidelines>

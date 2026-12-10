@@ -2,6 +2,7 @@
 
 namespace App\DataGrids\Contact;
 
+use App\Support\LeadReference;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
@@ -73,11 +74,15 @@ class PersonLeadDataGrid extends DataGrid
             'sortable'   => true,
             'filterable' => true,
             'closure'    => function ($row) {
-                $label = trim((string) ($row->lead_name ?? ''));
-                $label = $label !== '' ? e($label) : '#'.(int) $row->id;
+                $ref = LeadReference::presentation((int) $row->id);
+                $label = e($ref['name']);
+
+                if ($ref['url'] === null) {
+                    return '<span class="italic text-gray-500 dark:text-gray-400">'.$label.'</span>';
+                }
 
                 return '<a class="text-brandColor hover:underline" href="'.
-                    e(route('admin.leads.view', (int) $row->id)).
+                    e($ref['url']).
                     '">'.$label.'</a>';
             },
         ]);

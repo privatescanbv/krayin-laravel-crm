@@ -60,8 +60,15 @@
                 </span>
                 <span v-pre>{{ $title ?? $person->name }}</span>
                 @if ($titleUrl)
+                    @php
+                        $entityViewLabel = match ($entityType) {
+                            'order' => 'order',
+                            'sales' => 'sales',
+                            default => 'lead',
+                        };
+                    @endphp
                     <a href="{{ $titleUrl }}" class="icon-eye text-xl text-gray-500 hover:text-activity-note-text dark:text-gray-400"
-                       title="Bekijk dossier" aria-label="Bekijk dossier"></a>
+                       title="Bekijk {{ $entityViewLabel }}" aria-label="Bekijk {{ $entityViewLabel }}"></a>
                 @endif
             </span>
             <span class="text-sm text-gray-500 dark:text-gray-400">{{ $vitals }}</span>

@@ -98,13 +98,13 @@
                         $row['actions'][] = [
                             'action'  => 'move',
                             'label'   => 'Verplaats hierheen',
-                            'title'   => "Van deze vragenlijst kan er per patiënt maar één open staan. Hoort die bij dit dossier, bijvoorbeeld omdat {$label} niet doorgaat, verplaats hem dan: de patiënt vult hem in voor dit dossier.",
+                            'title'   => "Van deze vragenlijst kan er per patiënt maar één open staan. Hoort die bij {$reuseTargetLabel}, bijvoorbeeld omdat {$label} niet doorgaat, verplaats hem dan: de patiënt vult hem in voor {$reuseTargetLabel}.",
                             'url'     => route('admin.anamnesis.gvl-form.move', $attachAnamnesisId),
                             'source'  => $open->id,
                             'confirm' => "{$type->label()} van {$label} naar {$reuseTargetLabel} verplaatsen? Daar verdwijnt het formulier.",
                         ];
                     }
-                    // Verwijderd dossier: het lege formulier mag daar niet blijven staan.
+                    // Verwijderde lead/sales/order: het lege formulier mag daar niet blijven staan.
                     if ($isNew && $url === null) {
                         $row['actions'][] = [
                             'action'  => 'detach',
@@ -127,6 +127,7 @@
                     $row['actions'][] = [
                         'action'  => 'reuse',
                         'label'   => 'Gebruik ook hier',
+                        'title'   => "Neemt de voltooide vragenlijst van {$candidate['source_label']} ook over op {$reuseTargetLabel}. Doe dit als die antwoorden hier nog gelden; de patiënt hoeft niets opnieuw in te vullen.",
                         'url'     => route('admin.anamnesis.gvl-form.reuse', $attachAnamnesisId),
                         'source'  => $candidate['id'],
                         'confirm' => $candidate['age_warning'],

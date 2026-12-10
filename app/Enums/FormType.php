@@ -42,6 +42,22 @@ enum FormType: string
         ));
     }
 
+    /**
+     * Form types a patient sees in the patient portal (same set as privateforms).
+     * Excludes legacy lead diagnosis `herniapoli`.
+     *
+     * @return list<string>
+     */
+    public static function patientPortalValues(): array
+    {
+        return [
+            self::PrivateScan->value,
+            self::HerniaNarcoseForm->value,
+            self::HerniaBackPainForm->value,
+            self::HerniaNeckPainForm->value,
+        ];
+    }
+
     public static function defaultForAnamnesis(Anamnesis $anamnesis): self
     {
         $department = app(AnamnesisOrderResolver::class)->resolveFormDepartment($anamnesis);

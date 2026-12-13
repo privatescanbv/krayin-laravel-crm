@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppendOnlyChain;
+use App\Support\Insurance\InsuranceActor;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -13,7 +14,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class InsuranceAuditLog extends Model
 {
-    use AppendOnlyChain;
+    use AppendOnlyChain {
+        contextAttributes as protected baseContextAttributes;
+    }
 
     public $timestamps = false;
 
@@ -24,6 +27,14 @@ class InsuranceAuditLog extends Model
     protected static function hashedAttributes(): array
     {
         return ['sequence', 'occurred_at', 'actor_id', 'actor', 'channel', 'ip', 'action', 'subject_type', 'subject_id', 'fields', 'details'];
+    }
+
+    protected static function contextAttributes(): array
+    {
+        return [
+            ...self::baseContextAttributes(),
+            'ip' => in_array(InsuranceActor::current()['channel'], ['web', 'api'], true) ? request()->ip() : null,
+        ];
     }
 
     protected static function chainAttributes(): array

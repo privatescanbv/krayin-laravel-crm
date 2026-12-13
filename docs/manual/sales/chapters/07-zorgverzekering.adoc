@@ -23,7 +23,7 @@ NOTE: Heeft de persoon een zorgverzekeraar die intussen is gedeactiveerd, dan bl
 * _Kies een zorgverzekeraar uit de lijst._ De keuze bestaat niet (meer); kies een andere.
 * _Deze zorgverzekeraar is niet meer actief en kan niet nieuw worden gekozen._ Kies een actieve zorgverzekeraar.
 
-Het overnemen van gegevens van een lead naar een persoon verandert de zorgverzekeraar of het polisnummer nooit.
+Het overnemen van gegevens van een lead naar een persoon verandert de zorgverzekeraar of het polisnummer nooit. Op het scherm *Lead gegevens overnemen naar Person* staat onder _Zorgverzekering van de Person_ een eigen invulplek voor beide velden (alleen voor medewerkers die personen mogen bewerken). Wat je daar invult of wist, wordt bij het overnemen bij de persoon vastgelegd; de lead levert hiervoor niets aan.
 
 === Zorgverzekeraars beheren
 

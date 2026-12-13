@@ -429,6 +429,41 @@ Dit document beschrijft welke persoonsgegevens Privatescan CRM verwerkt en waarv
 |Medewerkers, indirect: alle betrokkenen
 |===
 
+===== 9. Zorgverzekering (#768)
+
+[cols="2,3,2,2,1,2", options="header"]
+|===
+|Gegeven
+|Doel
+|Rechtsgrond
+|Bewaartermijn
+|Toegang
+|Categorie Betrokkenen
+
+|Zorgverzekeraar en polisnummer van een persoon, met historie (versleuteld)
+|Inzicht in de zorgverzekering van de patiënt
+|Uitvoering overeenkomst, wettelijke verplichting (WGBO, patiëntdossier)
+|15 jaar, geteld vanaf de datum van de historieregel
+|Medewerkers met het recht om personen te bekijken of te bewerken
+|Patiënten
+
+|Vergoeding zorgverzekeraar per order, met historie (versleuteld)
+|Registratie van de ontvangen vergoeding
+|Uitvoering overeenkomst, wettelijke verplichting (fiscale bewaarplicht)
+|7 jaar, geteld vanaf de datum van de historieregel
+|Medewerkers met het recht om orders te bekijken of te bewerken
+|Patiënten
+
+|Auditlog zorgverzekering (wie, wanneer, welk veld; geen waarden)
+|Traceerbaarheid en inzage-controle (NEN 7513)
+|Wettelijke verplichting, gerechtvaardigd belang (beveiliging)
+|15 jaar (de langste termijn van de gegevens die het log beschermt)
+|Beheerders met volledige rechten
+|Medewerkers, indirect: patiënten
+|===
+
+De termijnen staan in `config/insurance.php` (`retention_years`). De opdracht `crm:purge-insurance-history` (maandelijks) verwijdert verlopen regels vanaf het begin van een keten en bewaart een controlepunt, zodat `crm:verify-insurance-integrity` voor de resterende regels blijft slagen. De opdracht weigert te draaien als de integriteitscontrole al faalt. De privacyverantwoordelijke bevestigt de termijnen en de rechtsgrond vóór ingebruikname.
+
 ==== Ontvangers van Gegevens
 
 ===== Interne Ontvangers

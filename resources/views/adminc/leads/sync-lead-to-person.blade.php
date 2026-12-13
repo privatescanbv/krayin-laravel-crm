@@ -108,6 +108,22 @@
             </div>
         </div>
 
+    @endif
+
+    @if ($mayEditInsurance)
+        <div class="mt-4 box-shadow rounded bg-white dark:bg-gray-900 p-4">
+            <h3 class="text-lg font-semibold dark:text-white">Zorgverzekering van de Person</h3>
+            <p class="mb-4 mt-1 text-sm text-gray-600 dark:text-gray-300">
+                Deze gegevens komen niet van de lead. Wat je hier invult of wist, wordt bij de Person vastgelegd.
+            </p>
+
+            <input type="hidden" name="insurance_submitted" value="1">
+
+            @include('adminc::insurance.person-fields', ['entity' => $person])
+        </div>
+    @endif
+
+    @if (! empty($matchBreakdown['field_differences']) || $mayEditInsurance)
         <div class="mt-4 box-shadow rounded bg-white dark:bg-gray-900 p-4">
             <div class="flex justify-end items-center">
                 <button type="submit" class="primary-button">

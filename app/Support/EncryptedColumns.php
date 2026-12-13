@@ -15,5 +15,6 @@ final class EncryptedColumns
         'ai_summary_generations' => ['raw_response'],
         'gvl_form_answers'       => ['answers'],
         'insurance_histories'    => ['old_value', 'new_value'],
+        'orders'                 => ['insurance_reimbursement'],
     ];
 }

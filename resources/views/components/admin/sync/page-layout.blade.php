@@ -84,7 +84,14 @@
                             'X-Requested-With': 'XMLHttpRequest',
                         }
                     })
-                        .then(response => {
+                        .then(async response => {
+                            if (response.status === 422) {
+                                const body = await response.json().catch(() => ({}));
+                                const messages = Object.values(body.errors || {}).flat();
+
+                                throw new Error(messages.length ? messages.join(' ') : 'De invoer is ongeldig.');
+                            }
+
                             if (!response.ok) {
                                 throw new Error(`HTTP error! status: ${response.status}`);
                             }

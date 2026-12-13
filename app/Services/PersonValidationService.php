@@ -24,10 +24,8 @@ class PersonValidationService
                 // Longer input does not fit the column once encrypted.
                 'national_identification_number' => 'nullable|string|max:20',
 
-                // Insurer from the managed list; the policy number is free text (leading zeros stay).
-                'health_insurer_id'       => ['nullable', new ActiveHealthInsurer(self::currentInsurerId($request))],
-                'insurance_policy_number' => 'nullable|string|max:50',
             ],
+            self::insuranceRules($request),
             ContactValidationRules::personalNameRules(),
             ContactValidationRules::emailRules(),
             ContactValidationRules::phoneRules(),
@@ -73,11 +71,24 @@ class PersonValidationService
     }
 
     /**
+     * Insurer from the managed list; the policy number is free text (leading zeros stay).
+     *
+     * @return array<string, mixed>
+     */
+    public static function insuranceRules($request = null): array
+    {
+        return [
+            'health_insurer_id'       => ['nullable', new ActiveHealthInsurer(self::currentInsurerId($request))],
+            'insurance_policy_number' => 'nullable|string|max:50',
+        ];
+    }
+
+    /**
      * The insurer the edited person is linked to now (none when creating).
      */
     private static function currentInsurerId($request): ?int
     {
-        $id = $request?->route('id');
+        $id = $request?->route('id') ?? $request?->route('personId');
 
         return is_numeric($id) ? Person::whereKey((int) $id)->value('health_insurer_id') : null;
     }

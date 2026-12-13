@@ -3,7 +3,6 @@
 namespace App\Services\Insurance;
 
 use App\Models\InsuranceAuditLog;
-use App\Support\Insurance\InsuranceActor;
 
 /**
  * Writes the insurance audit log (level 3). The actor, time and channel always come from the
@@ -41,14 +40,8 @@ class InsuranceAuditLogger
      */
     public function record(string $action, string $subjectType, ?int $subjectId, array $fields = [], array $details = []): InsuranceAuditLog
     {
-        $actor = InsuranceActor::current();
-
+        // Actor, channel, time and ip are filled in by the record itself (AppendOnlyChain::contextAttributes()).
         return InsuranceAuditLog::appendRecord([
-            'occurred_at'  => now('UTC')->format('Y-m-d H:i:s.u'),
-            'actor_id'     => $actor['id'],
-            'actor'        => $actor['label'],
-            'channel'      => $actor['channel'],
-            'ip'           => $actor['channel'] === 'web' || $actor['channel'] === 'api' ? request()->ip() : null,
             'action'       => $action,
             'subject_type' => $subjectType,
             'subject_id'   => $subjectId,

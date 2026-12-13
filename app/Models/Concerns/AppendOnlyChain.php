@@ -2,6 +2,8 @@
 
 namespace App\Models\Concerns;
 
+use App\Support\Insurance\InsuranceActor;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -40,10 +42,15 @@ trait AppendOnlyChain
     }
 
     /**
+     * Actor, channel and time are always those of the current context: whatever the caller passes for them
+     * is replaced here, at the moment of writing, so no code path can write a record on behalf of another actor.
+     *
      * @param  array<string, mixed>  $attributes  without sequence, previous_hash and hash
      */
     public static function appendRecord(array $attributes): static
     {
+        $attributes = [...array_intersect_key($attributes, array_flip(static::hashedAttributes())), ...static::contextAttributes()];
+
         for ($attempt = 1; ; $attempt++) {
             try {
                 return DB::transaction(function () use ($attributes) {
@@ -54,8 +61,11 @@ trait AppendOnlyChain
 
                     $last = $chain->orderByDesc('sequence')->lockForUpdate()->first();
 
-                    $attributes['sequence'] = ($last?->sequence ?? 0) + 1;
-                    $attributes['previous_hash'] = $last?->hash ?? self::GENESIS_HASH;
+                    // A chain whose rows were all purged continues after its recorded head.
+                    $head = $last === null ? DB::table('insurance_chain_heads')->where('chain', static::chainKey($attributes))->first() : null;
+
+                    $attributes['sequence'] = ($last?->sequence ?? $head?->last_sequence ?? 0) + 1;
+                    $attributes['previous_hash'] = $last?->hash ?? $head?->last_hash ?? self::GENESIS_HASH;
                     $attributes['hash'] = static::computeHash($attributes);
 
                     $record = new static;
@@ -118,9 +128,12 @@ trait AppendOnlyChain
         $chains = ($query ?? static::query())->orderBy('id')->get()
             ->groupBy(fn ($row) => static::chainKey($row->getAttributes()));
 
-        foreach ($chains as $rows) {
-            $previous = self::GENESIS_HASH;
-            $sequence = 0;
+        $bases = DB::table('insurance_chain_heads')->where('chain', 'like', (new static)->getTable().':%')->get()->keyBy('chain');
+
+        foreach ($chains as $chainKey => $rows) {
+            // After a retention purge the chain starts at its checkpoint instead of at the beginning.
+            $previous = $bases->get($chainKey)?->base_hash ?? self::GENESIS_HASH;
+            $sequence = (int) ($bases->get($chainKey)?->base_sequence ?? 0);
 
             foreach ($rows->sortBy('sequence') as $row) {
                 $sequence++;
@@ -162,7 +175,16 @@ trait AppendOnlyChain
         foreach ($heads as $chain => $head) {
             $row = $last->get($chain);
 
-            if ($row === null || (int) $row->sequence !== (int) $head->last_sequence || $row->hash !== $head->last_hash) {
+            // A chain without rows is only fine when everything was purged by the retention job.
+            if ($row === null) {
+                if ((int) $head->base_sequence !== (int) $head->last_sequence || $head->base_hash !== $head->last_hash) {
+                    $broken[] = $chain;
+                }
+
+                continue;
+            }
+
+            if ((int) $row->sequence !== (int) $head->last_sequence || $row->hash !== $head->last_hash) {
                 $broken[] = $chain;
             }
         }
@@ -172,6 +194,71 @@ trait AppendOnlyChain
         }
 
         return $broken;
+    }
+
+    /**
+     * Retention: removes the rows of each chain that are older than the cutoff, always from the start of the
+     * chain, and keeps the last removed row as the checkpoint of that chain. The remaining rows then still
+     * verify (brokenRecordIds / brokenChains). This is the only way rows are ever removed.
+     *
+     * @param  callable(string, string): CarbonInterface  $cutoffFor  receives the subject type of a row
+     *                                                                (history) or '' and returns the cutoff
+     * @return int number of removed rows
+     */
+    public static function purgeExpired(callable $cutoffFor): int
+    {
+        return DB::transaction(function () use ($cutoffFor) {
+            $removed = 0;
+
+            $chains = static::query()->orderBy('sequence')->lockForUpdate()->get()
+                ->groupBy(fn ($row) => static::chainKey($row->getAttributes()));
+
+            foreach ($chains as $chainKey => $rows) {
+                $expired = [];
+
+                foreach ($rows as $row) {
+                    $cutoff = $cutoffFor((string) ($row->subject_type ?? ''), $chainKey);
+
+                    if ($row->occurred_at >= $cutoff->copy()->utc()->format('Y-m-d H:i:s.u')) {
+                        break; // only a contiguous start of the chain can be removed
+                    }
+
+                    $expired[] = $row;
+                }
+
+                if ($expired === []) {
+                    continue;
+                }
+
+                $lastExpired = end($expired);
+
+                DB::table('insurance_chain_heads')->where('chain', $chainKey)->update([
+                    'base_sequence' => $lastExpired->sequence,
+                    'base_hash'     => $lastExpired->hash,
+                ]);
+
+                $removed += static::query()->toBase()->whereIn('id', array_map(fn ($row) => $row->id, $expired))->delete();
+            }
+
+            return $removed;
+        });
+    }
+
+    /**
+     * Attributes taken from the current context (actor, channel, time), never from the caller.
+     *
+     * @return array<string, mixed>
+     */
+    protected static function contextAttributes(): array
+    {
+        $actor = InsuranceActor::current();
+
+        return [
+            'occurred_at' => now('UTC')->format('Y-m-d H:i:s.u'),
+            'actor_id'    => $actor['id'],
+            'actor'       => $actor['label'],
+            'channel'     => $actor['channel'],
+        ];
     }
 
     protected static function chainKeyMaterial(): string

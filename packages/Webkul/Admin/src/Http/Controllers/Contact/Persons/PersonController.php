@@ -1313,7 +1313,14 @@ class PersonController extends Controller
 
         $matchBreakdown = $this->buildLeadToPersonMatchBreakdown($lead, $person);
 
-        return view('adminc::leads.sync-lead-to-person', compact('lead', 'person', 'matchBreakdown'));
+        // Insurance data is edited here separately (never copied from the lead): showing it is logged (level 3).
+        $mayEditInsurance = bouncer()->hasPermission('contacts.persons.edit');
+
+        if ($mayEditInsurance) {
+            $this->insuranceAuditLogger->viewed(InsuranceAuditLogger::SUBJECT_PERSON, $person->id);
+        }
+
+        return view('adminc::leads.sync-lead-to-person', compact('lead', 'person', 'matchBreakdown', 'mayEditInsurance'));
     }
 
     // Removed legacy edit-with-lead and update-with-lead in favor of sync-lead-to-person
@@ -1326,8 +1333,18 @@ class PersonController extends Controller
         $lead = $this->leadRepository->findOrFail($leadId);
         $person = $this->personRepository->findOrFail($personId);
 
-        $data = request()->all();
+        $data = request()->except(['health_insurer_id', 'insurance_policy_number']);
         $choices = $data['choice'] ?? [];
+
+        // The insurance fields are separate input of this form: validated like on the person edit screen and
+        // only changed when the form was submitted with them and the user may edit persons.
+        $insuranceUpdate = [];
+
+        if (request()->boolean('insurance_submitted')) {
+            abort_unless(bouncer()->hasPermission('contacts.persons.edit'), 403);
+
+            $insuranceUpdate = request()->validate(PersonValidationService::insuranceRules(request()));
+        }
 
         try {
             $personUpdate = [];
@@ -1336,7 +1353,7 @@ class PersonController extends Controller
             $leadAddressUpdate = [];
 
             foreach ($choices as $field => $which) {
-                // Insurance data is only changed explicitly on the person, never copied from or to a lead.
+                // Insurance data is never copied from or to a lead (see the separate insurance input above).
                 if (in_array($field, ['health_insurer_id', 'insurance_policy_number'], true)) {
                     continue;
                 }
@@ -1384,6 +1401,12 @@ class PersonController extends Controller
 
             if (!empty($personUpdate)) {
                 $person->update($personUpdate);
+            }
+            if ($insuranceUpdate !== []) {
+                $person->update([
+                    'health_insurer_id'       => $insuranceUpdate['health_insurer_id'] ?? null,
+                    'insurance_policy_number' => $insuranceUpdate['insurance_policy_number'] ?? null,
+                ]);
             }
             if (!empty($personAddressUpdate)) {
                 $this->updatePersonAddress($person, $personAddressUpdate);

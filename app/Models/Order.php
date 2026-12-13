@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\EncryptedAmount;
 use App\Enums\AfbDispatchStatus;
 use App\Enums\AppointmentTimeFilter;
 use App\Enums\Departments;
@@ -13,7 +14,6 @@ use App\Enums\PipelineDefaultKeys;
 use App\Enums\PipelineStage;
 use App\Models\Concerns\HasAiSummary;
 use App\Models\Concerns\TracksInsuranceHistory;
-use App\Support\Insurance\ReimbursementAmount;
 use App\Traits\HasAuditTrail;
 use BackedEnum;
 use Carbon\Carbon;
@@ -72,7 +72,7 @@ class Order extends Model
 
     protected $casts = [
         'total_price'                      => 'decimal:2',
-        'insurance_reimbursement'          => 'decimal:2',
+        'insurance_reimbursement'          => EncryptedAmount::class,
         'pipeline_stage_id'                => 'integer',
         'first_examination_at'             => 'date',
         'closed_at'                        => 'date',
@@ -139,14 +139,6 @@ class Order extends Model
         }
 
         return PipelineStage::ORDER_VERLOREN->id();
-    }
-
-    /**
-     * Empty means unknown (NULL); an invalid amount is refused here as well as by validation.
-     */
-    public function setInsuranceReimbursementAttribute(mixed $value): void
-    {
-        $this->attributes['insurance_reimbursement'] = ReimbursementAmount::normalize($value);
     }
 
     /**

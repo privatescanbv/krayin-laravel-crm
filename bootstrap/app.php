@@ -97,6 +97,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // would delay the AFB mail (on 2026-10-01 it started at 11:19 instead of 11:00).
         $schedule->command('afb:send-daily')->dailyAt(AfbDispatchService::AFB_LATE_BOOKING_CUTOFF_HOUR.':00')->withoutOverlapping()->runInBackground();
         $schedule->command('crm:verify-insurance-integrity')->dailyAt('03:30')->withoutOverlapping();
+        $schedule->command('crm:purge-insurance-history')->monthlyOn(1, '04:00')->withoutOverlapping();
         $schedule->command('emails:sync-graph')->everyTwoMinutes()->withoutOverlapping();
         $schedule->command('activities:release-overdue')->hourly();
         $schedule->command('activities:sync-statuses')->hourly();

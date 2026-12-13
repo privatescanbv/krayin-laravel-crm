@@ -8,4 +8,17 @@ return [
     */
     'chain_key' => env('INSURANCE_CHAIN_KEY'),
 
+    /*
+    | Retention (bewaartermijnen) in years, counted from the date of the record. Basis: the privacy register
+    | (docs/modules/privacy/pages/avg-gegevensgebruik.adoc): patient data 15 years (WGBO), financial data 7 years
+    | (fiscal retention duty). The audit log follows the longest term of the data it protects. The legal basis
+    | and these terms must be confirmed by the privacy officer before go-live; change them here, not in code.
+    | `crm:purge-insurance-history` removes expired rows and keeps every remaining chain verifiable.
+    */
+    'retention_years' => [
+        'person_history' => (int) env('INSURANCE_RETENTION_PERSON_YEARS', 15),
+        'order_history'  => (int) env('INSURANCE_RETENTION_ORDER_YEARS', 7),
+        'audit_log'      => (int) env('INSURANCE_RETENTION_AUDIT_YEARS', 15),
+    ],
+
 ];

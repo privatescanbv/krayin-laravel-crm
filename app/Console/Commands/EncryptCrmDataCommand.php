@@ -39,6 +39,10 @@ class EncryptCrmDataCommand extends Command
         // Zonder APP_PREVIOUS_KEYS: zo is te zien wat nog van een oude sleutel afhangt.
         $this->currentKeyOnly = new Encrypter(Crypt::getKey(), config('app.cipher'));
 
+        if ($this->option('reencrypt') && blank(config('insurance.chain_key'))) {
+            $this->warn('INSURANCE_CHAIN_KEY is leeg: zet die op de waarde van de oude APP_KEY, anders klopt de hashketen van de verzekeringshistorie niet meer (crm:verify-insurance-integrity).');
+        }
+
         foreach (EncryptedColumns::COLUMNS as $table => $columns) {
             foreach ($columns as $column) {
                 if (! Schema::hasColumn($table, $column)) {

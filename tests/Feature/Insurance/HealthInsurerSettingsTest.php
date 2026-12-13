@@ -61,6 +61,25 @@ test('the comparison of source and starter list reports counts, exceptions and n
         ->assertSuccessful();
 });
 
+test('the comparison shows the source is not verified and fails when strict', function () {
+    $this->artisan('crm:compare-health-insurers')
+        ->expectsOutputToContain('ONBEKEND')
+        ->expectsOutputToContain('onbevestigd: Just')
+        ->assertSuccessful();
+
+    $this->artisan('crm:compare-health-insurers', ['--strict' => true])->assertFailed();
+});
+
+test('the comparison passes strict for a dated, verified source', function () {
+    $path = tempnam(sys_get_temp_dir(), 'src');
+    $entries = collect(HealthInsurerStarterList::entries())->map(fn ($e) => ['name' => $e['name'], 'active' => true, 'basic' => true])->all();
+    file_put_contents($path, json_encode(['source' => 'Fictief', 'as_of' => '2026-01-01', 'verified_online' => true, 'entries' => $entries]));
+
+    $this->artisan('crm:compare-health-insurers', ['--source' => $path, '--strict' => true])->assertSuccessful();
+
+    unlink($path);
+});
+
 test('the comparison fails on a source entry that is missing in the starter list', function () {
     $path = tempnam(sys_get_temp_dir(), 'src');
     file_put_contents($path, json_encode(['source' => 'Fictief', 'as_of' => '2026-01-01', 'entries' => [

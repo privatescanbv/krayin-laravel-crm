@@ -41,7 +41,13 @@ class InsuranceHistory extends Model
 
     protected static function hashedAttributes(): array
     {
-        return ['subject_type', 'subject_id', 'sequence', 'field', 'actor_id', 'actor', 'channel', 'occurred_at'];
+        return ['subject_type', 'subject_id', 'sequence', 'field', 'old_value', 'new_value', 'actor_id', 'actor', 'channel', 'occurred_at'];
+    }
+
+    protected static function attributesForHash(Model $row): array
+    {
+        // Through the cast: the hash covers the decrypted values, so it survives re-encryption.
+        return [...$row->getAttributes(), 'old_value' => $row->old_value, 'new_value' => $row->new_value];
     }
 
     protected static function chainAttributes(): array

@@ -96,6 +96,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // First: schedule:run executes due events sequentially, so anything listed above this
         // would delay the AFB mail (on 2026-10-01 it started at 11:19 instead of 11:00).
         $schedule->command('afb:send-daily')->dailyAt(AfbDispatchService::AFB_LATE_BOOKING_CUTOFF_HOUR.':00')->withoutOverlapping()->runInBackground();
+        $schedule->command('crm:verify-insurance-integrity')->dailyAt('03:30')->withoutOverlapping();
         $schedule->command('emails:sync-graph')->everyTwoMinutes()->withoutOverlapping();
         $schedule->command('activities:release-overdue')->hourly();
         $schedule->command('activities:sync-statuses')->hourly();
@@ -120,6 +121,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'current_password',
             'password',
             'password_confirmation',
+            'insurance_policy_number',
+            'insurance_reimbursement',
         ]);
 
         $exceptions->dontReport([

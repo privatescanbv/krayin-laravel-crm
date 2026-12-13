@@ -7,9 +7,11 @@ use App\Models\InsuranceHistory;
 use App\Models\Order;
 use App\Services\Insurance\InsuranceAuditLogger;
 use Database\Seeders\TestSeeder;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Webkul\Contact\Models\Person;
 use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\User\Models\Role;
@@ -163,7 +165,8 @@ test('actual and historical values are readable with only the new key after reen
     $oldKey = config('app.key');
     $newKey = 'base64:'.base64_encode(random_bytes(32));
 
-    config(['app.previous_keys' => [$oldKey], 'app.key' => $newKey]);
+    // Rotation: the chain key is pinned to the old APP_KEY (INSURANCE_CHAIN_KEY), so the chain keeps verifying.
+    config(['insurance.chain_key' => $oldKey, 'app.previous_keys' => [$oldKey], 'app.key' => $newKey]);
     app()->forgetInstance('encrypter');
     Crypt::clearResolvedInstance('encrypter');
 
@@ -188,4 +191,111 @@ test('actual and historical values are readable with only the new key after reen
             }
         }
     }
+});
+
+function orderWithReimbursementHistory(): Order
+{
+    $order = Order::factory()->create();
+
+    foreach ([0, '10.50', '20.75'] as $amount) {
+        $order->update(['insurance_reimbursement' => $amount]);
+    }
+
+    return $order;
+}
+
+test('a replaced old or new value of the history is detected', function () {
+    $order = orderWithReimbursementHistory();
+    $rows = InsuranceHistory::where('subject_type', 'order')->where('subject_id', $order->id)->orderBy('sequence')->get();
+
+    expect($rows)->toHaveCount(3)->and(InsuranceHistory::brokenRecordIds())->toBe([]);
+
+    // Copy the (valid, encrypted) new value of row 3 into row 2 and empty the old value of row 3.
+    $valid = DB::table('insurance_histories')->where('id', $rows[2]->id)->value('new_value');
+    DB::table('insurance_histories')->where('id', $rows[1]->id)->update(['new_value' => $valid]);
+    expect(InsuranceHistory::brokenRecordIds())->toBe([(int) $rows[1]->id]);
+
+    DB::table('insurance_histories')->where('id', $rows[1]->id)->update(['new_value' => DB::table('insurance_histories')->where('id', $rows[0]->id)->value('new_value')]);
+    DB::table('insurance_histories')->where('id', $rows[2]->id)->update(['old_value' => null]);
+    expect(InsuranceHistory::brokenRecordIds())->toContain((int) $rows[2]->id);
+});
+
+test('an unreadable value counts as a broken row', function () {
+    $person = personWithHistory();
+    $row = InsuranceHistory::where('subject_id', $person->id)->orderByDesc('sequence')->firstOrFail();
+
+    DB::table('insurance_histories')->where('id', $row->id)->update(['new_value' => EncryptedString::ENCRYPTED_PREFIX.'garbage']);
+
+    expect(InsuranceHistory::brokenRecordIds())->toContain((int) $row->id);
+});
+
+test('the hash does not reveal the values and changes with them', function () {
+    $order = orderWithReimbursementHistory();
+    $row = DB::table('insurance_histories')->where('subject_id', $order->id)->where('subject_type', 'order')->orderByDesc('sequence')->first();
+
+    $plain = hash('sha256', $row->previous_hash.'"20.75"');
+    expect($row->hash)->not->toContain('20.75')->and($row->hash)->not->toBe($plain);
+
+    config(['insurance.chain_key' => 'another key']);
+    expect(InsuranceHistory::brokenRecordIds())->not->toBeEmpty();
+});
+
+test('removing the last row of a chain is detected', function () {
+    $order = orderWithReimbursementHistory();
+    expect(InsuranceHistory::brokenChains())->toBe([]);
+
+    $last = InsuranceHistory::where('subject_id', $order->id)->where('subject_type', 'order')->orderByDesc('sequence')->firstOrFail();
+    DB::table('insurance_histories')->where('id', $last->id)->delete();
+
+    // The remaining rows still fit together; the chain head shows the missing end.
+    expect(InsuranceHistory::brokenRecordIds())->toBe([])
+        ->and(InsuranceHistory::brokenChains())->toBe(['insurance_histories:order:'.$order->id]);
+
+    $tail = InsuranceAuditLog::orderByDesc('sequence')->firstOrFail();
+    DB::table('insurance_audit_logs')->where('id', $tail->id)->delete();
+    expect(InsuranceAuditLog::brokenChains())->toBe(['insurance_audit_logs:']);
+});
+
+test('a chain that is removed completely is detected', function () {
+    $person = personWithHistory();
+    DB::table('insurance_histories')->where('subject_id', $person->id)->delete();
+
+    expect(InsuranceHistory::brokenChains())->toHaveCount(1);
+});
+
+test('a rolled back change leaves no chain head behind', function () {
+    $person = Person::factory()->create();
+
+    try {
+        DB::transaction(function () use ($person) {
+            $person->update(['insurance_policy_number' => 'ROLL-1']);
+            throw new RuntimeException('rollback');
+        });
+    } catch (RuntimeException) {
+    }
+
+    expect(DB::table('insurance_chain_heads')->where('chain', 'like', 'insurance_histories:person:'.$person->id)->count())->toBe(0)
+        ->and(InsuranceHistory::brokenChains())->toBe([]);
+});
+
+test('the integrity command passes, and reports and logs manipulation without values', function () {
+    $order = orderWithReimbursementHistory();
+    Log::spy();
+
+    $this->artisan('crm:verify-insurance-integrity')->assertSuccessful();
+
+    $row = InsuranceHistory::where('subject_id', $order->id)->where('subject_type', 'order')->orderBy('sequence')->firstOrFail();
+    DB::table('insurance_histories')->where('id', $row->id)->update(['new_value' => Crypt::encryptString('"99.99"')]);
+
+    $this->artisan('crm:verify-insurance-integrity')->assertFailed();
+
+    Log::shouldHaveReceived('log')->withArgs(fn ($level, $message, $context = []) => $level === 'critical' && ! str_contains(json_encode($context), '99.99'))->once();
+    expect(InsuranceAuditLog::where('action', 'integrity_checked')->count())->toBe(2);
+});
+
+test('the integrity check is scheduled daily', function () {
+    $events = collect(app(Schedule::class)->events())
+        ->filter(fn ($event) => str_contains($event->command, 'crm:verify-insurance-integrity'));
+
+    expect($events)->toHaveCount(1);
 });

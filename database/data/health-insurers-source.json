@@ -4,9 +4,11 @@
         "Zorginstituut Nederland: overzicht zorgverzekeraars en labels",
         "Vektis: zorgverzekeraars en zorgverzekeringsgroepen"
     ],
-    "as_of": "2026-12-13",
+    "compiled_on": "2026-12-13",
+    "as_of": null,
     "verified_online": false,
-    "note": "Dit snapshot is niet online geverifieerd tegen de openbare bron. Herhaal `php artisan crm:compare-health-insurers` na het bijwerken van dit bestand met de actuele bron.",
+    "source_url": null,
+    "note": "Dit snapshot is NIET geverifieerd tegen een gedateerde openbare bron (as_of is daarom leeg; compiled_on is alleen de samenstelddatum). Vul na verificatie as_of (peildatum van de bron), source_url en entries aan en zet verified_online op true; draai daarna `php artisan crm:compare-health-insurers --strict`. Vermeldingen met status 'unconfirmed' moeten tegen de bron worden bevestigd of afgewezen.",
     "entries": [
         {"name": "Zilveren Kruis", "group": "Achmea", "active": true, "basic": true},
         {"name": "FBTO", "group": "Achmea", "active": true, "basic": true},
@@ -38,10 +40,10 @@
         {"name": "Eno", "group": "Eno", "active": true, "basic": true},
         {"name": "Salland", "group": "Eno", "active": true, "basic": true},
         {"name": "Delta Lloyd", "group": "CZ groep", "active": false, "basic": true, "exception": "Opgegaan in OHRA; geen actieve aanbieder meer"},
-        {"name": "Just", "group": "CZ groep", "active": false, "basic": true, "exception": "Label niet bevestigd als actief; handmatig toevoegen indien nodig"},
-        {"name": "Ditzo", "group": "onbekend", "active": false, "basic": true, "exception": "Concern en actuele status niet bevestigd; handmatig toevoegen indien nodig"},
-        {"name": "Aevitae", "group": "onbekend", "active": false, "basic": true, "exception": "Actuele status niet bevestigd; handmatig toevoegen indien nodig"},
-        {"name": "Besured", "group": "onbekend", "active": false, "basic": true, "exception": "Actuele status niet bevestigd; handmatig toevoegen indien nodig"},
+        {"name": "Just", "group": "CZ groep", "status": "unconfirmed", "active": false, "basic": true, "exception": "Label niet bevestigd als actief; handmatig toevoegen indien nodig"},
+        {"name": "Ditzo", "group": "onbekend", "status": "unconfirmed", "active": false, "basic": true, "exception": "Concern en actuele status niet bevestigd; handmatig toevoegen indien nodig"},
+        {"name": "Aevitae", "group": "onbekend", "status": "unconfirmed", "active": false, "basic": true, "exception": "Actuele status niet bevestigd; handmatig toevoegen indien nodig"},
+        {"name": "Besured", "group": "onbekend", "status": "unconfirmed", "active": false, "basic": true, "exception": "Actuele status niet bevestigd; handmatig toevoegen indien nodig"},
         {"name": "Turien & Co", "group": "tussenpersoon", "active": true, "basic": false, "exception": "Tussenpersoon, geen aanbieder van de basisverzekering"},
         {"name": "Reisverzekeraar (voorbeeld)", "group": "buitenland", "active": true, "basic": false, "exception": "Geen aanbieder in Nederland"}
     ]

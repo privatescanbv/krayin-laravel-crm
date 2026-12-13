@@ -13,8 +13,8 @@ use Illuminate\Support\Str;
  */
 final class HealthInsurerStarterList
 {
-    /** Reference date of the list. */
-    public const AS_OF = '2026-12-13';
+    /** Date the list was compiled. The date of the public source is unknown until the list is verified (see the source snapshot). */
+    public const COMPILED_ON = '2026-12-13';
 
     /** Public sources the list has to be verified against (see the source snapshot for the status of that check). */
     public const SOURCES = [

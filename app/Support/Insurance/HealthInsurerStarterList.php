@@ -7,21 +7,12 @@ use Illuminate\Support\Str;
 /**
  * Initial list of health insurers (providers of the Dutch basic health insurance).
  *
- * The list is seeded once by a migration; afterwards the list is managed in settings.
- * `database/data/health-insurers-source.json` holds the source snapshot that
- * `crm:compare-health-insurers` compares this list with.
+ * The list is seeded once by a migration for convenience; afterwards authorised users
+ * manage the list (add, rename, deactivate) in settings. Verifying the list against
+ * external sources is the responsibility of those users.
  */
 final class HealthInsurerStarterList
 {
-    /** Date the list was compiled. The date of the public source is unknown until the list is verified (see the source snapshot). */
-    public const COMPILED_ON = '2026-12-13';
-
-    /** Public sources the list has to be verified against (see the source snapshot for the status of that check). */
-    public const SOURCES = [
-        'Zorginstituut Nederland: overzicht zorgverzekeraars en labels',
-        'Vektis: zorgverzekeraars en zorgverzekeringsgroepen',
-    ];
-
     /**
      * @var array<string, string> name => insurer group (informational)
      */

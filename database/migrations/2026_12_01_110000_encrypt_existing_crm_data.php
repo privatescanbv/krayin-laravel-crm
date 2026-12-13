@@ -5,6 +5,7 @@ use App\Support\EncryptedColumns;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Eenmalig `crm:encrypt-data`: leesbare waarden in versleutelde kolommen alsnog versleutelen.
@@ -38,6 +39,11 @@ return new class extends Migration
     {
         foreach (EncryptedColumns::COLUMNS as $table => $columns) {
             foreach ($columns as $column) {
+                // Columns added by later migrations do not exist yet on a fresh database.
+                if (! Schema::hasColumn($table, $column)) {
+                    continue;
+                }
+
                 $exists = DB::table($table)
                     ->whereNotNull($column)
                     ->where($column, '!=', '')

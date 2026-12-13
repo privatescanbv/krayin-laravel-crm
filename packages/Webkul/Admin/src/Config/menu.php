@@ -266,6 +266,32 @@ return [
         'sort'       => 5,
         'icon-class' => 'icon-setting',
     ], [
+        'key'        => 'settings.insurance',
+        'acl'        => 'settings.health_insurers',
+        'name'       => 'admin::app.layouts.insurance',
+        'info'       => 'admin::app.layouts.insurance-info',
+        'route'      => 'admin.settings.health_insurers.index',
+        'sort'       => 6,
+        'icon-class' => '',
+    ], [
+        'key'        => 'settings.insurance.health_insurers',
+        'acl'        => 'settings.health_insurers',
+        'name'       => 'admin::app.layouts.health_insurers',
+        'info'       => 'admin::app.layouts.health_insurers-info',
+        'route'      => 'admin.settings.health_insurers.index',
+        'sort'       => 1,
+        'icon-class' => 'icon-setting',
+    ], [
+        // Not a grantable permission: only the audit role (global admins) gets this item.
+        'key'          => 'settings.insurance.audit',
+        'acl'          => 'settings.health_insurers',
+        'global_admin' => true,
+        'name'         => 'admin::app.layouts.insurance_audit',
+        'info'         => 'admin::app.layouts.insurance_audit-info',
+        'route'        => 'admin.settings.insurance_audit.index',
+        'sort'         => 2,
+        'icon-class'   => 'icon-setting',
+    ], [
         'key'        => 'settings.automation',
         'name'       => 'admin::app.layouts.automation',
         'info'       => 'admin::app.layouts.automation-info',

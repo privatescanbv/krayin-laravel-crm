@@ -418,6 +418,19 @@ return [
         'route' => ['admin.settings.document_types.delete'],
         'sort'  => 3,
     ], [
+        'key'   => 'settings.health_insurers',
+        'name'  => 'Zorgverzekeraars beheren',
+        'route' => [
+            'admin.settings.health_insurers.index',
+            'admin.settings.health_insurers.create',
+            'admin.settings.health_insurers.store',
+            'admin.settings.health_insurers.edit',
+            'admin.settings.health_insurers.update',
+            'admin.settings.health_insurers.deactivate',
+            'admin.settings.health_insurers.activate',
+        ],
+        'sort'  => 3,
+    ], [
         'key'   => 'settings.lead',
         'name'  => 'admin::app.acl.lead',
         'route' => ['admin.settings.pipelines.index', 'admin.settings.sources.index', 'admin.settings.types.index', 'admin.settings.assessment_outcomes.index'],

@@ -279,6 +279,8 @@ use Webkul\Lead\Models\Stage;
                                 value="{{ $orders->invoice_number }}"
                             />
 
+                            <x-adminc::insurance.reimbursement-field :amount="$orders->insurance_reimbursement" />
+
                             <v-order-org-section
                                 :initial-is-business='@json($orderOrgSectionInitialIsBusiness)'
                                 :initial-org='@json($orderOrgSectionInitialOrg)'

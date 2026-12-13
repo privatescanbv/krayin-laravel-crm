@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\OrderItemStatus;
 use App\Models\SalesLead;
+use App\Support\Insurance\ReimbursementAmount;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -29,6 +30,7 @@ class OrderRequest extends FormRequest
             'clinic_coordinator_user_id'      => ['nullable', 'integer', 'exists:users,id'],
             'combine_order'                   => ['nullable', 'boolean'],
             'invoice_number'                  => ['nullable', 'string', 'max:255'],
+            'insurance_reimbursement'         => ['nullable', fn ($attribute, $value, $fail) => ReimbursementAmount::isValid($value) || $fail('Vul een bedrag in euro\'s in met maximaal twee decimalen, zonder min-teken.')],
             'is_business'                     => ['nullable', 'boolean'],
             'organization_id'                 => [
                 Rule::requiredIf(fn () => $this->boolean('is_business') && ! $this->filled('new_org.name')),

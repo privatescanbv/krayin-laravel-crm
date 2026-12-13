@@ -273,6 +273,13 @@
             </div>
 
             <div class="flex flex-col">
+                <span class="text-gray-500 dark:text-gray-400">Vergoeding zorgverzekeraar</span>
+                <span class="font-medium text-gray-800 dark:text-white" data-testid="insurance-reimbursement">
+                    {{ App\Support\Insurance\ReimbursementAmount::format($order->insurance_reimbursement) }}
+                </span>
+            </div>
+
+            <div class="flex flex-col">
                 <span class="text-gray-500 dark:text-gray-400">Zakelijk</span>
                 <span class="font-medium text-gray-800 dark:text-white">
                     {{ $order->is_business ? 'Ja' : 'Nee' }}
@@ -537,3 +544,9 @@
     @endif
 
 </div>
+
+@isset($insuranceHistory)
+    <div class="mt-4">
+        <x-adminc::insurance.history :entries="$insuranceHistory" title="Historie vergoeding zorgverzekeraar" />
+    </div>
+@endisset

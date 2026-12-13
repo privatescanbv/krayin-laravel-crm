@@ -17,6 +17,8 @@ use App\Http\Requests\Admin\PersonSuggestRequest;
 use App\Models\Address;
 use App\Repositories\AddressRepository;
 use App\Services\DuplicateFalsePositiveService;
+use App\Services\Insurance\InsuranceAuditLogger;
+use App\Services\Insurance\InsuranceHistoryReader;
 use App\Services\PersonDuplicateCacheService;
 use App\Services\PersonKeycloakService;
 use App\Services\PersonSuggestionService;
@@ -29,6 +31,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -69,6 +72,8 @@ class PersonController extends Controller
         private readonly PersonSuggestionService $personSuggestionService,
         private readonly PersonKeycloakService $personKeycloakService,
         private readonly DuplicateFalsePositiveService $falsePositiveService,
+        private readonly InsuranceAuditLogger $insuranceAuditLogger,
+        private readonly InsuranceHistoryReader $insuranceHistoryReader,
     )
     {
         request()->request->add(['entity_type' => 'persons']);
@@ -387,7 +392,7 @@ class PersonController extends Controller
         }
 
         // Debug logging
-        Log::info('Person create request data:', $data);
+        Log::info('Person create request data:', Arr::except($data, ['national_identification_number', 'insurance_policy_number', 'health_insurer_id']));
 
         $person = $this->personRepository->create($data);
 
@@ -481,7 +486,12 @@ class PersonController extends Controller
         // Persons wrongly merged into this one can be restored from the UI.
         $mergedPersons = $this->personRepository->mergedAwayPersons($person->id);
 
+        // Level 3: viewing the insurance data and its history is logged.
+        $this->insuranceAuditLogger->viewed(InsuranceAuditLogger::SUBJECT_PERSON, $person->id);
+        $insuranceHistory = $this->insuranceHistoryReader->forPerson($person);
+
         return view('admin::contacts.persons.view', [
+            'insuranceHistory'     => $insuranceHistory,
             'person'               => $person,
             'duplicateCount'       => $duplicateCount,
             'falsePositivePersons' => $falsePositivePersons,
@@ -499,6 +509,8 @@ class PersonController extends Controller
     {
         $person = $this->personRepository->with('address')->findOrFail($id);
         $returnUrl = $this->resolveReturnUrl();
+
+        $this->insuranceAuditLogger->viewed(InsuranceAuditLogger::SUBJECT_PERSON, $person->id);
 
         $portalEmail = $person->hasPortalAccount()
             ? $this->personKeycloakService->getAccountEmail($person)
@@ -1324,6 +1336,11 @@ class PersonController extends Controller
             $leadAddressUpdate = [];
 
             foreach ($choices as $field => $which) {
+                // Insurance data is only changed explicitly on the person, never copied from or to a lead.
+                if (in_array($field, ['health_insurer_id', 'insurance_policy_number'], true)) {
+                    continue;
+                }
+
                 // Address subfields
                 if (str_starts_with($field, 'address_')) {
                     $addressField = substr($field, 8);

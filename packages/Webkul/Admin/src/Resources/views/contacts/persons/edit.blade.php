@@ -60,7 +60,7 @@
                     </h3>
                 </div>
 
-                @include('admin::leads.common.personal-fields', ['entity' => $person])
+                @include('admin::leads.common.personal-fields', ['entity' => $person, 'showInsuranceFields' => true])
 
                 {!! view_render_event('admin.contacts.persons.edit.personal_fields.after') !!}
             </div>

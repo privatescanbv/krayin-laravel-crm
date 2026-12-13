@@ -12,6 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class EncryptCrmDataCommand extends Command
 {
@@ -40,6 +41,10 @@ class EncryptCrmDataCommand extends Command
 
         foreach (EncryptedColumns::COLUMNS as $table => $columns) {
             foreach ($columns as $column) {
+                if (! Schema::hasColumn($table, $column)) {
+                    continue;
+                }
+
                 $this->convertColumn($table, $column);
             }
         }

@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Rules\ActiveHealthInsurer;
 use App\Validators\ContactArrayValidator;
+use Webkul\Contact\Models\Person;
 use Webkul\Core\Contracts\Validations\PhoneValidator;
 
 class PersonValidationService
@@ -21,6 +23,10 @@ class PersonValidationService
 
                 // Longer input does not fit the column once encrypted.
                 'national_identification_number' => 'nullable|string|max:20',
+
+                // Insurer from the managed list; the policy number is free text (leading zeros stay).
+                'health_insurer_id'       => ['nullable', new ActiveHealthInsurer(self::currentInsurerId($request))],
+                'insurance_policy_number' => 'nullable|string|max:50',
             ],
             ContactValidationRules::personalNameRules(),
             ContactValidationRules::emailRules(),
@@ -64,5 +70,15 @@ class PersonValidationService
             self::getValidationRules($request),
             ContactValidationRules::strictAddressRules(),
         );
+    }
+
+    /**
+     * The insurer the edited person is linked to now (none when creating).
+     */
+    private static function currentInsurerId($request): ?int
+    {
+        $id = $request?->route('id');
+
+        return is_numeric($id) ? Person::whereKey((int) $id)->value('health_insurer_id') : null;
     }
 }

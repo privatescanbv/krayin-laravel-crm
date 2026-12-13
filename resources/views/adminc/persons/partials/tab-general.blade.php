@@ -39,6 +39,10 @@
 
     <x-adminc::persons.partials.compact-overview :person="$person" />
 
+    @isset($insuranceHistory)
+        <x-adminc::insurance.history :entries="$insuranceHistory" />
+    @endisset
+
     <!-- Person Blocks Grid -->
 {{--    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2">--}}
 {{--        @include('adminc::persons.person', ['person' => $person])--}}

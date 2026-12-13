@@ -12,6 +12,8 @@ use App\Enums\PaymentType;
 use App\Enums\PipelineDefaultKeys;
 use App\Enums\PipelineStage;
 use App\Models\Concerns\HasAiSummary;
+use App\Models\Concerns\TracksInsuranceHistory;
+use App\Support\Insurance\ReimbursementAmount;
 use App\Traits\HasAuditTrail;
 use BackedEnum;
 use Carbon\Carbon;
@@ -35,7 +37,13 @@ use Webkul\Lead\Models\Stage;
  */
 class Order extends Model
 {
-    use HasAiSummary, HasAuditTrail, HasFactory;
+    use HasAiSummary, HasAuditTrail, HasFactory, TracksInsuranceHistory;
+
+    /** Attributes with an insurance history (see TracksInsuranceHistory). */
+    protected array $insuranceAttributes = ['insurance_reimbursement'];
+
+    /** Not in generic JSON output: only shown on the order screens. */
+    protected $hidden = ['insurance_reimbursement'];
 
     protected $table = 'orders';
 
@@ -57,12 +65,14 @@ class Order extends Model
         'clinic_coordinator_user_id',
         'combine_order',
         'confirmation_letter_content',
+        'insurance_reimbursement',
         'created_by',
         'updated_by',
     ];
 
     protected $casts = [
         'total_price'                      => 'decimal:2',
+        'insurance_reimbursement'          => 'decimal:2',
         'pipeline_stage_id'                => 'integer',
         'first_examination_at'             => 'date',
         'closed_at'                        => 'date',
@@ -129,6 +139,14 @@ class Order extends Model
         }
 
         return PipelineStage::ORDER_VERLOREN->id();
+    }
+
+    /**
+     * Empty means unknown (NULL); an invalid amount is refused here as well as by validation.
+     */
+    public function setInsuranceReimbursementAttribute(mixed $value): void
+    {
+        $this->attributes['insurance_reimbursement'] = ReimbursementAmount::normalize($value);
     }
 
     /**

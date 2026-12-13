@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\Settings\MarketingCampaignController;
 use App\Http\Controllers\Admin\Settings\ProductTypeController;
 use App\Http\Controllers\Admin\Settings\ResourceController;
 use App\Http\Controllers\Admin\Settings\AssessmentOutcomeController;
+use App\Http\Controllers\Admin\Settings\HealthInsurerController;
+use App\Http\Controllers\Admin\Settings\InsuranceAuditLogController;
 use App\Http\Controllers\Admin\Settings\LostReasonController;
 use App\Http\Controllers\Admin\Settings\ResourceTypeController;
 use App\Http\Controllers\Admin\Settings\ShiftController;
@@ -185,6 +187,24 @@ Route::prefix('settings')->group(function () {
         Route::get('edit/{id}', 'edit')->where('id', '[0-9]{1,18}')->name('admin.settings.lost_reasons.edit');
         Route::put('edit/{id}', 'update')->where('id', '[0-9]{1,18}')->name('admin.settings.lost_reasons.update');
     });
+
+    /**
+     * Health insurers (separate permission "Zorgverzekeraars beheren", no delete).
+     */
+    Route::controller(HealthInsurerController::class)->prefix('health-insurers')->group(function () {
+        Route::get('', 'index')->name('admin.settings.health_insurers.index');
+        Route::get('create', 'create')->name('admin.settings.health_insurers.create');
+        Route::post('create', 'store')->name('admin.settings.health_insurers.store');
+        Route::get('edit/{id}', 'edit')->where('id', '[0-9]{1,18}')->name('admin.settings.health_insurers.edit');
+        Route::put('edit/{id}', 'update')->where('id', '[0-9]{1,18}')->name('admin.settings.health_insurers.update');
+        Route::post('{id}/deactivate', 'deactivate')->where('id', '[0-9]{1,18}')->name('admin.settings.health_insurers.deactivate');
+        Route::post('{id}/activate', 'activate')->where('id', '[0-9]{1,18}')->name('admin.settings.health_insurers.activate');
+    });
+
+    /**
+     * Audit log of insurance data (global admins only, read only).
+     */
+    Route::get('insurance-audit', [InsuranceAuditLogController::class, 'index'])->name('admin.settings.insurance_audit.index');
 
     /**
      * Resource Type routes.

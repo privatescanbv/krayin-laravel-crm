@@ -1,0 +1,50 @@
+[[zorgverzekering]]
+== Zorgverzekering van een patiënt
+
+=== Zorgverzekeraar en polisnummer invullen
+
+Voor: medewerkers die personen mogen bewerken.
+
+. Open de persoon en klik op *Bewerk Persoon* (of kies *Persoon aanmaken* voor een nieuwe persoon).
+. Kies bij *Zorgverzekeraar* de zorgverzekeraar. Staat de zorgverzekeraar niet in de lijst, vraag dan een beheerder om hem toe te voegen.
+. Vul het *Polisnummer* in. Voorloopnullen blijven staan.
+. Klik op *Opslaan*.
+
+Resultaat: op het tabblad *Algemeen* van de persoon staan *Zorgverzekeraar* en *Polisnummer* naast elkaar onder _CONTACT & IDENTIFICATIE_. Onder het overzicht staat de *Historie zorgverzekering* met elke eerdere zorgverzekeraar en elk eerder polisnummer, met datum, tijd en wie het wijzigde.
+
+Beide velden zijn optioneel. Wis je ze, dan komen ze leeg te staan (en de wijziging komt in de historie).
+
+Het polisnummer is een gezondheidsgegeven. Het staat versleuteld opgeslagen en het bekijken ervan wordt vastgelegd.
+
+NOTE: Heeft de persoon een zorgverzekeraar die intussen is gedeactiveerd, dan blijft die gewoon staan (met de toevoeging _niet meer actief_). Je kunt hem alleen niet opnieuw voor iemand anders kiezen.
+
+*Lukt het niet?*
+
+* _Kies een zorgverzekeraar uit de lijst._ De keuze bestaat niet (meer); kies een andere.
+* _Deze zorgverzekeraar is niet meer actief en kan niet nieuw worden gekozen._ Kies een actieve zorgverzekeraar.
+
+Het overnemen van gegevens van een lead naar een persoon verandert de zorgverzekeraar of het polisnummer nooit.
+
+=== Zorgverzekeraars beheren
+
+Voor: gebruikers met het recht *Zorgverzekeraars beheren*. De rol Beheerder heeft dit recht standaard; een beheerder kan het ook aan een andere rol geven bij *Instellingen* → *Rollen*. Met alleen algemene instellingenrechten zie je dit onderdeel niet.
+
+. Open *Instellingen* en kies onder *Zorgverzekering* de optie *Zorgverzekeraars*.
+. Klik op *Zorgverzekeraar toevoegen*, vul de *Naam* in (maximaal 100 tekens) en klik op *Opslaan*.
+. Wil je een naam wijzigen, klik dan bij de zorgverzekeraar op het potlood (*Bewerken*).
+. Klik op *Deactiveren* als een zorgverzekeraar niet meer gekozen mag worden. Met *Activeren* zet je hem terug.
+
+Resultaat: de lijst bevat de nieuwe of gewijzigde zorgverzekeraar. Een zorgverzekeraar verwijderen kan niet. Bestaande koppelingen en de historie blijven staan, ook na hernoemen of deactiveren; eerdere wijzigingen houden de naam zoals die toen was.
+
+Bij een nieuwe installatie staat een startlijst met zorgverzekeraars klaar. Daarna beheer je de lijst zelf.
+
+*Lukt het niet?*
+
+* _Er bestaat al een zorgverzekeraar met deze naam._ Hoofdletters en spaties ervoor of erna tellen niet mee.
+* _Vul een naam in._ Een lege naam of alleen spaties is niet toegestaan.
+
+=== Auditlog zorgverzekering bekijken
+
+Voor: beheerders met volledige rechten.
+
+Open *Instellingen* → *Zorgverzekering* → *Auditlog zorgverzekering*. Je ziet wie wanneer (UTC) welke gegevens heeft gewijzigd of ingezien. Bij polisnummer en vergoeding staat alleen welk veld is gewijzigd, niet de waarde; de waarden staan in de historie bij de persoon of order. Het bekijken van dit overzicht wordt zelf ook vastgelegd.

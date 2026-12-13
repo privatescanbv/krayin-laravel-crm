@@ -117,6 +117,21 @@ $salutationLabel = $person->salutation ? $person->salutation->label() : '';
                 value="{{ $person->national_identification_number ?? '' }}"
                 readonly />
 
+            <!-- Zorgverzekeraar en polisnummer -->
+            <div class="grid grid-cols-2 gap-3">
+                <x-adminc::components.field
+                    type="text"
+                    label="Zorgverzekeraar"
+                    value="{{ $person->healthInsurer?->name ?? '' }}"
+                    readonly />
+
+                <x-adminc::components.field
+                    type="text"
+                    label="Polisnummer"
+                    value="{{ $person->insurance_policy_number ?? '' }}"
+                    readonly />
+            </div>
+
             <!-- Voorkeurstaal -->
             <x-adminc::components.field
                 type="text"

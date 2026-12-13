@@ -9,6 +9,8 @@ use App\Enums\PreferredLanguage;
 use App\Models\Address;
 use App\Models\Anamnesis;
 use App\Models\Concerns\HasAiSummary;
+use App\Models\Concerns\TracksInsuranceHistory;
+use App\Models\HealthInsurer;
 use App\Models\PatientMessage;
 use App\Models\SalesLead;
 use App\Traits\HasDefaultContactInfo;
@@ -36,7 +38,13 @@ use Webkul\User\Models\UserProxy;
 
 class Person extends Model implements PersonContract
 {
-    use CustomAttribute, HasAiSummary, HasDefaultContactInfo, HasFactory, HasPersonName, LogsActivity, SoftDeletes;
+    use CustomAttribute, HasAiSummary, HasDefaultContactInfo, HasFactory, HasPersonName, LogsActivity, SoftDeletes, TracksInsuranceHistory;
+
+    /** Attributes with an insurance history (see TracksInsuranceHistory). */
+    protected array $insuranceAttributes = ['health_insurer_id', 'insurance_policy_number'];
+
+    /** Columns whose activity log entry only says that the field changed, never a value. */
+    protected static array $activityFieldOnlyColumns = ['health_insurer_id', 'insurance_policy_number'];
 
     /** Secret columns => number of trailing characters the activity log may show. */
     protected static array $activityMaskedColumns = ['national_identification_number' => 3, 'password' => 0];
@@ -44,6 +52,8 @@ class Person extends Model implements PersonContract
     protected static array $activityColumnLabels = [
         'national_identification_number' => 'BSN',
         'password'                       => 'Portaalwachtwoord',
+        'health_insurer_id'              => 'Zorgverzekeraar',
+        'insurance_policy_number'        => 'Polisnummer',
     ];
 
     /**
@@ -99,6 +109,8 @@ class Person extends Model implements PersonContract
         'has_duplicates'                      => 'boolean',
         'preferred_language'                  => PreferredLanguage::class,
         'national_identification_number'      => EncryptedString::class,
+        'health_insurer_id'                   => 'integer',
+        'insurance_policy_number'             => EncryptedString::class,
         'onboarding_completed_at'             => 'datetime',
         'patient_portal_notify_scheduled_at'  => 'datetime',
         'patient_portal_last_notify_email_at' => 'datetime',
@@ -111,6 +123,7 @@ class Person extends Model implements PersonContract
      */
     protected $hidden = [
         'password',
+        'insurance_policy_number',
     ];
 
     /**
@@ -140,6 +153,8 @@ class Person extends Model implements PersonContract
         'is_active',
         'password',
         'national_identification_number',
+        'health_insurer_id',
+        'insurance_policy_number',
         'address_id',
         'preferred_language',
         'onboarding_completed_at',
@@ -161,6 +176,19 @@ class Person extends Model implements PersonContract
     protected static function newFactory()
     {
         return PersonFactory::new();
+    }
+
+    /**
+     * An empty select means "no insurer".
+     */
+    public function setHealthInsurerIdAttribute(mixed $value): void
+    {
+        $this->attributes['health_insurer_id'] = $value === null || $value === '' ? null : (int) $value;
+    }
+
+    public function healthInsurer(): BelongsTo
+    {
+        return $this->belongsTo(HealthInsurer::class, 'health_insurer_id');
     }
 
     /**

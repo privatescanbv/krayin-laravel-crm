@@ -37,3 +37,5 @@ include::chapters/04-order-aanmaken.adoc[]
 include::chapters/05-order-detail.adoc[]
 
 include::chapters/06-betalingsoverzicht.adoc[]
+
+include::chapters/07-zorgverzekering.adoc[]

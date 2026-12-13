@@ -78,7 +78,12 @@ image::../images/06-order-detail-items.png[Order gegevens en items]
 
 | *Gecombineerde order*
 | Of meerdere onderzoeken gecombineerd zijn in deze order.
+
+| *Vergoeding zorgverzekeraar*
+| Het ontvangen vergoedingsbedrag, bijvoorbeeld _€ 123,45_. _€ 0,00_ betekent dat er geen vergoeding is; _Onbekend_ betekent dat de vergoeding nog niet is ingevuld.
 |===
+
+Onder het tabblad *Algemeen* staat de *Historie vergoeding zorgverzekeraar*: per wijziging de datum en tijd, wie het deed, en het oude en nieuwe bedrag. Zo zie je ook wanneer een bedrag van _Onbekend_ naar _€ 0,00_ ging. Het openen van deze gegevens wordt vastgelegd.
 
 ==== Gekoppelde Sales & Lead
 

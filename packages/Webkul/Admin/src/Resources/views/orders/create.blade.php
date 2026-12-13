@@ -89,6 +89,8 @@
                         :initial-org='@json($defaultOrganization)'
                         search-route="{{ route('admin.contacts.organizations.search') }}"
                     ></v-order-org-section>
+
+                    <x-adminc::insurance.reimbursement-field />
                 </div>
             </div>
         </div>

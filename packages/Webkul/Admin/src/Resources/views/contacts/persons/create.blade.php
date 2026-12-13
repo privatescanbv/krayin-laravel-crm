@@ -58,7 +58,7 @@
                     </h3>
                 </div>
 
-                @include('admin::leads.common.personal-fields', ['entity' => null, 'showActiveField' => false])
+                @include('admin::leads.common.personal-fields', ['entity' => null, 'showActiveField' => false, 'showInsuranceFields' => true])
             </div>
 
             <!-- Emails Section -->

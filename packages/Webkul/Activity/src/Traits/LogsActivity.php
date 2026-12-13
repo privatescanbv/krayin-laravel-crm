@@ -118,6 +118,7 @@ trait LogsActivity
                 ? (static::$activityMaskedColumns[$rawAttributeCode] ?? null)
                 : null;
             $isMasked = $visibleCharacters !== null;
+            $isFieldOnly = in_array($rawAttributeCode, property_exists(static::class, 'activityFieldOnlyColumns') ? static::$activityFieldOnlyColumns : [], true);
 
             $attributeCode = $model->attribute?->name ?: static::resolveColumnLabel($attributeCode);
 
@@ -126,14 +127,14 @@ trait LogsActivity
                 'title'      => trans('admin::app.activities.updated', ['attribute' => $attributeCode]),
                 'additional' => [
                     'attribute' => $attributeCode,
-                    'new'       => $isMasked ? static::maskedLogValue($model->getAttribute($rawAttributeCode), $attributeData['new'], $visibleCharacters) : [
+                    'new'       => $isFieldOnly ? ['value' => null, 'label' => 'verborgen'] : ($isMasked ? static::maskedLogValue($model->getAttribute($rawAttributeCode), $attributeData['new'], $visibleCharacters) : [
                         'value' => $attributeData['new'],
                         'label' => static::getColumnValueLabel($rawAttributeCode, $attributeData['new'], $model->attribute),
-                    ],
-                    'old'       => $isMasked ? static::maskedLogValue($model->getOriginal($rawAttributeCode), $model->getRawOriginal($rawAttributeCode), $visibleCharacters) : [
+                    ]),
+                    'old'       => $isFieldOnly ? ['value' => null, 'label' => 'verborgen'] : ($isMasked ? static::maskedLogValue($model->getOriginal($rawAttributeCode), $model->getRawOriginal($rawAttributeCode), $visibleCharacters) : [
                         'value' => $attributeData['old'],
                         'label' => static::getColumnValueLabel($rawAttributeCode, $attributeData['old'], $model->attribute),
-                    ],
+                    ]),
                 ],
                 'user_id'    => auth()->id(),
             ];

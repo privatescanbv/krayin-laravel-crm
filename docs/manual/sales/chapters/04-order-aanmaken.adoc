@@ -22,6 +22,9 @@ image::../images/04-order-aanmaken-top.png[Order aanmaken formulier]
 
 | *Sales lead zoeken*
 | Koppel de order aan een bestaande sales lead. Typ de naam om te zoeken.
+
+| *Vergoeding zorgverzekeraar (€)*
+| Het bedrag dat de zorgverzekeraar heeft vergoed. Laat het leeg als dit nog onbekend is. Vul *0* in als er geen vergoeding is. Zie <<vergoeding-zorgverzekeraar>>.
 |===
 
 Klik op *Opslaan* om de order aan te maken.
@@ -57,7 +60,25 @@ Op de bewerkpagina vul je in:
 
 | *Toegewezen gebruiker*
 | De medewerker die verantwoordelijk is voor deze order.
+
+| *Vergoeding zorgverzekeraar (€)*
+| Het ontvangen vergoedingsbedrag, bijvoorbeeld _123,45_. Leeg betekent _Onbekend_, *0* betekent _€ 0,00_ (geen vergoeding).
 |===
+
+[[vergoeding-zorgverzekeraar]]
+==== Vergoeding zorgverzekeraar invullen
+
+. Open de order via *Bewerk order*.
+. Vul bij *Vergoeding zorgverzekeraar (€)* het bedrag in met een komma of punt (maximaal twee decimalen, geen min-teken).
+. Klik op *Opslaan*.
+
+Resultaat: op de detailpagina staat bij *Vergoeding zorgverzekeraar* het bedrag, bijvoorbeeld _€ 123,45_. Maak je het veld weer leeg, dan staat er _Onbekend_.
+
+Het bedrag verandert niets aan de betaling, de factuur of het ordertotaal. Het is het totaal dat voor de hele order is ontvangen.
+
+*Lukt het niet?*
+
+* _Vul een bedrag in euro's in met maximaal twee decimalen, zonder min-teken._ Gebruik bijvoorbeeld _123,45_. Duizendtalpunten (_1.234,50_) en negatieve bedragen zijn niet toegestaan.
 
 ==== Orderitems toevoegen
 

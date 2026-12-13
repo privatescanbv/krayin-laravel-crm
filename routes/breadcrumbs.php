@@ -562,6 +562,24 @@ Breadcrumbs::for('settings.lost_reasons.edit', function (BreadcrumbTrail $trail)
     $trail->push('', route('admin.settings.lost_reasons.index'));
 });
 
+// Settings > Health insurers
+Breadcrumbs::for('settings.health_insurers', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings');
+    $trail->push(trans('admin::app.layouts.health_insurers'), route('admin.settings.health_insurers.index'));
+});
+Breadcrumbs::for('settings.health_insurers.create', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings.health_insurers');
+    $trail->push('', route('admin.settings.health_insurers.create'));
+});
+Breadcrumbs::for('settings.health_insurers.edit', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings.health_insurers');
+    $trail->push('', route('admin.settings.health_insurers.index'));
+});
+Breadcrumbs::for('settings.insurance_audit', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings');
+    $trail->push(trans('admin::app.layouts.insurance_audit'), route('admin.settings.insurance_audit.index'));
+});
+
 // Settings > Resource Types
 Breadcrumbs::for('settings.resource_types', function (BreadcrumbTrail $trail) {
     $trail->parent('settings');

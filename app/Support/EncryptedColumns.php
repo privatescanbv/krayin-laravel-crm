@@ -10,9 +10,10 @@ final class EncryptedColumns
 {
     /** @var array<string, list<string>> */
     public const COLUMNS = [
-        'persons'                => ['national_identification_number', 'password'],
+        'persons'                => ['national_identification_number', 'password', 'insurance_policy_number'],
         'leads'                  => ['national_identification_number'],
         'ai_summary_generations' => ['raw_response'],
         'gvl_form_answers'       => ['answers'],
+        'insurance_histories'    => ['old_value', 'new_value'],
     ];
 }

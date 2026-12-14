@@ -149,7 +149,7 @@
             <v-entity-linker
                 :email="email"
                 :lead-search-route="'{{ route('admin.leads.search') }}'"
-                :sales-lead-search-route="'{{ route('admin.sales-leads.search') }}'"
+                :sales-lead-search-route="'{{ bouncer()->hasPermission('sales-leads') ? route('admin.sales-leads.search') : '' }}'"
                 :order-search-route="'{{ route('admin.orders.search') }}'"
                 @link-entity="linkEntity"
                 @unlink-entity="unlinkEntity"

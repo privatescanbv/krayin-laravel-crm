@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Actions\Sales\DeriveSalesStageFromOrdersAction;
 use App\Enums\OrderItemStatus;
 use App\Enums\PipelineStage;
 use App\Models\LostReason;
@@ -26,6 +27,7 @@ class OrderObserver
         private readonly OrderNumberGenerator $orderNumberGenerator,
         private readonly ActivityRepository $activityRepository,
         private readonly OrderRefundService $orderRefundService,
+        private readonly DeriveSalesStageFromOrdersAction $deriveSalesStage,
     ) {}
 
     public function creating(Order $order): void
@@ -40,6 +42,8 @@ class OrderObserver
     public function created(Order $order): void
     {
         Event::dispatch('order.update_stage.after', $order);
+
+        $this->deriveSalesStage->dispatchFor($order->sales_lead_id, $order, null);
     }
 
     public function deleting(Order $order): bool
@@ -62,6 +66,14 @@ class OrderObserver
      */
     public function updated(Order $order): void
     {
+        if ($order->wasChanged('sales_lead_id')) {
+            // Moved to another sales: both the old and the new sales follow their own remaining orders.
+            $this->deriveSalesStage->dispatchFor($order->getRawOriginal('sales_lead_id'), $order, $order->getRawOriginal('pipeline_stage_id'));
+            $this->deriveSalesStage->dispatchFor($order->sales_lead_id, $order, $order->getRawOriginal('pipeline_stage_id'));
+        } elseif ($order->wasChanged('pipeline_stage_id')) {
+            $this->deriveSalesStage->dispatchFor($order->sales_lead_id, $order, $order->getRawOriginal('pipeline_stage_id'));
+        }
+
         if ($order->wasChanged('pipeline_stage_id')) {
             Event::dispatch('order.update_stage.after', $order);
             $stageChange = true;

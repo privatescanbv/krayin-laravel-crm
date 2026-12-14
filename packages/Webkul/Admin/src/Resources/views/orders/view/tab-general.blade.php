@@ -428,10 +428,16 @@
                     Sales
                 </span>
 
-                    <a href="{{ route('admin.sales-leads.view', $order->salesLead->id) }}"
-                       class="font-medium text-brandColor hover:underline">
-                        {{ $order->salesLead->getContactPersonOrFirstPerson()?->name ?? $order->salesLead->name }}
-                    </a>
+                    @if (bouncer()->hasPermission('sales-leads.view'))
+                        <a href="{{ route('admin.sales-leads.view', $order->salesLead->id) }}"
+                           class="font-medium text-brandColor hover:underline">
+                            {{ $order->salesLead->getContactPersonOrFirstPerson()?->name ?? $order->salesLead->name }}
+                        </a>
+                    @else
+                        <span class="font-medium text-gray-800 dark:text-white">
+                            {{ $order->salesLead->getContactPersonOrFirstPerson()?->name ?? $order->salesLead->name }}
+                        </span>
+                    @endif
                 </div>
             </div>
 

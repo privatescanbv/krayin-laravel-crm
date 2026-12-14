@@ -10,7 +10,7 @@ use Webkul\Activity\Models\Activity;
 
 /**
  * Audit records are activities: without this, the generic activity routes would show or change them.
- * Reading is for global admins only, writing is refused for everyone.
+ * Lost reason audits: reading is for global admins only. Writing any protected audit is refused for everyone.
  */
 class ProtectAuditActivities
 {
@@ -28,6 +28,11 @@ class ProtectAuditActivities
 
         if ($ids && Activity::lostReasonAudit()->whereKey($ids)->exists()) {
             abort_unless($request->isMethodSafe() && $request->user('user')?->isGlobalAdmin(), 403);
+        }
+
+        // Automatic Sales status records (#770) stay readable in the Sales dossier, but never writable.
+        if ($ids && ! $request->isMethodSafe() && Activity::query()->whereKey($ids)->whereIn('additional->audit', Activity::PROTECTED_AUDITS)->exists()) {
+            abort(403);
         }
 
         return $next($request);

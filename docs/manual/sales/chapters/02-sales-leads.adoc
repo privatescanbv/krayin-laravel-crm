@@ -34,3 +34,52 @@ Een sales lead schuift van links naar rechts naarmate het traject vordert.
 De huidige fase is altijd zichtbaar als badge op de kaart (bijv. _In behandeling_).
 
 NOTE: Zijn er geen kaarten zichtbaar? Controleer welke pipeline-tab actief is. Elke tab toont alleen de leads van die specifieke pipeline.
+
+[[privatescan-automatisch]]
+=== Privatescan: status volgt de orders
+
+Bij Privatescan handel je alleen de lead en de orders af. De status van de sales werkt het CRM zelf bij
+zodra een order wordt gewonnen, verloren of heropend. Je hoeft de sales dus niet meer handmatig te verplaatsen.
+
+[cols="2,2", options="header"]
+|===
+| Gekoppelde orders | Status van de sales
+
+| Geen orders
+| Blijft zoals hij is
+
+| Minstens één order loopt nog
+| _In behandeling_ (een afgesloten sales gaat hier ook naar terug)
+
+| Alle orders gewonnen
+| _Met succes afgerond_
+
+| Alle orders verloren
+| _Niet succesvol afgerond_
+
+| Alle orders afgesloten, deels gewonnen en deels verloren
+| _Met succes afgerond_
+|===
+
+Een order telt als afgesloten zodra hij in de fase _Gewonnen_ of _Verloren_ staat.
+Heropen je een order of maak je een nieuwe order aan bij een afgesloten sales, dan staat de sales weer op _In behandeling_.
+
+* Bij een automatisch verlies is geen reden verlies nodig. De orders, orderregels en formulieren blijven zoals ze zijn.
+* In de tijdlijn van de sales staat bij elke automatische wijziging een regel *Status gewijzigd* met de oude en nieuwe status en de link *Automatisch bijgewerkt na order <ordernummer>* naar de order die de wijziging veroorzaakte.
+* Er komen geen automatische taken meer op Privatescan-sales. Taken op leads en orders blijven gewoon bestaan.
+
+Herniapoli werkt zoals voorheen: daar verplaats je de sales zelf en maken de bestaande workflows taken aan.
+
+[[sales-rechten]]
+=== Geen Sales in het menu?
+
+Of je het Sales-scherm ziet, hangt af van je rol. De beheerder stelt dat in via *Instellingen > Rollen*
+met het recht *Sales order* (en daaronder *Bekijken*).
+
+Zonder dat recht:
+
+* staat *Sales* niet in het menu en niet bij het zoeken bovenin;
+* zie je op een lead of contact geen tabblad *Sales*;
+* staat op een order de naam van de sales zonder link.
+
+Leads en orders afhandelen kan gewoon. Met het recht *Aanmaken* onder *Orders* kies je bij een nieuwe order nog steeds de sales.

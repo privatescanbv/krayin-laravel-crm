@@ -37,6 +37,16 @@ class Activity extends Model implements ActivityContract
 {
     public const AUDIT_LOST_REASON = 'lost_reason';
 
+    /**
+     * Automatic PrivateScan Sales status transition derived from its orders (#770).
+     */
+    public const AUDIT_SALES_AUTO_STAGE = 'sales_auto_stage';
+
+    /**
+     * Audit kinds that can only be written through {@see recordAudit()} and never be changed.
+     */
+    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE];
+
     use HasAuditTrail;
 
     private static bool $recordingAudit = false;
@@ -49,7 +59,7 @@ class Activity extends Model implements ActivityContract
     {
         static::creating(function (self $activity) {
             // Request input reaches `additional` on several routes: audit records cannot be forged that way.
-            if ($activity->isRestrictedAudit() && ! self::$recordingAudit) {
+            if ($activity->isProtectedAudit() && ! self::$recordingAudit) {
                 throw new AccessDeniedHttpException('Auditregels kunnen niet handmatig worden aangemaakt.');
             }
 
@@ -72,7 +82,7 @@ class Activity extends Model implements ActivityContract
 
         static::updating(function (self $activity) {
             // Audit records are append-only as a whole, including assignment and status.
-            if ($activity->isRestrictedAudit() || ($activity->getOriginal('additional')['audit'] ?? null) === self::AUDIT_LOST_REASON) {
+            if ($activity->isProtectedAudit() || in_array($activity->getOriginal('additional')['audit'] ?? null, self::PROTECTED_AUDITS, true)) {
                 throw new AccessDeniedHttpException('Auditregels kunnen niet worden gewijzigd.');
             }
 
@@ -114,6 +124,14 @@ class Activity extends Model implements ActivityContract
     public function isRestrictedAudit(): bool
     {
         return ($this->additional['audit'] ?? null) === self::AUDIT_LOST_REASON;
+    }
+
+    /**
+     * Append-only audit record: not to be forged through request input, changed or deleted.
+     */
+    public function isProtectedAudit(): bool
+    {
+        return in_array($this->additional['audit'] ?? null, self::PROTECTED_AUDITS, true);
     }
 
     /**

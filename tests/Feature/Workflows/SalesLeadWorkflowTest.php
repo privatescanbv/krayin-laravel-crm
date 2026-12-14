@@ -22,12 +22,19 @@ beforeEach(function () {
     $this->seed(WorkflowSeeder::class);
 });
 
+function herniaDepartmentId(): int
+{
+    return Department::where('name', Departments::HERNIA->value)->value('id');
+}
+
 test('creating a sales lead at a stage with a workflow automatically creates an activity', function () {
     // SALES_ORDER_PREVENTIE_HERNIA has a seeded workflow activity; SALES_IN_BEHANDELING intentionally has none
     $stage = PipelineStage::SALES_ORDER_PREVENTIE_HERNIA; // id=16, entity='sales'
 
+    // Herniapoli: PrivateScan sales get no automatic tasks (#770).
     $salesLead = SalesLead::factory()->create([
         'pipeline_stage_id' => $stage->id(),
+        'department_id'     => herniaDepartmentId(),
     ]);
 
     expect(Activity::where('sales_lead_id', $salesLead->id)->count())->toBe(1);
@@ -37,6 +44,7 @@ test('updating a sales lead stage to one with a workflow automatically creates a
     // Start at a won stage — WorkflowSeeder skips won stages, so no activity is created on creation
     $salesLead = SalesLead::factory()->create([
         'pipeline_stage_id' => PipelineStage::SALES_COMPLETE_HERNIA->id(), // id=28, is_won, no workflow
+        'department_id'     => herniaDepartmentId(),
     ]);
 
     expect(Activity::where('sales_lead_id', $salesLead->id)->count())->toBe(0);
@@ -147,8 +155,10 @@ test('workflow create_activity with user_id assigns that user to the created act
         ],
     ]);
 
+    // Herniapoli: PrivateScan sales get no automatic tasks (#770).
     $salesLead = SalesLead::factory()->create([
         'pipeline_stage_id' => $stage->id(),
+        'department_id'     => herniaDepartmentId(),
     ]);
 
     $activity = Activity::where('sales_lead_id', $salesLead->id)

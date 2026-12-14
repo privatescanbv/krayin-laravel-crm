@@ -281,6 +281,7 @@
                             ],
                         },
 
+                        @if (bouncer()->hasPermission('sales-leads'))
                         sales: {
                             key: 'sales',
                             title: "@lang('admin::app.components.layouts.header.mega-search.tabs.sales')",
@@ -293,6 +294,7 @@
                                 },
                             ],
                         },
+                        @endif
 
                         orders: {
                             key: 'orders',

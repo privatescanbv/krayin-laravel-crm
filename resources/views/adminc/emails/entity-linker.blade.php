@@ -115,7 +115,8 @@
                             { value: 'person', label: 'Contact' },
                             { value: 'order', label: 'Order' },
                             { value: 'clinic', label: 'Clinic' },
-                        ],
+                        // No search route = no Sales right: no Sales option (#770).
+                        ].filter(type => type.value !== 'sales_lead' || this.salesLeadSearchRoute),
                     };
                 },
                 computed: {
@@ -133,7 +134,7 @@
                     if (this.email?.lead_id) {
                         this.selectedEntityType = 'lead';
                         this.leadItems = [{ id: this.email.lead_id, name: this.email.lead?.name || `Lead #${this.email.lead_id}` }];
-                    } else if (this.email?.sales_lead_id) {
+                    } else if (this.email?.sales_lead_id && this.salesLeadSearchRoute) {
                         this.selectedEntityType = 'sales_lead';
                         this.salesLeadItems = [{ id: this.email.sales_lead_id, name: this.email.sales_lead?.name || `Sales #${this.email.sales_lead_id}` }];
                     } else if (this.email?.person_id) {

@@ -783,7 +783,8 @@ return [
     [
         'key'   => 'sales-leads',
         'name'  => 'Sales order',
-        'route' => 'admin.sales-leads.index',
+        // The data route feeds the overview: same right (#770). admin.sales-leads.search is checked in the controller.
+        'route' => ['admin.sales-leads.index', 'admin.sales-leads.get'],
         'sort'  => 99,
     ], [
         'key'   => 'sales-leads.view',

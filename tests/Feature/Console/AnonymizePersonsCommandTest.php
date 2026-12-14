@@ -6,6 +6,12 @@ use App\Models\Address;
 use Illuminate\Support\Facades\DB;
 use Webkul\Contact\Models\Person;
 
+beforeEach(function () {
+    // The command replaces values with fake('nl_NL') data. Without a fixed seed a replacement can be
+    // the original value by chance, which made assertions on changed values fail at random.
+    fake('nl_NL')->seed(20261214);
+});
+
 test('it replaces identifying fields with fake data and preserves ids and relations', function () {
     $address = Address::factory()->create([
         'street'              => 'Echte Straat',
@@ -49,7 +55,8 @@ test('it replaces identifying fields with fake data and preserves ids and relati
         ->and($fresh->address_id)->toBe($address->id)
         ->and($fresh->first_name)->not->toBe('Jan')
         ->and($fresh->last_name)->not->toBe('Jansen')
-        ->and($fresh->lastname_prefix)->not->toBe('van')
+        // The anonymizer draws prefixes from a short list, so landing on the original is correct behaviour.
+        ->and($fresh->lastname_prefix)->toBeIn(['van', 'de', 'van der', 'van den', 'van de', 'ten', 'ter', "'t"])
         ->and($fresh->married_name)->not->toBe('Pietersen')
         ->and($fresh->initials)->not->toBe('J.J.')
         ->and($fresh->date_of_birth)->not->toBe('1980-05-10')

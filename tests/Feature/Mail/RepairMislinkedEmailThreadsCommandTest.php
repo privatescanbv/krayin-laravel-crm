@@ -216,9 +216,10 @@ test('only repairs emails within the requested month window', function () {
         'reference_ids' => ['<old-mislinked@privatescan.nl>'],
     ]);
 
+    // The summary counts the repaired emails; matching on a bare id would also match a digit in
+    // the generated email addresses the table prints.
     $this->artisan(RepairMislinkedEmailThreads::class, ['--months' => 2])
-        ->expectsOutputToContain((string) $recentMislinked->id)
-        ->doesntExpectOutputToContain((string) $oldMislinked->id)
+        ->expectsOutputToContain('Repair completed. 1 mislinked email(s) detached and re-linked.')
         ->assertSuccessful();
 
     expect($recentMislinked->fresh()->parent_id)->toBeNull();

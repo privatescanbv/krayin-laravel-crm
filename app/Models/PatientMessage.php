@@ -25,6 +25,7 @@ class PatientMessage extends Model
         'body',
         'is_read',
         'activity_id',
+        'attachment_activity_id',
         'category',
         'sales_lead_id',
     ];
@@ -52,5 +53,13 @@ class PatientMessage extends Model
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class, 'activity_id');
+    }
+
+    /**
+     * The FILE activity that holds the attachments of this message.
+     */
+    public function attachmentActivity(): BelongsTo
+    {
+        return $this->belongsTo(Activity::class, 'attachment_activity_id');
     }
 }

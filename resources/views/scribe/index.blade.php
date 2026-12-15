@@ -773,7 +773,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 8d29bb7c-d72f-48cf-a5b1-d120eb7ffa3e
+x-request-id: 3340dd4d-acf1-4aec-b9cc-8a423b648b65
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
@@ -3738,7 +3738,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: ff694466-9cee-4969-85ec-8b325d32c27d
+x-request-id: dd225466-7238-40d2-8af5-06ea9c96d13b
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
@@ -5305,7 +5305,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d5f6215f-c6cd-4609-a34e-9be4b5a450a8
+x-request-id: 12d3d8b0-e928-4edf-85a2-75548fa0965c
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
@@ -6332,7 +6332,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: fa262c12-be56-455a-a110-7416252ca0a1
+x-request-id: b3a62961-64bb-4b71-9ab6-4156d147889f
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
@@ -6490,7 +6490,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 6d73cb35-0384-42d1-b970-8791911b4789
+x-request-id: 1b3b74f7-6190-4a3e-acae-c149b34d1408
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
@@ -6859,7 +6859,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a95fdd70-8500-4fa1-8b4e-81eb77379a3e
+x-request-id: 664fe799-247a-4741-a4c9-16960b2e8e37
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
@@ -6991,7 +6991,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-15 19:29:36\"
+    \"schedule_to\": \"2026-12-15 22:02:23\"
 }"
 </code></pre></div>
 
@@ -7012,7 +7012,7 @@ let body = {
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-15 19:29:36"
+    "schedule_to": "2026-12-15 22:02:23"
 };
 
 fetch(url, {
@@ -7191,10 +7191,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-15 19:29:36"
+               value="2026-12-15 22:02:23"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 19:29:36</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 22:02:23</code></p>
         </div>
         </form>
 
@@ -7890,7 +7890,7 @@ addresses or content.</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"level\": \"critical\",
+    \"level\": \"warning\",
     \"count\": 27,
     \"app\": \"n\"
 }"
@@ -7909,7 +7909,7 @@ const headers = {
 };
 
 let body = {
-    "level": "critical",
+    "level": "warning",
     "count": 27,
     "app": "n"
 };
@@ -8015,10 +8015,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="level"                data-endpoint="POSTapi-failed-jobs-alert"
-               value="critical"
+               value="warning"
                data-component="body">
     <br>
-<p>Example: <code>critical</code></p>
+<p>Example: <code>warning</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>warning</code></li> <li><code>critical</code></li></ul>
         </div>
@@ -11110,7 +11110,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 94d6f2fd-5552-4d0b-bfe5-0fe5dcbaf04c
+x-request-id: 5c29075c-caea-4993-bf1e-1b7ee5902fed
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
@@ -12063,14 +12063,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"eigen\",
             \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"relatie\",
+            \"label\": \"anders\",
             \"is_default\": false
         }
     ],
@@ -12112,14 +12112,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "eigen",
             "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "relatie",
+            "label": "anders",
             "is_default": false
         }
     ],
@@ -12427,10 +12427,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="anders"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -12487,10 +12487,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="relatie"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>relatie</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -12732,7 +12732,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"salutation\"
+        \"lastname_prefix\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -12752,7 +12752,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "salutation"
+        "lastname_prefix"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -13294,7 +13294,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/tmp/phpfbhbmegov9rd6Rh38l2" </code></pre></div>
+    --form "file=@/tmp/php80hpcvaql2pm2FCK7Ov" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13498,7 +13498,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/phpfbhbmegov9rd6Rh38l2</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/php80hpcvaql2pm2FCK7Ov</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -13750,7 +13750,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 476178d0-8a47-4f1b-96f7-491efcce4a0b
+x-request-id: 7223a886-8472-4a4b-82f0-e0c6d77940eb
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
@@ -14487,6 +14487,13 @@ fetch(url, {
                 &quot;id&quot;: &quot;appointment&quot;,
                 &quot;label&quot;: &quot;Afspraak&quot;
             },
+            &quot;attachments&quot;: [
+                {
+                    &quot;id&quot;: 456,
+                    &quot;file_name&quot;: &quot;verwijsbrief.pdf&quot;,
+                    &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download&quot;
+                }
+            ],
             &quot;sale&quot;: {
                 &quot;id&quot;: &quot;101&quot;,
                 &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
@@ -14781,6 +14788,26 @@ fetch(url, {
 
 <span id="example-responses-POSTapi-patient--id--messages">
             <blockquote>
+            <p>Example response (201, Created (data is the message activity, kept for the current portal)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Message created successfully.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;type&quot;: &quot;patient_message&quot;
+    },
+    &quot;attachments&quot;: [
+        {
+            &quot;id&quot;: 456,
+            &quot;file_name&quot;: &quot;verwijsbrief.pdf&quot;,
+            &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
                 <pre>
@@ -14947,6 +14974,20 @@ Must be one of:
                data-component="body">
     <br>
 <p>Optional: the sale this message is about. Must be a sale of this patient. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>attachments</code></b>&nbsp;&nbsp;
+<small>file[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="attachments[0]"                data-endpoint="POSTapi-patient--id--messages"
+               data-component="body">
+        <input type="file" style="display: none"
+               name="attachments[1]"                data-endpoint="POSTapi-patient--id--messages"
+               data-component="body">
+    <br>
+<p>A file. Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes.</p>
         </div>
         </form>
 
@@ -15541,7 +15582,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 3c85219e-3d0e-4c02-ad37-eacd7477efaa
+x-request-id: db2de512-ba96-4633-a19f-33b5d99fda9f
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
@@ -16480,7 +16521,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: ef43cd76-acff-43ec-b717-481208b25d88
+x-request-id: 31c89e8c-e3b7-4fa3-b90e-7933419772ba
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
@@ -16695,7 +16736,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-15T19:29:36\",
+        \"onboarding_completed_at\": \"2026-12-15T22:02:23\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -16718,7 +16759,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-15T19:29:36",
+        "onboarding_completed_at": "2026-12-15T22:02:23",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -16901,10 +16942,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-15T19:29:36"
+               value="2026-12-15T22:02:23"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T19:29:36</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T22:02:23</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;

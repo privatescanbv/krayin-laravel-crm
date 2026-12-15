@@ -6,15 +6,15 @@ use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PatientMessagesIndexRequest;
 use App\Http\Requests\Api\PatientMessageStoreRequest;
+use App\Http\Resources\PatientMessageResource;
 use App\Http\Resources\PatientMessagesCollection;
 use App\Models\PatientMessage;
-use App\Models\SalesLead;
 use App\Services\Keycloak\KeycloakService;
+use App\Services\PatientPortal\PatientOwnUploadService;
 use App\Services\patientmessages\PatientMessageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Webkul\Admin\Http\Resources\ActivityResource;
 
 /**
@@ -25,6 +25,7 @@ class PersonActivityController extends Controller
     public function __construct(
         private readonly KeycloakService $keycloakService,
         private readonly PatientMessageService $patientMessageService,
+        private readonly PatientOwnUploadService $ownUploadService,
     ) {}
 
     /**
@@ -37,7 +38,7 @@ class PersonActivityController extends Controller
      * @responseField data[].category object|null Category `{id, label}`, null for messages without a category.
      * @responseField data[].sale object|null Sale `{id, label}` the message is about.
      *
-     * @response 200 scenario="Success" {"data":[{"id":1,"person_id":123,"sender_type":"patient","sender_id":null,"body":"Hallo","is_read":false,"category":{"id":"appointment","label":"Afspraak"},"sale":{"id":"101","label":"Total Bodyscan Royal+"},"created_at":"2026-02-01T10:00:00+01:00","updated_at":"2026-02-01T10:00:00+01:00","sender":null,"sender_name":"Patient"}],"meta":{"current_page":1,"per_page":15,"total":42}}
+     * @response 200 scenario="Success" {"data":[{"id":1,"person_id":123,"sender_type":"patient","sender_id":null,"body":"Hallo","is_read":false,"category":{"id":"appointment","label":"Afspraak"},"attachments":[{"id":456,"file_name":"verwijsbrief.pdf","download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download"}],"sale":{"id":"101","label":"Total Bodyscan Royal+"},"created_at":"2026-02-01T10:00:00+01:00","updated_at":"2026-02-01T10:00:00+01:00","sender":null,"sender_name":"Patient"}],"meta":{"current_page":1,"per_page":15,"total":42}}
      * @response 200 scenario="Success (empty)" {"data":[],"meta":{"current_page":1,"per_page":15,"total":0}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -51,7 +52,7 @@ class PersonActivityController extends Controller
 
         $paginator = PatientMessage::query()
             ->where('person_id', $person->id)
-            ->with(['sender', 'person', 'salesLead'])
+            ->with(['sender', 'person', 'salesLead', 'attachmentActivity.files'])
             ->when(isset($validated['sale_id']), fn ($q) => $q->where('sales_lead_id', $validated['sale_id']))
             ->when(isset($validated['before']), fn ($q) => $q->where('id', '<', $validated['before']))
             ->orderBy('created_at', $direction)
@@ -91,6 +92,7 @@ class PersonActivityController extends Controller
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
+     * @response 201 scenario="Created (data is the message activity, kept for the current portal)" {"message":"Message created successfully.","data":{"id":12,"type":"patient_message"},"attachments":[{"id":456,"file_name":"verwijsbrief.pdf","download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download"}]}
      * @response 422 scenario="Sale of another patient" {"message":"The selected sale id is invalid.","errors":{"sale_id":["The selected sale id is invalid."]}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -100,20 +102,27 @@ class PersonActivityController extends Controller
         $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
         $validated = $request->validated();
 
-        if (isset($validated['sale_id']) && ! SalesLead::query()->whereKey($validated['sale_id'])->whereHas('persons', fn ($q) => $q->whereKey($person->id))->exists()) {
-            throw ValidationException::withMessages(['sale_id' => __('validation.exists', ['attribute' => 'sale id'])]);
-        }
+        $this->ownUploadService->assertSaleOfPatient($validated['sale_id'] ?? null, $person);
 
-        $patientMessage = DB::transaction(function () use ($validated, $person) {
-            $message = PatientMessage::create([
-                'sender_type'          => PatientMessageSenderType::PATIENT->value,
-                'body'                 => $validated['body'],
-                'person_id'            => $person->id,
-                'category'             => $validated['category'] ?? null,
-                'sales_lead_id'        => $validated['sale_id'] ?? null,
+        $patientMessage = DB::transaction(function () use ($request, $validated, $person) {
+            $attachmentActivity = $request->hasFile('attachments')
+                ? $this->ownUploadService->store(
+                    $person,
+                    'Bijlage bij bericht',
+                    null,
+                    array_map(fn ($file) => ['name' => $file->getClientOriginalName(), 'file' => $file], $request->file('attachments')),
+                    $validated['sale_id'] ?? null,
+                )
+                : null;
+
+            return PatientMessage::create([
+                'sender_type'            => PatientMessageSenderType::PATIENT->value,
+                'body'                   => $validated['body'],
+                'person_id'              => $person->id,
+                'category'               => $validated['category'] ?? null,
+                'sales_lead_id'          => $validated['sale_id'] ?? null,
+                'attachment_activity_id' => $attachmentActivity?->id,
             ]);
-
-            return $message;
         });
 
         // Refresh to get activity_id set by observer
@@ -121,7 +130,8 @@ class PersonActivityController extends Controller
 
         return response()->json([
             'message' => 'Message created successfully.',
-            'data'    => new ActivityResource($patientMessage->activity->load('user', 'person')),
+            'data'        => new ActivityResource($patientMessage->activity->load('user', 'person')),
+            'attachments' => PatientMessageResource::attachmentsOf($patientMessage->load('attachmentActivity.files')),
         ], 201);
     }
 

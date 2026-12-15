@@ -35,12 +35,32 @@ class PatientMessageResource extends JsonResource
             'body'        => $this->body,
             'is_read'     => $this->is_read,
             'category'    => $this->categoryLink(),
+            'attachments' => self::attachmentsOf($this->resource),
             'sale'        => $this->salesLead ? ['id' => (string) $this->salesLead->id, 'label' => (string) $this->salesLead->name] : null,
             'created_at'  => $this->created_at,
             'updated_at'  => $this->updated_at,
             'sender'      => $this->whenLoaded('sender'),
             'sender_name' => $sendName,
         ];
+    }
+
+    /**
+     * Attachments of a message; download via GET documents/{id}/download.
+     *
+     * @return list<array{id: int, file_name: string, download_url: string}>
+     */
+    public static function attachmentsOf(PatientMessage $message): array
+    {
+        $keycloakUserId = (string) request()->route('id');
+
+        return ($message->attachmentActivity?->files ?? collect())
+            ->map(fn ($file) => [
+                'id'           => $file->id,
+                'file_name'    => (string) $file->name,
+                'download_url' => route('api.patient.documents.download', ['id' => $keycloakUserId, 'documentId' => $file->id]),
+            ])
+            ->values()
+            ->all();
     }
 
     /**

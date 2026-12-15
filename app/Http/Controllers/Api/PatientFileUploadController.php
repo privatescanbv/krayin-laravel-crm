@@ -2,22 +2,18 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\ActivityType;
 use App\Enums\DocumentProcessingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PatientFileUploadRequest;
-use App\Models\DocumentType;
-use App\Models\SalesLead;
 use App\Services\Keycloak\KeycloakService;
+use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Validation\ValidationException;
-use Webkul\Activity\Repositories\ActivityRepository;
 
 class PatientFileUploadController extends Controller
 {
     public function __construct(
         private readonly KeycloakService $keycloakService,
-        private readonly ActivityRepository $activityRepository,
+        private readonly PatientOwnUploadService $ownUploadService,
     ) {}
 
     /**
@@ -38,27 +34,16 @@ class PatientFileUploadController extends Controller
         $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
         $validated = $request->validated();
 
-        if (isset($validated['sale_id']) && ! SalesLead::query()->whereKey($validated['sale_id'])->whereHas('persons', fn ($q) => $q->whereKey($person->id))->exists()) {
-            throw ValidationException::withMessages(['sale_id' => __('validation.exists', ['attribute' => 'sale id'])]);
-        }
+        $this->ownUploadService->assertSaleOfPatient($validated['sale_id'] ?? null, $person);
 
-        $activity = $this->activityRepository->create([
-            'title'              => $request->input('name'),
-            'comment'            => $request->input('description'),
-            'name'               => $request->input('name'),
-            'type'               => ActivityType::FILE->value,
-            'is_done'            => false,
-            'file'               => $request->file('file'),
-            'document_type_id'   => DocumentType::idForKey(DocumentType::KEY_OWN_UPLOAD),
-            'sales_lead_id'      => $validated['sale_id'] ?? null,
-            'additional'         => array_filter([
-                'processing_status' => DocumentProcessingStatus::RECEIVED->value,
-                'request_id'        => $validated['request_id'] ?? null,
-            ]),
-        ]);
-
-        $activity->update(['person_id' => $person->id]);
-        $activity->portalPersons()->attach($person->id);
+        $activity = $this->ownUploadService->store(
+            $person,
+            $validated['name'],
+            $validated['description'] ?? null,
+            [['name' => $validated['name'], 'file' => $request->file('file')]],
+            $validated['sale_id'] ?? null,
+            $validated['request_id'] ?? null,
+        );
 
         return response()->json([
             'message'           => 'File uploaded successfully',

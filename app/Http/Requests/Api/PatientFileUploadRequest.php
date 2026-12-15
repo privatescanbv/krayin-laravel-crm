@@ -6,6 +6,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class PatientFileUploadRequest extends FormRequest
 {
+    /**
+     * Rules for one patient file, also used for message attachments.
+     *
+     * @var list<string>
+     */
+    public const FILE_RULES = ['file', 'max:20480', 'mimes:pdf,doc,docx,xls,xlsx,csv,jpg,jpeg,png,tiff,heic,txt,zip'];
+
     public function authorize(): bool
     {
         return true;
@@ -21,7 +28,7 @@ class PatientFileUploadRequest extends FormRequest
         return [
             'name'        => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'file'        => ['required', 'file', 'max:20480', 'mimes:pdf,doc,docx,xls,xlsx,csv,jpg,jpeg,png,tiff,heic,txt,zip'],
+            'file'        => ['required', ...self::FILE_RULES],
             'sale_id'     => ['nullable', 'integer', 'min:1'],
             'request_id'  => ['nullable', 'integer', 'min:1'],
         ];

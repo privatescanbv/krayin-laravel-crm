@@ -4,6 +4,8 @@ use App\Enums\PatientMessageSenderType;
 use App\Models\PatientMessage;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Contact\Models\Person;
 
 /*
@@ -84,4 +86,54 @@ it('marks team messages as read up to an id and leaves newer ones unread', funct
         ->and($newer->refresh()->is_read)->toBeFalse();
 
     $this->postJson('/api/patient/kc-messages/messages/read', [], $this->headers)->assertUnprocessable();
+});
+
+it('stores attachments as one own-upload document, shows them on the message and lets the patient download them', function () {
+    Storage::fake();
+
+    $response = $this->post('/api/patient/kc-messages/messages', [
+        'body'        => 'Zie bijlagen',
+        'sale_id'     => $this->sale->id,
+        'attachments' => [
+            UploadedFile::fake()->create('verwijsbrief.pdf', 10, 'application/pdf'),
+            UploadedFile::fake()->image('foto.jpg'),
+        ],
+    ], $this->headers + ['Accept' => 'application/json'])
+        ->assertCreated()
+        ->assertJsonCount(2, 'attachments')
+        ->assertJsonPath('attachments.0.file_name', 'verwijsbrief.pdf');
+
+    $message = PatientMessage::query()->where('sender_type', PatientMessageSenderType::PATIENT->value)->sole();
+    expect($message->attachmentActivity->files)->toHaveCount(2)
+        ->and($message->attachmentActivity->sales_lead_id)->toBe($this->sale->id)
+        ->and($message->attachmentActivity->additional['processing_status'])->toBe('received');
+
+    $this->getJson('/api/patient/kc-messages/messages?order=asc', $this->headers)
+        ->assertJsonPath('data.0.attachments.1.file_name', 'foto.jpg');
+
+    $this->get($response->json('attachments.0.download_url'), $this->headers)->assertOk();
+
+    $this->getJson('/api/patient/kc-messages/documents?source=own', $this->headers)->assertJsonCount(2, 'data');
+});
+
+it('rejects more than 5 attachments or a file type that is not allowed', function () {
+    Storage::fake();
+
+    $this->post('/api/patient/kc-messages/messages', [
+        'body'        => 'x',
+        'attachments' => array_map(fn ($i) => UploadedFile::fake()->create("f{$i}.pdf", 1, 'application/pdf'), range(1, 6)),
+    ], $this->headers + ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('attachments');
+
+    $this->post('/api/patient/kc-messages/messages', [
+        'body'        => 'x',
+        'attachments' => [UploadedFile::fake()->create('virus.exe', 1)],
+    ], $this->headers + ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('attachments.0');
+
+    expect(PatientMessage::query()->count())->toBe(0);
+});
+
+it('returns an empty attachments list for a message without attachments', function () {
+    staffMessage($this->person);
+
+    $this->getJson('/api/patient/kc-messages/messages', $this->headers)->assertJsonPath('data.0.attachments', []);
 });

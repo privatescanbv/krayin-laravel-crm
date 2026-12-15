@@ -57,7 +57,7 @@ function loseOrder(Order $order): void
     $order->update(['pipeline_stage_id' => PipelineStage::ORDER_VERLOREN->id(), 'lost_reason' => 'fictieve_reden', 'closed_at' => now()]);
 }
 
-function salesStage(SalesLead $sales): int
+function privatescanSalesStage(SalesLead $sales): int
 {
     return (int) $sales->fresh()->pipeline_stage_id;
 }
@@ -131,7 +131,7 @@ describe('beslistabel', function () {
             $outcomes[$orders->count() - 1 - $index] === 'won' ? winOrder($order) : loseOrder($order);
 
             $isLast = $index === $orders->count() - 1;
-            expect(salesStage($sales))->toBe($isLast ? $expected->id() : PipelineStage::SALES_IN_BEHANDELING->id());
+            expect(privatescanSalesStage($sales))->toBe($isLast ? $expected->id() : PipelineStage::SALES_IN_BEHANDELING->id());
         }
     })->with([
         'two won'                   => [['won', 'won'], PipelineStage::SALES_MET_SUCCES_AFGEROND],
@@ -150,7 +150,7 @@ describe('beslistabel', function () {
         $order->update(['pipeline_stage_id' => PipelineStage::ORDER_INGEPLAND->id()]);
         $order->update(['pipeline_stage_id' => PipelineStage::ORDER_UITGEVOERD->id()]);
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id())
             ->and(automaticSalesAudits($sales))->toHaveCount(0);
     });
 
@@ -162,8 +162,8 @@ describe('beslistabel', function () {
 
         winOrder($order);
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
-            ->and(salesStage($other))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
+            ->and(privatescanSalesStage($other))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
     });
 });
 
@@ -181,7 +181,7 @@ describe('heropenen en toevoegen', function () {
             ->and($sales->lost_reason)->toBeNull();
 
         winOrder($order);
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
     });
 
     test('a new open order reopens a won sales', function () {
@@ -190,10 +190,10 @@ describe('heropenen en toevoegen', function () {
 
         $newOrder = openOrderFor($sales);
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
 
         loseOrder($newOrder);
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
     });
 
     test('changing a closed order between won and lost is re-evaluated', function () {
@@ -202,10 +202,10 @@ describe('heropenen en toevoegen', function () {
         winOrder($order);
 
         loseOrder($order);
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id());
 
         winOrder($order);
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
     });
 
     test('moving an order to another sales re-evaluates both sales', function () {
@@ -217,8 +217,8 @@ describe('heropenen en toevoegen', function () {
 
         $moving->update(['sales_lead_id' => $to->id]);
 
-        expect(salesStage($from))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
-            ->and(salesStage($to))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
+        expect(privatescanSalesStage($from))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
+            ->and(privatescanSalesStage($to))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
     });
 
     test('the direct stage update of the order status service is followed too', function () {
@@ -236,11 +236,11 @@ describe('heropenen en toevoegen', function () {
             'created_at'        => now(),
             'updated_at'        => now(),
         ]);
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
 
         app(OrderStatusService::class)->recalculateAndPersist(Order::findOrFail($orderId));
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
     });
 });
 
@@ -250,7 +250,7 @@ describe('geen orders of ontbrekende gegevens', function () {
 
         app(DeriveSalesStageFromOrdersAction::class)->execute($sales->id, deriveContext());
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id())
             ->and(automaticSalesAudits($sales))->toHaveCount(0);
     });
 
@@ -262,7 +262,7 @@ describe('geen orders of ontbrekende gegevens', function () {
         $action->dispatchFor(null, $order, null);
         $action->execute(SalesLead::max('id') + 1000, deriveContext($order->id));
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id())
             ->and(automaticSalesAudits($sales))->toHaveCount(0);
     });
 
@@ -273,7 +273,7 @@ describe('geen orders of ontbrekende gegevens', function () {
 
         winOrder(openOrderFor($sales));
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
     });
 
     test('the lead department applies when the sales has none', function () {
@@ -282,7 +282,7 @@ describe('geen orders of ontbrekende gegevens', function () {
 
         winOrder(openOrderFor($sales));
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
     });
 
     test('an undetermined department is not treated as PrivateScan', function () {
@@ -290,7 +290,7 @@ describe('geen orders of ontbrekende gegevens', function () {
 
         winOrder(openOrderFor($sales));
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
     });
 
     test('a user in several departments does not change the scope', function () {
@@ -307,8 +307,8 @@ describe('geen orders of ontbrekende gegevens', function () {
         winOrder(openOrderFor($hernia, PipelineStage::ORDER_VOORBEREIDEN_HERNIA));
         winOrder(openOrderFor($privatescan));
 
-        expect(salesStage($hernia))->toBe(PipelineStage::SALES_ORDER_PREVENTIE_HERNIA->id())
-            ->and(salesStage($privatescan))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
+        expect(privatescanSalesStage($hernia))->toBe(PipelineStage::SALES_ORDER_PREVENTIE_HERNIA->id())
+            ->and(privatescanSalesStage($privatescan))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id());
     });
 });
 
@@ -322,7 +322,7 @@ describe('Herniapoli en automatische taken', function () {
 
         $order->update(['pipeline_stage_id' => PipelineStage::ORDER_GEWONNEN_HERNIA->id(), 'closed_at' => now()]);
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_ORDER_PREVENTIE_HERNIA->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_ORDER_PREVENTIE_HERNIA->id())
             ->and(automaticSalesAudits($sales))->toHaveCount(0);
     });
 
@@ -370,7 +370,7 @@ describe('geen opruimactie', function () {
 
         loseOrder($second);
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id())
             ->and($first->fresh()->only(['pipeline_stage_id', 'lost_reason', 'closed_at']))->toEqual($firstBefore)
             ->and(Order::where('sales_lead_id', $sales->id)->count())->toBe(2);
     });
@@ -392,7 +392,7 @@ describe('herhaalbaar, gelijktijdig en transacties', function () {
         app(DeriveSalesStageFromOrdersAction::class)->execute($sales->id, deriveContext($order->id));
         $order->update(['pipeline_stage_id' => PipelineStage::ORDER_GEWONNEN->id()]);
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
             ->and(automaticSalesAudits($sales))->toHaveCount(1)
             ->and(Activity::where('sales_lead_id', $sales->id)->where('title', 'Status gewijzigd')->count())->toBe(1);
     });
@@ -407,7 +407,7 @@ describe('herhaalbaar, gelijktijdig en transacties', function () {
             winOrder($second);
         });
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_MET_SUCCES_AFGEROND->id())
             ->and(automaticSalesAudits($sales))->toHaveCount(1);
     });
 
@@ -425,7 +425,7 @@ describe('herhaalbaar, gelijktijdig en transacties', function () {
         }
 
         expect($order->fresh()->pipeline_stage_id)->toBe(PipelineStage::ORDER_CONFIRM->id())
-            ->and(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id())
+            ->and(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id())
             ->and(automaticSalesAudits($sales))->toHaveCount(0);
     });
 });
@@ -550,7 +550,7 @@ describe('rechten', function () {
             'closed_at'              => now()->format('d-m-Y'),
         ])->assertOk();
 
-        expect(salesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id())
+        expect(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND->id())
             ->and(automaticSalesAudits($sales)->first()->additional['actor']['id'])->toBe($employee->id);
 
         foreach (['admin.orders.view', 'admin.orders.edit'] as $route) {
@@ -569,7 +569,7 @@ describe('rechten', function () {
         ])->assertUnauthorized();
 
         expect($order->fresh()->pipeline_stage_id)->toBe(PipelineStage::ORDER_CONFIRM->id())
-            ->and(salesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
+            ->and(privatescanSalesStage($sales))->toBe(PipelineStage::SALES_IN_BEHANDELING->id());
     });
 
     test('the order view links to the sales for users with Sales right', function () {

@@ -9,6 +9,11 @@ on:
     branches:
       - '**'
 
+# Nieuwe push op dezelfde PR/branch annuleert de oudere run; verschillende PR's hebben elk een eigen groep.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests-and-ui:
     runs-on: ubuntu-24.04

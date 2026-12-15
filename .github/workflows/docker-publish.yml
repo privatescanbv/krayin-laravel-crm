@@ -7,6 +7,12 @@ on:
       - main
   workflow_dispatch:
 
+# Publicatie wordt nooit midden in afgebroken; wachtende oudere runs vervallen, dus na de lopende build
+# wordt alleen de nieuwste commit van de branch gebouwd.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
   packages: write

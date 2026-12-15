@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Actions\Sales\DeriveSalesStageFromOrdersAction;
 use App\Enums\OrderItemStatus;
 use App\Enums\PipelineDefaultKeys;
 use App\Enums\PipelineStage;
@@ -93,11 +94,15 @@ class OrderStatusService
         $newStageId = $this->calculate($order);
 
         if ($order->pipeline_stage_id !== $newStageId) {
+            $previousStageId = $order->pipeline_stage_id;
+
             DB::table('orders')
                 ->where('id', $order->id)
                 ->update(['pipeline_stage_id' => $newStageId, 'updated_at' => now()]);
 
             $order->pipeline_stage_id = $newStageId;
+            // The direct update skips the order observer: the PrivateScan Sales status follows explicitly (#770).
+            app(DeriveSalesStageFromOrdersAction::class)->dispatchFor($order->sales_lead_id, $order, $previousStageId);
             Event::dispatch('order.update_stage.after', $order);
 
             return $newStageId;

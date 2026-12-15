@@ -639,6 +639,9 @@ class SalesLeadController extends Controller
      */
     public function search(): AnonymousResourceCollection|JsonResponse
     {
+        // Sales right, or picking the sales of a new order: order handling keeps working without Sales screens (#770).
+        abort_unless(bouncer()->hasPermission('sales-leads') || bouncer()->hasPermission('orders.create'), 403);
+
         return $this->performAdvancedSearch(
             repository: $this->salesLeadRepository,
             getFieldsSearchable: fn () => $this->salesLeadRepository->getFieldsSearchable(),

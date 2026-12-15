@@ -206,7 +206,7 @@ Breadcrumbs::for('orders.create', function (BreadcrumbTrail $trail) {
 // Orders > View (zonder Dashboard)
 Breadcrumbs::for('orders.view', function (BreadcrumbTrail $trail, $order) {
     $trail->push('Orders', route('admin.orders.index'));
-    if ($order->salesLead) {
+    if ($order->salesLead && bouncer()->hasPermission('sales-leads.view')) {
         $trail->push($order->salesLead->name, route('admin.sales-leads.view', $order->salesLead->id));
     }
     $trail->push($order->order_number, route('admin.orders.view', $order->id));
@@ -215,14 +215,16 @@ Breadcrumbs::for('orders.view', function (BreadcrumbTrail $trail, $order) {
 // Orders > Edit
 Breadcrumbs::for('orders.edit', function (BreadcrumbTrail $trail, $order) {
     $trail->parent('orders');
-    $trail->push($order->salesLead->name, route('admin.sales-leads.view', $order->salesLead->id));
+    if ($order->salesLead && bouncer()->hasPermission('sales-leads.view')) {
+        $trail->push($order->salesLead->name, route('admin.sales-leads.view', $order->salesLead->id));
+    }
     $trail->push('Order bewerken', route('admin.orders.edit', $order->id));
 });
 
 // Orders > AFB Send
 Breadcrumbs::for('orders.afb-send', function (BreadcrumbTrail $trail, $order) {
     $trail->parent('orders');
-    if ($order->salesLead) {
+    if ($order->salesLead && bouncer()->hasPermission('sales-leads.view')) {
         $trail->push($order->salesLead->name, route('admin.sales-leads.view', $order->salesLead->id));
     }
     $trail->push('Order bewerken', route('admin.orders.edit', $order->id));
@@ -232,7 +234,7 @@ Breadcrumbs::for('orders.afb-send', function (BreadcrumbTrail $trail, $order) {
 // Orders > Confirm
 Breadcrumbs::for('orders.confirm', function (BreadcrumbTrail $trail, $order) {
     $trail->parent('orders');
-    if ($order->salesLead) {
+    if ($order->salesLead && bouncer()->hasPermission('sales-leads.view')) {
         $trail->push($order->salesLead->name, route('admin.sales-leads.view', $order->salesLead->id));
     }
     $trail->push('Order bewerken', route('admin.orders.edit', $order->id));

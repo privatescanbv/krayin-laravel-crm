@@ -171,7 +171,7 @@
                     </div>
                 </div>
             @endif
-            <x-adminc::components.entity-navigation-menu :activitiesCount="$activitiesCount" show-sales="true"/>
+            <x-adminc::components.entity-navigation-menu :activitiesCount="$activitiesCount" :show-sales="bouncer()->hasPermission('sales-leads')"/>
 
             <!-- Footer with creation and modification dates -->
             <div
@@ -224,9 +224,11 @@
                 @include('admin::leads.view.marketing', ['lead' => $lead])
             </div>
 
-            <div v-else-if="leadDetailSection === 'sales'" class="flex w-full flex-col gap-4 rounded-lg">
-                @include('admin::leads.view.tab-sales', ['lead' => $lead])
-            </div>
+            @if (bouncer()->hasPermission('sales-leads'))
+                <div v-else-if="leadDetailSection === 'sales'" class="flex w-full flex-col gap-4 rounded-lg">
+                    @include('admin::leads.view.tab-sales', ['lead' => $lead])
+                </div>
+            @endif
         </div>
 
         <!-- Right Panel Container -->

@@ -182,6 +182,16 @@ class SalesLead extends AbstractEntity
             Log::info("workflow start sales, {$action['id']}");
             switch ($action['id']) {
                 case 'create_activity':
+                    // PrivateScan works from leads and orders: no automatic tasks on its Sales (#770).
+                    if ($sales->getDepartment()?->isPrivatescan()) {
+                        Log::info('Skipped automatic activity for PrivateScan sales', [
+                            'sales_lead_id' => $sales->id,
+                            'workflow_id'   => $workflow->id,
+                        ]);
+
+                        break;
+                    }
+
                     $title = $action['attributes']['title'];
                     $type = $action['attributes']['type'];
                     $comment = $action['attributes']['comment'] ?? '';

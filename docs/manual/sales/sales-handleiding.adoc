@@ -8,8 +8,8 @@ Privatescan
 :imagesdir: images
 :icons: font
 :lang: nl
-:revdate: 2026-03-31
-:revnumber: 1.0
+:revdate: 2026-12-14
+:revnumber: 1.1
 
 == Inleiding
 
@@ -20,7 +20,7 @@ het opvolgen van sales-kansen, aanmaken van orders en bijhouden van betalingen.
 De handleiding bestaat uit zes hoofdstukken:
 
 . *Navigeren naar Sales* — hoe je het Sales-gedeelte bereikt
-. *Sales Leads* — het kanbanbord met sales-kansen
+. *Sales Leads* — het kanbanbord met sales-kansen, de automatische status bij Privatescan en wie Sales ziet
 . *Orders Overzicht* — het kanbanbord met lopende orders en de fase-uitleg
 . *Order aanmaken* — stap voor stap een nieuwe order invullen
 . *Order detailpagina* — alles over de informatie en tabs op een order

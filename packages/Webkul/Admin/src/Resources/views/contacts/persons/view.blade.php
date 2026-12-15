@@ -83,7 +83,7 @@
                 :showPartnerProducts="false"
                 :showResources="false"
                 :showLeads="true"
-                :showSales="true"
+                :showSales="bouncer()->hasPermission('sales-leads')"
                 :showPatientMessages="true"
             />
 
@@ -193,9 +193,11 @@
                 <x-admin::leads :person="$person"/>
             </div>
 
-            <div v-else-if="leadDetailSection === 'sales'" class="flex w-full flex-col gap-4 rounded-lg">
-                @include('adminc.persons.partials.tab-sales', ['person' => $person])
-            </div>
+            @if (bouncer()->hasPermission('sales-leads'))
+                <div v-else-if="leadDetailSection === 'sales'" class="flex w-full flex-col gap-4 rounded-lg">
+                    @include('adminc.persons.partials.tab-sales', ['person' => $person])
+                </div>
+            @endif
 
         </div>
 

@@ -198,7 +198,9 @@
                     entityOptions: [
                         { type: 'person',     label: 'Persoon',     route: '{{ route('admin.contacts.persons.search') }}' },
                         { type: 'lead',       label: 'Lead',        route: '{{ route('admin.leads.search') }}' },
+                        @if (bouncer()->hasPermission('sales-leads'))
                         { type: 'sales_lead', label: 'Sales lead',  route: '{{ route('admin.sales-leads.search') }}' },
+                        @endif
                         { type: 'order',      label: 'Order',       route: '{{ route('admin.orders.search') }}' },
                         { type: 'clinic',     label: 'Kliniek',     route: '{{ route('admin.clinics.search') }}' },
                     ],

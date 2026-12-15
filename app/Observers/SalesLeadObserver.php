@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Actions\Sales\DeriveSalesStageFromOrdersAction;
 use App\Actions\Sales\SalesToLostAction;
 use App\Enums\Departments;
 use App\Enums\PipelineDefaultKeys;
@@ -89,6 +90,11 @@ class SalesLeadObserver
         }
 
         $salesLead->load('stage');
+
+        // Automatic PrivateScan transition from its orders: no lost clean-up round and one own audit record (#770).
+        if (DeriveSalesStageFromOrdersAction::isApplying($salesLead->id)) {
+            return;
+        }
 
         if ($salesLead->stage?->is_lost
             && (array_key_exists('pipeline_stage_id', $changes) || array_key_exists('lost_reason', $changes))) {

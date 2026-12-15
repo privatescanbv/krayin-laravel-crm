@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\EventWebhookController;
 use App\Http\Controllers\Api\FailedJobsAlertController;
+use App\Http\Controllers\Api\FormCallbackController;
 use App\Http\Controllers\Api\KeycloakUserController;
 use App\Http\Controllers\Api\KeycloakWebhookController;
 use App\Http\Controllers\Api\LeadFormController;
@@ -89,6 +90,12 @@ $registerAuthenticatedApiRoutes = function () {
     // Failed-jobs alert mail for other apps (API-key only; recipients come from this app's FAILED_JOBS_ALERT_EMAIL)
     Route::post('failed-jobs/alert', FailedJobsAlertController::class)
         ->name('api.failed-jobs.alert');
+
+    // Forms -> CRM callbacks about a form (API-key only; stubs, ticket PatientPortaal 14)
+    Route::put('forms/{formId}/status', [FormCallbackController::class, 'updateStatus'])
+        ->name('api.forms.status.update');
+    Route::post('forms/{formId}/alerts', [FormCallbackController::class, 'storeAlert'])
+        ->name('api.forms.alerts.store');
 
     // Patient-portal routes (own file for overview; same middleware group)
     require __DIR__.'/api/patient.php';

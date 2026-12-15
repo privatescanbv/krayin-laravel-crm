@@ -217,6 +217,19 @@ shown in the clinic portal. Newest first.</a>
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-forms-callbacks" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="forms-callbacks">
+                    <a href="#forms-callbacks">Forms callbacks</a>
+                </li>
+                                    <ul id="tocify-subheader-forms-callbacks" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="forms-callbacks-PUTapi-forms--formId--status">
+                                <a href="#forms-callbacks-PUTapi-forms--formId--status">Forms reports that a form was submitted. After this the form is read-only in the CRM.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="forms-callbacks-POSTapi-forms--formId--alerts">
+                                <a href="#forms-callbacks-POSTapi-forms--formId--alerts">Forms raises an alert on a form (e.g. an answer that needs attention). Creates a high-priority task on the sale.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-keycloak" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="keycloak">
                     <a href="#keycloak">Keycloak</a>
@@ -263,6 +276,16 @@ shown in the clinic portal. Newest first.</a>
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-patient-actions" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="patient-actions">
+                    <a href="#patient-actions">Patient actions</a>
+                </li>
+                                    <ul id="tocify-subheader-patient-actions" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="patient-actions-GETapi-patient--id--actions">
+                                <a href="#patient-actions-GETapi-patient--id--actions">Open actions for the patient, soonest due first. A completed action disappears from the list.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-patient-appointments" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="patient-appointments">
                     <a href="#patient-appointments">Patient appointments</a>
@@ -275,6 +298,9 @@ shown in the clinic portal. Newest first.</a>
                                 <a href="#patient-appointments-GETapi-patient--id--appointments--appointmentId-">Detail of a single appointment (tickets/portaal/02-appointment-detail.md). The id is the
 booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted.</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-appointments-POSTapi-patient--id--appointments--appointmentId--requests">
+                                <a href="#patient-appointments-POSTapi-patient--id--appointments--appointmentId--requests">Ask the team to change or cancel an appointment. Creates a task on the order (werkvoorraad).</a>
+                            </li>
                                                                         </ul>
                             </ul>
                     <ul id="tocify-header-patient-counters" class="tocify-header">
@@ -283,7 +309,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
                 </li>
                                     <ul id="tocify-subheader-patient-counters" class="tocify-subheader">
                                                     <li class="tocify-item level-2" data-unique="patient-counters-GETapi-patient--id--counters">
-                                <a href="#patient-counters-GETapi-patient--id--counters">Get notification counters for the patient portal menu badges.</a>
+                                <a href="#patient-counters-GETapi-patient--id--counters">Counters and dashboard data for the patient portal (ticket PatientPortaal 16).</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -322,6 +348,16 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="patient-documents-GETapi-patient--id--document-types">
                                 <a href="#patient-documents-GETapi-patient--id--document-types">List document types a patient can filter their documents by.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-patient-forms" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="patient-forms">
+                    <a href="#patient-forms">Patient forms</a>
+                </li>
+                                    <ul id="tocify-subheader-patient-forms" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="patient-forms-GETapi-patient--id--forms">
+                                <a href="#patient-forms-GETapi-patient--id--forms">Forms the patient has to fill in or has submitted, per sale.</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -390,6 +426,9 @@ dismissable or not. Read and dismissed are separate: a read notification stays i
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="patient-sales-GETapi-patient--id--sales--saleId-">
                                 <a href="#patient-sales-GETapi-patient--id--sales--saleId-">Detail of one sale of the patient.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-sales-GETapi-patient--id--sales--saleId--timeline">
+                                <a href="#patient-sales-GETapi-patient--id--sales--saleId--timeline">Milestones of one sale, oldest first: patient status changes, appointments and published results.</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -730,7 +769,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 17894534-2e88-48b7-b6ac-15d43165d493
+x-request-id: ff0c2314-a6d2-4e34-a324-685c3158e350
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
@@ -3695,7 +3734,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 7505c744-37e7-4d26-9f53-684505c1fda8
+x-request-id: e71a37a5-6f80-4918-8b9c-5a1bc30db805
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
@@ -5262,7 +5301,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c52806f5-ee4a-404a-a175-6a8bd986cd43
+x-request-id: 1d232bc7-ff0b-449e-bb6c-0079c07794a4
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
@@ -6289,7 +6328,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: e5820bfd-b1de-48d8-a57d-46b5aa37f1ac
+x-request-id: c4139669-57ec-4f2d-ba8c-91917b323c6a
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
@@ -6447,7 +6486,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: f16fbb01-cb07-4801-a0fe-7eb2fd37e5b0
+x-request-id: 27077e61-36b8-4697-962b-115e32b40a80
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
@@ -6816,7 +6855,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 3ff17a44-dbeb-47bf-81e9-0b7d60724aa5
+x-request-id: a318e828-835a-45bf-924d-7654c2efeef2
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
@@ -6944,11 +6983,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"task\",
+    \"type\": \"file\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-15 19:14:36\"
+    \"schedule_to\": \"2026-12-15 19:24:36\"
 }"
 </code></pre></div>
 
@@ -6965,11 +7004,11 @@ const headers = {
 };
 
 let body = {
-    "type": "task",
+    "type": "file",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-15 19:14:36"
+    "schedule_to": "2026-12-15 19:24:36"
 };
 
 fetch(url, {
@@ -7086,10 +7125,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="task"
+               value="file"
                data-component="body">
     <br>
-<p>Example: <code>task</code></p>
+<p>Example: <code>file</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7148,10 +7187,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-15 19:14:36"
+               value="2026-12-15 19:24:36"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 19:14:36</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 19:24:36</code></p>
         </div>
         </form>
 
@@ -8151,6 +8190,451 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="body">
     <br>
 <p>Het veld value moet een geldig e-mailadres zijn. Example: <code>gbailey@example.net</code></p>
+        </div>
+        </form>
+
+                <h1 id="forms-callbacks">Forms callbacks</h1>
+
+    
+
+                                <h2 id="forms-callbacks-PUTapi-forms--formId--status">Forms reports that a form was submitted. After this the form is read-only in the CRM.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Stub: validates and answers, stores nothing yet.</p>
+
+<span id="example-requests-PUTapi-forms--formId--status">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "https://crm.local.privatescan.nl/api/forms/5501/status" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"status\": \"submitted\",
+    \"version\": 1
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://crm.local.privatescan.nl/api/forms/5501/status"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "status": "submitted",
+    "version": 1
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-forms--formId--status">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;5501&quot;,
+        &quot;status&quot;: &quot;submitted&quot;,
+        &quot;version&quot;: 1,
+        &quot;read_only&quot;: true
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No valid X-API-KEY):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid X-API-KEY&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Validation error):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The status field is required.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-forms--formId--status" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-forms--formId--status"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-forms--formId--status"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-forms--formId--status" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-forms--formId--status">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-forms--formId--status" data-method="PUT"
+      data-path="api/forms/{formId}/status"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-forms--formId--status', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-forms--formId--status"
+                    onclick="tryItOut('PUTapi-forms--formId--status');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-forms--formId--status"
+                    onclick="cancelTryOut('PUTapi-forms--formId--status');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-forms--formId--status"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/forms/{formId}/status</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="PUTapi-forms--formId--status"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-forms--formId--status"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-forms--formId--status"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>formId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="formId"                data-endpoint="PUTapi-forms--formId--status"
+               value="5501"
+               data-component="url">
+    <br>
+<p>The form id in Forms. Example: <code>5501</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PUTapi-forms--formId--status"
+               value="submitted"
+               data-component="body">
+    <br>
+<p>Allowed values: submitted. Example: <code>submitted</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>version</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="version"                data-endpoint="PUTapi-forms--formId--status"
+               value="1"
+               data-component="body">
+    <br>
+<p>Version of the submitted answers. Example: <code>1</code></p>
+        </div>
+        </form>
+
+                    <h2 id="forms-callbacks-POSTapi-forms--formId--alerts">Forms raises an alert on a form (e.g. an answer that needs attention). Creates a high-priority task on the sale.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Idempotent on alert_key: the same key returns the existing task.</p>
+<p>Stub: validates and answers, creates no task yet.</p>
+
+<span id="example-requests-POSTapi-forms--formId--alerts">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://crm.local.privatescan.nl/api/forms/5501/alerts" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"alert_key\": \"5501-allergy-contrast\",
+    \"title\": \"Allergie voor contrastvloeistof\",
+    \"message\": \"Patiënt meldt allergie in vraag 12.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://crm.local.privatescan.nl/api/forms/5501/alerts"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "alert_key": "5501-allergy-contrast",
+    "title": "Allergie voor contrastvloeistof",
+    "message": "Patiënt meldt allergie in vraag 12."
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-forms--formId--alerts">
+            <blockquote>
+            <p>Example response (200, Same alert_key again):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;task_id&quot;: 321,
+        &quot;alert_key&quot;: &quot;5501-allergy-contrast&quot;,
+        &quot;created&quot;: false
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (201, Task created):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;task_id&quot;: 321,
+        &quot;alert_key&quot;: &quot;5501-allergy-contrast&quot;,
+        &quot;created&quot;: true
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No valid X-API-KEY):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid X-API-KEY&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Validation error):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The alert key field is required.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-forms--formId--alerts" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-forms--formId--alerts"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-forms--formId--alerts"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-forms--formId--alerts" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-forms--formId--alerts">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-forms--formId--alerts" data-method="POST"
+      data-path="api/forms/{formId}/alerts"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-forms--formId--alerts', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-forms--formId--alerts"
+                    onclick="tryItOut('POSTapi-forms--formId--alerts');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-forms--formId--alerts"
+                    onclick="cancelTryOut('POSTapi-forms--formId--alerts');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-forms--formId--alerts"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/forms/{formId}/alerts</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-forms--formId--alerts"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-forms--formId--alerts"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-forms--formId--alerts"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>formId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="formId"                data-endpoint="POSTapi-forms--formId--alerts"
+               value="5501"
+               data-component="url">
+    <br>
+<p>The form id in Forms. Example: <code>5501</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>alert_key</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="alert_key"                data-endpoint="POSTapi-forms--formId--alerts"
+               value="5501-allergy-contrast"
+               data-component="body">
+    <br>
+<p>Unique key of this alert, for idempotency. Example: <code>5501-allergy-contrast</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="POSTapi-forms--formId--alerts"
+               value="Allergie voor contrastvloeistof"
+               data-component="body">
+    <br>
+<p>Short title for the task. Example: <code>Allergie voor contrastvloeistof</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>message</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="message"                data-endpoint="POSTapi-forms--formId--alerts"
+               value="Patiënt meldt allergie in vraag 12."
+               data-component="body">
+    <br>
+<p>Optional explanation. Example: <code>Patiënt meldt allergie in vraag 12.</code></p>
         </div>
         </form>
 
@@ -9791,7 +10275,294 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-                <h1 id="patient-appointments">Patient appointments</h1>
+                <h1 id="patient-actions">Patient actions</h1>
+
+    
+
+                                <h2 id="patient-actions-GETapi-patient--id--actions">Open actions for the patient, soonest due first. A completed action disappears from the list.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Stub: returns fixed example data; the format is final.</p>
+
+<span id="example-requests-GETapi-patient--id--actions">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/actions?sale_id=101" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"sale_id\": 16
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/actions"
+);
+
+const params = {
+    "sale_id": "101",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "sale_id": 16
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient--id--actions">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;form-5501&quot;,
+            &quot;type&quot;: &quot;form&quot;,
+            &quot;label&quot;: &quot;Vul de gezondheidsvragenlijst in&quot;,
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;due_at&quot;: &quot;2027-01-05T23:59:00+01:00&quot;,
+            &quot;target&quot;: {
+                &quot;id&quot;: &quot;5501&quot;,
+                &quot;label&quot;: &quot;Gezondheidsvragenlijst&quot;
+            }
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Patient not found):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient--id--actions" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient--id--actions"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient--id--actions"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient--id--actions" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient--id--actions">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient--id--actions" data-method="GET"
+      data-path="api/patient/{id}/actions"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient--id--actions', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient--id--actions"
+                    onclick="tryItOut('GETapi-patient--id--actions');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient--id--actions"
+                    onclick="cancelTryOut('GETapi-patient--id--actions');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient--id--actions"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/{id}/actions</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient--id--actions"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient--id--actions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient--id--actions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient--id--actions"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient. Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient--id--actions"
+               value="101"
+               data-component="query">
+    <br>
+<p>Optional: only actions of this sale. Example: <code>101</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient--id--actions"
+               value="16"
+               data-component="body">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>16</code></p>
+        </div>
+        </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Action id, unique within the list.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Action type: form, document_request, payment, appointment_confirm.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>label</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Patient-facing text.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>sale</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Sale <code>{id, label}</code>.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>due_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 deadline.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>target</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Where the action is done <code>{id, label}</code>; the id belongs to the API of the type (form id, document request id, appointment id).</p>
+                    </div>
+                                    </details>
+        </div>
+                    <h1 id="patient-appointments">Patient appointments</h1>
 
     
 
@@ -10126,7 +10897,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 484a3aa6-8e32-41c7-83e9-324dd3b14619
+x-request-id: 9a50139b-8553-4e5a-a00e-dd821e4b986b
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
@@ -10263,17 +11034,282 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                <h1 id="patient-counters">Patient counters</h1>
-
-    
-
-                                <h2 id="patient-counters-GETapi-patient--id--counters">Get notification counters for the patient portal menu badges.</h2>
+                    <h2 id="patient-appointments-POSTapi-patient--id--appointments--appointmentId--requests">Ask the team to change or cancel an appointment. Creates a task on the order (werkvoorraad).</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
+<p>Idempotent per appointment while a request is open: a second request returns the existing one.</p>
+<p>Stub (ticket PatientPortaal 19): checks that the appointment belongs to the patient, but creates no task yet.</p>
 
+<span id="example-requests-POSTapi-patient--id--appointments--appointmentId--requests">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments/order-77/requests" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"type\": \"change\",
+    \"reason\": \"Ik ben die week op vakantie.\",
+    \"preference\": \"Liefst in de ochtend, week 3.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments/order-77/requests"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "type": "change",
+    "reason": "Ik ben die week op vakantie.",
+    "preference": "Liefst in de ochtend, week 3."
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient--id--appointments--appointmentId--requests">
+            <blockquote>
+            <p>Example response (200, Open request already exists):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;901&quot;,
+        &quot;appointment_id&quot;: &quot;order-77&quot;,
+        &quot;type&quot;: &quot;change&quot;,
+        &quot;status&quot;: {
+            &quot;id&quot;: &quot;open&quot;,
+            &quot;label&quot;: &quot;In behandeling&quot;
+        },
+        &quot;created_at&quot;: &quot;2026-12-14T09:00:00+01:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (201, Request created):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;901&quot;,
+        &quot;appointment_id&quot;: &quot;order-77&quot;,
+        &quot;type&quot;: &quot;change&quot;,
+        &quot;status&quot;: {
+            &quot;id&quot;: &quot;open&quot;,
+            &quot;label&quot;: &quot;In behandeling&quot;
+        },
+        &quot;created_at&quot;: &quot;2026-12-15T10:00:00+01:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown patient, or appointment of another patient):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Validation error):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The type field is required.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient--id--appointments--appointmentId--requests" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient--id--appointments--appointmentId--requests"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient--id--appointments--appointmentId--requests"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient--id--appointments--appointmentId--requests" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient--id--appointments--appointmentId--requests">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient--id--appointments--appointmentId--requests" data-method="POST"
+      data-path="api/patient/{id}/appointments/{appointmentId}/requests"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient--id--appointments--appointmentId--requests', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient--id--appointments--appointmentId--requests"
+                    onclick="tryItOut('POSTapi-patient--id--appointments--appointmentId--requests');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient--id--appointments--appointmentId--requests"
+                    onclick="cancelTryOut('POSTapi-patient--id--appointments--appointmentId--requests');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient--id--appointments--appointmentId--requests"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/{id}/appointments/{appointmentId}/requests</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient. Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>appointmentId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="appointmentId"                data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="order-77"
+               data-component="url">
+    <br>
+<p>The appointment id, as returned by the list endpoint. Example: <code>order-77</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="type"                data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="change"
+               data-component="body">
+    <br>
+<p>Allowed values: change, cancel. Example: <code>change</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>reason</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="reason"                data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="Ik ben die week op vakantie."
+               data-component="body">
+    <br>
+<p>Why the patient wants this. Example: <code>Ik ben die week op vakantie.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>preference</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="preference"                data-endpoint="POSTapi-patient--id--appointments--appointmentId--requests"
+               value="Liefst in de ochtend, week 3."
+               data-component="body">
+    <br>
+<p>Optional preferred moment, free text. Example: <code>Liefst in de ochtend, week 3.</code></p>
+        </div>
+        </form>
+
+                <h1 id="patient-counters">Patient counters</h1>
+
+    
+
+                                <h2 id="patient-counters-GETapi-patient--id--counters">Counters and dashboard data for the patient portal (ticket PatientPortaal 16).</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p><code>new_messages_count</code>, <code>new_appointments_count</code> and <code>new_docs_count</code> stay for the current portal.
+<code>open_actions</code> and <code>sales</code> are fixed example data until tickets 15 and 02 are built; <code>contact</code> comes from config.</p>
 
 <span id="example-requests-GETapi-patient--id--counters">
 <blockquote>Example request:</blockquote>
@@ -10315,7 +11351,49 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;new_messages_count&quot;: 3,
     &quot;new_appointments_count&quot;: 2,
-    &quot;new_docs_count&quot;: 0
+    &quot;new_docs_count&quot;: 1,
+    &quot;unread_messages&quot;: 3,
+    &quot;open_forms&quot;: 1,
+    &quot;new_documents&quot;: 2,
+    &quot;next_appointment&quot;: {
+        &quot;id&quot;: &quot;order-77&quot;,
+        &quot;label&quot;: &quot;12 jan 2027, Evidia Essen&quot;,
+        &quot;start_at&quot;: &quot;2027-01-12T09:00:00+01:00&quot;
+    },
+    &quot;open_actions&quot;: {
+        &quot;count&quot;: 3,
+        &quot;items&quot;: [
+            {
+                &quot;id&quot;: &quot;form-5501&quot;,
+                &quot;type&quot;: &quot;form&quot;,
+                &quot;label&quot;: &quot;Vul de gezondheidsvragenlijst in&quot;,
+                &quot;sale&quot;: {
+                    &quot;id&quot;: &quot;101&quot;,
+                    &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+                },
+                &quot;due_at&quot;: &quot;2027-01-05T23:59:00+01:00&quot;,
+                &quot;target&quot;: {
+                    &quot;id&quot;: &quot;5501&quot;,
+                    &quot;label&quot;: &quot;Gezondheidsvragenlijst&quot;
+                }
+            }
+        ]
+    },
+    &quot;sales&quot;: [
+        {
+            &quot;id&quot;: &quot;101&quot;,
+            &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;,
+            &quot;status&quot;: {
+                &quot;id&quot;: &quot;scheduled&quot;,
+                &quot;label&quot;: &quot;Ingepland&quot;
+            }
+        }
+    ],
+    &quot;contact&quot;: {
+        &quot;phone&quot;: &quot;+31 20 000 0000&quot;,
+        &quot;email&quot;: &quot;info@example.com&quot;,
+        &quot;opening_hours&quot;: &quot;Ma-vr 8:30-17:00&quot;
+    }
 }</code>
  </pre>
             <blockquote>
@@ -10435,7 +11513,89 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                <h1 id="patient-details">Patient details</h1>
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>new_messages_count</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Unread messages from the team (current portal; same as unread_messages).</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>new_appointments_count</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Number of future appointments (current portal).</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>new_docs_count</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Deprecated: this is the number of open forms, use open_forms. -1 when Forms is unavailable.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>unread_messages</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Unread messages from the team.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>open_forms</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Open forms; -1 when Forms is unavailable.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>new_documents</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Published documents the patient has not marked as seen.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>next_appointment</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Next appointment <code>{id, label, start_at}</code>; id matches the appointments API.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>open_actions</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p><code>{count, items}</code>: number of open actions and the first 3 (same format as GET actions). Stub data.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sales</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Active sales <code>{id, label, status: {id, label}}</code>. Stub data.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>contact</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Contact block <code>{phone, email, opening_hours}</code>.</p>
+        </div>
+                    <h1 id="patient-details">Patient details</h1>
 
     
 
@@ -10691,14 +11851,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
         {
             \"value\": \"architecto\",
             \"label\": \"anders\",
-            \"is_default\": false
+            \"is_default\": true
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
             \"label\": \"eigen\",
-            \"is_default\": false
+            \"is_default\": true
         }
     ],
     \"address\": {
@@ -10740,14 +11900,14 @@ let body = {
         {
             "value": "architecto",
             "label": "anders",
-            "is_default": false
+            "is_default": true
         }
     ],
     "emails": [
         {
             "value": "architecto",
             "label": "eigen",
-            "is_default": false
+            "is_default": true
         }
     ],
     "address": {
@@ -11081,7 +12241,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -11141,7 +12301,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -11359,7 +12519,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"salutation\"
+        \"married_name_prefix\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -11379,7 +12539,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "salutation"
+        "married_name_prefix"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -11890,7 +13050,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=Bloeduitslag"\
     --form "description=Resultaten van het bloedonderzoek."\
-    --form "file=@/tmp/phpmc1hrgmkq57h8MEUVVv" </code></pre></div>
+    --form "file=@/tmp/php4jl9u26fc8527J7oTlt" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -12088,7 +13248,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Example: <code>/tmp/phpmc1hrgmkq57h8MEUVVv</code></p>
+<p>The file to upload (max 20 MB). Example: <code>/tmp/php4jl9u26fc8527J7oTlt</code></p>
         </div>
         </form>
 
@@ -12316,7 +13476,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 72b3fbe1-2ef7-45d4-a521-1afc9e083b05
+x-request-id: f7e9785f-e4ca-4539-8e8b-7a562303c6a1
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
@@ -12630,7 +13790,358 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                <h1 id="patient-messages">Patient messages</h1>
+                <h1 id="patient-forms">Patient forms</h1>
+
+    
+
+                                <h2 id="patient-forms-GETapi-patient--id--forms">Forms the patient has to fill in or has submitted, per sale.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Stub: returns fixed example data; the format is final.</p>
+
+<span id="example-requests-GETapi-patient--id--forms">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/forms?status=open&amp;sale_id=101" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"status\": \"submitted\",
+    \"sale_id\": 16
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/forms"
+);
+
+const params = {
+    "status": "open",
+    "sale_id": "101",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "status": "submitted",
+    "sale_id": 16
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient--id--forms">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: &quot;5501&quot;,
+            &quot;type&quot;: {
+                &quot;id&quot;: &quot;gvl&quot;,
+                &quot;label&quot;: &quot;Gezondheidsvragenlijst&quot;
+            },
+            &quot;title&quot;: &quot;Gezondheidsvragenlijst&quot;,
+            &quot;status&quot;: {
+                &quot;id&quot;: &quot;open&quot;,
+                &quot;label&quot;: &quot;Nog invullen&quot;
+            },
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;deadline_at&quot;: &quot;2027-01-05T23:59:00+01:00&quot;,
+            &quot;estimated_minutes&quot;: 15,
+            &quot;open_url&quot;: &quot;https://forms.example.com/patient/forms/5501/step/1&quot;,
+            &quot;submitted_at&quot;: null
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;total&quot;: 1
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Patient not found):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient--id--forms" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient--id--forms"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient--id--forms"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient--id--forms" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient--id--forms">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient--id--forms" data-method="GET"
+      data-path="api/patient/{id}/forms"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient--id--forms', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient--id--forms"
+                    onclick="tryItOut('GETapi-patient--id--forms');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient--id--forms"
+                    onclick="cancelTryOut('GETapi-patient--id--forms');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient--id--forms"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/{id}/forms</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient--id--forms"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient--id--forms"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient--id--forms"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient--id--forms"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient. Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-patient--id--forms"
+               value="open"
+               data-component="query">
+    <br>
+<p>Filter. Allowed values: open, submitted. Example: <code>open</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient--id--forms"
+               value="101"
+               data-component="query">
+    <br>
+<p>Optional: only forms of this sale. Example: <code>101</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-patient--id--forms"
+               value="submitted"
+               data-component="body">
+    <br>
+<p>Example: <code>submitted</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>open</code></li> <li><code>submitted</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient--id--forms"
+               value="16"
+               data-component="body">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>16</code></p>
+        </div>
+        </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Form id in Forms.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Form type <code>{id, label}</code>. Ids: gvl, narcose, diagnosis.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Patient-facing title.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p><code>{id, label}</code>. Ids: open, in_progress, submitted.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>sale</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Sale <code>{id, label}</code>.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>deadline_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 deadline to fill in the form.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>estimated_minutes</code></b>&nbsp;&nbsp;
+<small>integer|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Estimated time to fill in.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>open_url</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>URL to open the form in Forms; null once submitted.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>submitted_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 moment of submission.</p>
+                    </div>
+                                    </details>
+        </div>
+                    <h1 id="patient-messages">Patient messages</h1>
 
     
 
@@ -13756,7 +15267,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 15cd1281-01a4-4676-af64-d761862103ee
+x-request-id: 7c12e589-abb6-4522-9707-e16295e938c5
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
@@ -14695,7 +16206,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: e108b3e9-4fd6-464c-a711-23c770bd81ed
+x-request-id: 5ae28f5f-f24b-4fd0-9819-bc65afa20373
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
@@ -14894,7 +16405,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-15T19:14:37\"
+        \"onboarding_completed_at\": \"2026-12-15T19:24:36\"
     }
 }"
 </code></pre></div>
@@ -14915,7 +16426,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-15T19:14:37"
+        "onboarding_completed_at": "2026-12-15T19:24:36"
     }
 };
 
@@ -15096,10 +16607,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-15T19:14:37"
+               value="2026-12-15T19:24:36"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T19:14:37</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T19:24:36</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -15749,6 +17260,247 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
 <br>
 <p>Portal blocks for this sale. Values: forms, payments, results, insurance, aftercare.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-sales-GETapi-patient--id--sales--saleId--timeline">Milestones of one sale, oldest first: patient status changes, appointments and published results.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Never internal stages.</p>
+<p>Stub (ticket PatientPortaal 20): returns fixed example data; the format is final.</p>
+
+<span id="example-requests-GETapi-patient--id--sales--saleId--timeline">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/timeline" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/timeline"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient--id--sales--saleId--timeline">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;at&quot;: &quot;2026-11-02T10:00:00+01:00&quot;,
+            &quot;label&quot;: &quot;Aanvraag ontvangen&quot;,
+            &quot;kind&quot;: &quot;status&quot;,
+            &quot;target&quot;: null
+        },
+        {
+            &quot;at&quot;: &quot;2027-01-12T09:00:00+01:00&quot;,
+            &quot;label&quot;: &quot;Afspraak bij Evidia Essen&quot;,
+            &quot;kind&quot;: &quot;appointment&quot;,
+            &quot;target&quot;: {
+                &quot;id&quot;: &quot;order-77&quot;,
+                &quot;label&quot;: &quot;12 jan 2027, Evidia Essen&quot;
+            }
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown patient, or sale of another patient):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient--id--sales--saleId--timeline" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient--id--sales--saleId--timeline"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient--id--sales--saleId--timeline"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient--id--sales--saleId--timeline" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient--id--sales--saleId--timeline">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient--id--sales--saleId--timeline" data-method="GET"
+      data-path="api/patient/{id}/sales/{saleId}/timeline"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient--id--sales--saleId--timeline', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient--id--sales--saleId--timeline"
+                    onclick="tryItOut('GETapi-patient--id--sales--saleId--timeline');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient--id--sales--saleId--timeline"
+                    onclick="cancelTryOut('GETapi-patient--id--sales--saleId--timeline');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient--id--sales--saleId--timeline"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/{id}/sales/{saleId}/timeline</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient--id--sales--saleId--timeline"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient--id--sales--saleId--timeline"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient--id--sales--saleId--timeline"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient--id--sales--saleId--timeline"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient. Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>saleId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="saleId"                data-endpoint="GETapi-patient--id--sales--saleId--timeline"
+               value="101"
+               data-component="url">
+    <br>
+<p>The sale id. Example: <code>101</code></p>
+            </div>
+                    </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 moment.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>label</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Patient-facing text.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>kind</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Kind: status, appointment, result.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>target</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Where to go <code>{id, label}</code>: appointment id, document id or null for a status.</p>
                     </div>
                                     </details>
         </div>

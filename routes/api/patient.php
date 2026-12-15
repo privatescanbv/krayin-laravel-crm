@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\PatientActionController;
 use App\Http\Controllers\Api\PatientAppointmentController;
 use App\Http\Controllers\Api\PatientCounterController;
 use App\Http\Controllers\Api\PatientDocumentController;
 use App\Http\Controllers\Api\PatientFileUploadController;
 use App\Http\Controllers\Api\PatientForgotPasswordController;
+use App\Http\Controllers\Api\PatientFormController;
 use App\Http\Controllers\Api\PatientNawController;
 use App\Http\Controllers\Api\PatientNotificationController;
 use App\Http\Controllers\Api\PatientPasswordController;
@@ -49,12 +51,22 @@ Route::prefix('patient/{id}')
         Route::get('appointments', [PatientAppointmentController::class, 'index']);
         Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])
             ->name('api.patient.appointments.show');
+        Route::post('appointments/{appointmentId}/requests', [PatientAppointmentController::class, 'storeRequest'])
+            ->name('api.patient.appointments.requests.store');
 
         // Patient sales (trajecten); stub with fixed data, see PatientSalesController
         Route::get('sales', [PatientSalesController::class, 'index'])
             ->name('api.patient.sales.index');
         Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])
             ->name('api.patient.sales.show');
+        Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])
+            ->name('api.patient.sales.timeline');
+
+        // Patient forms and actions; stubs with fixed data (tickets PatientPortaal 14, 15)
+        Route::get('forms', [PatientFormController::class, 'index'])
+            ->name('api.patient.forms.index');
+        Route::get('actions', [PatientActionController::class, 'index'])
+            ->name('api.patient.actions.index');
 
         // Patient documents (derived from Orders -> Activities type=file)
         Route::get('documents', [PatientDocumentController::class, 'index'])

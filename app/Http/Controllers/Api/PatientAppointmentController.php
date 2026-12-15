@@ -11,6 +11,8 @@ use App\Repositories\OrderRepository;
 use App\Services\AppointmentDetailService;
 use App\Services\Keycloak\KeycloakService;
 use App\Services\OrderCheckService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Webkul\Contact\Models\Person;
@@ -93,6 +95,49 @@ class PatientAppointmentController extends Controller
         );
 
         return new AppointmentDetailResource($this->appointmentDetailService->build($order, $booking, $person));
+    }
+
+    /**
+     * Ask the team to change or cancel an appointment. Creates a task on the order (werkvoorraad).
+     * Idempotent per appointment while a request is open: a second request returns the existing one.
+     *
+     * Stub (ticket PatientPortaal 19): checks that the appointment belongs to the patient, but creates no task yet.
+     *
+     * @group Patient appointments
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     * @urlParam appointmentId string required The appointment id, as returned by the list endpoint. Example: order-77
+     *
+     * @bodyParam type string required Allowed values: change, cancel. Example: change
+     * @bodyParam reason string required Why the patient wants this. Example: Ik ben die week op vakantie.
+     * @bodyParam preference string Optional preferred moment, free text. Example: Liefst in de ochtend, week 3.
+     *
+     * @response 201 scenario="Request created" {"data":{"id":"901","appointment_id":"order-77","type":"change","status":{"id":"open","label":"In behandeling"},"created_at":"2026-12-15T10:00:00+01:00"}}
+     * @response 200 scenario="Open request already exists" {"data":{"id":"901","appointment_id":"order-77","type":"change","status":{"id":"open","label":"In behandeling"},"created_at":"2026-12-14T09:00:00+01:00"}}
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Unknown patient, or appointment of another patient" {"message":"Not Found"}
+     * @response 422 scenario="Validation error" {"message":"The type field is required."}
+     */
+    public function storeRequest(Request $request, string $keycloakUserId, string $appointmentId): JsonResponse
+    {
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        $validated = $request->validate([
+            'type'       => ['required', 'string', 'in:change,cancel'],
+            'reason'     => ['required', 'string', 'max:2000'],
+            'preference' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $this->appointmentDetailService->resolve($appointmentId, fn ($q) => $q->forPerson($person), $person);
+
+        // ponytail: STUB — no task is created yet (ticket 19); the answer has the final format.
+        return response()->json(['data' => [
+            'id'             => '901',
+            'appointment_id' => $appointmentId,
+            'type'           => $validated['type'],
+            'status'         => ['id' => 'open', 'label' => 'In behandeling'],
+            'created_at'     => now()->toIso8601String(),
+        ]], 201);
     }
 
     /**

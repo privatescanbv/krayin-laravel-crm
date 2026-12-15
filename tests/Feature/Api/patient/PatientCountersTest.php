@@ -2,6 +2,7 @@
 
 use App\Enums\PatientMessageSenderType;
 use App\Enums\PipelineStage;
+use App\Models\DocumentType;
 use App\Models\Order;
 use App\Models\PatientMessage;
 use App\Models\SalesLead;
@@ -198,4 +199,60 @@ test('counters falls back to -1 docs when the forms api fails', function () {
     $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])
         ->assertOk()
         ->assertJson(['new_messages_count' => 1, 'new_docs_count' => -1]);
+});
+
+// ─── Dashboard fields (ticket PatientPortaal 16) ───────────────────────────
+
+test('counters add the dashboard fields next to the old keys', function () {
+    $keycloakUserId = (string) Str::uuid();
+    Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+
+    $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])
+        ->assertOk()
+        ->assertJsonPath('unread_messages', 0)
+        ->assertJsonPath('open_forms', 0)
+        ->assertJsonPath('new_documents', 0)
+        ->assertJsonPath('next_appointment', null)
+        ->assertJsonStructure([
+            'new_messages_count', 'new_appointments_count', 'new_docs_count',
+            'open_actions' => ['count', 'items' => [['id', 'type', 'label', 'sale', 'due_at', 'target']]],
+            'sales' => [['id', 'label', 'status' => ['id', 'label']]],
+            'contact' => ['phone', 'email', 'opening_hours'],
+        ]);
+});
+
+test('new_documents counts published documents the patient has not seen', function () {
+    $keycloakUserId = (string) Str::uuid();
+    $person = Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+
+    $makeDocument = function () use ($person): Activity {
+        $activity = Activity::query()->create(['title' => 'Uitslag', 'type' => 'file', 'is_done' => 1, 'document_type_id' => DocumentType::factory()->create(['show_in_patient_portal' => true])->id]);
+        $activity->portalPersons()->attach($person->id);
+        $activity->files()->create(['name' => 'uitslag.pdf', 'path' => "activities/{$activity->id}/uitslag.pdf"]);
+
+        return $activity;
+    };
+
+    $makeDocument();
+    $seen = $makeDocument();
+    $seen->portalPersons()->updateExistingPivot($person->id, ['seen_at' => now()]);
+
+    $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])
+        ->assertJsonPath('new_documents', 1);
+});
+
+test('next_appointment is the first future appointment', function () {
+    $keycloakUserId = (string) Str::uuid();
+    $person = Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+    $salesLead = SalesLead::factory()->create();
+    $salesLead->persons()->attach($person->id);
+
+    $later = Order::factory()->create(['order_number' => 'ORD-NEXT-LATER', 'sales_lead_id' => $salesLead->id, 'pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDays(10)]);
+    $sooner = Order::factory()->create(['order_number' => 'ORD-NEXT-SOONER', 'sales_lead_id' => $salesLead->id, 'pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDays(2)]);
+
+    $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])
+        ->assertJsonPath('next_appointment.id', 'order-'.$sooner->id)
+        ->assertJsonPath('next_appointment.start_at', $sooner->firstExaminationCarbon()->toIso8601String());
+
+    expect($later->id)->not->toBe($sooner->id);
 });

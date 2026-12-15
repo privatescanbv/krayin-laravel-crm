@@ -43,7 +43,7 @@ class PatientSalesController extends Controller
         $perPage = (int) ($validated['per_page'] ?? 15);
         $page = (int) ($validated['page'] ?? 1);
 
-        $sales = collect($this->staticSales());
+        $sales = collect(self::staticSales());
 
         if (isset($validated['status'])) {
             $sales = $sales->where('is_closed', $validated['status'] === 'closed');
@@ -91,19 +91,53 @@ class PatientSalesController extends Controller
     {
         $this->keycloakService->resolvePatientOrFail($keycloakUserId);
 
-        $sale = collect($this->staticSales())->firstWhere('id', $saleId) ?? abort(404);
+        $sale = collect(self::staticSales())->firstWhere('id', $saleId) ?? abort(404);
 
         return response()->json(['data' => $sale]);
     }
 
     /**
+     * Milestones of one sale, oldest first: patient status changes, appointments and published results.
+     * Never internal stages.
+     *
+     * Stub (ticket PatientPortaal 20): returns fixed example data; the format is final.
+     *
+     * @group Patient sales
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     * @urlParam saleId string required The sale id. Example: 101
+     *
+     * @responseField data[].at string ISO 8601 moment.
+     * @responseField data[].label string Patient-facing text.
+     * @responseField data[].kind string Kind: status, appointment, result.
+     * @responseField data[].target object|null Where to go `{id, label}`: appointment id, document id or null for a status.
+     *
+     * @response 200 scenario="Success" {"data":[{"at":"2026-11-02T10:00:00+01:00","label":"Aanvraag ontvangen","kind":"status","target":null},{"at":"2027-01-12T09:00:00+01:00","label":"Afspraak bij Evidia Essen","kind":"appointment","target":{"id":"order-77","label":"12 jan 2027, Evidia Essen"}}]}
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
+     */
+    public function timeline(string $keycloakUserId, string $saleId): JsonResponse
+    {
+        $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        collect(self::staticSales())->firstWhere('id', $saleId) ?? abort(404);
+
+        return response()->json(['data' => [
+            ['at' => '2026-11-02T10:00:00+01:00', 'label' => 'Aanvraag ontvangen', 'kind' => 'status', 'target' => null],
+            ['at' => '2026-11-20T15:30:00+01:00', 'label' => 'Ingepland', 'kind' => 'status', 'target' => null],
+            ['at' => '2027-01-12T09:00:00+01:00', 'label' => 'Afspraak bij Evidia Essen', 'kind' => 'appointment', 'target' => ['id' => 'order-77', 'label' => '12 jan 2027, Evidia Essen']],
+        ]]);
+    }
+
+    /**
      * TODO (ticket 01): status ids/labels are examples; the stage mapping is still to be decided.
+     * Also used by the counters (ticket 16) until the sales are real.
      *
      * Fixed example sales: one active Privatescan sale, one completed Herniapoli sale.
      *
      * @return list<array<string, mixed>>
      */
-    private function staticSales(): array
+    public static function staticSales(): array
     {
         return [
             [

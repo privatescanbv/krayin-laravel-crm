@@ -12,6 +12,13 @@
 */
 
 return [
+    // Contact block on the portal dashboard (ticket 16). TODO: fill in the real contact details.
+    'contact' => [
+        'phone'         => null,
+        'email'         => null,
+        'opening_hours' => null,
+    ],
+
     'message_categories' => [
         'question'    => ['label' => 'Algemene vraag', 'expected_response' => 'Binnen 2 werkdagen'],
         'appointment' => ['label' => 'Afspraak', 'expected_response' => 'Binnen 1 werkdag'],

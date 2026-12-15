@@ -34,10 +34,22 @@ class PatientMessageResource extends JsonResource
             'sender_id'   => $this->sender_id,
             'body'        => $this->body,
             'is_read'     => $this->is_read,
+            'category'    => $this->categoryLink(),
+            'sale'        => $this->salesLead ? ['id' => (string) $this->salesLead->id, 'label' => (string) $this->salesLead->name] : null,
             'created_at'  => $this->created_at,
             'updated_at'  => $this->updated_at,
             'sender'      => $this->whenLoaded('sender'),
             'sender_name' => $sendName,
         ];
+    }
+
+    /**
+     * @return array{id: string, label: string}|null
+     */
+    private function categoryLink(): ?array
+    {
+        $label = $this->category ? config("patient_portal.message_categories.{$this->category}.label") : null;
+
+        return $label ? ['id' => $this->category, 'label' => $label] : null;
     }
 }

@@ -23,10 +23,11 @@ class PatientMessageService
     /**
      * Called from patient
      */
-    public function markAllMessagesReadForPatient(Person $person): int
+    public function markAllMessagesReadForPatient(Person $person, ?int $upToId = null): int
     {
         return PatientMessage::query()
             ->where('person_id', $person->id)
+            ->when($upToId !== null, fn ($q) => $q->where('id', '<=', $upToId))
             ->whereNot('sender_type', PatientMessageSenderType::PATIENT)
             ->update(['is_read' => true]);
     }

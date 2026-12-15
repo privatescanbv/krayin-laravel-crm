@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PatientMessageSenderType;
+use App\Models\SalesLead;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,8 @@ class PatientMessage extends Model
         'body',
         'is_read',
         'activity_id',
+        'category',
+        'sales_lead_id',
     ];
 
     protected $casts = [
@@ -34,6 +37,11 @@ class PatientMessage extends Model
     public function person(): BelongsTo
     {
         return $this->belongsTo(PersonProxy::modelClass());
+    }
+
+    public function salesLead(): BelongsTo
+    {
+        return $this->belongsTo(SalesLead::class, 'sales_lead_id');
     }
 
     public function sender(): BelongsTo

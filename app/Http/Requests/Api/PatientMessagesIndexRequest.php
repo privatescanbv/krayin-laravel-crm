@@ -2,4 +2,32 @@
 
 namespace App\Http\Requests\Api;
 
-class PatientMessagesIndexRequest extends PatientPaginatedIndexRequest {}
+class PatientMessagesIndexRequest extends PatientPaginatedIndexRequest
+{
+    protected function additionalRules(): array
+    {
+        return [
+            'sale_id' => ['sometimes', 'integer', 'min:1'],
+            'order'   => ['sometimes', 'string', 'in:asc,desc'],
+            'before'  => ['sometimes', 'integer', 'min:1'],
+        ];
+    }
+
+    protected function additionalQueryParameters(): array
+    {
+        return [
+            'sale_id' => [
+                'description' => 'Optional: only messages about this sale.',
+                'example'     => 101,
+            ],
+            'order' => [
+                'description' => 'Sort order by date. Default asc (current portal); the new portal uses desc (newest first).',
+                'example'     => 'desc',
+            ],
+            'before' => [
+                'description' => 'Cursor: only messages with an id lower than this one (use the last id of the previous page, with order=desc).',
+                'example'     => 120,
+            ],
+        ];
+    }
+}

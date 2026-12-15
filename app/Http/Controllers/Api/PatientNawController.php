@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ActivityType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\PatientCorrectionRequest;
+use App\Http\Requests\Api\PatientDetailsUpdateRequest;
 use App\Models\Address;
 use App\Services\ContactValidationRules;
 use App\Services\Keycloak\KeycloakService;
@@ -10,11 +13,115 @@ use App\Support\AddressSupport;
 use App\Support\EmailNormalizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Contact\Models\Person;
 
 class PatientNawController extends Controller
 {
-    public function __construct(private readonly KeycloakService $keycloakService) {}
+    /**
+     * Fields a patient may change via PATCH details (ticket PatientPortaal 13).
+     */
+    private const EDITABLE_FIELDS = ['phones', 'emails', 'address', 'general_practitioner', 'emergency_contact'];
+
+    public function __construct(
+        private readonly KeycloakService $keycloakService,
+        private readonly ActivityRepository $activityRepository,
+    ) {}
+
+    /**
+     * Personal details of the patient, with the fields the patient may change. Successor of GET naw.
+     *
+     * @group Patient details
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     *
+     * @responseField editable_fields string[] Fields the patient may change via PATCH details. Others go via a correction request.
+     *
+     * @response 200 scenario="Success" {"data":{"name":"Jan van Berg","salutation":"Dhr.","first_name":"Jan","lastname_prefix":"van","last_name":"Berg","married_name_prefix":null,"married_name":null,"initials":"J.","date_of_birth":"1985-03-15","gender":"Man","phones":[{"value":"+31612345678","label":"eigen","is_default":true}],"emails":[{"value":"jan@example.com","label":"eigen","is_default":true}],"address":{"street":"Hoofdstraat","house_number":"1","house_number_suffix":null,"postal_code":"1234AB","city":"Amsterdam","state":null,"country":"Nederland"},"address_warnings":[],"general_practitioner":{"name":"Dr. de Vries","practice":"Huisartsenpraktijk Centrum","phone":"+31201234567"},"emergency_contact":{"name":"Anna van Berg","relationship":"Partner","phone":"+31687654321"},"editable_fields":["phones","emails","address","general_practitioner","emergency_contact"],"updated_at":"2026-12-15T10:00:00+01:00"}}
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Patient not found" {"message":"Not Found"}
+     */
+    public function showDetails(string $keycloakUserId): JsonResponse
+    {
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        return response()->json(['data' => $this->formatDetails($person)]);
+    }
+
+    /**
+     * Change contact details, address, general practitioner or emergency contact. Only the fields sent change.
+     * Core data (name, date of birth, gender) is refused: use POST details/correction-requests.
+     *
+     * @group Patient details
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     *
+     * @bodyParam phones object[] Phone numbers; exactly one is_default. Same format as GET.
+     * @bodyParam emails object[] Email addresses; exactly one is_default. Same format as GET.
+     * @bodyParam address object Address. Same format as GET.
+     * @bodyParam general_practitioner object General practitioner `{name, practice, phone}`.
+     * @bodyParam emergency_contact object Emergency contact `{name, relationship, phone}`.
+     *
+     * @response 200 scenario="Success" Same body as GET details.
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Patient not found" {"message":"Not Found"}
+     * @response 422 scenario="Core field sent" {"message":"The first name field is prohibited.","errors":{"first_name":["The first name field is prohibited."]}}
+     */
+    public function updateDetails(PatientDetailsUpdateRequest $request, string $keycloakUserId): JsonResponse
+    {
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        $validated = $request->validated();
+        $personData = array_merge(
+            array_intersect_key($validated, array_flip(['phones', 'emails'])),
+            $request->contactPersonColumns(),
+        );
+
+        if (isset($personData['emails'])) {
+            $personData['emails'] = $this->normalizeEmails($personData['emails']);
+        }
+
+        if ($personData !== []) {
+            $person->fill($personData)->save();
+        }
+
+        if (isset($validated['address'])) {
+            $this->saveAddress($person, $validated['address']);
+        }
+
+        return response()->json(['data' => $this->formatDetails($person->refresh())]);
+    }
+
+    /**
+     * Ask the team to correct core data the patient cannot change (name, date of birth, gender).
+     * Creates one task on the patient in the werkvoorraad.
+     *
+     * @group Patient details
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     *
+     * @response 201 scenario="Created" {"data":{"id":321}}
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Patient not found" {"message":"Not Found"}
+     * @response 422 scenario="Validation error" {"message":"The message field is required."}
+     */
+    public function requestCorrection(PatientCorrectionRequest $request, string $keycloakUserId): JsonResponse
+    {
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        $validated = $request->validated();
+
+        $task = $this->activityRepository->create([
+            'type'        => ActivityType::TASK,
+            'title'       => 'Correctieverzoek persoonsgegevens',
+            'comment'     => 'Velden: '.implode(', ', $validated['fields'])."\n\n".$validated['message'],
+            'is_done'     => false,
+            'person_id'   => $person->id,
+            'schedule_to' => now(),
+        ]);
+
+        return response()->json(['data' => ['id' => $task->id]], 201);
+    }
 
     /**
      * Get NAW data for a patient.
@@ -87,13 +194,7 @@ class PatientNawController extends Controller
         ));
 
         if (isset($validated['emails'])) {
-            $validated['emails'] = array_map(function ($email) {
-                if (isset($email['value'])) {
-                    $email['value'] = EmailNormalizer::normalize($email['value']) ?? $email['value'];
-                }
-
-                return $email;
-            }, $validated['emails']);
+            $validated['emails'] = $this->normalizeEmails($validated['emails']);
         }
 
         $personFields = ['salutation', 'first_name', 'lastname_prefix', 'last_name', 'married_name_prefix', 'married_name', 'initials', 'date_of_birth', 'gender', 'phones', 'emails'];
@@ -105,17 +206,63 @@ class PatientNawController extends Controller
         }
 
         if (isset($validated['address'])) {
-            if ($person->address) {
-                $person->address->update($validated['address']);
-            } else {
-                $address = Address::create($validated['address']);
-                $person->address_id = $address->id;
-                $person->save();
-            }
+            $this->saveAddress($person, $validated['address']);
             $person->refresh();
         }
 
         return response()->json($this->formatResponse($person));
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $emails
+     * @return array<int, array<string, mixed>>
+     */
+    private function normalizeEmails(array $emails): array
+    {
+        return array_map(function ($email) {
+            if (isset($email['value'])) {
+                $email['value'] = EmailNormalizer::normalize($email['value']) ?? $email['value'];
+            }
+
+            return $email;
+        }, $emails);
+    }
+
+    /**
+     * @param  array<string, mixed>  $addressData
+     */
+    private function saveAddress(Person $person, array $addressData): void
+    {
+        if ($person->address) {
+            $person->address->update($addressData);
+
+            return;
+        }
+
+        $address = Address::create($addressData);
+        $person->address_id = $address->id;
+        $person->save();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formatDetails(Person $person): array
+    {
+        return array_merge($this->formatResponse($person), [
+            'general_practitioner' => [
+                'name'     => $person->general_practitioner_name,
+                'practice' => $person->general_practitioner_practice,
+                'phone'    => $person->general_practitioner_phone,
+            ],
+            'emergency_contact' => [
+                'name'         => $person->emergency_contact_name,
+                'relationship' => $person->emergency_contact_relationship,
+                'phone'        => $person->emergency_contact_phone,
+            ],
+            'editable_fields' => self::EDITABLE_FIELDS,
+            'updated_at'      => $person->updated_at?->toIso8601String(),
+        ]);
     }
 
     private function formatResponse(Person $person): array

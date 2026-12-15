@@ -22,6 +22,7 @@ class PatientNotificationResource extends JsonResource
         return [
             'id'           => (int) $notification->id,
             'dismissable'  => (bool) $notification->dismissable,
+            'read'         => $notification->read_at !== null,
             'title'        => __($notification->title, [], $locale),
             'summary'      => $notification->summary
                 ? __($notification->summary, ['files' => implode(', ', $notification->entity_names ?? [])], $locale)

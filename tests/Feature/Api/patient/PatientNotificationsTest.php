@@ -21,7 +21,7 @@ afterEach(function () {
     Carbon::setTestNow();
 });
 
-it('returns paginated notifications for a patient and sets read_at when returning them', function () {
+it('returns paginated notifications for a patient without marking them as read', function () {
     $now = Carbon::create(2026, 2, 2, 12, 0, 0);
     Carbon::setTestNow($now);
 
@@ -84,13 +84,74 @@ it('returns paginated notifications for a patient and sets read_at when returnin
     $response->assertJsonPath('meta.current_page', 1);
     $response->assertJsonPath('meta.total', 2);
 
-    // Both records should have been marked as read when returned.
-    $n1->refresh();
-    $n2->refresh();
-    expect($n1->read_at)->not->toBeNull()
-        ->and($n2->read_at)->not->toBeNull()
-        ->and($n1->read_at->eq($now))->toBeTrue()
-        ->and($n2->read_at->eq($now))->toBeTrue();
+    $response->assertJsonPath('data.0.read', false);
+
+    // Reading the list has no side effect (ticket PatientPortaal 12).
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])->getJson("/api/patient/{$keycloakUserId}/notifications");
+    expect($n1->refresh()->read_at)->toBeNull()
+        ->and($n2->refresh()->read_at)->toBeNull();
+});
+
+function makeNotification(Person $person, bool $dismissable = true): PatientNotification
+{
+    return PatientNotification::query()->create([
+        'patient_id'     => $person->id,
+        'dismissable'    => $dismissable,
+        'title'          => 'Melding',
+        'reference_type' => NotificationReferenceType::FILE,
+        'reference_id'   => 1,
+    ]);
+}
+
+it('marks the given notifications as read, also non-dismissable ones, and leaves them in the list', function () {
+    $person = Person::factory()->create(['keycloak_user_id' => 'kc-notif-read']);
+    $persistent = makeNotification($person, dismissable: false);
+    $other = makeNotification($person);
+    $foreign = makeNotification(Person::factory()->create());
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson('/api/patient/kc-notif-read/notifications/read', ['ids' => [$persistent->id, $foreign->id]])
+        ->assertOk()
+        ->assertJsonPath('data.marked_count', 1);
+
+    expect($persistent->refresh()->read_at)->not->toBeNull()
+        ->and($persistent->dismissed_at)->toBeNull()
+        ->and($other->refresh()->read_at)->toBeNull()
+        ->and($foreign->refresh()->read_at)->toBeNull();
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->getJson('/api/patient/kc-notif-read/notifications')
+        ->assertJsonPath('meta.total', 2);
+});
+
+it('marks all notifications as read with all=true and requires ids or all', function () {
+    $person = Person::factory()->create(['keycloak_user_id' => 'kc-notif-all']);
+    makeNotification($person);
+    makeNotification($person, dismissable: false);
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson('/api/patient/kc-notif-all/notifications/read', ['all' => true])
+        ->assertJsonPath('data.marked_count', 2);
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson('/api/patient/kc-notif-all/notifications/read', [])
+        ->assertUnprocessable();
+});
+
+it('dismisses only dismissable notifications', function () {
+    $person = Person::factory()->create(['keycloak_user_id' => 'kc-notif-dismiss']);
+    $dismissable = makeNotification($person);
+    $persistent = makeNotification($person, dismissable: false);
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson("/api/patient/kc-notif-dismiss/notifications/{$dismissable->id}/dismiss")
+        ->assertNoContent();
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson("/api/patient/kc-notif-dismiss/notifications/{$persistent->id}/dismiss")
+        ->assertUnprocessable();
+
+    expect($dismissable->refresh()->dismissed_at)->not->toBeNull()
+        ->and($persistent->refresh()->dismissed_at)->toBeNull();
 });
 
 it('does not return dismissed or expired notifications', function () {

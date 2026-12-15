@@ -48,6 +48,8 @@ it('forbids a clinic-portal user from every patient API call, using their own be
     $headers = ['Authorization' => 'Bearer test-token'];
 
     $this->getJson("/api/patient/{$keycloakUserId}/counters", $headers)->assertForbidden();
+    $this->getJson("/api/patient/{$keycloakUserId}/message-categories", $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/messages/read", ['up_to_id' => 1], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/appointments", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/appointments/999", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/sales", $headers)->assertForbidden();
@@ -58,7 +60,12 @@ it('forbids a clinic-portal user from every patient API call, using their own be
     $this->getJson("/api/patient/{$keycloakUserId}/document-types", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/notifications", $headers)->assertForbidden();
     $this->postJson("/api/patient/{$keycloakUserId}/notifications/999/read", [], $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/notifications/read", ['all' => true], $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/notifications/999/dismiss", [], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/naw", $headers)->assertForbidden();
+    $this->getJson("/api/patient/{$keycloakUserId}/details", $headers)->assertForbidden();
+    $this->patchJson("/api/patient/{$keycloakUserId}/details", [], $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/details/correction-requests", ['fields' => ['last_name'], 'message' => 'x'], $headers)->assertForbidden();
     $this->putJson("/api/patient/{$keycloakUserId}/naw", [], $headers)->assertForbidden();
     $this->putJson("/api/patient/{$keycloakUserId}/password", [], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/preferences", $headers)->assertForbidden();

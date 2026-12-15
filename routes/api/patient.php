@@ -36,6 +36,10 @@ Route::prefix('patient/{id}')
         Route::get('messages', [PersonActivityController::class, 'index']);
         Route::post('messages', [PersonActivityController::class, 'store']);
         Route::put('messages/mark_as_read', [PersonActivityController::class, 'markAsRead']);
+        Route::post('messages/read', [PersonActivityController::class, 'markReadUpTo'])
+            ->name('api.patient.messages.read');
+        Route::get('message-categories', [PersonActivityController::class, 'categories'])
+            ->name('api.patient.message-categories.index');
 
         // Patient counters (menu badges): unread messages + future appointments
         Route::get('counters', PatientCounterController::class)
@@ -67,6 +71,11 @@ Route::prefix('patient/{id}')
         // Patient notifications
         Route::get('notifications', [PatientNotificationController::class, 'index'])
             ->name('api.patient.notifications.index');
+        Route::post('notifications/read', [PatientNotificationController::class, 'markManyAsRead'])
+            ->name('api.patient.notifications.read-many');
+        Route::post('notifications/{notificationId}/dismiss', [PatientNotificationController::class, 'dismiss'])
+            ->whereNumber('notificationId')
+            ->name('api.patient.notifications.dismiss');
         Route::post('notifications/{notificationId}/read', [PatientNotificationController::class, 'markAsRead'])
             ->name('api.patient.notifications.read');
 
@@ -75,6 +84,14 @@ Route::prefix('patient/{id}')
             ->name('api.patient.naw.show');
         Route::put('naw', [PatientNawController::class, 'update'])
             ->name('api.patient.naw.update');
+
+        // Patient details (successor of naw, ticket PatientPortaal 13)
+        Route::get('details', [PatientNawController::class, 'showDetails'])
+            ->name('api.patient.details.show');
+        Route::patch('details', [PatientNawController::class, 'updateDetails'])
+            ->name('api.patient.details.update');
+        Route::post('details/correction-requests', [PatientNawController::class, 'requestCorrection'])
+            ->name('api.patient.details.correction-requests.store');
 
         // Patient password
         Route::put('password', [PatientPasswordController::class, 'update'])

@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PatientMessagesIndexRequest;
+use App\Http\Requests\Api\PatientMessageStoreRequest;
 use App\Http\Resources\PatientMessagesCollection;
 use App\Models\PatientMessage;
+use App\Models\SalesLead;
 use App\Services\Keycloak\KeycloakService;
 use App\Services\patientmessages\PatientMessageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Webkul\Admin\Http\Resources\ActivityResource;
 
 /**
@@ -31,10 +34,10 @@ class PersonActivityController extends Controller
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
-     * @queryParam page integer Page number. Example: 1
-     * @queryParam per_page integer Items per page (max 100). Example: 15
+     * @responseField data[].category object|null Category `{id, label}`, null for messages without a category.
+     * @responseField data[].sale object|null Sale `{id, label}` the message is about.
      *
-     * @response 200 scenario="Success" {"data":[{"id":1,"person_id":123,"sender_type":"patient","sender_id":null,"body":"Hallo","is_read":false,"created_at":"2026-02-01T10:00:00+01:00","updated_at":"2026-02-01T10:00:00+01:00","sender":null,"sender_name":"Patient"}],"meta":{"current_page":1,"per_page":15,"total":42}}
+     * @response 200 scenario="Success" {"data":[{"id":1,"person_id":123,"sender_type":"patient","sender_id":null,"body":"Hallo","is_read":false,"category":{"id":"appointment","label":"Afspraak"},"sale":{"id":"101","label":"Total Bodyscan Royal+"},"created_at":"2026-02-01T10:00:00+01:00","updated_at":"2026-02-01T10:00:00+01:00","sender":null,"sender_name":"Patient"}],"meta":{"current_page":1,"per_page":15,"total":42}}
      * @response 200 scenario="Success (empty)" {"data":[],"meta":{"current_page":1,"per_page":15,"total":0}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -42,16 +45,17 @@ class PersonActivityController extends Controller
     public function index(PatientMessagesIndexRequest $request, string $keycloakUserId): JsonResponse
     {
         $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
-        $personId = $person->id;
-        logger()->info("Fetching patient messages for person ID: {$personId}");
-        // Get all patient messages linked to this person
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);
+        $direction = $validated['order'] ?? 'asc';
 
         $paginator = PatientMessage::query()
-            ->where('person_id', $personId)
-            ->with(['sender', 'person'])
-            ->orderBy('created_at', 'asc')
+            ->where('person_id', $person->id)
+            ->with(['sender', 'person', 'salesLead'])
+            ->when(isset($validated['sale_id']), fn ($q) => $q->where('sales_lead_id', $validated['sale_id']))
+            ->when(isset($validated['before']), fn ($q) => $q->where('id', '<', $validated['before']))
+            ->orderBy('created_at', $direction)
+            ->orderBy('id', $direction)
             ->paginate($perPage)
             ->appends($request->query());
 
@@ -59,24 +63,54 @@ class PersonActivityController extends Controller
     }
 
     /**
-     * Store a new patient message or reply.
+     * Message categories a patient can choose from when sending a message.
      *
+     * @group Patient messages
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     *
+     * @response 200 scenario="Success" {"data":[{"id":"appointment","label":"Afspraak","expected_response":"Binnen 1 werkdag"}]}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function store(Request $request, string $keycloakUserId): JsonResponse
+    public function categories(string $keycloakUserId): JsonResponse
+    {
+        $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        $categories = collect(config('patient_portal.message_categories'))
+            ->map(fn (array $category, string $key) => ['id' => $key, 'label' => $category['label'], 'expected_response' => $category['expected_response']])
+            ->values();
+
+        return response()->json(['data' => $categories]);
+    }
+
+    /**
+     * Store a new patient message or reply.
+     *
+     * @group Patient messages
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     *
+     * @response 422 scenario="Sale of another patient" {"message":"The selected sale id is invalid.","errors":{"sale_id":["The selected sale id is invalid."]}}
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Patient not found" {"message":"Not Found"}
+     */
+    public function store(PatientMessageStoreRequest $request, string $keycloakUserId): JsonResponse
     {
         $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
-        logger()->info('request add post = '.print_r($request->all(), true));
-        $validated = $request->validate([
-            'body'   => 'required|string',
-        ]);
+        $validated = $request->validated();
+
+        if (isset($validated['sale_id']) && ! SalesLead::query()->whereKey($validated['sale_id'])->whereHas('persons', fn ($q) => $q->whereKey($person->id))->exists()) {
+            throw ValidationException::withMessages(['sale_id' => __('validation.exists', ['attribute' => 'sale id'])]);
+        }
 
         $patientMessage = DB::transaction(function () use ($validated, $person) {
             $message = PatientMessage::create([
                 'sender_type'          => PatientMessageSenderType::PATIENT->value,
                 'body'                 => $validated['body'],
                 'person_id'            => $person->id,
+                'category'             => $validated['category'] ?? null,
+                'sales_lead_id'        => $validated['sale_id'] ?? null,
             ]);
 
             return $message;
@@ -92,7 +126,34 @@ class PersonActivityController extends Controller
     }
 
     /**
-     * Mark all messages as read by patient (not employee)
+     * Mark messages from the team as read, up to and including the given message id. Newer messages stay unread.
+     *
+     * @group Patient messages
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     *
+     * @bodyParam up_to_id integer required Id of the newest message the patient has seen. Example: 120
+     *
+     * @response 200 scenario="Success" {"message":"Messages marked as read.","data":{"marked_count":3}}
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Patient not found" {"message":"Not Found"}
+     */
+    public function markReadUpTo(Request $request, string $keycloakUserId): JsonResponse
+    {
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        $validated = $request->validate(['up_to_id' => ['required', 'integer', 'min:1']]);
+
+        $markedCount = $this->patientMessageService->markAllMessagesReadForPatient($person, (int) $validated['up_to_id']);
+
+        return response()->json([
+            'message' => 'Messages marked as read.',
+            'data'    => ['marked_count' => $markedCount],
+        ]);
+    }
+
+    /**
+     * Mark all messages as read by patient (not employee). Kept for the current portal; the new portal uses POST messages/read.
      *
      * @group Patient messages
      *

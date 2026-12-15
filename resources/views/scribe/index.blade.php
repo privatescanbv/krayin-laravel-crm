@@ -357,7 +357,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
                                 <a href="#patient-sales-GETapi-patient--id--sales">List the sales (trajecten) of a patient, newest first.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="patient-sales-GETapi-patient--id--sales--saleId-">
-                                <a href="#patient-sales-GETapi-patient--id--sales--saleId-">Detail of one sale of the patient. Same fields as the list.</a>
+                                <a href="#patient-sales-GETapi-patient--id--sales--saleId-">Detail of one sale of the patient.</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -698,7 +698,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 72557e6a-d227-4a90-a017-eb2d6a2803cb
+x-request-id: 882eec6e-97b3-441c-8edb-5defb586c2f8
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
@@ -3663,7 +3663,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 6e9b8af8-ac0b-48b6-8d45-5b5c4cc632af
+x-request-id: 806ce5e0-eed6-49ef-ace3-5ed032a6ae31
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
@@ -5230,7 +5230,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 84c41a95-a309-4912-b98c-3793e810c3cd
+x-request-id: 77505f98-732e-46a4-9794-c9c26eecf4e8
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
@@ -6257,7 +6257,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a9540419-397e-4595-b676-4bba32f75d42
+x-request-id: 0ded3196-9b55-4701-8998-599ad0c6f959
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
@@ -6415,7 +6415,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: b7c15858-9e51-48f7-b578-f419c1625d9c
+x-request-id: ba255550-d37c-42cf-b35f-0cc17f0a14cc
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
@@ -6784,7 +6784,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 4c3e03bd-f5f9-41bb-8d59-e84157de3459
+x-request-id: 5316aaff-89e8-47e9-b102-0cb45b21b1ef
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
@@ -6912,11 +6912,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"file\",
+    \"type\": \"call\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-15 18:47:27\"
+    \"schedule_to\": \"2026-12-15 19:03:36\"
 }"
 </code></pre></div>
 
@@ -6933,11 +6933,11 @@ const headers = {
 };
 
 let body = {
-    "type": "file",
+    "type": "call",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-15 18:47:27"
+    "schedule_to": "2026-12-15 19:03:36"
 };
 
 fetch(url, {
@@ -7054,10 +7054,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="file"
+               value="call"
                data-component="body">
     <br>
-<p>Example: <code>file</code></p>
+<p>Example: <code>call</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7116,10 +7116,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-15 18:47:27"
+               value="2026-12-15 19:03:36"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 18:47:27</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 19:03:36</code></p>
         </div>
         </form>
 
@@ -7815,7 +7815,7 @@ addresses or content.</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"level\": \"warning\",
+    \"level\": \"critical\",
     \"count\": 27,
     \"app\": \"n\"
 }"
@@ -7834,7 +7834,7 @@ const headers = {
 };
 
 let body = {
-    "level": "warning",
+    "level": "critical",
     "count": 27,
     "app": "n"
 };
@@ -7940,10 +7940,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="level"                data-endpoint="POSTapi-failed-jobs-alert"
-               value="warning"
+               value="critical"
                data-component="body">
     <br>
-<p>Example: <code>warning</code></p>
+<p>Example: <code>critical</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>warning</code></li> <li><code>critical</code></li></ul>
         </div>
@@ -10233,7 +10233,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: f9afa1b3-d54a-4f62-a59f-76cf38184d74
+x-request-id: 9968b1f7-a45d-4558-86a0-6d71a7433623
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
@@ -10825,7 +10825,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=Bloeduitslag"\
     --form "description=Resultaten van het bloedonderzoek."\
-    --form "file=@/tmp/php6vbsqkl9kcdaeZAzeJ7" </code></pre></div>
+    --form "file=@/tmp/php6klmb3rjeahr3RA0Qkg" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -11023,7 +11023,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Example: <code>/tmp/php6vbsqkl9kcdaeZAzeJ7</code></p>
+<p>The file to upload (max 20 MB). Example: <code>/tmp/php6klmb3rjeahr3RA0Qkg</code></p>
         </div>
         </form>
 
@@ -11076,7 +11076,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 1e74ea43-374c-45f5-ad31-3b36acdefa04
+x-request-id: 7f929edb-0f6a-49d5-9e56-344b593c2370
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
@@ -11853,7 +11853,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: b03383db-1bc1-4adf-b36d-15833a75f6f1
+x-request-id: 7770f3df-e4cf-410d-b5fd-bb1a80dda107
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
@@ -12368,7 +12368,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d9157c41-c16f-4eb6-b376-f4deae0bc513
+x-request-id: b116e477-cf05-427b-8933-0c862d60c8a2
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
@@ -12567,7 +12567,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-15T18:47:28\"
+        \"onboarding_completed_at\": \"2026-12-15T19:03:36\"
     }
 }"
 </code></pre></div>
@@ -12588,7 +12588,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-15T18:47:28"
+        "onboarding_completed_at": "2026-12-15T19:03:36"
     }
 };
 
@@ -12769,10 +12769,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-15T18:47:28"
+               value="2026-12-15T19:03:36"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T18:47:28</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T19:03:36</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -12862,44 +12862,7 @@ fetch(url, {
         {
             &quot;id&quot;: &quot;101&quot;,
             &quot;title&quot;: &quot;Total Bodyscan Royal+&quot;,
-            &quot;department&quot;: {
-                &quot;id&quot;: &quot;Privatescan&quot;,
-                &quot;label&quot;: &quot;Privatescan&quot;
-            },
-            &quot;type&quot;: {
-                &quot;id&quot;: &quot;bodyscan&quot;,
-                &quot;label&quot;: &quot;Bodyscan&quot;
-            },
-            &quot;status&quot;: {
-                &quot;id&quot;: &quot;scheduled&quot;,
-                &quot;label&quot;: &quot;Ingepland&quot;
-            },
-            &quot;is_closed&quot;: false,
-            &quot;started_at&quot;: &quot;2026-11-02T10:00:00+01:00&quot;,
-            &quot;closed_at&quot;: null,
-            &quot;clinic&quot;: {
-                &quot;id&quot;: &quot;5&quot;,
-                &quot;label&quot;: &quot;Evidia Essen&quot;
-            },
-            &quot;next_appointment&quot;: {
-                &quot;id&quot;: &quot;order-77&quot;,
-                &quot;label&quot;: &quot;12 jan 2027, Evidia Essen&quot;,
-                &quot;start_at&quot;: &quot;2027-01-12T09:00:00+01:00&quot;
-            },
-            &quot;counts&quot;: {
-                &quot;documents&quot;: 2,
-                &quot;appointments&quot;: 1
-            },
-            &quot;payment_status&quot;: {
-                &quot;id&quot;: &quot;partially_paid&quot;,
-                &quot;label&quot;: &quot;Deels betaald&quot;
-            },
-            &quot;outstanding_amount&quot;: 1250,
-            &quot;features&quot;: [
-                &quot;forms&quot;,
-                &quot;payments&quot;,
-                &quot;results&quot;
-            ]
+            &quot;description&quot;: &quot;Bodyscan bij Privatescan, ingepland op 12 jan 2027&quot;
         }
     ],
     &quot;meta&quot;: {
@@ -13094,110 +13057,24 @@ Must be one of:
 <p>Patient-facing title of the sale.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>department</code></b>&nbsp;&nbsp;
-<small>object</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Department <code>{id, label}</code> (Privatescan or Herniapoli).</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
-<small>object</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Sale type <code>{id, label}</code>.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
-<small>object</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Patient status <code>{id, label}</code>. Ids: received, in_review, decision, scheduled, aftercare, completed, closed.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>is_closed</code></b>&nbsp;&nbsp;
-<small>boolean</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>True for completed or closed sales.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>started_at</code></b>&nbsp;&nbsp;
+                        <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
  &nbsp;
 <br>
-<p>ISO 8601 start of the sale.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>closed_at</code></b>&nbsp;&nbsp;
-<small>string|null</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>ISO 8601 end of the sale, null while active.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>clinic</code></b>&nbsp;&nbsp;
-<small>object|null</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Clinic <code>{id, label}</code> of the next appointment, null without a future appointment.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>next_appointment</code></b>&nbsp;&nbsp;
-<small>object|null</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Next appointment <code>{id, label, start_at}</code>; id matches the appointments API.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>counts</code></b>&nbsp;&nbsp;
-<small>object</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Number of published <code>documents</code> and <code>appointments</code> in this sale.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>payment_status</code></b>&nbsp;&nbsp;
-<small>object|null</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Null without an order.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>outstanding_amount</code></b>&nbsp;&nbsp;
-<small>number|null</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Amount still to pay in euros, null without an order.</p>
-                    </div>
-                                                                <div style="margin-left: 14px; clear: unset;">
-                        <b style="line-height: 2;"><code>features</code></b>&nbsp;&nbsp;
-<small>string[]</small>&nbsp;
- &nbsp;
- &nbsp;
-<br>
-<p>Portal blocks for this sale. Values: forms, payments, results, insurance, aftercare.</p>
+<p>Short patient-facing description to show in the list.</p>
                     </div>
                                     </details>
         </div>
-                        <h2 id="patient-sales-GETapi-patient--id--sales--saleId-">Detail of one sale of the patient. Same fields as the list.</h2>
+                        <h2 id="patient-sales-GETapi-patient--id--sales--saleId-">Detail of one sale of the patient.</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Stub: returns fixed example data; the format is final.</p>
+<p>Stub: returns fixed example data; the format is final, more fields follow later.
+TODO (ticket 01): the status values and their mapping from the internal sales stages are not decided yet;
+the ids below are examples so the portal can start.</p>
 
 <span id="example-requests-GETapi-patient--id--sales--saleId-">
 <blockquote>Example request:</blockquote>
@@ -13240,6 +13117,7 @@ fetch(url, {
     &quot;data&quot;: {
         &quot;id&quot;: &quot;101&quot;,
         &quot;title&quot;: &quot;Total Bodyscan Royal+&quot;,
+        &quot;description&quot;: &quot;Bodyscan bij Privatescan, ingepland op 12 jan 2027&quot;,
         &quot;department&quot;: {
             &quot;id&quot;: &quot;Privatescan&quot;,
             &quot;label&quot;: &quot;Privatescan&quot;
@@ -13272,7 +13150,10 @@ fetch(url, {
             &quot;id&quot;: &quot;partially_paid&quot;,
             &quot;label&quot;: &quot;Deels betaald&quot;
         },
-        &quot;outstanding_amount&quot;: 1250,
+        &quot;outstanding_amount&quot;: {
+            &quot;amount&quot;: 125000,
+            &quot;currency&quot;: &quot;EUR&quot;
+        },
         &quot;features&quot;: [
             &quot;forms&quot;,
             &quot;payments&quot;,
@@ -13410,7 +13291,141 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-            
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Sale id.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Patient-facing title of the sale.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Short patient-facing description.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>department</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Department <code>{id, label}</code> (Privatescan or Herniapoli).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Sale type <code>{id, label}</code>.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Patient status <code>{id, label}</code>. Example ids (not final): received, in_review, decision, scheduled, aftercare, completed, closed.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>is_closed</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>True for completed or closed sales.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>started_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 start of the sale.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>closed_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 end of the sale, null while active.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>clinic</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Clinic <code>{id, label}</code> of the next appointment, null without a future appointment.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>next_appointment</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Next appointment <code>{id, label, start_at}</code>; id matches the appointments API.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>counts</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Number of published <code>documents</code> and <code>appointments</code> in this sale.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>payment_status</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Null without an order.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>outstanding_amount</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Amount still to pay <code>{amount, currency}</code>; amount in cents, currency EUR. Null without an order.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>features</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Portal blocks for this sale. Values: forms, payments, results, insurance, aftercare.</p>
+                    </div>
+                                    </details>
+        </div>
+                
 
         
     </div>

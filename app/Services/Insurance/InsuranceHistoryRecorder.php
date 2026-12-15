@@ -10,14 +10,13 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Contact\Models\Person;
 
 /**
- * Records a history version (and the audit record "field changed") for every real change of the insurer,
- * policy number or reimbursement. Called after a model is saved, inside the transaction of that save, so
- * a rollback leaves neither a version nor an audit record.
+ * Records a history version for every real change of the insurer, policy number or reimbursement. Called after
+ * a model is saved, inside the transaction of that save, so a rollback leaves no version. Who changed what is
+ * in the change log of the person or order (system activity); no separate insurance audit record, that would
+ * be a duplicate.
  */
 class InsuranceHistoryRecorder
 {
-    public function __construct(protected InsuranceAuditLogger $auditLogger) {}
-
     public function recordChanges(Model $model, bool $created): void
     {
         if ($model instanceof Person) {
@@ -42,7 +41,7 @@ class InsuranceHistoryRecorder
 
         $subjectType = $model instanceof Person ? InsuranceAuditLogger::SUBJECT_PERSON : InsuranceAuditLogger::SUBJECT_ORDER;
 
-        DB::transaction(function () use ($model, $field, $old, $new, $payload, $subjectType, $created) {
+        DB::transaction(function () use ($model, $field, $old, $new, $payload, $subjectType) {
             // The last version of this field: renaming an insurer does not rewrite what was recorded then.
             $previous = InsuranceHistory::where('subject_type', $subjectType)->where('subject_id', $model->getKey())->where('field', $field)
                 ->orderByDesc('sequence')->first()?->newValue();
@@ -54,13 +53,6 @@ class InsuranceHistoryRecorder
                 'old_value'    => InsuranceHistory::encode($payload($old, $previous)),
                 'new_value'    => InsuranceHistory::encode($payload($new, null)),
             ]);
-
-            $this->auditLogger->record(
-                $created ? InsuranceAuditLogger::ACTION_CREATED : InsuranceAuditLogger::ACTION_UPDATED,
-                $subjectType,
-                $model->getKey(),
-                [$field],
-            );
         });
     }
 

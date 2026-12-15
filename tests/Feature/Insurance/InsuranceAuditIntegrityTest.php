@@ -35,7 +35,7 @@ function personWithHistory(): Person
 test('audit and history rows cannot be created directly, changed or deleted', function () {
     $person = personWithHistory();
     $history = InsuranceHistory::firstOrFail();
-    $entry = insuranceAudit()->firstOrFail();
+    $entry = app(InsuranceAuditLogger::class)->record('updated', 'health_insurer', 1, ['name']);
 
     expect(fn () => Activity::create(['type' => 'system', 'title' => 'nep', 'additional' => ['audit' => Activity::AUDIT_INSURANCE]]))->toThrow(Exception::class)
         ->and(fn () => (new InsuranceHistory)->forceFill(['actor' => 'user:999'])->save())->toThrow(LogicException::class)
@@ -87,24 +87,24 @@ test('the sequence of a record is unique so concurrent writers get one consisten
     expect($sequences)->toBe(range(1, count($sequences)));
 });
 
-test('a failed change leaves no audit record behind and a successful one leaves exactly one', function () {
+test('a failed change leaves no history behind, and a change adds no separate insurance audit record', function () {
     $person = Person::factory()->create();
-    $before = insuranceAudit()->count();
+    $before = [InsuranceHistory::count(), insuranceAudit()->count()];
 
     try {
         DB::transaction(function () use ($person, $before) {
             $person->update(['insurance_policy_number' => 'ROLL-1']);
-            expect(insuranceAudit()->count())->toBe($before + 1);
+            expect(InsuranceHistory::count())->toBe($before[0] + 1);
 
             throw new RuntimeException('afgebroken');
         });
     } catch (RuntimeException) {
     }
 
-    expect(insuranceAudit()->count())->toBe($before);
+    expect([InsuranceHistory::count(), insuranceAudit()->count()])->toBe($before);
 
     $person->update(['insurance_policy_number' => 'OK-1']);
-    expect(insuranceAudit()->count())->toBe($before + 1);
+    expect([InsuranceHistory::count(), insuranceAudit()->count()])->toBe([$before[0] + 1, $before[1]]);
 });
 
 test('history survives editing, deactivation of the insurer and deletion of the person', function () {
@@ -129,7 +129,7 @@ test('only global admins can read the logboek, and opening it is not logged', fu
     personWithHistory();
 
     $this->get(route('admin.settings.audit_log.index'))->assertOk();
-    $this->getJson(route('admin.settings.audit_log.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee('policy_number');
+    $this->getJson(route('admin.settings.audit_log.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee('Polisnummer');
     expect(insuranceAudit()->where('additional->subject_type', 'audit_log')->count())->toBe(0);
 
     $role = Role::create(['name' => 'Beheer zonder audit', 'permission_type' => 'custom', 'permissions' => ['settings', 'settings.health_insurers', 'settings.lead']]);

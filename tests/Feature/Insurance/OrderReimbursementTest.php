@@ -157,13 +157,12 @@ test('the order view no longer shows a reimbursement history', function () {
     $this->get(route('admin.orders.view', $order->id))->assertOk()->assertDontSee('Historie vergoeding zorgverzekeraar');
 });
 
-test('the audit log shows only that the amount field changed', function () {
+test('a reimbursement change gives one logboek record, no duplicate insurance audit record', function () {
     $order = Order::factory()->create();
-    $this->put(route('admin.orders.update', $order->id), orderPayload($order, ['insurance_reimbursement' => '77,70']));
+    $this->put(route('admin.orders.update', $order->id), orderPayload($order, ['insurance_reimbursement' => '77,70']))->assertSessionHasNoErrors();
 
-    $entry = insuranceAudit()->where('additional->action', 'updated')->where('additional->subject_type', 'order')->firstOrFail();
-
-    expect($entry->additional['fields'])->toBe(['reimbursement'])->and($entry->additional['details'])->toBe([]);
+    expect(insuranceAudit()->where('additional->subject_type', 'order')->count())->toBe(0)
+        ->and(Activity::where('order_id', $order->id)->where('type', 'system')->where('title', 'like', 'Vergoeding zorgverzekeraar%')->count())->toBe(1);
 });
 
 test('a reimbursement change is in the order logboek with old and new amount', function () {

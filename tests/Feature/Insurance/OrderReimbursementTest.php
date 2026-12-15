@@ -134,14 +134,27 @@ test('existing order permissions apply to direct requests', function () {
     expect(reimbursementOf($order))->toBeNull();
 });
 
-test('viewing an order and its reimbursement history is audited', function () {
+test('viewing an order is only audited during an impersonation session', function () {
     $order = Order::factory()->create();
 
     $this->get(route('admin.orders.view', $order->id))->assertOk();
     $this->get(route('admin.orders.edit', $order->id))->assertOk();
 
+    expect(insuranceAudit()->whereIn('additional->action', ['viewed', 'history_viewed'])->count())->toBe(0);
+
+    $this->withSession(['impersonating' => ['type' => 'patient', 'person_id' => 4321, 'person_name' => 'Fictief']]);
+    $this->get(route('admin.orders.view', $order->id))->assertOk();
+    $this->get(route('admin.orders.edit', $order->id))->assertOk();
+
     expect(insuranceAudit()->where('additional->subject_type', 'order')->where('additional->subject_id', $order->id)->get()->pluck('additional.action')->all())
-        ->toContain('viewed', 'history_viewed');
+        ->toContain('viewed')->not->toContain('history_viewed');
+});
+
+test('the order view no longer shows a reimbursement history', function () {
+    $order = Order::factory()->create();
+    $order->update(['insurance_reimbursement' => '10']);
+
+    $this->get(route('admin.orders.view', $order->id))->assertOk()->assertDontSee('Historie vergoeding zorgverzekeraar');
 });
 
 test('the audit log shows only that the amount field changed', function () {

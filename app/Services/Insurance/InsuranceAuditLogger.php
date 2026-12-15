@@ -11,6 +11,9 @@ use Webkul\Activity\Repositories\ActivityRepository;
  * only global admins see them, in the general logboek. The actor, time and channel always come from the
  * current context; callers cannot pass them.
  *
+ * Reads (`viewed`, `history_viewed`) are only recorded during an impersonation session (`session('impersonating')`):
+ * logging every normal view gives far too much data. Changes are always recorded.
+ *
  * The records carry no entity foreign key: views would otherwise flood the change log of the person or order.
  * The subject is kept in `additional.subject_type` / `additional.subject_id`.
  * Retention: `crm:purge-insurance-history` (config insurance.retention_years.audit_log).
@@ -47,6 +50,8 @@ class InsuranceAuditLogger
         self::SUBJECT_AUDIT_LOG => 'Logboek',
     ];
 
+    private const READ_ACTIONS = [self::ACTION_VIEWED, self::ACTION_HISTORY_VIEWED];
+
     private const ACTION_LABELS = [
         self::ACTION_CREATED        => 'vastgelegd',
         self::ACTION_UPDATED        => 'gewijzigd',
@@ -64,8 +69,14 @@ class InsuranceAuditLogger
      * @param  list<string>  $fields  names of changed fields only
      * @param  array<string, mixed>  $details  never values of patient data
      */
-    public function record(string $action, string $subjectType, ?int $subjectId, array $fields = [], array $details = []): Activity
+    public function record(string $action, string $subjectType, ?int $subjectId, array $fields = [], array $details = []): ?Activity
     {
+        $impersonating = request()->hasSession() ? request()->session()->get('impersonating') : null;
+
+        if (in_array($action, self::READ_ACTIONS, true) && ! $impersonating) {
+            return null;
+        }
+
         $actor = InsuranceActor::current();
 
         return Activity::recordAudit(fn () => $this->activityRepository->createSystem([
@@ -83,6 +94,12 @@ class InsuranceAuditLogger
                 'channel'      => $actor['channel'],
                 'ip'           => in_array($actor['channel'], ['web', 'api'], true) ? request()->ip() : null,
                 'occurred_at'  => now('UTC')->toIso8601String(),
+                // Ids only: the impersonated patient or clinic user, never their name.
+                'impersonating' => $impersonating ? array_filter([
+                    'type'      => $impersonating['type'] ?? 'patient',
+                    'person_id' => $impersonating['person_id'] ?? null,
+                    'user_id'   => $impersonating['user_id'] ?? null,
+                ]) : null,
             ],
         ]));
     }

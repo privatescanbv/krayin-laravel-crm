@@ -241,9 +241,15 @@ test('the lead sync never copies insurance data', function () {
         ->and($person->fresh()->health_insurer_id)->toBe($insurer->id);
 });
 
-test('viewing and editing insurance data is audited, and the history view too', function () {
+test('viewing insurance data and its history is only audited during an impersonation session', function () {
     $person = Person::factory()->create();
 
+    $this->get(route('admin.contacts.persons.view', $person->id))->assertOk();
+    $this->get(route('admin.contacts.persons.edit', $person->id))->assertOk();
+
+    expect(insuranceAudit()->whereIn('additional->action', ['viewed', 'history_viewed'])->count())->toBe(0);
+
+    $this->withSession(['impersonating' => ['type' => 'patient', 'person_id' => 4321, 'person_name' => 'Fictief Persoon']]);
     $this->get(route('admin.contacts.persons.view', $person->id))->assertOk();
     $this->get(route('admin.contacts.persons.edit', $person->id))->assertOk();
 
@@ -253,7 +259,9 @@ test('viewing and editing insurance data is audited, and the history view too', 
     expect($actions)->toContain('viewed', 'history_viewed')
         ->and($entry->user_id)->toBe($this->admin->id)
         ->and($entry->additional['channel'])->toBe('web')
-        ->and($entry->additional['occurred_at'])->not->toBeNull();
+        ->and($entry->additional['occurred_at'])->not->toBeNull()
+        ->and($entry->additional['impersonating'])->toBe(['type' => 'patient', 'person_id' => 4321])
+        ->and(json_encode($entry->additional))->not->toContain('Fictief Persoon');
 });
 
 test('the person edit form shows both fields next to each other', function () {

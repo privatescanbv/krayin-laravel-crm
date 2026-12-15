@@ -25,7 +25,6 @@ use App\Repositories\OrderRepository;
 use App\Repositories\SalesLeadRepository;
 use App\Services\Afb\AfbDispatchService;
 use App\Services\Insurance\InsuranceAuditLogger;
-use App\Services\Insurance\InsuranceHistoryReader;
 use App\Services\OrderMailService;
 use App\Services\OrderRefundService;
 use App\Services\OrderStatusService;
@@ -80,7 +79,6 @@ class OrderController extends SimpleEntityController
         private readonly AttachmentRepository $attachmentRepository,
         private readonly OrderRefundService $orderRefundService,
         private readonly InsuranceAuditLogger $insuranceAuditLogger,
-        private readonly InsuranceHistoryReader $insuranceHistoryReader,
     ) {
         parent::__construct($orderRepository);
 
@@ -429,7 +427,6 @@ class OrderController extends SimpleEntityController
         $this->insuranceAuditLogger->viewed(InsuranceAuditLogger::SUBJECT_ORDER, $order->id);
 
         return view('admin::orders.view', [
-            'insuranceHistory'     => $this->insuranceHistoryReader->forOrder($order),
             'order'                => $order,
             'activitiesCount'      => $activitiesCount,
             'composeMailEmails'    => $composeMailEmails,

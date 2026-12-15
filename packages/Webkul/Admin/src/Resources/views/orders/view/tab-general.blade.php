@@ -544,9 +544,3 @@
     @endif
 
 </div>
-
-@isset($insuranceHistory)
-    <div class="mt-4">
-        <x-adminc::insurance.history :entries="$insuranceHistory" title="Historie vergoeding zorgverzekeraar" />
-    </div>
-@endisset

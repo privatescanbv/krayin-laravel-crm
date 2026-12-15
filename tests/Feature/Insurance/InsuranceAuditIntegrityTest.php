@@ -46,7 +46,7 @@ test('audit and history rows cannot be created directly, changed or deleted', fu
 });
 
 test('the actor of an audit record always comes from the context', function () {
-    app(InsuranceAuditLogger::class)->record('viewed', 'person', 1);
+    app(InsuranceAuditLogger::class)->record('updated', 'person', 1, ['policy_number']);
 
     $entry = insuranceAudit()->latest('id')->first();
     expect($entry->user_id)->toBe($this->admin->id)->and($entry->additional['actor'])->toBe('user:'.$this->admin->id)
@@ -54,7 +54,7 @@ test('the actor of an audit record always comes from the context', function () {
         ->and($entry->additional['subject_type'])->toBe('person')->and($entry->additional['subject_id'])->toBe(1);
 
     auth()->guard('user')->logout();
-    app(InsuranceAuditLogger::class)->record('viewed', 'person', 2);
+    app(InsuranceAuditLogger::class)->record('updated', 'person', 2, ['policy_number']);
 
     // Console/job/system work gets an explicit actor, never an empty one.
     $entry = insuranceAudit()->latest('id')->first();

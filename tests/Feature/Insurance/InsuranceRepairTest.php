@@ -39,7 +39,7 @@ function syncUrl(Lead $lead, Person $person): string
 
 // --- Criterium 1: lead-to-person sync screen ---------------------------------------------------------------
 
-test('the lead sync screen shows the insurance fields and logs the view', function () {
+test('the lead sync screen shows the insurance fields and does not log a normal view', function () {
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();
 
@@ -48,7 +48,7 @@ test('the lead sync screen shows the insurance fields and logs the view', functi
         ->assertSee('name="health_insurer_id"', false)
         ->assertSee('name="insurance_policy_number"', false);
 
-    expect(insuranceAudit()->where('additional->action', 'viewed')->where('additional->subject_type', 'person')->where('additional->subject_id', $person->id)->count())->toBe(1);
+    expect(insuranceAudit()->where('additional->action', 'viewed')->count())->toBe(0);
 });
 
 test('insurer and policy number can be set and cleared explicitly on the lead sync screen', function () {
@@ -311,7 +311,7 @@ test('the public append method ignores actor, channel and time given by the call
 test('the audit logger writes console as the channel and no actor outside a request', function () {
     auth()->guard('user')->logout();
 
-    $record = app(InsuranceAuditLogger::class)->record('viewed', 'person', 1);
+    $record = app(InsuranceAuditLogger::class)->record('updated', 'person', 1, ['policy_number']);
 
     expect($record->user_id)->toBeNull()->and($record->additional['channel'])->toBe('console')->and($record->additional['actor'])->toStartWith('console:');
 });
@@ -394,12 +394,12 @@ test('retention keeps everything that is not expired and refuses to run on a bro
 
 test('retention removes expired insurance audit records only, never other system activities', function () {
     $this->travelTo(now()->subYears(16));
-    $expired = app(InsuranceAuditLogger::class)->record('viewed', 'person', 1);
+    $expired = app(InsuranceAuditLogger::class)->record('updated', 'person', 1, ['policy_number']);
     $otherSystemActivity = Activity::create(['type' => 'system', 'title' => 'Status gewijzigd', 'is_done' => 1]);
     $this->travelBack();
 
     $this->travelTo(now()->subYears(14));
-    $kept = app(InsuranceAuditLogger::class)->record('viewed', 'person', 2);
+    $kept = app(InsuranceAuditLogger::class)->record('updated', 'person', 2, ['policy_number']);
     $this->travelBack();
 
     $this->artisan('crm:purge-insurance-history')->assertSuccessful();

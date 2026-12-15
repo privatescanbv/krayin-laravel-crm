@@ -3,7 +3,6 @@
 namespace App\Services\Insurance;
 
 use App\Models\InsuranceHistory;
-use App\Models\Order;
 use App\Support\Insurance\ReimbursementAmount;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -74,14 +73,6 @@ class InsuranceHistoryReader
         }
 
         return $periods;
-    }
-
-    /**
-     * @return Collection<int, array{occurred_at: CarbonImmutable, actor: string, field: string, old: string, new: string}>
-     */
-    public function forOrder(Order $order): Collection
-    {
-        return $this->read(InsuranceAuditLogger::SUBJECT_ORDER, (int) $order->id);
     }
 
     /**

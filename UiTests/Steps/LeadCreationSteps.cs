@@ -112,20 +112,25 @@ namespace UiTests.Steps
         [Then("I should be redirected to the lead view page")]
         public async Task ThenIShouldBeRedirectedToLeadView()
         {
-            // Wait a moment for any redirects to complete
-            await Task.Delay(1000);
-            
-            // Check if we're on the sync page first (new flow when person is selected)
+            // Saving redirects either straight to the lead view or first to the sync page
+            // (the flow when a person was selected). Which of the two it is only becomes
+            // visible once the POST has landed, so wait for either URL instead of sampling
+            // the URL after a fixed delay: on a slow runner we were still on /create at
+            // that point, missed the sync branch, and then timed out on the sync page.
+            await _driver.Page.WaitForURLAsync(
+                new Regex(".*/admin/leads/(view/\\d+|sync-lead-to-person/)"),
+                new() { Timeout = 30000 });
+
             var currentUrl = _driver.Page.Url;
             Console.WriteLine($"[DEBUG] Current URL in ThenIShouldBeRedirectedToLeadView: {currentUrl}");
-            
+
             if (currentUrl.Contains("/admin/leads/sync-lead-to-person/"))
             {
                 Console.WriteLine("[DEBUG] Detected sync page, completing sync process");
                 // Complete the sync process
                 await CompleteLeadPersonSync();
             }
-            
+
             // Expect url like /admin/leads/view/{id}
             await Assertions.Expect(_driver.Page).ToHaveURLAsync(new Regex(".*/admin/leads/view/\\d+$"), new() { Timeout = 30000 });
         }

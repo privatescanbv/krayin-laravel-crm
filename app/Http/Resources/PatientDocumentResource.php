@@ -71,9 +71,16 @@ class PatientDocumentResource extends JsonResource
 
         $title = (string) ($activity?->title ?: $file->name);
 
+        // Sale: directly on the activity, otherwise via its order. Relations are eager loaded by the repository.
+        $salesLead = $activity?->salesLead ?? $activity?->order?->salesLead;
+        // portalPersons is eager loaded for this patient only.
+        $seenAt = $activity?->portalPersons->first()?->pivot?->seen_at;
+
         return [
             'id'           => (int) $file->id,
             'patient_id'   => $patientId,
+            'sale'         => $salesLead ? ['id' => (string) $salesLead->id, 'label' => (string) $salesLead->name] : null,
+            'seen'         => $seenAt !== null,
             'type'         => $documentType ? ['id' => $documentType->id, 'label' => $documentType->name] : null,
             'group'        => $group,
             'title'        => $title,

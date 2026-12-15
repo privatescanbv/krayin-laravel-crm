@@ -47,6 +47,7 @@ class PatientPortalAppointmentResource extends JsonResource
         return [
             'id'                => AppointmentReference::encode($order, $booking),
             'patient_id'        => (string) $person->id,
+            'sale'              => $order->salesLead ? ['id' => (string) $order->salesLead->id, 'label' => (string) $order->salesLead->name] : null,
             'clinic_id'         => $clinic ? (string) $clinic->id : null,
             'clinic_ref'        => $clinic ? ClinicResource::make($clinic) : null,
             'start_at'          => $order->firstExaminationCarbon()?->toIso8601String(),

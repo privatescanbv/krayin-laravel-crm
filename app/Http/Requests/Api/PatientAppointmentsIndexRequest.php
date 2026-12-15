@@ -19,7 +19,8 @@ class PatientAppointmentsIndexRequest extends PatientPaginatedIndexRequest
     protected function additionalRules(): array
     {
         return [
-            'filter' => ['sometimes', 'string', 'in:future,past'],
+            'filter'  => ['sometimes', 'string', 'in:future,past'],
+            'sale_id' => ['sometimes', 'integer', 'min:1'],
         ];
     }
 
@@ -29,6 +30,10 @@ class PatientAppointmentsIndexRequest extends PatientPaginatedIndexRequest
             'filter' => [
                 'description' => 'Filter appointments. Allowed values: future, past.',
                 'example'     => 'future',
+            ],
+            'sale_id' => [
+                'description' => 'Optional: only appointments of this sale.',
+                'example'     => 101,
             ],
         ];
     }

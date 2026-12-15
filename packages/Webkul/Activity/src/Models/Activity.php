@@ -349,6 +349,7 @@ class Activity extends Model implements ActivityContract
     public function portalPersons(): BelongsToMany
     {
         return $this->belongsToMany(Person::class, 'activity_portal_persons')
+            ->withPivot('seen_at')
             ->withTimestamps();
     }
 

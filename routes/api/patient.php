@@ -57,6 +57,8 @@ Route::prefix('patient/{id}')
             ->name('api.patient.documents.index');
         Route::post('documents', [PatientFileUploadController::class, 'store'])
             ->name('api.patient.documents.store');
+        Route::post('documents/{documentId}/seen', [PatientDocumentController::class, 'markAsSeen'])
+            ->name('api.patient.documents.seen');
         Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])
             ->name('api.patient.documents.download');
         Route::get('document-types', [PatientDocumentController::class, 'types'])

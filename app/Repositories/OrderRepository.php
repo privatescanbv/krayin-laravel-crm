@@ -134,11 +134,13 @@ class OrderRepository extends Repository
      *
      * @return Collection<int, Order>
      */
-    public function getPatientAppointmentOrdersForPerson(Person $person, ?AppointmentTimeFilter $filter = null, ?Carbon $now = null): Collection
+    public function getPatientAppointmentOrdersForPerson(Person $person, ?AppointmentTimeFilter $filter = null, ?Carbon $now = null, ?int $saleId = null): Collection
     {
         $now = $now ?? now();
 
         return $this->queryPatientAppointmentsForPerson($person)
+            ->with('salesLead')
+            ->when($saleId !== null, fn (Builder $q) => $q->where('sales_lead_id', $saleId))
             ->get()
             ->filter(fn (Order $order) => $order->matchesAppointmentTimeFilter($filter, $now))
             ->sortBy(fn (Order $o) => $o->firstExaminationCarbon()?->getTimestamp() ?? PHP_INT_MAX)

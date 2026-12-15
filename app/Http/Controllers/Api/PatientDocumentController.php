@@ -12,11 +12,13 @@ use App\Repositories\ActivityRepository;
 use App\Services\Keycloak\KeycloakService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Models\File as ActivityFile;
+use Webkul\Contact\Models\Person;
 
 class PatientDocumentController extends Controller
 {
@@ -36,8 +38,12 @@ class PatientDocumentController extends Controller
      * @queryParam per_page integer Items per page (max 100). Example: 15
      * @queryParam order_id integer Optional: limit documents to a single Order id. Example: 987
      * @queryParam type string Optional: one or more document_types ids, comma-separated. Example: 2,5
+     * @queryParam sale_id integer Optional: only documents of this sale (directly on the sale or on one of its orders). Example: 101
      *
-     * @response 200 scenario="Success" {"data":[{"id":456,"patient_id":123,"type":{"id":2,"label":"Verslagen"},"group":"Order MRI knie","title":"MRI uitslag knie","file_name":"mri-knie-uitslag.pdf","mime_type":"application/pdf","size":245678,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download","created_at":"2025-01-20T10:15:30Z"}],"meta":{"current_page":1,"per_page":15,"total":42}}
+     * @responseField data[].sale object|null Sale `{id, label}` the document belongs to, null when not linked to a sale.
+     * @responseField data[].seen boolean Whether the patient marked the document as seen (POST .../seen).
+     *
+     * @response 200 scenario="Success" {"data":[{"id":456,"patient_id":123,"sale":{"id":"101","label":"Total Bodyscan Royal+"},"seen":false,"type":{"id":2,"label":"Verslagen"},"group":"Order MRI knie","title":"MRI uitslag knie","file_name":"mri-knie-uitslag.pdf","mime_type":"application/pdf","size":245678,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download","created_at":"2025-01-20T10:15:30Z"}],"meta":{"current_page":1,"per_page":15,"total":42}}
      * @response 200 scenario="Success (empty)" {"data":[],"meta":{"current_page":1,"per_page":15,"total":0}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -49,6 +55,7 @@ class PatientDocumentController extends Controller
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);
         $orderIdFilter = isset($validated['order_id']) ? (int) $validated['order_id'] : null;
+        $saleIdFilter = isset($validated['sale_id']) ? (int) $validated['sale_id'] : null;
 
         $documentTypeIds = null;
         if (isset($validated['type']) && $validated['type'] !== '') {
@@ -58,7 +65,7 @@ class PatientDocumentController extends Controller
         }
 
         $paginator = $this->activityRepository
-            ->paginateDocumentFilesForPerson($person, $perPage, $documentTypeIds, $orderIdFilter)
+            ->paginateDocumentFilesForPerson($person, $perPage, $documentTypeIds, $orderIdFilter, $saleIdFilter)
             ->appends($request->query());
 
         // Build order title map lazily from the current page results.
@@ -124,6 +131,32 @@ class PatientDocumentController extends Controller
     }
 
     /**
+     * Mark a document as seen by the patient. Idempotent: the first moment stays recorded.
+     * A download does not mark a document as seen.
+     *
+     * @group Patient documents
+     *
+     * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     * @urlParam documentId integer required The activity_files id. Example: 456
+     *
+     * @response 204 scenario="Marked as seen"
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
+     * @response 404 scenario="Unknown document, or not published to this patient" {"message":"Not Found"}
+     */
+    public function markAsSeen(string $keycloakUserId, int $documentId): Response
+    {
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+
+        $activity = $this->publishedDocumentActivityOrFail($documentId, $person);
+
+        $activity->portalPersons()
+            ->wherePivotNull('seen_at')
+            ->updateExistingPivot($person->id, ['seen_at' => now()]);
+
+        return response()->noContent();
+    }
+
+    /**
      * Download a patient document (activity file).
      *
      * @group Patient documents
@@ -138,19 +171,9 @@ class PatientDocumentController extends Controller
     {
         $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
 
-        $file = ActivityFile::query()
-            ->with(['activity'])
-            ->findOrFail($documentId);
+        $file = ActivityFile::query()->findOrFail($documentId);
 
-        $accessible = Activity::query()
-            ->where('id', $file->activity_id)
-            ->ofType(ActivityType::FILE)
-            ->publishedToPortalForPerson($person)
-            ->exists();
-
-        if (! $accessible) {
-            abort(404);
-        }
+        $this->publishedDocumentActivityOrFail($documentId, $person);
 
         $disk = $file->resolveDisk();
 
@@ -165,5 +188,19 @@ class PatientDocumentController extends Controller
         $downloadName = basename($file->path);
 
         return Storage::disk($disk)->download($file->path, $downloadName);
+    }
+
+    /**
+     * The file activity behind an activity_files id, only when it is published to this patient; 404 otherwise.
+     */
+    private function publishedDocumentActivityOrFail(int $documentId, Person $person): Activity
+    {
+        $activityId = ActivityFile::query()->whereKey($documentId)->value('activity_id') ?? abort(404);
+
+        return Activity::query()
+            ->whereKey($activityId)
+            ->ofType(ActivityType::FILE)
+            ->publishedToPortalForPerson($person)
+            ->firstOrFail();
     }
 }

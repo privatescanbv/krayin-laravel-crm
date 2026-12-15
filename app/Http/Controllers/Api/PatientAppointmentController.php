@@ -32,10 +32,13 @@ class PatientAppointmentController extends Controller
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
      * @queryParam filter string Filter appointments. Allowed values: future, past. Example: future
+     * @queryParam sale_id integer Optional: only appointments of this sale. Example: 101
      * @queryParam page integer Page number. Example: 1
      * @queryParam per_page integer Items per page (max 100). Example: 15
      *
-     * @response 200 scenario="Success" {"data":[{"id":"42","patient_id":"1","clinic_id":null,"clinic_ref":null,"start_at":"2026-01-27T10:00:00+01:00","end_at":"2026-01-27T10:30:00+01:00","timezone":"Europe/Amsterdam","created_at":"2026-01-20T09:00:00+01:00","updated_at":"2026-01-20T09:00:00+01:00"}],"meta":{"current_page":1,"per_page":15,"total":42}}
+     * @responseField data[].sale object|null Sale `{id, label}` the appointment belongs to.
+     *
+     * @response 200 scenario="Success" {"data":[{"id":"42","patient_id":"1","sale":{"id":"101","label":"Total Bodyscan Royal+"},"clinic_id":null,"clinic_ref":null,"start_at":"2026-01-27T10:00:00+01:00","end_at":"2026-01-27T10:30:00+01:00","timezone":"Europe/Amsterdam","created_at":"2026-01-20T09:00:00+01:00","updated_at":"2026-01-20T09:00:00+01:00"}],"meta":{"current_page":1,"per_page":15,"total":42}}
      * @response 200 scenario="Success (empty)" {"data":[],"meta":{"current_page":1,"per_page":15,"total":0}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -51,7 +54,7 @@ class PatientAppointmentController extends Controller
         $now = now();
 
         $orders = $this->orderRepository
-            ->getPatientAppointmentOrdersForPerson($person, $filter, $now)
+            ->getPatientAppointmentOrdersForPerson($person, $filter, $now, isset($validated['sale_id']) ? (int) $validated['sale_id'] : null)
             ->sortBy(fn (Order $order) => $order->firstExaminationCarbon())
             ->values();
 

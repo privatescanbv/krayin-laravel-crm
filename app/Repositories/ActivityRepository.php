@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Enums\ActivityType;
+use App\Models\Order;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Webkul\Activity\Models\Activity;
@@ -30,10 +31,16 @@ class ActivityRepository extends Repository
         int $perPage,
         ?array $documentTypeIds = null,
         ?int $orderIdFilter = null,
+        ?int $saleIdFilter = null,
     ): LengthAwarePaginator {
         return ActivityFile::query()
-            ->with(['activity.documentType'])
-            ->whereHas('activity', function (Builder $q) use ($person, $documentTypeIds, $orderIdFilter) {
+            ->with([
+                'activity.documentType',
+                'activity.salesLead',
+                'activity.order.salesLead',
+                'activity.portalPersons' => fn ($q) => $q->where('persons.id', $person->id),
+            ])
+            ->whereHas('activity', function (Builder $q) use ($person, $documentTypeIds, $orderIdFilter, $saleIdFilter) {
                 $q->ofType(ActivityType::FILE)
                     ->publishedToPortalForPerson($person)
                     ->visibleInPatientPortal();
@@ -44,6 +51,12 @@ class ActivityRepository extends Repository
 
                 if ($orderIdFilter !== null) {
                     $q->where('order_id', $orderIdFilter);
+                }
+
+                if ($saleIdFilter !== null) {
+                    $q->where(fn (Builder $sale) => $sale
+                        ->where('sales_lead_id', $saleIdFilter)
+                        ->orWhereIn('order_id', Order::query()->where('sales_lead_id', $saleIdFilter)->select('id')));
                 }
             })
             ->orderByDesc('created_at')

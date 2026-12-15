@@ -2,7 +2,6 @@
 
 use App\Actions\HealthInsurers\SaveHealthInsurerAction;
 use App\Models\HealthInsurer;
-use App\Models\InsuranceAuditLog;
 use App\Support\Insurance\HealthInsurerStarterList;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\DB;
@@ -159,14 +158,14 @@ test('changes to the insurer list and to the right are audited at level 2', func
     $role->update(['permissions' => ['settings', 'settings.health_insurers']]);
     $role->update(['permissions' => ['settings']]);
 
-    $entries = InsuranceAuditLog::where('subject_type', 'health_insurer')->orderBy('sequence')->get();
+    $entries = insuranceAudit()->where('additional->subject_type', 'health_insurer')->orderBy('id')->get();
 
-    expect($entries->pluck('action')->all())->toBe(['created', 'updated', 'updated'])
-        ->and($entries[1]->detailsArray())->toBe(['old_name' => 'Fictieve Audit Zorg', 'new_name' => 'Fictieve Audit Zorg 2'])
-        ->and($entries[2]->changedFields())->toBe(['is_active'])
-        ->and(InsuranceAuditLog::where('subject_type', 'role')->pluck('action')->all())->toContain('permission_granted', 'permission_revoked');
+    expect($entries->pluck('additional.action')->all())->toBe(['created', 'updated', 'updated'])
+        ->and($entries[1]->additional['details'])->toBe(['old_name' => 'Fictieve Audit Zorg', 'new_name' => 'Fictieve Audit Zorg 2'])
+        ->and($entries[2]->additional['fields'])->toBe(['is_active'])
+        ->and(insuranceAudit()->where('additional->subject_type', 'role')->get()->pluck('additional.action')->all())->toContain('permission_granted', 'permission_revoked');
 });
 
-test('the menu item is shown to an administrator', function () {
-    expect(menuKeys())->toContain('settings.insurance.health_insurers', 'settings.insurance.audit');
+test('the menu items are shown to an administrator', function () {
+    expect(menuKeys())->toContain('settings.insurance.health_insurers', 'settings.other_settings.audit_log');
 });

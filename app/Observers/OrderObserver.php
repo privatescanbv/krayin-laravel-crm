@@ -10,6 +10,7 @@ use App\Models\OrderItem;
 use App\Services\OrderNumberGenerator;
 use App\Services\OrderRefundService;
 use App\Services\OrderStatusService;
+use App\Support\Insurance\ReimbursementAmount;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -114,6 +115,7 @@ class OrderObserver
             'is_business'                => 'Zakelijk',
             'combine_order'              => 'Combinatieorder',
             'organization_id'            => 'Organisatie',
+            'insurance_reimbursement'    => 'Vergoeding zorgverzekeraar',
         ];
 
         foreach ($fields as $field => $label) {
@@ -141,6 +143,7 @@ class OrderObserver
                 'order_id' => $order->id,
             ]);
         }
+
     }
 
     /**
@@ -168,6 +171,10 @@ class OrderObserver
             'first_examination_at' => [
                 $oldRaw !== null ? Carbon::parse($oldRaw)->format('d-m-Y') : null,
                 $newRaw !== null ? Carbon::parse($newRaw)->format('d-m-Y') : null,
+            ],
+            'insurance_reimbursement' => [
+                ReimbursementAmount::format($oldRaw),
+                ReimbursementAmount::format($newRaw),
             ],
             'lost_reason' => [
                 LostReason::labelFor($oldRaw),

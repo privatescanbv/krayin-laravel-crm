@@ -14,7 +14,7 @@ use App\Http\Controllers\Admin\Settings\ProductTypeController;
 use App\Http\Controllers\Admin\Settings\ResourceController;
 use App\Http\Controllers\Admin\Settings\AssessmentOutcomeController;
 use App\Http\Controllers\Admin\Settings\HealthInsurerController;
-use App\Http\Controllers\Admin\Settings\InsuranceAuditLogController;
+use App\Http\Controllers\Admin\Settings\AuditLogController;
 use App\Http\Controllers\Admin\Settings\LostReasonController;
 use App\Http\Controllers\Admin\Settings\ResourceTypeController;
 use App\Http\Controllers\Admin\Settings\ShiftController;
@@ -202,9 +202,9 @@ Route::prefix('settings')->group(function () {
     });
 
     /**
-     * Audit log of insurance data (global admins only, read only).
+     * Logboek: all system activities, including the restricted audit records (global admins only, read only).
      */
-    Route::get('insurance-audit', [InsuranceAuditLogController::class, 'index'])->name('admin.settings.insurance_audit.index');
+    Route::get('audit-log', [AuditLogController::class, 'index'])->name('admin.settings.audit_log.index');
 
     /**
      * Resource Type routes.

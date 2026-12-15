@@ -58,7 +58,7 @@
                     @foreach ($item->getChildren() as $key => $child)
                         <a 
                             class="flex max-w-[360px] items-center gap-2 rounded-lg p-2 transition-all hover:bg-neutral-bg dark:hover:bg-gray-950"
-                            href="{{ route('admin.configuration.index', ($item->getKey() . '/' . $key)) }}"
+                            href="{{ $child->route ? $child->getUrl() : route('admin.configuration.index', ($item->getKey() . '/' . $key)) }}"
                         >
                             @if ($icon = $child->getIcon())
                                 <div class="rounded-lg bg-neutral-bg p-3 dark:bg-gray-800">

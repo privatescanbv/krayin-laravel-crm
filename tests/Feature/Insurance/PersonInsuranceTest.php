@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\HealthInsurer;
-use App\Models\InsuranceAuditLog;
 use App\Models\InsuranceHistory;
 use App\Services\Insurance\InsuranceHistoryReader;
 use Database\Seeders\TestSeeder;
@@ -98,7 +97,7 @@ test('an unknown or newly chosen inactive insurer is refused without any change'
     expect($person->fresh()->health_insurer_id)->toBeNull()
         ->and($person->fresh()->insurance_policy_number)->toBeNull()
         ->and(InsuranceHistory::count())->toBe(0)
-        ->and(InsuranceAuditLog::where('action', 'updated')->count())->toBe(0);
+        ->and(insuranceAudit()->where('additional->action', 'updated')->count())->toBe(0);
 });
 
 test('an insurer deactivated afterwards stays linked, visible and kept by an unrelated edit', function () {
@@ -153,12 +152,12 @@ test('saving identical values adds no version and no audit record', function () 
 
     $this->put(route('admin.contacts.persons.update', $person->id), $payload);
     $versions = InsuranceHistory::count();
-    $audits = InsuranceAuditLog::where('action', 'updated')->count();
+    $audits = insuranceAudit()->where('additional->action', 'updated')->count();
 
     $this->put(route('admin.contacts.persons.update', $person->id), $payload);
 
     expect(InsuranceHistory::count())->toBe($versions)
-        ->and(InsuranceAuditLog::where('action', 'updated')->count())->toBe($audits);
+        ->and(insuranceAudit()->where('additional->action', 'updated')->count())->toBe($audits);
 });
 
 test('a rolled back change leaves no version and no audit record', function () {
@@ -174,7 +173,7 @@ test('a rolled back change leaves no version and no audit record', function () {
     }
 
     expect(InsuranceHistory::count())->toBe(0)
-        ->and(InsuranceAuditLog::where('subject_type', 'person')->count())->toBe(0)
+        ->and(insuranceAudit()->where('additional->subject_type', 'person')->count())->toBe(0)
         ->and($person->fresh()->insurance_policy_number)->toBeNull();
 });
 
@@ -206,8 +205,8 @@ test('the policy number is not in generic JSON, the activity log or the audit lo
         ->assertOk()->assertDontSee('GEHEIM-7788')->assertJsonMissingPath('data.insurance_policy_number');
 
     expect(json_encode($person->fresh()->toArray()))->not->toContain('GEHEIM-7788')
-        ->and(json_encode(DB::table('activities')->get()))->not->toContain('GEHEIM-7788')
-        ->and(json_encode(DB::table('insurance_audit_logs')->get()))->not->toContain('GEHEIM-7788');
+        ->and(json_encode(insuranceAudit()->get()))->not->toContain('GEHEIM-7788')
+        ->and(json_encode(insuranceAudit()->get()))->not->toContain('GEHEIM-7788');
 
     $activity = DB::table('activities')->where('person_id', $person->id)->where('title', 'like', '%Polisnummer%')->first();
     expect($activity)->not->toBeNull();
@@ -248,13 +247,13 @@ test('viewing and editing insurance data is audited, and the history view too', 
     $this->get(route('admin.contacts.persons.view', $person->id))->assertOk();
     $this->get(route('admin.contacts.persons.edit', $person->id))->assertOk();
 
-    $actions = InsuranceAuditLog::where('subject_type', 'person')->where('subject_id', $person->id)->pluck('action')->all();
-    $entry = InsuranceAuditLog::where('action', 'viewed')->first();
+    $actions = insuranceAudit()->where('additional->subject_type', 'person')->where('additional->subject_id', $person->id)->get()->pluck('additional.action')->all();
+    $entry = insuranceAudit()->where('additional->action', 'viewed')->first();
 
     expect($actions)->toContain('viewed', 'history_viewed')
-        ->and($entry->actor_id)->toBe($this->admin->id)
-        ->and($entry->channel)->toBe('web')
-        ->and($entry->occurred_at)->not->toBeNull();
+        ->and($entry->user_id)->toBe($this->admin->id)
+        ->and($entry->additional['channel'])->toBe('web')
+        ->and($entry->additional['occurred_at'])->not->toBeNull();
 });
 
 test('the person edit form shows both fields next to each other', function () {

@@ -44,20 +44,6 @@ class SystemConfig
     }
 
     /**
-     * Retrieve Core Config
-     */
-    private function retrieveCoreConfig(): array
-    {
-        static $items;
-
-        if ($items) {
-            return $items;
-        }
-
-        return $items = config('core_config');
-    }
-
-    /**
      * Prepare configuration items.
      */
     public function prepareConfigurationItems()
@@ -84,30 +70,6 @@ class SystemConfig
                 sort: $configItem['sort'],
             ));
         }
-    }
-
-    /**
-     * Process sub config items.
-     */
-    private function processSubConfigItems($configItem): Collection
-    {
-        return collect($configItem)
-            ->sortBy('sort')
-            ->filter(fn ($value) => is_array($value) && isset($value['name']))
-            ->map(function ($subConfigItem) {
-                $configItemChildren = $this->processSubConfigItems($subConfigItem);
-
-                return new Item(
-                    children: $configItemChildren,
-                    fields: $subConfigItem['fields'] ?? null,
-                    icon: $subConfigItem['icon'] ?? null,
-                    key: $subConfigItem['key'],
-                    name: trans($subConfigItem['name']),
-                    info: trans($subConfigItem['info']) ?? null,
-                    route: $subConfigItem['route'] ?? null,
-                    sort: $subConfigItem['sort'] ?? null,
-                );
-            });
     }
 
     /**
@@ -155,22 +117,6 @@ class SystemConfig
     }
 
     /**
-     * Get default config.
-     */
-    private function getDefaultConfig(string $field): mixed
-    {
-        $configFieldInfo = $this->getConfigField($field);
-
-        $fields = explode('.', $field);
-
-        array_shift($fields);
-
-        $field = implode('.', $fields);
-
-        return Config::get($field, $configFieldInfo['default'] ?? null);
-    }
-
-    /**
      * Retrieve information for configuration
      */
     public function getConfigData(string $field): mixed
@@ -184,5 +130,61 @@ class SystemConfig
         }
 
         return $coreConfigValue->value;
+    }
+
+    /**
+     * Retrieve Core Config
+     */
+    private function retrieveCoreConfig(): array
+    {
+        static $items;
+
+        if ($items) {
+            return $items;
+        }
+
+        return $items = config('core_config');
+    }
+
+    /**
+     * Process sub config items.
+     */
+    private function processSubConfigItems($configItem): Collection
+    {
+        return collect($configItem)
+            ->sortBy('sort')
+            ->filter(fn ($value) => is_array($value) && isset($value['name']))
+            // `global_admin`: only for global admins, like the same flag in the admin menu.
+            ->filter(fn ($value) => empty($value['global_admin']) || auth()->guard('user')->user()?->isGlobalAdmin())
+            ->map(function ($subConfigItem) {
+                $configItemChildren = $this->processSubConfigItems($subConfigItem);
+
+                return new Item(
+                    children: $configItemChildren,
+                    fields: $subConfigItem['fields'] ?? null,
+                    icon: $subConfigItem['icon'] ?? null,
+                    key: $subConfigItem['key'],
+                    name: trans($subConfigItem['name']),
+                    info: trans($subConfigItem['info']) ?? null,
+                    route: $subConfigItem['route'] ?? null,
+                    sort: $subConfigItem['sort'] ?? null,
+                );
+            });
+    }
+
+    /**
+     * Get default config.
+     */
+    private function getDefaultConfig(string $field): mixed
+    {
+        $configFieldInfo = $this->getConfigField($field);
+
+        $fields = explode('.', $field);
+
+        array_shift($fields);
+
+        $field = implode('.', $fields);
+
+        return Config::get($field, $configFieldInfo['default'] ?? null);
     }
 }

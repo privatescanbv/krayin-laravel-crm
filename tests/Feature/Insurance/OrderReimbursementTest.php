@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\InsuranceAuditLog;
 use App\Models\InsuranceHistory;
 use App\Models\Order;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Webkul\Activity\Models\Activity;
 use Webkul\User\Models\Role;
 
 beforeEach(function () {
@@ -75,7 +75,7 @@ test('invalid amounts are refused without storage or history', function (mixed $
 
     expect(reimbursementOf($order))->toBeNull()
         ->and(InsuranceHistory::count())->toBe(0)
-        ->and(InsuranceAuditLog::where('action', 'updated')->count())->toBe(0);
+        ->and(insuranceAudit()->where('additional->action', 'updated')->count())->toBe(0);
 })->with(['-5', '-0,01', 'abc', '12,345', '1.234,50', '12e3', '123456789']);
 
 test('a new order can be created with a reimbursement and it shows on create and edit', function () {
@@ -118,7 +118,7 @@ test('the amount is not in generic JSON or in the request log', function () {
         Log::shouldNotHaveReceived($level, fn (...$args) => str_contains(json_encode($args), '98765'));
     }
 
-    expect(json_encode(DB::table('insurance_audit_logs')->get()))->not->toContain('98765');
+    expect(json_encode(insuranceAudit()->get()))->not->toContain('98765');
     $stored = DB::table('insurance_histories')->get();
     expect($stored)->not->toBeEmpty();
     expect(json_encode($stored))->not->toContain('98765');
@@ -140,7 +140,7 @@ test('viewing an order and its reimbursement history is audited', function () {
     $this->get(route('admin.orders.view', $order->id))->assertOk();
     $this->get(route('admin.orders.edit', $order->id))->assertOk();
 
-    expect(InsuranceAuditLog::where('subject_type', 'order')->where('subject_id', $order->id)->pluck('action')->all())
+    expect(insuranceAudit()->where('additional->subject_type', 'order')->where('additional->subject_id', $order->id)->get()->pluck('additional.action')->all())
         ->toContain('viewed', 'history_viewed');
 });
 
@@ -148,7 +148,23 @@ test('the audit log shows only that the amount field changed', function () {
     $order = Order::factory()->create();
     $this->put(route('admin.orders.update', $order->id), orderPayload($order, ['insurance_reimbursement' => '77,70']));
 
-    $entry = InsuranceAuditLog::where('action', 'updated')->where('subject_type', 'order')->firstOrFail();
+    $entry = insuranceAudit()->where('additional->action', 'updated')->where('additional->subject_type', 'order')->firstOrFail();
 
-    expect($entry->changedFields())->toBe(['reimbursement'])->and($entry->details)->toBeNull();
+    expect($entry->additional['fields'])->toBe(['reimbursement'])->and($entry->additional['details'])->toBe([]);
+});
+
+test('a reimbursement change is in the order logboek with old and new amount', function () {
+    $order = Order::factory()->create();
+
+    $this->put(route('admin.orders.update', $order->id), orderPayload($order, ['insurance_reimbursement' => '123,45']))->assertSessionHasNoErrors();
+    $this->put(route('admin.orders.update', $order->id), orderPayload($order, ['insurance_reimbursement' => '123,45']))->assertSessionHasNoErrors();
+
+    $activities = Activity::where('order_id', $order->id)->where('type', 'system')
+        ->where('title', 'Vergoeding zorgverzekeraar gewijzigd')->get();
+
+    // Saving the same amount again is no change.
+    expect($activities)->toHaveCount(1)
+        ->and($activities->first()->user_id)->toBe($this->admin->id)
+        ->and($activities->first()->additional['old']['label'])->toBe('Onbekend')
+        ->and($activities->first()->additional['new']['label'])->toBe('€ 123,45');
 });

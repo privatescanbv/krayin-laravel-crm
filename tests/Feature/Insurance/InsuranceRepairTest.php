@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\HealthInsurer;
-use App\Models\InsuranceAuditLog;
 use App\Models\InsuranceHistory;
 use App\Models\Order;
 use App\Providers\TelescopeServiceProvider;
+use App\Services\Insurance\InsuranceAuditLogger;
 use App\Support\EncryptedColumns;
 use Database\Seeders\TestSeeder;
 use Illuminate\Console\Scheduling\Schedule;
@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Laravel\Telescope\EntryType;
 use Laravel\Telescope\IncomingEntry;
 use Laravel\Telescope\Telescope;
+use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\Lead\Models\Lead;
@@ -47,7 +48,7 @@ test('the lead sync screen shows the insurance fields and logs the view', functi
         ->assertSee('name="health_insurer_id"', false)
         ->assertSee('name="insurance_policy_number"', false);
 
-    expect(InsuranceAuditLog::where('action', 'viewed')->where('subject_type', 'person')->where('subject_id', $person->id)->count())->toBe(1);
+    expect(insuranceAudit()->where('additional->action', 'viewed')->where('additional->subject_type', 'person')->where('additional->subject_id', $person->id)->count())->toBe(1);
 });
 
 test('insurer and policy number can be set and cleared explicitly on the lead sync screen', function () {
@@ -115,12 +116,12 @@ test('without the person edit right the lead sync neither shows nor accepts insu
     $lead = Lead::factory()->create();
     $role = Role::create(['name' => 'Alleen lezen', 'permission_type' => 'custom', 'permissions' => ['contacts', 'contacts.persons', 'contacts.persons.view', 'leads']]);
     $this->actingAs(makeUser(['role_id' => $role->id, 'view_permission' => 'global']), 'user');
-    $viewsBefore = InsuranceAuditLog::count();
+    $viewsBefore = insuranceAudit()->count();
 
     $this->get(route('admin.contacts.persons.sync_lead_to_person', [$lead->id, $person->id]))->assertDontSee('name="insurance_policy_number"', false);
     $this->postJson(syncUrl($lead, $person), ['insurance_submitted' => 1, 'insurance_policy_number' => 'HACK-1'])->assertForbidden();
 
-    expect($person->fresh()->insurance_policy_number)->toBe('KEEP-3')->and(InsuranceAuditLog::count())->toBe($viewsBefore);
+    expect($person->fresh()->insurance_policy_number)->toBe('KEEP-3')->and(insuranceAudit()->count())->toBe($viewsBefore);
 });
 
 test('the lead sync never logs the policy number', function () {
@@ -132,7 +133,7 @@ test('the lead sync never logs the policy number', function () {
 
     Log::shouldNotHaveReceived('error', fn ($message, $context = []) => str_contains(json_encode($context), 'GEHEIM'));
     Log::shouldNotHaveReceived('warning', fn ($message, $context = []) => str_contains(json_encode($context), 'GEHEIM'));
-    expect(json_encode(DB::table('insurance_audit_logs')->get()))->not->toContain('GEHEIM-5566');
+    expect(json_encode(insuranceAudit()->get()))->not->toContain('GEHEIM-5566');
 });
 
 // --- Criterium 5: previous value under a lock ---------------------------------------------------------------
@@ -189,7 +190,7 @@ test('the previous value is read from the row inside the transaction of the save
 
 test('a failed save leaves no version and no audit record', function () {
     $person = Person::factory()->create();
-    $before = [InsuranceHistory::count(), InsuranceAuditLog::count()];
+    $before = [InsuranceHistory::count(), insuranceAudit()->count()];
 
     try {
         DB::transaction(function () use ($person) {
@@ -200,7 +201,7 @@ test('a failed save leaves no version and no audit record', function () {
     } catch (RuntimeException) {
     }
 
-    expect([InsuranceHistory::count(), InsuranceAuditLog::count()])->toBe($before);
+    expect([InsuranceHistory::count(), insuranceAudit()->count()])->toBe($before);
 });
 
 // --- Criteria 6: the reimbursement is encrypted --------------------------------------------------------------
@@ -283,12 +284,10 @@ test('telescope drops insurance queries and history models and removes insurance
     $query = IncomingEntry::make(['sql' => "update \"persons\" set \"insurance_policy_number\" = 'GEHEIM-1' where id = 1"])->type(EntryType::QUERY);
     $other = IncomingEntry::make(['sql' => 'select * from "persons" where id = 1'])->type(EntryType::QUERY);
     $history = IncomingEntry::make(['model' => InsuranceHistory::class, 'action' => 'created'])->type(EntryType::MODEL);
-    $audit = IncomingEntry::make(['sql' => 'insert into "insurance_audit_logs" ("fields") values (\'x\')'])->type(EntryType::QUERY);
     $model = IncomingEntry::make(['model' => Person::class, 'changes' => ['first_name' => 'Jan', 'insurance_policy_number' => 'GEHEIM-2', 'health_insurer_id' => 3]])->type(EntryType::MODEL);
     $order = IncomingEntry::make(['model' => Order::class, 'changes' => ['insurance_reimbursement' => 'GEHEIM-3', 'title' => 'x']])->type(EntryType::MODEL);
 
     expect(TelescopeServiceProvider::screenInsuranceData($query))->toBeFalse()
-        ->and(TelescopeServiceProvider::screenInsuranceData($audit))->toBeFalse()
         ->and(TelescopeServiceProvider::screenInsuranceData($history))->toBeFalse()
         ->and(TelescopeServiceProvider::screenInsuranceData($other))->toBeTrue()
         ->and(TelescopeServiceProvider::screenInsuranceData($model))->toBeTrue()
@@ -300,16 +299,6 @@ test('telescope drops insurance queries and history models and removes insurance
 // --- Criterium 7: actor and channel enforced when writing ----------------------------------------------------
 
 test('the public append method ignores actor, channel and time given by the caller', function () {
-    $record = InsuranceAuditLog::appendRecord([
-        'actor_id' => 4242, 'actor' => 'user:4242', 'channel' => 'api', 'ip' => '203.0.113.9', 'occurred_at' => '2001-01-01 00:00:00.000000',
-        'action'   => 'viewed', 'subject_type' => 'person', 'subject_id' => 1, 'previous_hash' => 'x', 'hash' => 'y',
-    ]);
-
-    expect($record->actor_id)->toBe($this->admin->id)->and($record->actor)->toBe('user:'.$this->admin->id)
-        ->and($record->channel)->toBe('web')->and($record->occurred_at)->not->toStartWith('2001')
-        ->and($record->ip)->not->toBe('203.0.113.9')
-        ->and(InsuranceAuditLog::brokenRecordIds())->toBe([]);
-
     $history = InsuranceHistory::appendRecord([
         'subject_type' => 'person', 'subject_id' => 1, 'field' => 'policy_number', 'old_value' => null, 'new_value' => '"A"',
         'actor_id'     => 4242, 'actor' => 'user:4242', 'channel' => 'api', 'occurred_at' => '2001-01-01 00:00:00.000000',
@@ -319,12 +308,12 @@ test('the public append method ignores actor, channel and time given by the call
         ->and(InsuranceHistory::brokenRecordIds())->toBe([]);
 });
 
-test('the public append method writes console as the channel and no actor outside a request', function () {
+test('the audit logger writes console as the channel and no actor outside a request', function () {
     auth()->guard('user')->logout();
 
-    $record = InsuranceAuditLog::appendRecord(['actor_id' => 1, 'actor' => 'user:1', 'channel' => 'web', 'action' => 'viewed', 'subject_type' => 'person', 'subject_id' => 1]);
+    $record = app(InsuranceAuditLogger::class)->record('viewed', 'person', 1);
 
-    expect($record->actor_id)->toBeNull()->and($record->channel)->toBe('console')->and($record->actor)->toStartWith('console:');
+    expect($record->user_id)->toBeNull()->and($record->additional['channel'])->toBe('console')->and($record->additional['actor'])->toStartWith('console:');
 });
 
 // --- Criteria 5 and 7: retention ------------------------------------------------------------------------------
@@ -360,9 +349,7 @@ test('retention removes only expired rows from the start of a chain and the rema
         ->and($orderRows->map->newValue()->all())->toBe(['7.00'])
         ->and(InsuranceHistory::brokenRecordIds())->toBe([])
         ->and(InsuranceHistory::brokenChains())->toBe([])
-        ->and(InsuranceAuditLog::brokenRecordIds())->toBe([])
-        ->and(InsuranceAuditLog::brokenChains())->toBe([])
-        ->and(InsuranceAuditLog::where('action', 'retention_purged')->count())->toBe(1);
+        ->and(insuranceAudit()->where('additional->action', 'retention_purged')->count())->toBe(1);
 
     // New versions continue the chain, and tampering after a purge is still detected.
     $old->update(['insurance_policy_number' => 'NEW-4']);
@@ -394,15 +381,33 @@ test('retention keeps everything that is not expired and refuses to run on a bro
     $person = Person::factory()->create();
     $person->update(['insurance_policy_number' => 'FRESH-1']);
     $rows = InsuranceHistory::count();
-    $audit = InsuranceAuditLog::count();
+    $audit = insuranceAudit()->count();
 
     $this->artisan('crm:purge-insurance-history')->assertSuccessful();
-    expect(InsuranceHistory::count())->toBe($rows)->and(InsuranceAuditLog::count())->toBeGreaterThanOrEqual($audit);
+    expect(InsuranceHistory::count())->toBe($rows)->and(insuranceAudit()->count())->toBeGreaterThanOrEqual($audit);
 
     DB::table('insurance_histories')->where('subject_id', $person->id)->limit(1)->update(['actor' => 'user:999']);
     $this->travelTo(now()->addYears(30));
     $this->artisan('crm:purge-insurance-history')->assertFailed();
     expect(InsuranceHistory::count())->toBe($rows);
+});
+
+test('retention removes expired insurance audit records only, never other system activities', function () {
+    $this->travelTo(now()->subYears(16));
+    $expired = app(InsuranceAuditLogger::class)->record('viewed', 'person', 1);
+    $otherSystemActivity = Activity::create(['type' => 'system', 'title' => 'Status gewijzigd', 'is_done' => 1]);
+    $this->travelBack();
+
+    $this->travelTo(now()->subYears(14));
+    $kept = app(InsuranceAuditLogger::class)->record('viewed', 'person', 2);
+    $this->travelBack();
+
+    $this->artisan('crm:purge-insurance-history')->assertSuccessful();
+
+    expect(Activity::find($expired->id))->toBeNull()
+        ->and(Activity::find($kept->id))->not->toBeNull()
+        ->and(Activity::find($otherSystemActivity->id))->not->toBeNull()
+        ->and(insuranceAudit()->where('additional->action', 'retention_purged')->sole()->additional['details'])->toBe(['history_rows' => 0, 'audit_rows' => 1]);
 });
 
 test('the retention terms are configured and the purge is scheduled', function () {

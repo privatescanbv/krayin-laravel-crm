@@ -37,6 +37,13 @@ class Activity extends Model implements ActivityContract
 {
     public const AUDIT_LOST_REASON = 'lost_reason';
 
+    public const AUDIT_INSURANCE = 'insurance';
+
+    /**
+     * Audit records that are only visible to global admins and can only be created through recordAudit().
+     */
+    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE];
+
     use HasAuditTrail;
 
     private static bool $recordingAudit = false;
@@ -72,7 +79,7 @@ class Activity extends Model implements ActivityContract
 
         static::updating(function (self $activity) {
             // Audit records are append-only as a whole, including assignment and status.
-            if ($activity->isRestrictedAudit() || ($activity->getOriginal('additional')['audit'] ?? null) === self::AUDIT_LOST_REASON) {
+            if ($activity->isRestrictedAudit() || in_array($activity->getOriginal('additional')['audit'] ?? null, self::RESTRICTED_AUDITS, true)) {
                 throw new AccessDeniedHttpException('Auditregels kunnen niet worden gewijzigd.');
             }
 
@@ -111,9 +118,17 @@ class Activity extends Model implements ActivityContract
         return $query->where('type', ActivityType::SYSTEM)->where('additional->audit', self::AUDIT_LOST_REASON);
     }
 
+    /**
+     * Audit records of the lost reasons and the insurance data: only visible to global admins.
+     */
+    public function scopeRestrictedAudit(Builder $query): Builder
+    {
+        return $query->where('type', ActivityType::SYSTEM)->whereIn('additional->audit', self::RESTRICTED_AUDITS);
+    }
+
     public function isRestrictedAudit(): bool
     {
-        return ($this->additional['audit'] ?? null) === self::AUDIT_LOST_REASON;
+        return in_array($this->additional['audit'] ?? null, self::RESTRICTED_AUDITS, true);
     }
 
     /**

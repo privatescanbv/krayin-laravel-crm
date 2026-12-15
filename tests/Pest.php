@@ -20,10 +20,12 @@ use App\Models\ResourceOrderItem;
 use App\Models\Shift;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 use Webkul\User\Models\User;
 
@@ -69,8 +71,6 @@ function getDefaultAdmin()
 
 /**
  * Sanctum authenticated admin.
- *
- * @return Authenticatable|HasApiTokens
  */
 function actingAsSanctumAuthenticatedAdmin(): HasApiTokens|Authenticatable
 {
@@ -82,9 +82,6 @@ function actingAsSanctumAuthenticatedAdmin(): HasApiTokens|Authenticatable
 
 /**
  * Create a test user with default attributes.
- *
- * @param array $attrs
- * @return User
  */
 function makeUser(array $attrs = []): User
 {
@@ -94,8 +91,7 @@ function makeUser(array $attrs = []): User
 /**
  * Extract IDs from datagrid response.
  *
- * @param mixed $response
- * @return array
+ * @param  mixed  $response
  */
 function getDatagridIds($response): array
 {
@@ -195,4 +191,12 @@ function createMainPurchasePrice(OrderItem $item, float $amount): void
         'purchase_price_radiology'  => 0,
         'purchase_price'            => $amount,
     ]);
+}
+
+/**
+ * The insurance audit records: restricted system activities (`additional.audit = insurance`).
+ */
+function insuranceAudit(): Builder
+{
+    return Activity::query()->where('type', 'system')->where('additional->audit', Activity::AUDIT_INSURANCE);
 }

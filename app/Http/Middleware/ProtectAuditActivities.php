@@ -26,7 +26,7 @@ class ProtectAuditActivities
             ->filter()
             ->all();
 
-        if ($ids && Activity::lostReasonAudit()->whereKey($ids)->exists()) {
+        if ($ids && Activity::restrictedAudit()->whereKey($ids)->exists()) {
             abort_unless($request->isMethodSafe() && $request->user('user')?->isGlobalAdmin(), 403);
         }
 

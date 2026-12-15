@@ -282,16 +282,6 @@ return [
         'sort'       => 1,
         'icon-class' => 'icon-setting',
     ], [
-        // Not a grantable permission: only the audit role (global admins) gets this item.
-        'key'          => 'settings.insurance.audit',
-        'acl'          => 'settings.health_insurers',
-        'global_admin' => true,
-        'name'         => 'admin::app.layouts.insurance_audit',
-        'info'         => 'admin::app.layouts.insurance_audit-info',
-        'route'        => 'admin.settings.insurance_audit.index',
-        'sort'         => 2,
-        'icon-class'   => 'icon-setting',
-    ], [
         'key'        => 'settings.automation',
         'name'       => 'admin::app.layouts.automation',
         'info'       => 'admin::app.layouts.automation-info',
@@ -386,6 +376,16 @@ return [
         'route'      => 'admin.settings.document_types.index',
         'sort'       => 2,
         'icon-class' => 'icon-setting',
+    ], [
+        // Not a grantable permission: the logboek holds restricted audit records, only global admins get this item.
+        'key'          => 'settings.other_settings.audit_log',
+        'acl'          => 'settings.other_settings',
+        'global_admin' => true,
+        'name'         => 'admin::app.layouts.audit_log',
+        'info'         => 'admin::app.layouts.audit_log-info',
+        'route'        => 'admin.settings.audit_log.index',
+        'sort'         => 3,
+        'icon-class'   => 'icon-setting',
     ],
 
     /**

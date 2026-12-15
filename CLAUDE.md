@@ -158,6 +158,16 @@ Per order, per patiënt en per formuliertype (GVL, Narcose) is altijd precies **
 
 Eén instelling voor beide: `config('anamnesis.max_age_months')`, standaard 6. Oudere gegevens geven alleen een waarschuwing, geen blokkade; de medewerker beslist of ze nog bruikbaar zijn. De regel staat in `App\Services\Anamnesis\AnamnesisAge`.
 
+### Audit en logboek
+
+Wie wat wanneer wijzigde, staat in het logboek: activities met `type = system` (Activiteiten → Wijzigingslogboek).
+
+1. Nieuwe audit-behoefte gaat altijd hierin. Gebruik `LogsActivity` op het model of `ActivityRepository::createSystem()` voor acties die geen modelwijziging zijn (sjabloon: `App\Services\Anamnesis\GvlAuditLogger`). Bouw geen eigen audit-tabel, historie-tabel, logger of audit-scherm.
+2. Afgeschermde auditregels zijn ook system activities, met `additional.audit` (`Activity::RESTRICTED_AUDITS`, nu `lost_reason` en `insurance`). Alleen global admins zien ze; ze zijn append-only en worden alleen via `Activity::recordAudit()` aangemaakt. Nieuwe gevoelige audit (bijv. inzage) volgt dit patroon met een nieuwe waarde in `RESTRICTED_AUDITS`, geen eigen tabel. Inzage-records krijgen geen entity-FK (anders loopt het wijzigingslogboek van de persoon of order vol); het onderwerp staat in `additional.subject_type`/`subject_id`.
+3. Zorgverzekering: wijzigingen staan in het logboek van de persoon of order zonder waarde ("Zorgverzekeraar gewijzigd", `$activityFieldOnlyColumns`). Uitzondering: de vergoeding op de order toont wel oud en nieuw bedrag (`OrderObserver::logFieldChanges()`). De inzage en audit-acties staan als afgeschermde audit (`additional.audit = insurance`, via `InsuranceAuditLogger`). Alleen de waarden zelf staan apart, in `insurance_histories` (hash-keten, eigen bewaartermijn), omdat die waarden niet in het logboek mogen. Breid die tabel niet uit naar andere gegevens en maak er geen kopie van.
+4. Nieuw of gewijzigd veld op een entiteit met een logboek? Zorg dat de wijziging erin komt, ook als de waarden daarnaast apart worden bewaard (zoals in `insurance_histories`). Order gebruikt geen `LogsActivity`: voeg het veld toe aan `OrderObserver::logFieldChanges()` (of een eigen methode daar). Test dat de wijziging als system activity op de entiteit verschijnt.
+5. Vraagt een wijziging toch om iets dat het logboek niet kan (bijvoorbeeld manipulatiebestendige opslag voor ander gevoelig gegeven)? Leg het eerst voor; niet zelf bouwen.
+
 ===
 
 <laravel-boost-guidelines>

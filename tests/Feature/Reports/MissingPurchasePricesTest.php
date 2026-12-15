@@ -56,7 +56,8 @@ test('lists only orders with won plannable items without purchase price', functi
     wonItem('HIT-1', 'MRI scanner');
     wonItem('MISS-1', 'Other');
 
-    expect(reportOrderNumbers())->toBe(['HIT-1']);
+    // "Planbaar = Ja" is the visible default filter of the page.
+    expect(reportOrderNumbers(['filters' => ['plannable' => ['Ja']]]))->toBe(['HIT-1']);
 });
 
 test('page renders the datagrid', function () {
@@ -85,11 +86,11 @@ test('excludes order items whose product has no partner product', function () {
     expect(reportOrderNumbers(['filters' => ['plannable' => ['Ja', 'Nee']]]))->toBe(['PARTNER-1']);
 });
 
-test('sugar filter splits orders on external id and defaults to no import', function () {
+test('sugar filter splits orders on external id and includes the import by default', function () {
     wonItem('SGR-1', 'MRI scanner')->order->update(['external_id' => 'abc']);
     wonItem('LOC-1', 'MRI scanner');
 
-    expect(reportOrderNumbers())->toBe(['LOC-1'])
+    expect(reportOrderNumbers())->toBe(['LOC-1', 'SGR-1'])
         ->and(reportOrderNumbers(['filters' => ['sugar_import' => ['Ja']]]))->toBe(['SGR-1'])
         ->and(reportOrderNumbers(['filters' => ['sugar_import' => ['Nee']]]))->toBe(['LOC-1'])
         ->and(reportOrderNumbers(['filters' => ['sugar_import' => ['Ja', 'Nee']]]))->toBe(['LOC-1', 'SGR-1']);

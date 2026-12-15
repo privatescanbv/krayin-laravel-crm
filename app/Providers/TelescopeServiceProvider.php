@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\InsuranceAuditLog;
 use App\Models\InsuranceHistory;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -31,11 +30,11 @@ class TelescopeServiceProvider extends ServiceProvider
         $content = $entry->content;
 
         if ($entry->type === EntryType::QUERY) {
-            return ! preg_match('/insurance_(policy_number|reimbursement|histories|audit_logs|chain_heads)/', (string) ($content['sql'] ?? ''));
+            return ! preg_match('/insurance_(policy_number|reimbursement|histories|chain_heads)/', (string) ($content['sql'] ?? ''));
         }
 
         if ($entry->type === EntryType::MODEL) {
-            if (in_array($content['model'] ?? null, [InsuranceHistory::class, InsuranceAuditLog::class], true)) {
+            if (in_array($content['model'] ?? null, [InsuranceHistory::class], true)) {
                 return false;
             }
 

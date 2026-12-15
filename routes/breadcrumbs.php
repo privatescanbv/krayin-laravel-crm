@@ -575,9 +575,9 @@ Breadcrumbs::for('settings.health_insurers.edit', function (BreadcrumbTrail $tra
     $trail->parent('settings.health_insurers');
     $trail->push('', route('admin.settings.health_insurers.index'));
 });
-Breadcrumbs::for('settings.insurance_audit', function (BreadcrumbTrail $trail) {
+Breadcrumbs::for('settings.audit_log', function (BreadcrumbTrail $trail) {
     $trail->parent('settings');
-    $trail->push(trans('admin::app.layouts.insurance_audit'), route('admin.settings.insurance_audit.index'));
+    $trail->push(trans('admin::app.layouts.audit_log'), route('admin.settings.audit_log.index'));
 });
 
 // Settings > Resource Types

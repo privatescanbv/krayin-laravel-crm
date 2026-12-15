@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Patient related: old and new value are encrypted (JSON) the same way as the BSN, and rows are never
  * changed or deleted by the application. Insurer names are stored as they were at that moment.
+ *
+ * @mixin IdeHelperInsuranceHistory
  */
 class InsuranceHistory extends Model
 {

@@ -799,6 +799,42 @@ namespace App\Models{
 
 namespace App\Models{
 /**
+ * Health insurer a person can be insured with, managed in settings.
+ *
+ * Insurers are never deleted and `code` never changes: renaming or deactivating keeps every existing
+ * link and all history (the history stores the name as it was at that moment).
+ *
+ * @property int $id
+ * @property string $code Stable key of the starter list; immutable
+ * @property string $name
+ * @property bool $is_active
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \Webkul\User\Models\User|null $creator
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Webkul\Contact\Models\Person> $persons
+ * @property-read int|null $persons_count
+ * @property-read \Webkul\User\Models\User|null $updater
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HealthInsurer whereUpdatedBy($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperHealthInsurer {}
+}
+
+namespace App\Models{
+/**
  * @property int $id
  * @property int $import_run_id
  * @property string $level
@@ -1053,6 +1089,92 @@ namespace App\Models\Inkoop{
 
 namespace App\Models{
 /**
+ * Audit log (level 3) of insurance data: changes, views and changes to the insurer list.
+ *
+ * It never holds values of patient data, only the names of changed fields. Old and new values are only in
+ * the protected business history (InsuranceHistory). Rows are written through InsuranceAuditLogger only.
+ *
+ * @property int $id
+ * @property int $sequence
+ * @property string $occurred_at UTC
+ * @property int|null $actor_id
+ * @property string $actor
+ * @property string $channel
+ * @property string|null $ip
+ * @property string $action
+ * @property string $subject_type
+ * @property int|null $subject_id
+ * @property string|null $fields Names of changed fields, never values of patient data
+ * @property string|null $details Non-patient details (insurer list changes)
+ * @property string $previous_hash
+ * @property string $hash
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereAction($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereActor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereActorId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereChannel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereDetails($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereFields($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereIp($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereOccurredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog wherePreviousHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSequence($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSubjectId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSubjectType($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInsuranceAuditLog {}
+}
+
+namespace App\Models{
+/**
+ * Business history of the insurer and policy number of a person and the reimbursement of an order.
+ *
+ * Patient related: old and new value are encrypted (JSON) the same way as the BSN, and rows are never
+ * changed or deleted by the application. Insurer names are stored as they were at that moment.
+ *
+ * @property int $id
+ * @property string $subject_type
+ * @property int $subject_id
+ * @property int $sequence
+ * @property string $field
+ * @property string|null $old_value Encrypted JSON
+ * @property string|null $new_value Encrypted JSON
+ * @property int|null $actor_id
+ * @property string $actor
+ * @property string $channel
+ * @property string $occurred_at UTC
+ * @property string $previous_hash
+ * @property string $hash
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereActor($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereActorId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereChannel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereField($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereNewValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereOccurredAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereOldValue($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory wherePreviousHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereSequence($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereSubjectId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceHistory whereSubjectType($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInsuranceHistory {}
+}
+
+namespace App\Models{
+/**
  * @property int $id
  * @property int $lead_id
  * @property string $key
@@ -1092,6 +1214,39 @@ namespace App\Models{
 
 namespace App\Models{
 /**
+ * Reason why a lead, sale or order was lost, managed in settings by a global admin.
+ *
+ * `code` is stored in the `lost_reason` columns and read by the analytics sync
+ * (database/analytics/003_sync_procedure.sql): it is immutable and reasons are never deleted.
+ * App\Enums\LostReason only holds the initial list and the codes the application sets itself.
+ *
+ * @property int $id
+ * @property string $code Stored in lost_reason of leads, salesleads and orders; immutable
+ * @property string $label
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \Webkul\User\Models\User|null $creator
+ * @property-read \Webkul\User\Models\User|null $updater
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason whereCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason whereLabel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LostReason whereUpdatedBy($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperLostReason {}
+}
+
+namespace App\Models{
+/**
  * @property int $id
  * @property string|null $external_id
  * @property string $order_number
@@ -1106,7 +1261,7 @@ namespace App\Models{
  * @property numeric $total_price
  * @property string|null $confirmation_letter_content
  * @property int|null $pipeline_stage_id
- * @property \App\Enums\LostReason|null $lost_reason
+ * @property string|null $lost_reason
  * @property \Illuminate\Support\Carbon|null $closed_at
  * @property \Illuminate\Support\Carbon|null $first_examination_at
  * @property string|null $first_examination_time
@@ -1114,6 +1269,7 @@ namespace App\Models{
  * @property int|null $updated_by
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property string|null $insurance_reimbursement
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderItem> $activeOrderItems
  * @property-read int|null $active_order_items_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Webkul\Activity\Models\Activity> $activities
@@ -1161,6 +1317,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereFirstExaminationAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereFirstExaminationTime($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereInsuranceReimbursement($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereInvoiceNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereIsBusiness($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereLostReason($value)
@@ -1719,7 +1876,7 @@ namespace App\Models{
  * @property int $id
  * @property string $name
  * @property string|null $description
- * @property \App\Enums\LostReason|null $lost_reason
+ * @property string|null $lost_reason
  * @property string|null $assessment_outcome App\Enums\AssessmentOutcome — Herniapoli uitkomst beoordeling
  * @property bool $additional_research_required Herniapoli: aanvullend onderzoek vereist; alleen ja t/m "Gepland voor aanvullend onderzoek"
  * @property \Illuminate\Support\Carbon|null $closed_at

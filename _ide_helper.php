@@ -27887,7 +27887,7 @@ namespace Illuminate\Database\Query {
      */
     class Builder {
         /**
-         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a6::creator()
+         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a7::creator()
          * @static
          */
         public static function creator()
@@ -27896,7 +27896,7 @@ namespace Illuminate\Database\Query {
         }
 
         /**
-         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a6::updater()
+         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a7::updater()
          * @static
          */
         public static function updater()
@@ -27905,7 +27905,7 @@ namespace Illuminate\Database\Query {
         }
 
         /**
-         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:148$a8::getFillable()
+         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:148$a9::getFillable()
          * @static
          */
         public static function getFillable()
@@ -33045,7 +33045,7 @@ namespace  {
         }
 
         /**
-         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a6::creator()
+         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a7::creator()
          * @static
          */
         public static function creator()
@@ -33054,7 +33054,7 @@ namespace  {
         }
 
         /**
-         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a6::updater()
+         * @see \class@anonymous /usr/share/nginx/html/app/Providers/AuditTrailServiceProvider.php:74$a7::updater()
          * @static
          */
         public static function updater()

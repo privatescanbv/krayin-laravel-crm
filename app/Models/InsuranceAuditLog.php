@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * It never holds values of patient data, only the names of changed fields. Old and new values are only in
  * the protected business history (InsuranceHistory). Rows are written through InsuranceAuditLogger only.
+ *
+ * @mixin IdeHelperInsuranceAuditLog
  */
 class InsuranceAuditLog extends Model
 {

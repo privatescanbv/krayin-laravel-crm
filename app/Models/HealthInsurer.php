@@ -14,6 +14,8 @@ use Webkul\Contact\Models\Person;
  *
  * Insurers are never deleted and `code` never changes: renaming or deactivating keeps every existing
  * link and all history (the history stores the name as it was at that moment).
+ *
+ * @mixin IdeHelperHealthInsurer
  */
 class HealthInsurer extends Model
 {

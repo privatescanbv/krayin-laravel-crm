@@ -14,6 +14,8 @@ use LogicException;
  * `code` is stored in the `lost_reason` columns and read by the analytics sync
  * (database/analytics/003_sync_procedure.sql): it is immutable and reasons are never deleted.
  * App\Enums\LostReason only holds the initial list and the codes the application sets itself.
+ *
+ * @mixin IdeHelperLostReason
  */
 class LostReason extends Model
 {

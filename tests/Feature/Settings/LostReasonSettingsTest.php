@@ -61,13 +61,29 @@ test('the migration provides exactly the initial codes and labels', function () 
     $expected = collect(InitialLostReason::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])->all();
 
     expect($expected)->toHaveCount(28)
-        ->and(LostReason::options())->toBe($expected);
+        ->and(LostReason::options())->toEqual($expected);
 
     $response = $this->get(route('admin.settings.lost_reasons.index'))->assertOk();
 
     foreach ($expected as $code => $label) {
         $response->assertSee($label)->assertSee($code);
     }
+});
+
+test('dropdown options are sorted alphabetically by label, case-insensitive', function () {
+    addReason('aaa fictieve reden');
+    addReason('Zzz fictieve reden');
+
+    $labels = array_values(LostReason::options());
+    $sorted = $labels;
+    natcasesort($sorted);
+
+    expect($labels)->toBe(array_values($sorted))
+        ->and($labels[0])->toBe('(nog) geen MRI')
+        ->and(end($labels))->toBe('Zzz fictieve reden');
+
+    expect(view('adminc.components.lost-reason-options')->render())
+        ->toMatch('/aaa fictieve reden.*Afval/s');
 });
 
 test('running the initialisation again adds no duplicates and keeps renamed labels', function () {

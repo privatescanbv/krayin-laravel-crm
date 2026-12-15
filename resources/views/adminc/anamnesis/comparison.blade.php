@@ -12,9 +12,10 @@
     @endif
 
     @if ($rest->isNotEmpty())
-        <details open>
+        <details open class="group">
             <summary class="cursor-pointer list-none text-xs font-medium text-activity-note-text hover:underline">
-                Toon alle vragen ({{ $rest->count() }} overige)
+                <span class="group-open:hidden">Toon alle vragen ({{ $rest->count() }} overige)</span>
+                <span class="hidden group-open:inline">Verberg overige vragen ({{ $rest->count() }})</span>
             </summary>
             <div class="mt-2">
                 <x-adminc::anamnesis.comparison-table :columns="$comparison['columns']" :rows="$rest" :anamnesisDate="$anamnesisDate" />

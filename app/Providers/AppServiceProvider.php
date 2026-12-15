@@ -63,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Scoped: read once per request or queue job, forgotten when a reason is saved.
-        $this->app->scoped(LostReason::OPTIONS_BINDING, fn () => LostReason::orderBy('id')->pluck('label', 'code')->all());
+        $this->app->scoped(LostReason::OPTIONS_BINDING, fn () => LostReason::pluck('label', 'code')->sort(SORT_NATURAL | SORT_FLAG_CASE)->all());
 
         $this->app->singleton(OrderCheckService::class);
         $this->app->bind(DocumentStorage::class, fn () => new LaravelDocumentStorage(config('filesystems.default', 'public')));

@@ -1089,50 +1089,6 @@ namespace App\Models\Inkoop{
 
 namespace App\Models{
 /**
- * Audit log (level 3) of insurance data: changes, views and changes to the insurer list.
- *
- * It never holds values of patient data, only the names of changed fields. Old and new values are only in
- * the protected business history (InsuranceHistory). Rows are written through InsuranceAuditLogger only.
- *
- * @property int $id
- * @property int $sequence
- * @property string $occurred_at UTC
- * @property int|null $actor_id
- * @property string $actor
- * @property string $channel
- * @property string|null $ip
- * @property string $action
- * @property string $subject_type
- * @property int|null $subject_id
- * @property string|null $fields Names of changed fields, never values of patient data
- * @property string|null $details Non-patient details (insurer list changes)
- * @property string $previous_hash
- * @property string $hash
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereAction($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereActor($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereActorId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereChannel($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereDetails($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereFields($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereHash($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereIp($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereOccurredAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog wherePreviousHash($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSequence($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSubjectId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSubjectType($value)
- * @mixin \Eloquent
- */
-	#[\AllowDynamicProperties]
-	class IdeHelperInsuranceAuditLog {}
-}
-
-namespace App\Models{
-/**
  * Business history of the insurer and policy number of a person and the reimbursement of an order.
  *
  * Patient related: old and new value are encrypted (JSON) the same way as the BSN, and rows are never
@@ -1170,7 +1126,7 @@ namespace App\Models{
  * @mixin \Eloquent
  */
 	#[\AllowDynamicProperties]
-	class IdeHelperInsuranceHistory {}
+	final class IdeHelperInsuranceHistory {}
 }
 
 namespace App\Models{

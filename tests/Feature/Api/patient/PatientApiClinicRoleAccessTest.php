@@ -50,6 +50,8 @@ it('forbids a clinic-portal user from every patient API call, using their own be
     $this->getJson("/api/patient/{$keycloakUserId}/counters", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/appointments", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/appointments/999", $headers)->assertForbidden();
+    $this->getJson("/api/patient/{$keycloakUserId}/sales", $headers)->assertForbidden();
+    $this->getJson("/api/patient/{$keycloakUserId}/sales/101", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/documents", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/documents/999/download", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/document-types", $headers)->assertForbidden();

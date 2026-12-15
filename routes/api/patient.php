@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\PatientNawController;
 use App\Http\Controllers\Api\PatientNotificationController;
 use App\Http\Controllers\Api\PatientPasswordController;
 use App\Http\Controllers\Api\PatientPreferenceController;
+use App\Http\Controllers\Api\PatientSalesController;
 use App\Http\Controllers\Api\PersonActivityController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,12 @@ Route::prefix('patient/{id}')
         Route::get('appointments', [PatientAppointmentController::class, 'index']);
         Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])
             ->name('api.patient.appointments.show');
+
+        // Patient sales (trajecten); stub with fixed data, see PatientSalesController
+        Route::get('sales', [PatientSalesController::class, 'index'])
+            ->name('api.patient.sales.index');
+        Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])
+            ->name('api.patient.sales.show');
 
         // Patient documents (derived from Orders -> Activities type=file)
         Route::get('documents', [PatientDocumentController::class, 'index'])

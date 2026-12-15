@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\DocumentProcessingStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -81,6 +82,8 @@ class PatientDocumentResource extends JsonResource
             'patient_id'   => $patientId,
             'sale'         => $salesLead ? ['id' => (string) $salesLead->id, 'label' => (string) $salesLead->name] : null,
             'seen'         => $seenAt !== null,
+            'processing_status' => DocumentProcessingStatus::tryFrom((string) ($activity?->additional['processing_status'] ?? ''))?->toLink(),
+            'rejection_reason'  => $activity?->additional['rejection_reason'] ?? null,
             'type'         => $documentType ? ['id' => $documentType->id, 'label' => $documentType->name] : null,
             'group'        => $group,
             'title'        => $title,

@@ -30,9 +30,14 @@ Route::post('patient/forgot-password', [PatientForgotPasswordController::class, 
     ->middleware('throttle:patient-forgot-password')
     ->name('api.patient.forgot-password');
 
+// Password reset with a portal reset token (API-key only; successor of patient/{id}/password/reset, which stays for the current portal)
+Route::post('patient/password/reset', [PatientPasswordController::class, 'resetByToken'])
+    ->middleware('throttle:patient-forgot-password')
+    ->name('api.patient.password.reset-by-token');
+
 // Patient routes (Keycloak Bearer token must match {id}; API key callers are service-to-service)
 Route::prefix('patient/{id}')
-    ->middleware('patient.self:id')
+    ->middleware(['patient.self:id', 'throttle:patient'])
     ->group(function () {
         // Person patient messages, by keycloak user id
         Route::get('messages', [PersonActivityController::class, 'index']);

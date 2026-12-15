@@ -41,6 +41,9 @@ class RouteServiceProvider extends ServiceProvider
             ]);
         }
 
+        // Per patient: the portals call from their own server IP, so per IP would be one shared limit (ticket PatientPortaal 05, K17).
+        RateLimiter::for('patient', fn (Request $request) => Limit::perMinute(120)->by('patient:'.$request->route('id')));
+
         RateLimiter::for('two-factor-code', function (Request $request) {
             return Limit::perMinute(10)->by((string) $request->input('email'));
         });

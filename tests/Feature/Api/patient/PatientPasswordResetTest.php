@@ -153,3 +153,25 @@ it('returns 403 when a patient Bearer token is combined with an API key', functi
 
     $response->assertForbidden();
 });
+
+it('resets the password via POST patient/password/reset with the keycloak id in the body', function () {
+    $keycloakUserId = (string) Str::uuid();
+    Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson('/api/patient/password/reset', [
+            'keycloak_user_id'      => $keycloakUserId,
+            'email'                 => 'patient@example.com',
+            'reset_token'           => 'valid-reset-token',
+            'password'              => 'NieuwWachtwoord1!',
+            'password_confirmation' => 'NieuwWachtwoord1!',
+        ])
+        ->assertNoContent();
+
+    expect(Person::where('keycloak_user_id', $keycloakUserId)->firstOrFail()->getDecryptedPassword())->toBe('NieuwWachtwoord1!');
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson('/api/patient/password/reset', ['email' => 'patient@example.com', 'reset_token' => 'x', 'password' => 'NieuwWachtwoord1!', 'password_confirmation' => 'NieuwWachtwoord1!'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('keycloak_user_id');
+});

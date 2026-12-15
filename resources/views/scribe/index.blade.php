@@ -268,7 +268,11 @@ shown in the clinic portal. Newest first.</a>
                     <a href="#patient-password">Patient Password</a>
                 </li>
                                     <ul id="tocify-subheader-patient-password" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="patient-password-PUTapi-patient--id--password">
+                                                    <li class="tocify-item level-2" data-unique="patient-password-POSTapi-patient-password-reset">
+                                <a href="#patient-password-POSTapi-patient-password-reset">Reset the password with a portal reset token (forgot-password flow). Successor of
+POST patient/{id}/password/reset, outside the logged-in routes (ticket PatientPortaal 05, K6).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-password-PUTapi-patient--id--password">
                                 <a href="#patient-password-PUTapi-patient--id--password">Update the password for a patient.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="patient-password-POSTapi-patient--id--password-reset">
@@ -769,7 +773,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: ff0c2314-a6d2-4e34-a324-685c3158e350
+x-request-id: 8d29bb7c-d72f-48cf-a5b1-d120eb7ffa3e
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
@@ -3734,7 +3738,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: e71a37a5-6f80-4918-8b9c-5a1bc30db805
+x-request-id: ff694466-9cee-4969-85ec-8b325d32c27d
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
@@ -5301,7 +5305,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 1d232bc7-ff0b-449e-bb6c-0079c07794a4
+x-request-id: d5f6215f-c6cd-4609-a34e-9be4b5a450a8
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
@@ -6328,7 +6332,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c4139669-57ec-4f2d-ba8c-91917b323c6a
+x-request-id: fa262c12-be56-455a-a110-7416252ca0a1
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
@@ -6486,7 +6490,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 27077e61-36b8-4697-962b-115e32b40a80
+x-request-id: 6d73cb35-0384-42d1-b970-8791911b4789
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
@@ -6855,7 +6859,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a318e828-835a-45bf-924d-7654c2efeef2
+x-request-id: a95fdd70-8500-4fa1-8b4e-81eb77379a3e
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
@@ -6987,7 +6991,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-15 19:24:36\"
+    \"schedule_to\": \"2026-12-15 19:29:36\"
 }"
 </code></pre></div>
 
@@ -7008,7 +7012,7 @@ let body = {
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-15 19:24:36"
+    "schedule_to": "2026-12-15 19:29:36"
 };
 
 fetch(url, {
@@ -7187,10 +7191,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-15 19:24:36"
+               value="2026-12-15 19:29:36"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 19:24:36</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-15 19:29:36</code></p>
         </div>
         </form>
 
@@ -9822,7 +9826,244 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
     
 
-                                <h2 id="patient-password-PUTapi-patient--id--password">Update the password for a patient.</h2>
+                                <h2 id="patient-password-POSTapi-patient-password-reset">Reset the password with a portal reset token (forgot-password flow). Successor of
+POST patient/{id}/password/reset, outside the logged-in routes (ticket PatientPortaal 05, K6).</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Service-to-service only (X-API-KEY).</p>
+
+<span id="example-requests-POSTapi-patient-password-reset">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://crm.local.privatescan.nl/api/patient/password/reset" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"keycloak_user_id\": \"3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\",
+    \"email\": \"jan@example.com\",
+    \"reset_token\": \"8f14e45fceea167a5a36dedd4bea2543\",
+    \"password\": \"NieuwWachtwoord1!\",
+    \"password_confirmation\": \"NieuwWachtwoord1!\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://crm.local.privatescan.nl/api/patient/password/reset"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "keycloak_user_id": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+    "email": "jan@example.com",
+    "reset_token": "8f14e45fceea167a5a36dedd4bea2543",
+    "password": "NieuwWachtwoord1!",
+    "password_confirmation": "NieuwWachtwoord1!"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-password-reset">
+            <blockquote>
+            <p>Example response (204, Success):</p>
+        </blockquote>
+                <pre>
+<code>Empty response</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Bearer token used, or invalid reset token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Patient not found):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Validation error):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The keycloak user id field is required.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-password-reset" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-password-reset"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-password-reset"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-password-reset" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-password-reset">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-password-reset" data-method="POST"
+      data-path="api/patient/password/reset"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-password-reset', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-password-reset"
+                    onclick="tryItOut('POSTapi-patient-password-reset');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-password-reset"
+                    onclick="cancelTryOut('POSTapi-patient-password-reset');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-password-reset"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/password/reset</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-password-reset"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-password-reset"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-password-reset"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>keycloak_user_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="keycloak_user_id"                data-endpoint="POSTapi-patient-password-reset"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="body">
+    <br>
+<p>The Keycloak user ID of the patient. Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="POSTapi-patient-password-reset"
+               value="jan@example.com"
+               data-component="body">
+    <br>
+<p>Email address the reset was requested for. Example: <code>jan@example.com</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>reset_token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="reset_token"                data-endpoint="POSTapi-patient-password-reset"
+               value="8f14e45fceea167a5a36dedd4bea2543"
+               data-component="body">
+    <br>
+<p>The reset token from the portal. Example: <code>8f14e45fceea167a5a36dedd4bea2543</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="password"                data-endpoint="POSTapi-patient-password-reset"
+               value="NieuwWachtwoord1!"
+               data-component="body">
+    <br>
+<p>The new password (min 8 characters). Example: <code>NieuwWachtwoord1!</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>password_confirmation</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="password_confirmation"                data-endpoint="POSTapi-patient-password-reset"
+               value="NieuwWachtwoord1!"
+               data-component="body">
+    <br>
+<p>Confirmation of the new password. Example: <code>NieuwWachtwoord1!</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-password-PUTapi-patient--id--password">Update the password for a patient.</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -10068,8 +10309,6 @@ verified the reset token. Must be called service-to-service (X-API-KEY).</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"email\": \"gbailey@example.net\",
-    \"reset_token\": \"architecto\",
     \"password\": \"NieuwWachtwoord1!\",
     \"password_confirmation\": \"NieuwWachtwoord1!\"
 }"
@@ -10088,8 +10327,6 @@ const headers = {
 };
 
 let body = {
-    "email": "gbailey@example.net",
-    "reset_token": "architecto",
     "password": "NieuwWachtwoord1!",
     "password_confirmation": "NieuwWachtwoord1!"
 };
@@ -10226,30 +10463,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="email"                data-endpoint="POSTapi-patient--id--password-reset"
-               value="gbailey@example.net"
-               data-component="body">
-    <br>
-<p>Het veld value moet een geldig e-mailadres zijn. Example: <code>gbailey@example.net</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>reset_token</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="reset_token"                data-endpoint="POSTapi-patient--id--password-reset"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
@@ -10897,7 +11110,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 9a50139b-8553-4e5a-a00e-dd821e4b986b
+x-request-id: 94d6f2fd-5552-4d0b-bfe5-0fe5dcbaf04c
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
@@ -11851,14 +12064,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
         {
             \"value\": \"architecto\",
             \"label\": \"anders\",
-            \"is_default\": true
+            \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
-            \"is_default\": true
+            \"label\": \"relatie\",
+            \"is_default\": false
         }
     ],
     \"address\": {
@@ -11900,14 +12113,14 @@ let body = {
         {
             "value": "architecto",
             "label": "anders",
-            "is_default": true
+            "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "eigen",
-            "is_default": true
+            "label": "relatie",
+            "is_default": false
         }
     ],
     "address": {
@@ -12241,7 +12454,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                     </details>
         </div>
@@ -12274,10 +12487,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="eigen"
+               value="relatie"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>relatie</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -12301,7 +12514,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                     </details>
         </div>
@@ -12519,7 +12732,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"married_name_prefix\"
+        \"salutation\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -12539,7 +12752,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "married_name_prefix"
+        "salutation"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -12737,7 +12950,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101" \
+    --get "https://crm.local.privatescan.nl/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101&amp;source=own" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -12754,6 +12967,7 @@ const params = {
     "order_id": "987",
     "type": "2,5",
     "sale_id": "101",
+    "source": "own",
 };
 Object.keys(params)
     .forEach(key =&gt; url.searchParams.append(key, params[key]));
@@ -12998,6 +13212,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Optional: only documents of this sale (directly on the sale or on one of its orders). Example: <code>101</code></p>
             </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>source</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="source"                data-endpoint="GETapi-patient--id--documents"
+               value="own"
+               data-component="query">
+    <br>
+<p>Optional: own = only documents the patient uploaded, also unpublished ones. Example: <code>own</code></p>
+            </div>
                 </form>
 
     <h3>Response</h3>
@@ -13028,6 +13254,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <br>
 <p>Whether the patient marked the document as seen (POST .../seen).</p>
                     </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>processing_status</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>For own uploads: <code>{id, label}</code>. Ids: received, in_review, accepted, rejected. Null for other documents.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>rejection_reason</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>For a rejected own upload: patient-facing reason.</p>
+                    </div>
                                     </details>
         </div>
                         <h2 id="patient-documents-POSTapi-patient--id--documents">Upload a file and attach it as a FILE activity for the patient.</h2>
@@ -13036,7 +13278,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-
+<p>The upload gets document type "own upload" and processing status <code>received</code>.</p>
 
 <span id="example-requests-POSTapi-patient--id--documents">
 <blockquote>Example request:</blockquote>
@@ -13050,7 +13292,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --form "name=Bloeduitslag"\
     --form "description=Resultaten van het bloedonderzoek."\
-    --form "file=@/tmp/php4jl9u26fc8527J7oTlt" </code></pre></div>
+    --form "sale_id=101"\
+    --form "request_id=77"\
+    --form "file=@/tmp/phpfbhbmegov9rd6Rh38l2" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13067,6 +13311,8 @@ const headers = {
 const body = new FormData();
 body.append('name', 'Bloeduitslag');
 body.append('description', 'Resultaten van het bloedonderzoek.');
+body.append('sale_id', '101');
+body.append('request_id', '77');
 body.append('file', document.querySelector('input[name="file"]').files[0]);
 
 fetch(url, {
@@ -13085,7 +13331,11 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;File uploaded successfully&quot;,
-    &quot;id&quot;: 42
+    &quot;id&quot;: 42,
+    &quot;processing_status&quot;: {
+        &quot;id&quot;: &quot;received&quot;,
+        &quot;label&quot;: &quot;Ontvangen&quot;
+    }
 }</code>
  </pre>
             <blockquote>
@@ -13107,7 +13357,7 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (422, Validation error):</p>
+            <p>Example response (422, Validation error, or a sale of another patient):</p>
         </blockquote>
                 <pre>
 
@@ -13224,7 +13474,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="Bloeduitslag"
                data-component="body">
     <br>
-<p>Display name for the document. Example: <code>Bloeduitslag</code></p>
+<p>Display name for the document. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>Bloeduitslag</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -13236,7 +13486,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="Resultaten van het bloedonderzoek."
                data-component="body">
     <br>
-<p>optional Description / comment. Example: <code>Resultaten van het bloedonderzoek.</code></p>
+<p>Description / comment. Example: <code>Resultaten van het bloedonderzoek.</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
@@ -13248,7 +13498,31 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Example: <code>/tmp/php4jl9u26fc8527J7oTlt</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/phpfbhbmegov9rd6Rh38l2</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="POSTapi-patient--id--documents"
+               value="101"
+               data-component="body">
+    <br>
+<p>Optional: the sale this document belongs to. Must be a sale of this patient. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>request_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="request_id"                data-endpoint="POSTapi-patient--id--documents"
+               value="77"
+               data-component="body">
+    <br>
+<p>Optional: id of the document request this upload answers (see GET actions, type document_request). Het veld value moet minimaal 1 zijn. Example: <code>77</code></p>
         </div>
         </form>
 
@@ -13476,7 +13750,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: f7e9785f-e4ca-4539-8e8b-7a562303c6a1
+x-request-id: 476178d0-8a47-4f1b-96f7-491efcce4a0b
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
@@ -13813,7 +14087,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"status\": \"submitted\",
+    \"status\": \"open\",
     \"sale_id\": 16
 }"
 </code></pre></div>
@@ -13838,7 +14112,7 @@ const headers = {
 };
 
 let body = {
-    "status": "submitted",
+    "status": "open",
     "sale_id": 16
 };
 
@@ -14034,10 +14308,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="status"                data-endpoint="GETapi-patient--id--forms"
-               value="submitted"
+               value="open"
                data-component="body">
     <br>
-<p>Example: <code>submitted</code></p>
+<p>Example: <code>open</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>open</code></li> <li><code>submitted</code></li></ul>
         </div>
@@ -15267,7 +15541,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 7c12e589-abb6-4522-9707-e16295e938c5
+x-request-id: 3c85219e-3d0e-4c02-ad37-eacd7477efaa
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
@@ -16206,7 +16480,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 5ae28f5f-f24b-4fd0-9819-bc65afa20373
+x-request-id: ef43cd76-acff-43ec-b717-481208b25d88
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
@@ -16374,6 +16648,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
                                     </details>
         </div>
                                                                     <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>sms_notifications_enabled</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>SMS notification preference <code>{value, is_system_managed}</code>. Default false.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>push_notifications_enabled</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Push notification preference <code>{value, is_system_managed}</code>. Default false.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
 &nbsp;
  &nbsp;
@@ -16405,7 +16695,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-15T19:24:36\"
+        \"onboarding_completed_at\": \"2026-12-15T19:29:36\",
+        \"sms_notifications_enabled\": false,
+        \"push_notifications_enabled\": true
     }
 }"
 </code></pre></div>
@@ -16426,7 +16718,9 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-15T19:24:36"
+        "onboarding_completed_at": "2026-12-15T19:29:36",
+        "sms_notifications_enabled": false,
+        "push_notifications_enabled": true
     }
 };
 
@@ -16607,10 +16901,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-15T19:24:36"
+               value="2026-12-15T19:29:36"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T19:24:36</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-15T19:29:36</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -16633,6 +16927,50 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </label>
     <br>
 <p>Enable or disable email notifications. Example: <code>true</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>sms_notifications_enabled</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-patient--id--preferences" style="display: none">
+            <input type="radio" name="preferences.sms_notifications_enabled"
+                   value="true"
+                   data-endpoint="PUTapi-patient--id--preferences"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-patient--id--preferences" style="display: none">
+            <input type="radio" name="preferences.sms_notifications_enabled"
+                   value="false"
+                   data-endpoint="PUTapi-patient--id--preferences"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Enable or disable SMS notifications. Example: <code>false</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>push_notifications_enabled</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <label data-endpoint="PUTapi-patient--id--preferences" style="display: none">
+            <input type="radio" name="preferences.push_notifications_enabled"
+                   value="true"
+                   data-endpoint="PUTapi-patient--id--preferences"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-patient--id--preferences" style="display: none">
+            <input type="radio" name="preferences.push_notifications_enabled"
+                   value="false"
+                   data-endpoint="PUTapi-patient--id--preferences"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Enable or disable push notifications. Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>

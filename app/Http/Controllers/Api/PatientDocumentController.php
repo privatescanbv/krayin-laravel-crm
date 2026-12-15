@@ -39,9 +39,12 @@ class PatientDocumentController extends Controller
      * @queryParam order_id integer Optional: limit documents to a single Order id. Example: 987
      * @queryParam type string Optional: one or more document_types ids, comma-separated. Example: 2,5
      * @queryParam sale_id integer Optional: only documents of this sale (directly on the sale or on one of its orders). Example: 101
+     * @queryParam source string Optional: own = only documents the patient uploaded, also unpublished ones. Example: own
      *
      * @responseField data[].sale object|null Sale `{id, label}` the document belongs to, null when not linked to a sale.
      * @responseField data[].seen boolean Whether the patient marked the document as seen (POST .../seen).
+     * @responseField data[].processing_status object|null For own uploads: `{id, label}`. Ids: received, in_review, accepted, rejected. Null for other documents.
+     * @responseField data[].rejection_reason string|null For a rejected own upload: patient-facing reason.
      *
      * @response 200 scenario="Success" {"data":[{"id":456,"patient_id":123,"sale":{"id":"101","label":"Total Bodyscan Royal+"},"seen":false,"type":{"id":2,"label":"Verslagen"},"group":"Order MRI knie","title":"MRI uitslag knie","file_name":"mri-knie-uitslag.pdf","mime_type":"application/pdf","size":245678,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download","created_at":"2025-01-20T10:15:30Z"}],"meta":{"current_page":1,"per_page":15,"total":42}}
      * @response 200 scenario="Success (empty)" {"data":[],"meta":{"current_page":1,"per_page":15,"total":0}}
@@ -65,7 +68,7 @@ class PatientDocumentController extends Controller
         }
 
         $paginator = $this->activityRepository
-            ->paginateDocumentFilesForPerson($person, $perPage, $documentTypeIds, $orderIdFilter, $saleIdFilter)
+            ->paginateDocumentFilesForPerson($person, $perPage, $documentTypeIds, $orderIdFilter, $saleIdFilter, ($validated['source'] ?? null) === 'own')
             ->appends($request->query());
 
         // Build order title map lazily from the current page results.

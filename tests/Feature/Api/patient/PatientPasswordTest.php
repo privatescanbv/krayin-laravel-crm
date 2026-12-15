@@ -40,7 +40,7 @@ beforeEach(function () {
     makeUser();
 });
 
-it('does not require current_password when authenticated via keycloak bearer token', function () {
+it('requires current_password also when authenticated via keycloak bearer token', function () {
     // Ensure the middleware uses Keycloak (not API key).
     config(['api.keys' => []]);
 
@@ -51,8 +51,8 @@ it('does not require current_password when authenticated via keycloak bearer tok
     $socialiteUser->map(['id' => $keycloakUserId]);
 
     $provider = Mockery::mock();
-    $provider->shouldReceive('userFromToken')->once()->andReturn($socialiteUser);
-    Socialite::shouldReceive('driver')->with('keycloak')->once()->andReturn($provider);
+    $provider->shouldReceive('userFromToken')->andReturn($socialiteUser);
+    Socialite::shouldReceive('driver')->with('keycloak')->andReturn($provider);
 
     Person::factory()->create([
         'keycloak_user_id' => $keycloakUserId,
@@ -60,16 +60,34 @@ it('does not require current_password when authenticated via keycloak bearer tok
         'password'         => 'OudWachtwoord1!',
     ]);
 
-    $response = $this->putJson(
+    $this->putJson(
         "/api/patient/{$keycloakUserId}/password",
         [
             'password'              => 'NieuwWachtwoord1!',
             'password_confirmation' => 'NieuwWachtwoord1!',
         ],
         ['Authorization' => 'Bearer test-token']
-    );
+    )->assertUnprocessable()->assertJsonValidationErrors('current_password');
 
-    $response->assertNoContent();
+    $this->putJson(
+        "/api/patient/{$keycloakUserId}/password",
+        [
+            'current_password'      => 'FoutWachtwoord1!',
+            'password'              => 'NieuwWachtwoord1!',
+            'password_confirmation' => 'NieuwWachtwoord1!',
+        ],
+        ['Authorization' => 'Bearer test-token']
+    )->assertUnprocessable();
+
+    $this->putJson(
+        "/api/patient/{$keycloakUserId}/password",
+        [
+            'current_password'      => 'OudWachtwoord1!',
+            'password'              => 'NieuwWachtwoord1!',
+            'password_confirmation' => 'NieuwWachtwoord1!',
+        ],
+        ['Authorization' => 'Bearer test-token']
+    )->assertNoContent();
 
     $person = Person::where('keycloak_user_id', $keycloakUserId)->firstOrFail();
     expect($person->getDecryptedPassword())->toBe('NieuwWachtwoord1!');

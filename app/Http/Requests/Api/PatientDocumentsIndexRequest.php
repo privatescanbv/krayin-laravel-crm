@@ -11,6 +11,7 @@ class PatientDocumentsIndexRequest extends PatientPaginatedIndexRequest
             'order_id' => ['sometimes', 'integer', 'min:1', 'exists:orders,id'],
             'type'     => ['sometimes', 'string', 'regex:/^\d+(,\d+)*$/'],
             'sale_id'  => ['sometimes', 'integer', 'min:1'],
+            'source'   => ['sometimes', 'string', 'in:own'],
         ];
     }
 
@@ -24,6 +25,10 @@ class PatientDocumentsIndexRequest extends PatientPaginatedIndexRequest
             'type' => [
                 'description' => 'Optional: one or more document_types ids, comma-separated.',
                 'example'     => '2,5',
+            ],
+            'source' => [
+                'description' => 'Optional: own = only documents the patient uploaded, with their processing_status (also unpublished ones).',
+                'example'     => 'own',
             ],
             'sale_id' => [
                 'description' => 'Optional: only documents of this sale (directly on the sale or on one of its orders).',

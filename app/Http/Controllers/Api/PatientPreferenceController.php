@@ -26,6 +26,8 @@ class PatientPreferenceController extends Controller
      * @responseField preferences.email_notifications_enabled object Email notification preference.
      * @responseField preferences.email_notifications_enabled.value boolean Whether email notifications are enabled.
      * @responseField preferences.email_notifications_enabled.is_system_managed boolean Whether this preference is managed by the system.
+     * @responseField preferences.sms_notifications_enabled object SMS notification preference `{value, is_system_managed}`. Default false.
+     * @responseField preferences.push_notifications_enabled object Push notification preference `{value, is_system_managed}`. Default false.
      * @responseField preferences.language ['nl', 'en', 'de'] Preferred language of the patient
      *
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
@@ -55,6 +57,8 @@ class PatientPreferenceController extends Controller
      *
      * @bodyParam preferences object required Key-value map of preferences to update. Example: {"email_notifications_enabled": true}
      * @bodyParam preferences.email_notifications_enabled boolean Enable or disable email notifications. Example: true
+     * @bodyParam preferences.sms_notifications_enabled boolean Enable or disable SMS notifications. Example: false
+     * @bodyParam preferences.push_notifications_enabled boolean Enable or disable push notifications. Example: true
      * @bodyParam preferences.language ['nl', 'en', 'de'] Preferred language of the patient
      *
      * @response 200 scenario="Success" {"preferences": {"email_notifications_enabled": {"value": true, "is_system_managed": false}}}
@@ -69,6 +73,8 @@ class PatientPreferenceController extends Controller
         $validated = $request->validate([
             'preferences'                                                          => 'required|array',
             'preferences.'.PersonPreferenceKey::EMAIL_NOTIFICATIONS_ENABLED->value => 'boolean',
+            'preferences.'.PersonPreferenceKey::SMS_NOTIFICATIONS_ENABLED->value   => 'boolean',
+            'preferences.'.PersonPreferenceKey::PUSH_NOTIFICATIONS_ENABLED->value  => 'boolean',
             'preferences.language'                                                 => ['nullable', Rule::enum(PreferredLanguage::class)],
             'preferences.onboarding_completed_at'                                  => 'nullable|date',
         ]);

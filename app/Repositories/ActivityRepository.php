@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Enums\ActivityType;
+use App\Models\DocumentType;
 use App\Models\Order;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -32,6 +33,7 @@ class ActivityRepository extends Repository
         ?array $documentTypeIds = null,
         ?int $orderIdFilter = null,
         ?int $saleIdFilter = null,
+        bool $ownUploadsOnly = false,
     ): LengthAwarePaginator {
         return ActivityFile::query()
             ->with([
@@ -40,10 +42,16 @@ class ActivityRepository extends Repository
                 'activity.order.salesLead',
                 'activity.portalPersons' => fn ($q) => $q->where('persons.id', $person->id),
             ])
-            ->whereHas('activity', function (Builder $q) use ($person, $documentTypeIds, $orderIdFilter, $saleIdFilter) {
-                $q->ofType(ActivityType::FILE)
-                    ->publishedToPortalForPerson($person)
-                    ->visibleInPatientPortal();
+            ->whereHas('activity', function (Builder $q) use ($person, $documentTypeIds, $orderIdFilter, $saleIdFilter, $ownUploadsOnly) {
+                $q->ofType(ActivityType::FILE);
+
+                // Own uploads (ticket PatientPortaal 09): the patient's own files, also when not (or no longer) published.
+                if ($ownUploadsOnly) {
+                    $q->where('person_id', $person->id)
+                        ->whereHas('documentType', fn (Builder $type) => $type->where('key', DocumentType::KEY_OWN_UPLOAD));
+                } else {
+                    $q->publishedToPortalForPerson($person)->visibleInPatientPortal();
+                }
 
                 if (! empty($documentTypeIds)) {
                     $q->whereIn('document_type_id', $documentTypeIds);

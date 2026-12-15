@@ -35,6 +35,10 @@ use Webkul\User\Models\UserProxy;
 
 class Activity extends Model implements ActivityContract
 {
+    use HasAuditTrail;
+
+    private static bool $recordingAudit = false;
+
     public const AUDIT_LOST_REASON = 'lost_reason';
 
     /**
@@ -42,112 +46,18 @@ class Activity extends Model implements ActivityContract
      */
     public const AUDIT_SALES_AUTO_STAGE = 'sales_auto_stage';
 
+    public const AUDIT_INSURANCE = 'insurance';
+
     /**
      * Audit kinds that can only be written through {@see recordAudit()} and never be changed.
+     * Every restricted audit is protected as well.
      */
-    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE];
-
-    public const AUDIT_INSURANCE = 'insurance';
+    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE, self::AUDIT_INSURANCE];
 
     /**
      * Audit records that are only visible to global admins and can only be created through recordAudit().
      */
     public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE];
-
-    use HasAuditTrail;
-
-    private static bool $recordingAudit = false;
-
-    /**
-     * Systeemlogregels zijn het wijzigingslogboek: inhoud staat vast en ze worden niet verwijderd.
-     * Opnieuw koppelen (lead_id, person_id, ...) bij samenvoegen mag wel.
-     */
-    protected static function booted(): void
-    {
-        static::creating(function (self $activity) {
-            // Request input reaches `additional` on several routes: audit records cannot be forged that way.
-            if ($activity->isProtectedAudit() && ! self::$recordingAudit) {
-                throw new AccessDeniedHttpException('Auditregels kunnen niet handmatig worden aangemaakt.');
-            }
-
-            if ($activity->type === ActivityType::FILE && $activity->document_type_id === null) {
-                $activity->document_type_id = DocumentType::fallbackId();
-
-                // Callers should always send a type; this shows which ones still need fixing.
-                Log::warning('File activity created without document_type_id, using fallback', [
-                    'fallback'      => DocumentType::FALLBACK_NAME,
-                    'route'         => request()->route()?->getName(),
-                    'order_id'      => $activity->order_id,
-                    'sales_lead_id' => $activity->sales_lead_id,
-                    'lead_id'       => $activity->lead_id,
-                    'person_id'     => $activity->person_id,
-                    'clinic_id'     => $activity->clinic_id,
-                    'user_id'       => $activity->user_id,
-                ]);
-            }
-        });
-
-        static::updating(function (self $activity) {
-            // Audit records are append-only as a whole, including assignment and status.
-            if ($activity->isRestrictedAudit() || in_array($activity->getOriginal('additional')['audit'] ?? null, self::RESTRICTED_AUDITS, true)) {
-                throw new AccessDeniedHttpException('Auditregels kunnen niet worden gewijzigd.');
-            }
-
-            if ($activity->getOriginal('type') === ActivityType::SYSTEM
-                && $activity->isDirty(['type', 'title', 'comment', 'additional', 'created_at'])) {
-                throw new AuthorizationException('Systeemlogregels kunnen niet worden gewijzigd.');
-            }
-        });
-
-        static::deleting(function (self $activity) {
-            if ($activity->type === ActivityType::SYSTEM) {
-                throw new AuthorizationException('Systeemlogregels kunnen niet worden verwijderd.');
-            }
-        });
-    }
-
-    /**
-     * The only way to create an audit record.
-     */
-    public static function recordAudit(Closure $callback): mixed
-    {
-        self::$recordingAudit = true;
-
-        try {
-            return $callback();
-        } finally {
-            self::$recordingAudit = false;
-        }
-    }
-
-    /**
-     * Audit records of the managed lost reasons: only visible to global admins.
-     */
-    public function scopeLostReasonAudit(Builder $query): Builder
-    {
-        return $query->where('type', ActivityType::SYSTEM)->where('additional->audit', self::AUDIT_LOST_REASON);
-    }
-
-    /**
-     * Audit records of the lost reasons and the insurance data: only visible to global admins.
-     */
-    public function scopeRestrictedAudit(Builder $query): Builder
-    {
-        return $query->where('type', ActivityType::SYSTEM)->whereIn('additional->audit', self::RESTRICTED_AUDITS);
-    }
-
-    public function isRestrictedAudit(): bool
-    {
-        return in_array($this->additional['audit'] ?? null, self::RESTRICTED_AUDITS, true);
-    }
-
-    /**
-     * Append-only audit record: not to be forged through request input, changed or deleted.
-     */
-    public function isProtectedAudit(): bool
-    {
-        return in_array($this->additional['audit'] ?? null, self::PROTECTED_AUDITS, true);
-    }
 
     /**
      * Define table name of property
@@ -169,15 +79,15 @@ class Activity extends Model implements ActivityContract
      * @var array
      */
     protected $casts = [
-        'schedule_from' => 'datetime',
-        'schedule_to'   => 'datetime',
-        'completed_at'  => 'datetime',
-        'assigned_at'   => 'datetime',
-        'additional'       => 'array',
-        'document_type_id' => 'integer',
+        'schedule_from'        => 'datetime',
+        'schedule_to'          => 'datetime',
+        'completed_at'         => 'datetime',
+        'assigned_at'          => 'datetime',
+        'additional'           => 'array',
+        'document_type_id'     => 'integer',
         'is_done'              => 'boolean',
-        'type'         => ActivityType::class,
-        'status'       => ActivityStatus::class,
+        'type'                 => ActivityType::class,
+        'status'               => ActivityStatus::class,
     ];
 
     /**
@@ -209,6 +119,20 @@ class Activity extends Model implements ActivityContract
         'updated_by',
         'created_by',
     ];
+
+    /**
+     * The only way to create an audit record.
+     */
+    public static function recordAudit(Closure $callback): mixed
+    {
+        self::$recordingAudit = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$recordingAudit = false;
+        }
+    }
 
     /**
      * Entity foreign key columns (derived from EntityType enum).
@@ -268,13 +192,89 @@ class Activity extends Model implements ActivityContract
     }
 
     /**
+     * Systeemlogregels zijn het wijzigingslogboek: inhoud staat vast en ze worden niet verwijderd.
+     * Opnieuw koppelen (lead_id, person_id, ...) bij samenvoegen mag wel.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $activity) {
+            // Request input reaches `additional` on several routes: audit records cannot be forged that way.
+            if ($activity->isProtectedAudit() && ! self::$recordingAudit) {
+                throw new AccessDeniedHttpException('Auditregels kunnen niet handmatig worden aangemaakt.');
+            }
+
+            if ($activity->type === ActivityType::FILE && $activity->document_type_id === null) {
+                $activity->document_type_id = DocumentType::fallbackId();
+
+                // Callers should always send a type; this shows which ones still need fixing.
+                Log::warning('File activity created without document_type_id, using fallback', [
+                    'fallback'      => DocumentType::FALLBACK_NAME,
+                    'route'         => request()->route()?->getName(),
+                    'order_id'      => $activity->order_id,
+                    'sales_lead_id' => $activity->sales_lead_id,
+                    'lead_id'       => $activity->lead_id,
+                    'person_id'     => $activity->person_id,
+                    'clinic_id'     => $activity->clinic_id,
+                    'user_id'       => $activity->user_id,
+                ]);
+            }
+        });
+
+        static::updating(function (self $activity) {
+            // Audit records are append-only as a whole, including assignment and status.
+            if ($activity->isRestrictedAudit() || in_array($activity->getOriginal('additional')['audit'] ?? null, self::RESTRICTED_AUDITS, true)) {
+                throw new AccessDeniedHttpException('Auditregels kunnen niet worden gewijzigd.');
+            }
+
+            if ($activity->getOriginal('type') === ActivityType::SYSTEM
+                && $activity->isDirty(['type', 'title', 'comment', 'additional', 'created_at'])) {
+                throw new AuthorizationException('Systeemlogregels kunnen niet worden gewijzigd.');
+            }
+        });
+
+        static::deleting(function (self $activity) {
+            if ($activity->type === ActivityType::SYSTEM) {
+                throw new AuthorizationException('Systeemlogregels kunnen niet worden verwijderd.');
+            }
+        });
+    }
+
+    /**
+     * Audit records of the managed lost reasons: only visible to global admins.
+     */
+    public function scopeLostReasonAudit(Builder $query): Builder
+    {
+        return $query->where('type', ActivityType::SYSTEM)->where('additional->audit', self::AUDIT_LOST_REASON);
+    }
+
+    /**
+     * Audit records of the lost reasons and the insurance data: only visible to global admins.
+     */
+    public function scopeRestrictedAudit(Builder $query): Builder
+    {
+        return $query->where('type', ActivityType::SYSTEM)->whereIn('additional->audit', self::RESTRICTED_AUDITS);
+    }
+
+    public function isRestrictedAudit(): bool
+    {
+        return in_array($this->additional['audit'] ?? null, self::RESTRICTED_AUDITS, true);
+    }
+
+    /**
+     * Append-only audit record: not to be forged through request input, changed or deleted.
+     */
+    public function isProtectedAudit(): bool
+    {
+        return in_array($this->additional['audit'] ?? null, self::PROTECTED_AUDITS, true);
+    }
+
+    /**
      * Get the user that owns the activity.
      */
     public function user(): BelongsTo
     {
         return $this->belongsTo(UserProxy::modelClass());
     }
-
 
     /**
      * Get the file associated with the activity.
@@ -386,8 +386,6 @@ class Activity extends Model implements ActivityContract
     {
         return $this->belongsTo(GroupProxy::modelClass(), 'group_id');
     }
-
-
 
     public function getPatientFromActivity(): ?Person
     {
@@ -535,16 +533,18 @@ class Activity extends Model implements ActivityContract
     {
         return $query
             ->when($filter === AppointmentTimeFilter::FUTURE, fn (Builder $q) => $q->where('schedule_to', '>=', $now))
-            ->when($filter === AppointmentTimeFilter::PAST,   fn (Builder $q) => $q->where('schedule_to', '<', $now));
+            ->when($filter === AppointmentTimeFilter::PAST, fn (Builder $q) => $q->where('schedule_to', '<', $now));
     }
 
     /**
      * Reopen activity, schedule for next 7 days.
      */
-    public function reOpen():Activity {
+    public function reOpen(): Activity
+    {
         $this->is_done = false;
         $this->status = ActivityStatus::ACTIVE;
         $this->schedule_to = Carbon::today()->addWeek();
+
         return $this;
     }
 }

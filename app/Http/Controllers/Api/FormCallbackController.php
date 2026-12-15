@@ -59,8 +59,8 @@ class FormCallbackController extends Controller
      * @bodyParam title string required Short title for the task. Example: Allergie voor contrastvloeistof
      * @bodyParam message string Optional explanation. Example: Patiënt meldt allergie in vraag 12.
      *
-     * @response 201 scenario="Task created" {"data":{"task_id":321,"alert_key":"5501-allergy-contrast","created":true}}
-     * @response 200 scenario="Same alert_key again" {"data":{"task_id":321,"alert_key":"5501-allergy-contrast","created":false}}
+     * @response 201 scenario="Task created" {"data":{"task_id":"321","alert_key":"5501-allergy-contrast","created":true}}
+     * @response 200 scenario="Same alert_key again" {"data":{"task_id":"321","alert_key":"5501-allergy-contrast","created":false}}
      * @response 401 scenario="No valid X-API-KEY" {"error":"Unauthorized","message":"This endpoint requires a valid X-API-KEY"}
      * @response 422 scenario="Validation error" {"message":"The alert key field is required."}
      */
@@ -73,7 +73,7 @@ class FormCallbackController extends Controller
         ]);
 
         return response()->json(['data' => [
-            'task_id'   => 321,
+            'task_id'   => '321',
             'alert_key' => $validated['alert_key'],
             'created'   => true,
         ]], 201);

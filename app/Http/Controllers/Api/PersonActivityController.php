@@ -10,8 +10,8 @@ use App\Http\Resources\PatientMessageResource;
 use App\Http\Resources\PatientMessagesCollection;
 use App\Models\PatientMessage;
 use App\Services\Keycloak\KeycloakService;
-use App\Services\PatientPortal\PatientOwnUploadService;
 use App\Services\patientmessages\PatientMessageService;
+use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +52,7 @@ class PersonActivityController extends Controller
 
         $paginator = PatientMessage::query()
             ->where('person_id', $person->id)
-            ->with(['sender', 'person', 'salesLead', 'attachmentActivity.files'])
+            ->with(['sender', 'person', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files'])
             ->when(isset($validated['sale_id']), fn ($q) => $q->where('sales_lead_id', $validated['sale_id']))
             ->when(isset($validated['before']), fn ($q) => $q->where('id', '<', $validated['before']))
             ->orderBy('created_at', $direction)
@@ -129,7 +129,7 @@ class PersonActivityController extends Controller
         $patientMessage->refresh();
 
         return response()->json([
-            'message' => 'Message created successfully.',
+            'message'     => 'Message created successfully.',
             'data'        => new ActivityResource($patientMessage->activity->load('user', 'person')),
             'attachments' => PatientMessageResource::attachmentsOf($patientMessage->load('attachmentActivity.files')),
         ], 201);
@@ -144,7 +144,7 @@ class PersonActivityController extends Controller
      *
      * @bodyParam up_to_id integer required Id of the newest message the patient has seen. Example: 120
      *
-     * @response 200 scenario="Success" {"message":"Messages marked as read.","data":{"marked_count":3}}
+     * @response 200 scenario="Success" {"data":{"marked_count":3}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
@@ -156,10 +156,7 @@ class PersonActivityController extends Controller
 
         $markedCount = $this->patientMessageService->markAllMessagesReadForPatient($person, (int) $validated['up_to_id']);
 
-        return response()->json([
-            'message' => 'Messages marked as read.',
-            'data'    => ['marked_count' => $markedCount],
-        ]);
+        return response()->json(['data' => ['marked_count' => $markedCount]]);
     }
 
     /**

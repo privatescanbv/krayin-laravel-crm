@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\PatientFormsIndexRequest;
 use App\Services\Keycloak\KeycloakService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
  * Forms of a patient per sale (ticket PatientPortaal 14).
@@ -26,9 +26,6 @@ class PatientFormController extends Controller
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
-     * @queryParam status string Filter. Allowed values: open, submitted. Example: open
-     * @queryParam sale_id integer Optional: only forms of this sale. Example: 101
-     *
      * @responseField data[].id string Form id in Forms.
      * @responseField data[].type object Form type `{id, label}`. Ids: gvl, narcose, diagnosis.
      * @responseField data[].title string Patient-facing title.
@@ -43,14 +40,13 @@ class PatientFormController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(Request $request, string $keycloakUserId): JsonResponse
+    public function index(PatientFormsIndexRequest $request, string $keycloakUserId): JsonResponse
     {
         $this->keycloakService->resolvePatientOrFail($keycloakUserId);
 
-        $validated = $request->validate([
-            'status'  => ['sometimes', 'string', 'in:open,submitted'],
-            'sale_id' => ['sometimes', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
+        $perPage = (int) ($validated['per_page'] ?? 15);
+        $page = (int) ($validated['page'] ?? 1);
 
         $forms = collect($this->staticForms())
             ->when(isset($validated['status']), fn ($forms) => $forms->filter(
@@ -60,8 +56,8 @@ class PatientFormController extends Controller
             ->values();
 
         return response()->json([
-            'data' => $forms,
-            'meta' => ['current_page' => 1, 'per_page' => 15, 'total' => $forms->count()],
+            'data' => $forms->forPage($page, $perPage)->values(),
+            'meta' => ['current_page' => $page, 'per_page' => $perPage, 'total' => $forms->count()],
         ]);
     }
 

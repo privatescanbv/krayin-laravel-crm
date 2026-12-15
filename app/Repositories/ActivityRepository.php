@@ -38,8 +38,10 @@ class ActivityRepository extends Repository
         return ActivityFile::query()
             ->with([
                 'activity.documentType',
-                'activity.salesLead',
-                'activity.order.salesLead',
+                'activity.salesLead.department',
+                'activity.salesLead.lead.department',
+                'activity.order.salesLead.department',
+                'activity.order.salesLead.lead.department',
                 'activity.portalPersons' => fn ($q) => $q->where('persons.id', $person->id),
             ])
             ->whereHas('activity', function (Builder $q) use ($person, $documentTypeIds, $orderIdFilter, $saleIdFilter, $ownUploadsOnly) {

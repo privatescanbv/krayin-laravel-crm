@@ -100,7 +100,7 @@ class PatientNawController extends Controller
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
-     * @response 201 scenario="Created" {"data":{"id":321}}
+     * @response 201 scenario="Created" {"data":{"id":"321"}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The message field is required."}
@@ -120,7 +120,7 @@ class PatientNawController extends Controller
             'schedule_to' => now(),
         ]);
 
-        return response()->json(['data' => ['id' => $task->id]], 201);
+        return response()->json(['data' => ['id' => (string) $task->id]], 201);
     }
 
     /**

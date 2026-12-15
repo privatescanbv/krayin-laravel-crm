@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PatientMessageSenderType;
+use App\Models\Department;
 use App\Models\PatientMessage;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
@@ -18,7 +19,7 @@ beforeEach(function () {
     config(['api.keys' => ['test-api-key']]);
     $this->headers = ['X-API-KEY' => 'test-api-key'];
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-messages']);
-    $this->sale = SalesLead::factory()->create(['name' => 'Bodyscan']);
+    $this->sale = SalesLead::factory()->create(['name' => 'Jan de Vries', 'department_id' => Department::findPrivateScanId()]);
     $this->sale->persons()->attach($this->person->id);
 });
 
@@ -66,8 +67,10 @@ it('lists newest first with a before cursor and a sale filter, and keeps ascendi
     $this->getJson('/api/patient/kc-messages/messages?order=desc&per_page=1', $this->headers)->assertJsonPath('data.0.id', $third->id);
     $this->getJson("/api/patient/kc-messages/messages?order=desc&per_page=1&before={$third->id}", $this->headers)
         ->assertJsonPath('data.0.id', $second->id)
-        ->assertJsonPath('data.0.sale', ['id' => (string) $this->sale->id, 'label' => 'Bodyscan'])
+        ->assertJsonPath('data.0.sale', ['id' => (string) $this->sale->id, 'label' => 'Privatescan'])
         ->assertJsonPath('data.0.category', ['id' => 'question', 'label' => 'Algemene vraag']);
+
+    $this->getJson("/api/patient/kc-messages/messages?before={$third->id}&page=2", $this->headers)->assertUnprocessable();
 
     $this->getJson("/api/patient/kc-messages/messages?sale_id={$this->sale->id}", $this->headers)
         ->assertJsonCount(1, 'data')
@@ -80,7 +83,7 @@ it('marks team messages as read up to an id and leaves newer ones unread', funct
 
     $this->postJson('/api/patient/kc-messages/messages/read', ['up_to_id' => $older->id], $this->headers)
         ->assertOk()
-        ->assertJsonPath('data.marked_count', 1);
+        ->assertExactJson(['data' => ['marked_count' => 1]]);
 
     expect($older->refresh()->is_read)->toBeTrue()
         ->and($newer->refresh()->is_read)->toBeFalse();

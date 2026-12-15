@@ -3,18 +3,20 @@
 use App\Exceptions\Mail\EmailSendingBlockedException;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\ApiKeyAuth;
-use App\Http\Middleware\HealthGuard;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\BouncerPermissionMiddleware;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureKeycloakPatientMatchesRoute;
+use App\Http\Middleware\HealthGuard;
 use App\Http\Middleware\LogApiHttpTraffic;
+use App\Http\Middleware\PatientPortalStub;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Services\Afb\AfbDispatchService;
+use GuzzleHttp\Exception\ClientException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\LostConnectionDetector;
 use Illuminate\Foundation\Application;
@@ -22,10 +24,10 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Sentry\Laravel\Integration;
-use GuzzleHttp\Exception\ClientException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** @var Application $app */
@@ -89,6 +91,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'api.key'            => ApiKeyAuth::class,
             'health.guard'       => HealthGuard::class,
             'patient.self'       => EnsureKeycloakPatientMatchesRoute::class,
+            'patient.stub'       => PatientPortalStub::class,
             'bouncer.permission' => BouncerPermissionMiddleware::class,
         ]);
     })
@@ -149,9 +152,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
             fn (Throwable $e) => str_contains($e->getFile(), '/vendor/prettus/l5-repository/')
         );
 
-        $exceptions->renderable(function (\Exception $e, $request) {
+        $exceptions->renderable(function (Exception $e, $request) {
             if (str_contains($e->getFile(), '/vendor/prettus/l5-repository/')) {
-                return new \Illuminate\Http\JsonResponse([
+                return new JsonResponse([
                     'message' => $e->getMessage(),
                 ], 422);
             }
@@ -182,18 +185,18 @@ $app = Application::configure(basePath: dirname(__DIR__))
                     ]);
                 } else {
                     Log::error('Exception reported', [
-                        'exception' => get_class($e),
-                        'message' => $e->getMessage(),
-                        'file' => $e->getFile(),
-                        'line' => $e->getLine(),
-                        'trace' => $e->getTraceAsString(),
-                        'url' => optional($request)->fullUrl(),
-                        'method' => optional($request)->method(),
-                        'ip' => optional($request)->ip(),
-                        'user_id' => optional(optional(auth()->guard('user'))->user())->id,
+                        'exception'    => get_class($e),
+                        'message'      => $e->getMessage(),
+                        'file'         => $e->getFile(),
+                        'line'         => $e->getLine(),
+                        'trace'        => $e->getTraceAsString(),
+                        'url'          => optional($request)->fullUrl(),
+                        'method'       => optional($request)->method(),
+                        'ip'           => optional($request)->ip(),
+                        'user_id'      => optional(optional(auth()->guard('user'))->user())->id,
                         'request_data' => optional($request)->all(),
-                        'headers' => optional(optional($request)->headers)->all(),
-                        'session_id' => rescue(fn () => session()->getId()),
+                        'headers'      => optional(optional($request)->headers)->all(),
+                        'session_id'   => rescue(fn () => session()->getId()),
                     ]);
                 }
             } catch (Exception $logException) {

@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Enums\PatientMessageSenderType;
 use App\Models\PatientMessage;
+use App\Support\PatientPortal\SaleLink;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,6 +13,25 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class PatientMessageResource extends JsonResource
 {
+    /**
+     * Attachments of a message; download via GET documents/{id}/download.
+     *
+     * @return list<array{id: int, file_name: string, download_url: string}>
+     */
+    public static function attachmentsOf(PatientMessage $message): array
+    {
+        $keycloakUserId = (string) request()->route('id');
+
+        return ($message->attachmentActivity?->files ?? collect())
+            ->map(fn ($file) => [
+                'id'           => $file->id,
+                'file_name'    => (string) $file->name,
+                'download_url' => route('api.patient.documents.download', ['id' => $keycloakUserId, 'documentId' => $file->id]),
+            ])
+            ->values()
+            ->all();
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -36,31 +56,12 @@ class PatientMessageResource extends JsonResource
             'is_read'     => $this->is_read,
             'category'    => $this->categoryLink(),
             'attachments' => self::attachmentsOf($this->resource),
-            'sale'        => $this->salesLead ? ['id' => (string) $this->salesLead->id, 'label' => (string) $this->salesLead->name] : null,
+            'sale'        => SaleLink::of($this->salesLead),
             'created_at'  => $this->created_at,
             'updated_at'  => $this->updated_at,
             'sender'      => $this->whenLoaded('sender'),
             'sender_name' => $sendName,
         ];
-    }
-
-    /**
-     * Attachments of a message; download via GET documents/{id}/download.
-     *
-     * @return list<array{id: int, file_name: string, download_url: string}>
-     */
-    public static function attachmentsOf(PatientMessage $message): array
-    {
-        $keycloakUserId = (string) request()->route('id');
-
-        return ($message->attachmentActivity?->files ?? collect())
-            ->map(fn ($file) => [
-                'id'           => $file->id,
-                'file_name'    => (string) $file->name,
-                'download_url' => route('api.patient.documents.download', ['id' => $keycloakUserId, 'documentId' => $file->id]),
-            ])
-            ->values()
-            ->all();
     }
 
     /**

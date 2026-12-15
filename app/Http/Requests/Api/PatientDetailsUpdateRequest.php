@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Api;
 
-use Webkul\Core\Contracts\Validations\PhoneValidator;
 use App\Services\ContactValidationRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Webkul\Core\Contracts\Validations\PhoneValidator;
 
 /**
  * Whitelist for PATCH patient/{id}/details (ticket PatientPortaal 13): contact details, address,

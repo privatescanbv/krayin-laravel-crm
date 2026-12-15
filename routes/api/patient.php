@@ -51,26 +51,35 @@ Route::prefix('patient/{id}')
         // Patient counters (menu badges): unread messages + future appointments
         Route::get('counters', PatientCounterController::class)
             ->name('api.patient.counters');
+        // Dashboard of the new portal (ticket PatientPortaal 16); counters stays unchanged for the current portal
+        Route::get('dashboard', [PatientCounterController::class, 'dashboard'])
+            ->name('api.patient.dashboard');
 
         // Patient appointments (derived from Orders), by keycloak user id
         Route::get('appointments', [PatientAppointmentController::class, 'index']);
         Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])
             ->name('api.patient.appointments.show');
         Route::post('appointments/{appointmentId}/requests', [PatientAppointmentController::class, 'storeRequest'])
+            ->middleware('patient.stub')
             ->name('api.patient.appointments.requests.store');
 
         // Patient sales (trajecten); stub with fixed data, see PatientSalesController
         Route::get('sales', [PatientSalesController::class, 'index'])
+            ->middleware('patient.stub')
             ->name('api.patient.sales.index');
         Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])
+            ->middleware('patient.stub')
             ->name('api.patient.sales.show');
         Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])
+            ->middleware('patient.stub')
             ->name('api.patient.sales.timeline');
 
         // Patient forms and actions; stubs with fixed data (tickets PatientPortaal 14, 15)
         Route::get('forms', [PatientFormController::class, 'index'])
+            ->middleware('patient.stub')
             ->name('api.patient.forms.index');
         Route::get('actions', [PatientActionController::class, 'index'])
+            ->middleware('patient.stub')
             ->name('api.patient.actions.index');
 
         // Patient documents (derived from Orders -> Activities type=file)
@@ -78,8 +87,8 @@ Route::prefix('patient/{id}')
             ->name('api.patient.documents.index');
         Route::post('documents', [PatientFileUploadController::class, 'store'])
             ->name('api.patient.documents.store');
-        Route::post('documents/{documentId}/seen', [PatientDocumentController::class, 'markAsSeen'])
-            ->name('api.patient.documents.seen');
+        Route::post('documents/{documentId}/read', [PatientDocumentController::class, 'markAsRead'])
+            ->name('api.patient.documents.read');
         Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])
             ->name('api.patient.documents.download');
         Route::get('document-types', [PatientDocumentController::class, 'types'])

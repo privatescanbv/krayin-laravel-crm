@@ -30,6 +30,7 @@ function clinicPortalUser(string $keycloakUserId, RoleCode $roleCode): User
 function asClinicPortalBearer(string $keycloakUserId): void
 {
     config(['api.keys' => []]);
+    config(['patient_portal.stubs_enabled' => true]);
 
     $socialiteUser = new SocialiteUser;
     $socialiteUser->setRaw(['sub' => $keycloakUserId]);
@@ -48,6 +49,7 @@ it('forbids a clinic-portal user from every patient API call, using their own be
     $headers = ['Authorization' => 'Bearer test-token'];
 
     $this->getJson("/api/patient/{$keycloakUserId}/counters", $headers)->assertForbidden();
+    $this->getJson("/api/patient/{$keycloakUserId}/dashboard", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/message-categories", $headers)->assertForbidden();
     $this->postJson("/api/patient/{$keycloakUserId}/messages/read", ['up_to_id' => 1], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/appointments", $headers)->assertForbidden();
@@ -60,7 +62,7 @@ it('forbids a clinic-portal user from every patient API call, using their own be
     $this->postJson("/api/patient/{$keycloakUserId}/appointments/order-999/requests", ['type' => 'change', 'reason' => 'x'], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/documents", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/documents/999/download", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/documents/999/seen", [], $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/documents/999/read", [], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/document-types", $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/notifications", $headers)->assertForbidden();
     $this->postJson("/api/patient/{$keycloakUserId}/notifications/999/read", [], $headers)->assertForbidden();

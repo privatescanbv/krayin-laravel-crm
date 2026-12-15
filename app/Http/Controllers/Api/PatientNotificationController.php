@@ -29,7 +29,7 @@ class PatientNotificationController extends Controller
      * @responseField notifications object[] List of notifications.
      * @responseField notifications[].id integer The notification ID.
      * @responseField notifications[].dismissable boolean Whether the notification can be dismissed.
-     * @responseField notifications[].read boolean Whether the patient marked the notification as read. Reading the list does not mark anything as read.
+     * @responseField notifications[].is_read boolean Whether the patient marked the notification as read. Reading the list does not mark anything as read.
      * @responseField notifications[].title string The notification title.
      * @responseField notifications[].summary string The notification summary.
      * @responseField notifications[].reference object Reference to related resource.

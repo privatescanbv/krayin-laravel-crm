@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\DocumentProcessingStatus;
+use App\Support\PatientPortal\SaleLink;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -78,20 +79,20 @@ class PatientDocumentResource extends JsonResource
         $seenAt = $activity?->portalPersons->first()?->pivot?->seen_at;
 
         return [
-            'id'           => (int) $file->id,
-            'patient_id'   => $patientId,
-            'sale'         => $salesLead ? ['id' => (string) $salesLead->id, 'label' => (string) $salesLead->name] : null,
-            'seen'         => $seenAt !== null,
+            'id'                => (int) $file->id,
+            'patient_id'        => $patientId,
+            'sale'              => SaleLink::of($salesLead),
+            'is_read'           => $seenAt !== null,
             'processing_status' => DocumentProcessingStatus::tryFrom((string) ($activity?->additional['processing_status'] ?? ''))?->toLink(),
             'rejection_reason'  => $activity?->additional['rejection_reason'] ?? null,
-            'type'         => $documentType ? ['id' => $documentType->id, 'label' => $documentType->name] : null,
-            'group'        => $group,
-            'title'        => $title,
-            'description'  => $description,
-            'file_name'    => (string) $file->name,
-            'mime_type'    => (string) $mimeType,
-            'size'         => $size,
-            'download_url' => route('api.patient.documents.download', [
+            'type'              => $documentType ? ['id' => $documentType->id, 'label' => $documentType->name] : null,
+            'group'             => $group,
+            'title'             => $title,
+            'description'       => $description,
+            'file_name'         => (string) $file->name,
+            'mime_type'         => (string) $mimeType,
+            'size'              => $size,
+            'download_url'      => route('api.patient.documents.download', [
                 'id'         => $keycloakUserId,
                 'documentId' => (int) $file->id,
             ]),

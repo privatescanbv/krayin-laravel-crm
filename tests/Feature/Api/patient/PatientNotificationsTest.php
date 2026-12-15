@@ -84,7 +84,7 @@ it('returns paginated notifications for a patient without marking them as read',
     $response->assertJsonPath('meta.current_page', 1);
     $response->assertJsonPath('meta.total', 2);
 
-    $response->assertJsonPath('data.0.read', false);
+    $response->assertJsonPath('data.0.is_read', false);
 
     // Reading the list has no side effect (ticket PatientPortaal 12).
     $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])->getJson("/api/patient/{$keycloakUserId}/notifications");

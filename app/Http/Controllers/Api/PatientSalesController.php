@@ -19,6 +19,54 @@ class PatientSalesController extends Controller
     public function __construct(private readonly KeycloakService $keycloakService) {}
 
     /**
+     * TODO (ticket 01): status ids/labels are examples; the stage mapping is still to be decided.
+     * Also used by the counters (ticket 16) until the sales are real.
+     *
+     * Fixed example sales: one active Privatescan sale, one completed Herniapoli sale.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function staticSales(): array
+    {
+        return [
+            [
+                'id'                 => '101',
+                'label'              => 'Total Bodyscan Royal+',
+                'description'        => 'Bodyscan bij Privatescan, ingepland op 12 jan 2027',
+                'department'         => ['id' => 'privatescan', 'label' => 'Privatescan'],
+                'type'               => ['id' => 'bodyscan', 'label' => 'Bodyscan'],
+                'status'             => ['id' => 'scheduled', 'label' => 'Ingepland'],
+                'is_closed'          => false,
+                'started_at'         => '2026-11-02T10:00:00+01:00',
+                'closed_at'          => null,
+                'clinic'             => ['id' => '5', 'label' => 'Evidia Essen'],
+                'next_appointment'   => ['id' => 'order-77', 'label' => '12 jan 2027, Evidia Essen', 'start_at' => '2027-01-12T09:00:00+01:00'],
+                'counts'             => ['documents' => 2, 'appointments' => 1],
+                'payment_status'     => ['id' => 'partially_paid', 'label' => 'Deels betaald'],
+                'outstanding_amount' => ['amount' => 125000, 'currency' => 'EUR'],
+                'features'           => ['forms', 'payments', 'results'],
+            ],
+            [
+                'id'                 => '87',
+                'label'              => 'Hernia-operatie',
+                'description'        => 'Herniabehandeling bij Herniapoli, afgerond',
+                'department'         => ['id' => 'herniapoli', 'label' => 'Herniapoli'],
+                'type'               => ['id' => 'hernia_treatment', 'label' => 'Herniabehandeling'],
+                'status'             => ['id' => 'completed', 'label' => 'Afgerond'],
+                'is_closed'          => true,
+                'started_at'         => '2026-03-10T09:00:00+01:00',
+                'closed_at'          => '2026-08-20T16:00:00+02:00',
+                'clinic'             => null,
+                'next_appointment'   => null,
+                'counts'             => ['documents' => 5, 'appointments' => 3],
+                'payment_status'     => ['id' => 'paid', 'label' => 'Betaald'],
+                'outstanding_amount' => ['amount' => 0, 'currency' => 'EUR'],
+                'features'           => ['forms', 'insurance', 'aftercare'],
+            ],
+        ];
+    }
+
+    /**
      * List the sales (trajecten) of a patient, newest first.
      *
      * Stub: returns fixed example data; the format is final.
@@ -28,10 +76,10 @@ class PatientSalesController extends Controller
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
      * @responseField data[].id string Sale id.
-     * @responseField data[].title string Patient-facing title of the sale.
+     * @responseField data[].label string Patient-facing title of the sale.
      * @responseField data[].description string Short patient-facing description to show in the list.
      *
-     * @response 200 scenario="Success" {"data":[{"id":"101","title":"Total Bodyscan Royal+","description":"Bodyscan bij Privatescan, ingepland op 12 jan 2027"}],"meta":{"current_page":1,"per_page":15,"total":1}}
+     * @response 200 scenario="Success" {"data":[{"id":"101","label":"Total Bodyscan Royal+","description":"Bodyscan bij Privatescan, ingepland op 12 jan 2027"}],"meta":{"current_page":1,"per_page":15,"total":1}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
@@ -50,7 +98,7 @@ class PatientSalesController extends Controller
         }
 
         return response()->json([
-            'data' => $sales->forPage($page, $perPage)->map(fn (array $sale) => Arr::only($sale, ['id', 'title', 'description']))->values(),
+            'data' => $sales->forPage($page, $perPage)->map(fn (array $sale) => Arr::only($sale, ['id', 'label', 'description']))->values(),
             'meta' => ['current_page' => $page, 'per_page' => $perPage, 'total' => $sales->count()],
         ]);
     }
@@ -63,9 +111,9 @@ class PatientSalesController extends Controller
      * the ids below are examples so the portal can start.
      *
      * @responseField data.id string Sale id.
-     * @responseField data.title string Patient-facing title of the sale.
+     * @responseField data.label string Patient-facing title of the sale.
      * @responseField data.description string Short patient-facing description.
-     * @responseField data.department object Department `{id, label}` (Privatescan or Herniapoli).
+     * @responseField data.department object Department `{id, label}`. Ids: privatescan, herniapoli.
      * @responseField data.type object Sale type `{id, label}`.
      * @responseField data.status object Patient status `{id, label}`. Example ids (not final): received, in_review, decision, scheduled, aftercare, completed, closed.
      * @responseField data.is_closed boolean True for completed or closed sales.
@@ -83,7 +131,7 @@ class PatientSalesController extends Controller
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      * @urlParam saleId string required The sale id, as returned by the list endpoint. Example: 101
      *
-     * @response 200 scenario="Success" {"data":{"id":"101","title":"Total Bodyscan Royal+","description":"Bodyscan bij Privatescan, ingepland op 12 jan 2027","department":{"id":"Privatescan","label":"Privatescan"},"type":{"id":"bodyscan","label":"Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":2,"appointments":1},"payment_status":{"id":"partially_paid","label":"Deels betaald"},"outstanding_amount":{"amount":125000,"currency":"EUR"},"features":["forms","payments","results"]}}
+     * @response 200 scenario="Success" {"data":{"id":"101","label":"Total Bodyscan Royal+","description":"Bodyscan bij Privatescan, ingepland op 12 jan 2027","department":{"id":"privatescan","label":"Privatescan"},"type":{"id":"bodyscan","label":"Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":2,"appointments":1},"payment_status":{"id":"partially_paid","label":"Deels betaald"},"outstanding_amount":{"amount":125000,"currency":"EUR"},"features":["forms","payments","results"]}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */
@@ -127,53 +175,5 @@ class PatientSalesController extends Controller
             ['at' => '2026-11-20T15:30:00+01:00', 'label' => 'Ingepland', 'kind' => 'status', 'target' => null],
             ['at' => '2027-01-12T09:00:00+01:00', 'label' => 'Afspraak bij Evidia Essen', 'kind' => 'appointment', 'target' => ['id' => 'order-77', 'label' => '12 jan 2027, Evidia Essen']],
         ]]);
-    }
-
-    /**
-     * TODO (ticket 01): status ids/labels are examples; the stage mapping is still to be decided.
-     * Also used by the counters (ticket 16) until the sales are real.
-     *
-     * Fixed example sales: one active Privatescan sale, one completed Herniapoli sale.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public static function staticSales(): array
-    {
-        return [
-            [
-                'id'                 => '101',
-                'title'              => 'Total Bodyscan Royal+',
-                'description'        => 'Bodyscan bij Privatescan, ingepland op 12 jan 2027',
-                'department'         => ['id' => 'Privatescan', 'label' => 'Privatescan'],
-                'type'               => ['id' => 'bodyscan', 'label' => 'Bodyscan'],
-                'status'             => ['id' => 'scheduled', 'label' => 'Ingepland'],
-                'is_closed'          => false,
-                'started_at'         => '2026-11-02T10:00:00+01:00',
-                'closed_at'          => null,
-                'clinic'             => ['id' => '5', 'label' => 'Evidia Essen'],
-                'next_appointment'   => ['id' => 'order-77', 'label' => '12 jan 2027, Evidia Essen', 'start_at' => '2027-01-12T09:00:00+01:00'],
-                'counts'             => ['documents' => 2, 'appointments' => 1],
-                'payment_status'     => ['id' => 'partially_paid', 'label' => 'Deels betaald'],
-                'outstanding_amount' => ['amount' => 125000, 'currency' => 'EUR'],
-                'features'           => ['forms', 'payments', 'results'],
-            ],
-            [
-                'id'                 => '87',
-                'title'              => 'Hernia-operatie',
-                'description'        => 'Herniabehandeling bij Herniapoli, afgerond',
-                'department'         => ['id' => 'Herniapoli', 'label' => 'Herniapoli'],
-                'type'               => ['id' => 'hernia_treatment', 'label' => 'Herniabehandeling'],
-                'status'             => ['id' => 'completed', 'label' => 'Afgerond'],
-                'is_closed'          => true,
-                'started_at'         => '2026-03-10T09:00:00+01:00',
-                'closed_at'          => '2026-08-20T16:00:00+02:00',
-                'clinic'             => null,
-                'next_appointment'   => null,
-                'counts'             => ['documents' => 5, 'appointments' => 3],
-                'payment_status'     => ['id' => 'paid', 'label' => 'Betaald'],
-                'outstanding_amount' => ['amount' => 0, 'currency' => 'EUR'],
-                'features'           => ['forms', 'insurance', 'aftercare'],
-            ],
-        ];
     }
 }

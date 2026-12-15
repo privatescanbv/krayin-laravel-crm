@@ -139,7 +139,7 @@ class OrderRepository extends Repository
         $now = $now ?? now();
 
         return $this->queryPatientAppointmentsForPerson($person)
-            ->with('salesLead')
+            ->with(['salesLead.department', 'salesLead.lead.department'])
             ->when($saleId !== null, fn (Builder $q) => $q->where('sales_lead_id', $saleId))
             ->get()
             ->filter(fn (Order $order) => $order->matchesAppointmentTimeFilter($filter, $now))

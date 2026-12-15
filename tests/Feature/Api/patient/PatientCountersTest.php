@@ -201,27 +201,48 @@ test('counters falls back to -1 docs when the forms api fails', function () {
         ->assertJson(['new_messages_count' => 1, 'new_docs_count' => -1]);
 });
 
-// ─── Dashboard fields (ticket PatientPortaal 16) ───────────────────────────
+// ─── Dashboard (ticket PatientPortaal 16) ───────────────────────────
 
-test('counters add the dashboard fields next to the old keys', function () {
+test('counters keep exactly the three keys of the current portal', function () {
     $keycloakUserId = (string) Str::uuid();
     Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
 
-    $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])
-        ->assertOk()
-        ->assertJsonPath('unread_messages', 0)
-        ->assertJsonPath('open_forms', 0)
-        ->assertJsonPath('new_documents', 0)
-        ->assertJsonPath('next_appointment', null)
-        ->assertJsonStructure([
-            'new_messages_count', 'new_appointments_count', 'new_docs_count',
-            'open_actions' => ['count', 'items' => [['id', 'type', 'label', 'sale', 'due_at', 'target']]],
-            'sales' => [['id', 'label', 'status' => ['id', 'label']]],
-            'contact' => ['phone', 'email', 'opening_hours'],
-        ]);
+    $json = $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])->assertOk()->json();
+
+    expect(array_keys($json))->toBe(['new_messages_count', 'new_appointments_count', 'new_docs_count']);
 });
 
-test('new_documents counts published documents the patient has not seen', function () {
+test('dashboard returns the new fields, without example data while stubs are off', function () {
+    $keycloakUserId = (string) Str::uuid();
+    Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+
+    $this->getJson("/api/patient/{$keycloakUserId}/dashboard", ['X-API-KEY' => 'test-api-key'])
+        ->assertOk()
+        ->assertExactJson(['data' => [
+            'unread_messages'  => 0,
+            'open_forms'       => 0,
+            'unread_documents' => 0,
+            'next_appointment' => null,
+            'open_actions'     => null,
+            'sales'            => null,
+            'contact'          => config('patient_portal.contact'),
+        ]]);
+});
+
+test('dashboard fills open_actions and sales with example data when stubs are on', function () {
+    config(['patient_portal.stubs_enabled' => true]);
+    $keycloakUserId = (string) Str::uuid();
+    Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+
+    $this->getJson("/api/patient/{$keycloakUserId}/dashboard", ['X-API-KEY' => 'test-api-key'])
+        ->assertOk()
+        ->assertJsonStructure(['data' => [
+            'open_actions' => ['count', 'items' => [['id', 'type', 'label', 'sale', 'due_at', 'target']]],
+            'sales'        => [['id', 'label', 'status' => ['id', 'label']]],
+        ]]);
+});
+
+test('unread_documents counts published documents the patient has not read', function () {
     $keycloakUserId = (string) Str::uuid();
     $person = Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
 
@@ -237,8 +258,8 @@ test('new_documents counts published documents the patient has not seen', functi
     $seen = $makeDocument();
     $seen->portalPersons()->updateExistingPivot($person->id, ['seen_at' => now()]);
 
-    $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])
-        ->assertJsonPath('new_documents', 1);
+    $this->getJson("/api/patient/{$keycloakUserId}/dashboard", ['X-API-KEY' => 'test-api-key'])
+        ->assertJsonPath('data.unread_documents', 1);
 });
 
 test('next_appointment is the first future appointment', function () {
@@ -250,9 +271,9 @@ test('next_appointment is the first future appointment', function () {
     $later = Order::factory()->create(['order_number' => 'ORD-NEXT-LATER', 'sales_lead_id' => $salesLead->id, 'pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDays(10)]);
     $sooner = Order::factory()->create(['order_number' => 'ORD-NEXT-SOONER', 'sales_lead_id' => $salesLead->id, 'pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDays(2)]);
 
-    $this->getJson(countersUrl($keycloakUserId), ['X-API-KEY' => 'test-api-key'])
-        ->assertJsonPath('next_appointment.id', 'order-'.$sooner->id)
-        ->assertJsonPath('next_appointment.start_at', $sooner->firstExaminationCarbon()->toIso8601String());
+    $this->getJson("/api/patient/{$keycloakUserId}/dashboard", ['X-API-KEY' => 'test-api-key'])
+        ->assertJsonPath('data.next_appointment.id', 'order-'.$sooner->id)
+        ->assertJsonPath('data.next_appointment.start_at', $sooner->firstExaminationCarbon()->toIso8601String());
 
     expect($later->id)->not->toBe($sooner->id);
 });

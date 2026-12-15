@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PipelineStage;
+use App\Models\Department;
 use App\Models\DocumentType;
 use App\Models\Order;
 use App\Models\SalesLead;
@@ -19,7 +20,7 @@ beforeEach(function () {
     $this->headers = ['X-API-KEY' => 'test-api-key'];
 
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-sale-links']);
-    $this->saleA = SalesLead::factory()->create(['name' => 'Bodyscan']);
+    $this->saleA = SalesLead::factory()->create(['name' => 'Jan de Vries en Anna de Vries', 'department_id' => Department::findPrivateScanId()]);
     $this->saleB = SalesLead::factory()->create(['name' => 'Hernia']);
     $this->saleA->persons()->attach($this->person->id);
     $this->saleB->persons()->attach($this->person->id);
@@ -55,7 +56,7 @@ it('filters appointments on sale_id and links each appointment to its sale', fun
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', 'order-'.$orderA->id)
-        ->assertJsonPath('data.0.sale', ['id' => (string) $this->saleA->id, 'label' => 'Bodyscan']);
+        ->assertJsonPath('data.0.sale', ['id' => (string) $this->saleA->id, 'label' => 'Privatescan']);
 });
 
 it('filters documents on sale_id, directly on the sale or via one of its orders', function () {
@@ -66,7 +67,7 @@ it('filters documents on sale_id, directly on the sale or via one of its orders'
     $response = $this->getJson("/api/patient/kc-sale-links/documents?sale_id={$this->saleA->id}", $this->headers)
         ->assertOk()
         ->assertJsonCount(2, 'data')
-        ->assertJsonPath('data.0.sale', ['id' => (string) $this->saleA->id, 'label' => 'Bodyscan']);
+        ->assertJsonPath('data.0.sale', ['id' => (string) $this->saleA->id, 'label' => 'Privatescan']);
 
     expect(collect($response->json('data'))->pluck('id')->sort()->values()->all())->toBe([$onSale->id, $onOrder->id]);
 });
@@ -84,16 +85,16 @@ it('returns nothing for a sale_id of another patient', function () {
 it('marks a document as seen once, without a download doing so', function () {
     $file = publishedDocument($this->person, ['sales_lead_id' => $this->saleA->id]);
 
-    $this->getJson('/api/patient/kc-sale-links/documents', $this->headers)->assertJsonPath('data.0.seen', false);
+    $this->getJson('/api/patient/kc-sale-links/documents', $this->headers)->assertJsonPath('data.0.is_read', false);
 
-    $this->postJson("/api/patient/kc-sale-links/documents/{$file->id}/seen", [], $this->headers)->assertNoContent();
+    $this->postJson("/api/patient/kc-sale-links/documents/{$file->id}/read", [], $this->headers)->assertNoContent();
     $firstSeenAt = $file->activity->portalPersons()->first()->pivot->seen_at;
 
     $this->travel(1)->hour();
-    $this->postJson("/api/patient/kc-sale-links/documents/{$file->id}/seen", [], $this->headers)->assertNoContent();
+    $this->postJson("/api/patient/kc-sale-links/documents/{$file->id}/read", [], $this->headers)->assertNoContent();
 
     expect($file->activity->portalPersons()->first()->pivot->seen_at)->toEqual($firstSeenAt);
-    $this->getJson('/api/patient/kc-sale-links/documents', $this->headers)->assertJsonPath('data.0.seen', true);
+    $this->getJson('/api/patient/kc-sale-links/documents', $this->headers)->assertJsonPath('data.0.is_read', true);
 });
 
 it('404s when marking a document of another patient or an unpublished one as seen', function () {
@@ -101,7 +102,7 @@ it('404s when marking a document of another patient or an unpublished one as see
     $unpublished = publishedDocument($this->person, []);
     $unpublished->activity->portalPersons()->detach();
 
-    $this->postJson("/api/patient/kc-sale-links/documents/{$foreign->id}/seen", [], $this->headers)->assertNotFound();
-    $this->postJson("/api/patient/kc-sale-links/documents/{$unpublished->id}/seen", [], $this->headers)->assertNotFound();
-    $this->postJson('/api/patient/kc-sale-links/documents/999999/seen', [], $this->headers)->assertNotFound();
+    $this->postJson("/api/patient/kc-sale-links/documents/{$foreign->id}/read", [], $this->headers)->assertNotFound();
+    $this->postJson("/api/patient/kc-sale-links/documents/{$unpublished->id}/read", [], $this->headers)->assertNotFound();
+    $this->postJson('/api/patient/kc-sale-links/documents/999999/read', [], $this->headers)->assertNotFound();
 });

@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * The file activity that holds the attachments of a message (ticket PatientPortaal 11).
-     */
     public function up(): void
     {
         Schema::table('patient_messages', function (Blueprint $table) {

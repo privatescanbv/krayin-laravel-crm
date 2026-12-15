@@ -9,7 +9,7 @@ class PatientMessagesIndexRequest extends PatientPaginatedIndexRequest
         return [
             'sale_id' => ['sometimes', 'integer', 'min:1'],
             'order'   => ['sometimes', 'string', 'in:asc,desc'],
-            'before'  => ['sometimes', 'integer', 'min:1'],
+            'before'  => ['sometimes', 'integer', 'min:1', 'prohibits:page'],
         ];
     }
 
@@ -25,7 +25,7 @@ class PatientMessagesIndexRequest extends PatientPaginatedIndexRequest
                 'example'     => 'desc',
             ],
             'before' => [
-                'description' => 'Cursor: only messages with an id lower than this one (use the last id of the previous page, with order=desc).',
+                'description' => 'Cursor: only messages with an id lower than this one (use the last id of the previous page, with order=desc). Use either before or page, not both.',
                 'example'     => 120,
             ],
         ];

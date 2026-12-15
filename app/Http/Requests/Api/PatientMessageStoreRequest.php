@@ -21,9 +21,9 @@ class PatientMessageStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body'     => ['required', 'string'],
-            'category' => ['nullable', 'string', Rule::in(array_keys(config('patient_portal.message_categories')))],
-            'sale_id'  => ['nullable', 'integer', 'min:1'],
+            'body'          => ['required', 'string'],
+            'category'      => ['nullable', 'string', Rule::in(array_keys(config('patient_portal.message_categories')))],
+            'sale_id'       => ['nullable', 'integer', 'min:1'],
             'attachments'   => ['nullable', 'array', 'max:5'],
             'attachments.*' => PatientFileUploadRequest::FILE_RULES,
         ];
@@ -35,9 +35,9 @@ class PatientMessageStoreRequest extends FormRequest
     public function bodyParameters(): array
     {
         return [
-            'body'     => ['description' => 'The message text.', 'example' => 'Kan ik mijn afspraak verzetten?'],
-            'category' => ['description' => 'Category key from GET message-categories. Optional for now; will become required.', 'example' => 'appointment'],
-            'sale_id'  => ['description' => 'Optional: the sale this message is about. Must be a sale of this patient.', 'example' => 101],
+            'body'          => ['description' => 'The message text.', 'example' => 'Kan ik mijn afspraak verzetten?'],
+            'category'      => ['description' => 'Category key from GET message-categories. Optional for now; will become required.', 'example' => 'appointment'],
+            'sale_id'       => ['description' => 'Optional: the sale this message is about. Must be a sale of this patient.', 'example' => 101],
             'attachments'   => ['description' => 'Optional: up to 5 files (multipart). Same rules as POST documents: max 20 MB each. They become one document with type "own upload", also listed under GET documents?source=own.', 'example' => null],
             'attachments.*' => ['description' => 'A file.', 'example' => null],
         ];

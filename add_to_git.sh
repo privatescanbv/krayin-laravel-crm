@@ -19,6 +19,8 @@ lang
 docs
 ai-agents
 public
+tickets
+design
 "
 
 for dir in $DIRS; do

@@ -93,8 +93,10 @@ $registerAuthenticatedApiRoutes = function () {
 
     // Forms -> CRM callbacks about a form (API-key only; stubs, ticket PatientPortaal 14)
     Route::put('forms/{formId}/status', [FormCallbackController::class, 'updateStatus'])
+        ->middleware('patient.stub')
         ->name('api.forms.status.update');
     Route::post('forms/{formId}/alerts', [FormCallbackController::class, 'storeAlert'])
+        ->middleware('patient.stub')
         ->name('api.forms.alerts.store');
 
     // Patient-portal routes (own file for overview; same middleware group)

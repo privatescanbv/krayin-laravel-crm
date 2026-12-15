@@ -1,6 +1,6 @@
 {{-- Zorgverzekeraar and policy number of a person; shared by the person edit and the lead-to-person sync screen. --}}
     <!-- Zorgverzekeraar and policy number -->
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-2 items-end gap-4">
         <x-adminc::components.field
             type="select"
             name="health_insurer_id"

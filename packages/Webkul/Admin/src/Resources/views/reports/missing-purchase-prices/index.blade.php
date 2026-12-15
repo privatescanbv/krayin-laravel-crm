@@ -10,5 +10,9 @@
         </p>
     </div>
 
-    <x-admin::datagrid :src="route('admin.reports.missing-purchase-prices.index')" ref="datagrid" />
+    <x-admin::datagrid
+        :src="route('admin.reports.missing-purchase-prices.index')"
+        ::default-filters="{ plannable: ['Ja'], line_price: [['{{ \App\DataGrids\Reports\MissingPurchasePriceOrderDataGrid::DEFAULT_MIN_LINE_PRICE }}', '']] }"
+        ref="datagrid"
+    />
 </x-admin::layouts>

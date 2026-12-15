@@ -85,7 +85,7 @@
         app.component('v-datagrid', {
             template: '#v-datagrid-template',
 
-            props: ['src', 'noAutoLoad', 'loadParams'],
+            props: ['src', 'noAutoLoad', 'loadParams', 'defaultFilters'],
 
             data() {
                 return {
@@ -266,6 +266,8 @@
                                 }
                             });
 
+                            this.applyDefaultFilters();
+
                             if (! this.noAutoLoad) {
                                 this.get(this.persistentParams);
                             } else {
@@ -278,6 +280,8 @@
                         }
                     }
 
+                    this.applyDefaultFilters();
+
                     if (! this.noAutoLoad) {
                         this.get(this.persistentParams);
                     } else {
@@ -285,6 +289,25 @@
                     }
 
                     this.hasBooted = true;
+                },
+
+                /**
+                 * Visible default filters (`default-filters` prop: { index: value }) for columns without a filter of their own.
+                 * They are applied on every page load; a removed default comes back on the next visit.
+                 * A flat list (['Ja']) is a multi-value filter such as a dropdown; a range is [[from, to]].
+                 *
+                 * @returns {void}
+                 */
+                applyDefaultFilters() {
+                    Object.entries(this.defaultFilters ?? {}).forEach(([index, value]) => {
+                        if (! this.applied.filters.columns.some(column => column.index === index)) {
+                            this.applied.filters.columns.push({
+                                index,
+                                value: JSON.parse(JSON.stringify(value)),
+                                allow_multiple_values: Array.isArray(value) && ! value.some(Array.isArray),
+                            });
+                        }
+                    });
                 },
 
                 applyLoadParams() {

@@ -488,10 +488,10 @@ class PersonController extends Controller
 
         // Level 3: viewing the insurance data and its history is logged.
         $this->insuranceAuditLogger->viewed(InsuranceAuditLogger::SUBJECT_PERSON, $person->id);
-        $insuranceHistory = $this->insuranceHistoryReader->forPerson($person);
+        $insurancePeriods = $this->insuranceHistoryReader->previousPeriodsForPerson($person);
 
         return view('admin::contacts.persons.view', [
-            'insuranceHistory'     => $insuranceHistory,
+            'insurancePeriods'     => $insurancePeriods,
             'person'               => $person,
             'duplicateCount'       => $duplicateCount,
             'falsePositivePersons' => $falsePositivePersons,

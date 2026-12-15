@@ -1,5 +1,6 @@
 @props([
-    'person'
+    'person',
+    'insurancePeriods' => null,
 ])
 @php
 // Get default email and phone
@@ -131,6 +132,32 @@ $salutationLabel = $person->salutation ? $person->salutation->label() : '';
                     value="{{ $person->insurance_policy_number ?? '' }}"
                     readonly />
             </div>
+
+            {{-- Previous insurer/policy number per period; the current one is shown in the fields above. --}}
+            @if ($insurancePeriods?->isNotEmpty())
+                <details class="group -mt-2" data-testid="insurance-history">
+                    <summary class="inline-flex cursor-pointer list-none items-center gap-0.5 text-xs font-medium text-brandColor hover:underline [&::-webkit-details-marker]:hidden">
+                        Historie
+                        <span class="icon-down-arrow text-sm transition-transform group-open:rotate-180"></span>
+                    </summary>
+
+                    <ul class="mt-1.5 divide-y divide-gray-100 rounded-md border border-gray-200 text-xs dark:divide-gray-800 dark:border-gray-800">
+                        @foreach ($insurancePeriods as $period)
+                            <li class="flex items-baseline justify-between gap-3 px-2.5 py-1.5">
+                                <span class="text-gray-800 [overflow-wrap:anywhere] dark:text-gray-200" v-pre>{{ $period['insurer'] }}@if ($period['policy_number']) <span class="text-gray-500 dark:text-gray-400">· {{ $period['policy_number'] }}</span>@endif</span>
+                                <span class="shrink-0 text-gray-500 dark:text-gray-400">
+                                    {{ $period['from'] ? $period['from']->timezone('Europe/Amsterdam')->format('d-m-Y').' – ' : 't/m ' }}{{ $period['until']->timezone('Europe/Amsterdam')->format('d-m-Y') }}
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
+            @else
+                <span class="-mt-2 inline-flex cursor-not-allowed items-center gap-0.5 self-start text-xs font-medium text-gray-400 dark:text-gray-600" title="Nog geen wijzigingen vastgelegd" aria-disabled="true">
+                    Historie
+                    <span class="icon-down-arrow text-sm"></span>
+                </span>
+            @endif
 
             <!-- Voorkeurstaal -->
             <x-adminc::components.field

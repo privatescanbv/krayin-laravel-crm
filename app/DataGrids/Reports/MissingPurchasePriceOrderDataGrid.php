@@ -15,12 +15,15 @@ use Webkul\DataGrid\DataGrid;
 
 /**
  * Orders met gewonnen, planbare orderregels zonder inkoopprijs (rapport "Orders zonder inkoopprijs").
- * Kolomfilters `plannable` en `sugar_import` staan standaard op "Ja" resp. "Nee" zolang er geen eigen
- * filter op die kolom is gekozen; kies beide waarden om alles te zien.
+ * Op de rapportpagina staan zichtbare standaardfilters: `plannable` op "Ja" en `line_price` (verkoopprijs van de
+ * orderregel) vanaf {@see self::DEFAULT_MIN_LINE_PRICE}; onder dat bedrag is inkoop 0 voorlopig acceptabel.
+ * Wist de gebruiker een filter, dan telt alles mee. Sugar CRM-imports tellen standaard mee.
  */
 class MissingPurchasePriceOrderDataGrid extends DataGrid
 {
     public const PLANNABLE_TYPES = ['mri scanner', 'ct scanner', 'pet ct scanner', 'artsen', 'cardiologie', 'rontgen'];
+
+    public const DEFAULT_MIN_LINE_PRICE = 150;
 
     protected $sortColumn = 'created_at';
 
@@ -28,8 +31,6 @@ class MissingPurchasePriceOrderDataGrid extends DataGrid
 
     public function prepareQueryBuilder(): Builder
     {
-        $requested = request('filters', []);
-
         $resourceTypeId = <<<'SQL'
             COALESCE(
                 order_items.resource_type_id,
@@ -56,9 +57,6 @@ class MissingPurchasePriceOrderDataGrid extends DataGrid
                 ->whereColumn('partner_products.product_id', 'order_items.product_id')
                 ->where('partner_products.active', true)
                 ->whereNull('partner_products.deleted_at'))
-            // standaard: alleen planbaar en geen Sugar CRM-import (tenzij zelf gefilterd op die kolom)
-            ->when(! isset($requested['plannable']), fn ($q) => $q->where(new Expression($this->plannableSql()), 'Ja'))
-            ->when(! isset($requested['sugar_import']), fn ($q) => $q->where(new Expression($this->sugarSql()), 'Nee'))
             ->where(function ($query) {
                 foreach (['purchase_price', ...PurchasePrice::priceableFieldNames()] as $column) {
                     $query->whereRaw("COALESCE(purchase_prices.{$column}, 0) = 0");
@@ -76,6 +74,7 @@ class MissingPurchasePriceOrderDataGrid extends DataGrid
                 DB::raw("CASE WHEN MAX(CASE WHEN {$this->plannableSql()} = 'Ja' THEN 1 ELSE 0 END) = 1 THEN 'Ja' ELSE 'Nee' END as plannable"),
                 DB::raw($this->sugarSql().' as sugar_import'),
                 DB::raw('COUNT(order_items.id) as items_count'),
+                DB::raw('MAX(order_items.total_price) as line_price'),
             )
             ->selectSub($this->totalPurchaseQuery(), 'total_purchase');
 
@@ -87,6 +86,7 @@ class MissingPurchasePriceOrderDataGrid extends DataGrid
         $this->addFilter('plannable', new Expression($this->plannableSql()));
         $this->addFilter('sugar_import', new Expression($this->sugarSql()));
         $this->addFilter('department', new Expression($this->departmentSql()));
+        $this->addFilter('line_price', 'order_items.total_price');
         $this->addFilter('total_purchase', new Expression('('.$this->totalPurchaseQuery()->toRawSql().')'));
 
         return $queryBuilder;
@@ -157,6 +157,17 @@ class MissingPurchasePriceOrderDataGrid extends DataGrid
             'filterable_type' => 'number_range',
             'sortable'        => true,
             'closure'         => fn ($row) => $this->formatAmount($row->total_price),
+        ]);
+
+        $this->addColumn([
+            'index'           => 'line_price',
+            'label'           => 'Regelprijs (hoogste)',
+            'type'            => 'float',
+            'searchable'      => false,
+            'filterable'      => true,
+            'filterable_type' => 'number_range',
+            'sortable'        => true,
+            'closure'         => fn ($row) => $this->formatAmount($row->line_price),
         ]);
 
         $this->addColumn([

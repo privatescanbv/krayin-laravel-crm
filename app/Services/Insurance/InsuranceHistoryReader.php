@@ -33,6 +33,50 @@ class InsuranceHistoryReader
     }
 
     /**
+     * Previous insurer/policy number combinations with the period they applied, newest first. The current
+     * combination is left out; a period without a start began before the history was kept.
+     *
+     * @return Collection<int, array{insurer: string, policy_number: string, from: ?CarbonImmutable, until: CarbonImmutable}>
+     */
+    public function previousPeriodsForPerson(Person $person): Collection
+    {
+        $insurerLabel = self::FIELD_LABELS[InsuranceHistory::FIELD_INSURER];
+        $policyLabel = self::FIELD_LABELS[InsuranceHistory::FIELD_POLICY_NUMBER];
+
+        $changes = $this->forPerson($person)
+            ->filter(fn (array $entry) => in_array($entry['field'], [$insurerLabel, $policyLabel], true))
+            ->groupBy(fn (array $entry) => $entry['occurred_at']->format('Y-m-d H:i:s'))
+            ->values();
+
+        $insurer = $this->display(InsuranceHistory::FIELD_INSURER, $person->healthInsurer ? ['name' => $person->healthInsurer->name] : null);
+        $policyNumber = $this->display(InsuranceHistory::FIELD_POLICY_NUMBER, $person->insurance_policy_number);
+        $periods = collect();
+
+        foreach ($changes as $index => $change) {
+            foreach ($change as $entry) {
+                if ($entry['field'] === $insurerLabel) {
+                    $insurer = $entry['old'];
+                } else {
+                    $policyNumber = $entry['old'];
+                }
+            }
+
+            if ($insurer === 'Leeg' && $policyNumber === 'Leeg') {
+                continue;
+            }
+
+            $periods->push([
+                'insurer'       => $insurer === 'Leeg' ? 'Geen zorgverzekeraar' : $insurer,
+                'policy_number' => $policyNumber === 'Leeg' ? '' : $policyNumber,
+                'from'          => $changes->get($index + 1)?->first()['occurred_at'],
+                'until'         => $change->first()['occurred_at'],
+            ]);
+        }
+
+        return $periods;
+    }
+
+    /**
      * @return Collection<int, array{occurred_at: CarbonImmutable, actor: string, field: string, old: string, new: string}>
      */
     public function forOrder(Order $order): Collection

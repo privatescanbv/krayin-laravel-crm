@@ -3,6 +3,7 @@
 use App\Models\HealthInsurer;
 use App\Models\InsuranceAuditLog;
 use App\Models\InsuranceHistory;
+use App\Services\Insurance\InsuranceHistoryReader;
 use Database\Seeders\TestSeeder;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Support\Facades\DB;
@@ -140,7 +141,7 @@ test('the history keeps the original and changed values with UTC time and actor'
         ->and($policies[1]->occurred_at)->toStartWith(now('UTC')->format('Y-m-d H:i:s'));
 
     $this->get(route('admin.contacts.persons.view', $person->id))
-        ->assertSee('Eerste Verzekeraar')->assertSee('AAA-1')->assertSee('BBB-2');
+        ->assertSee('Tweede Verzekeraar')->assertSee('BBB-2');
 
     expect(InsuranceHistory::brokenRecordIds())->toBe([]);
 });
@@ -263,4 +264,37 @@ test('the person edit form shows both fields next to each other', function () {
         ->assertOk()
         ->assertSee('name="health_insurer_id"', false)
         ->assertSee('name="insurance_policy_number"', false);
+});
+
+test('the person view shows earlier insurer and policy number per period, without the current one', function () {
+    $first = insurer('Eerste Verzekeraar');
+    $second = insurer('Tweede Verzekeraar');
+    $person = Person::factory()->create();
+
+    $this->travelTo('2025-01-10 12:00:00');
+    $this->put(route('admin.contacts.persons.update', $person->id), insurancePayload(['health_insurer_id' => $first->id, 'insurance_policy_number' => 'AAA-1']));
+    $this->travelTo('2025-06-01 12:00:00');
+    $this->put(route('admin.contacts.persons.update', $person->id), insurancePayload(['health_insurer_id' => $first->id, 'insurance_policy_number' => 'AAA-2']));
+    $this->travelTo('2026-01-01 12:00:00');
+    $this->put(route('admin.contacts.persons.update', $person->id), insurancePayload(['health_insurer_id' => $second->id, 'insurance_policy_number' => 'BBB-1']));
+
+    $periods = app(InsuranceHistoryReader::class)->previousPeriodsForPerson($person->fresh())
+        ->map(fn (array $period) => [$period['insurer'], $period['policy_number'], $period['from']?->toDateString(), $period['until']->toDateString()])
+        ->all();
+
+    // The empty state before the first entry is not a period.
+    expect($periods)->toBe([
+        ['Eerste Verzekeraar', 'AAA-2', '2025-06-01', '2026-01-01'],
+        ['Eerste Verzekeraar', 'AAA-1', '2025-01-10', '2025-06-01'],
+    ]);
+
+    $this->get(route('admin.contacts.persons.view', $person->id))
+        ->assertSee('01-06-2025 – 01-01-2026')->assertSee('AAA-1');
+});
+
+test('the history toggle is disabled for a person without earlier insurance data', function () {
+    $person = Person::factory()->create();
+
+    $this->get(route('admin.contacts.persons.view', $person->id))
+        ->assertOk()->assertSee('Nog geen wijzigingen vastgelegd')->assertDontSee('data-testid="insurance-history"', false);
 });

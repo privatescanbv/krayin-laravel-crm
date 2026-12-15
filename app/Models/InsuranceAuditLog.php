@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin IdeHelperInsuranceAuditLog
  */
-class InsuranceAuditLog extends Model
+final class InsuranceAuditLog extends Model
 {
     use AppendOnlyChain {
         contextAttributes as protected baseContextAttributes;

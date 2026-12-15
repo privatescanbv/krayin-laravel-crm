@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin IdeHelperInsuranceHistory
  */
-class InsuranceHistory extends Model
+final class InsuranceHistory extends Model
 {
     use AppendOnlyChain;
 

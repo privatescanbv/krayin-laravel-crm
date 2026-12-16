@@ -62,6 +62,14 @@ De database wordt bij elke run met `migrate:fresh` leeggegooid, dus de naam moet
 eindigen; zonder die variabelen slaan deze tests zichzelf over. Het laden van de schemadump
 vereist de `mysql`-client op de PATH.
 
+`packages/Webkul/Admin/tests/js/` bevat Playwright-componenttests die de Vue-component rechtstreeks
+uit zijn blade-bestand in een kale pagina monteren: geen Laravel-server, geen database. Ze draaien
+in CI in een eigen stap en lokaal met:
+
+```bash
+cd packages/Webkul/Admin && npx playwright install chromium && npm test
+```
+
 ### Code Formatting
 ```bash
 # Use Duster (wraps Pint) - always use Duster, not Pint directly

@@ -75,6 +75,13 @@ jobs:
       - name: Install and build frontend dependencies (root)
         run: ./build.sh
 
+      - name: Run Admin component tests (Playwright, no server needed)
+        working-directory: packages/Webkul/Admin
+        run: |
+          set -o pipefail
+          npx playwright install --with-deps chromium
+          npm test -- --reporter=line |& tee -a ../../../ci_error.txt
+
       - name: Run backend tests
         run: |
           set -o pipefail

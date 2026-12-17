@@ -22,6 +22,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -41,6 +42,7 @@ use Webkul\Admin\Http\Resources\LeadLookupResource;
 use Webkul\Admin\Http\Resources\LeadKanbanResource;
 use Webkul\Admin\Http\Resources\StageResource;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Automation\Helpers\Entity\Lead as AutomationLead;
 use Webkul\Contact\Models\Person;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\Lead\Helpers\MagicAI;
@@ -942,10 +944,13 @@ class LeadController extends Controller
         }
 
         // update state after closing activiteit, otherwise new activities will be closed
-        $lead = $this->leadRepository->update(
-            array_merge($data, ['entity_type' => 'leads']),
-            $leadId,
-            array_keys($data)
+        $lead = Context::scope(
+            fn () => $this->leadRepository->update(
+                array_merge($data, ['entity_type' => 'leads']),
+                $leadId,
+                array_keys($data)
+            ),
+            hidden: [AutomationLead::MANUAL_STAGE_CHANGE => true],
         );
 
         Event::dispatch('lead.update.after', $lead);

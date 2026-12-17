@@ -875,6 +875,8 @@ return [
                 'delete-success' => 'Workflow succesvol verwijderd.',
                 'delete-failed'  => 'Workflow kan niet worden verwijderd.',
                 'datagrid'       => [
+                    'conditions'  => 'Voorwaarden',
+                    'event'       => 'Gebeurtenis',
                     'delete'      => 'Verwijderen',
                     'description' => 'Beschrijving',
                     'edit'        => 'Bewerken',

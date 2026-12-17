@@ -1191,6 +1191,8 @@ return [
                 'delete-success' => 'Workflow deleted successfully.',
                 'delete-failed'  => 'Workflow can not be deleted.',
                 'datagrid'       => [
+                    'conditions'  => 'Conditions',
+                    'event'       => 'Event',
                     'delete'      => 'Delete',
                     'description' => 'Description',
                     'edit'        => 'Edit',

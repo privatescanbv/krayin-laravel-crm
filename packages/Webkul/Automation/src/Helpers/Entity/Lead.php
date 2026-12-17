@@ -5,26 +5,34 @@ namespace Webkul\Automation\Helpers\Entity;
 use App\Actions\Activities\CreateActivityForLeadAction;
 use App\Actions\Activities\DuplicateException;
 use App\Enums\ActivityType;
+use App\Enums\PipelineStage;
 use Exception;
+use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Admin\Notifications\Common;
 use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Attribute\Repositories\AttributeValueRepository;
 use Webkul\Automation\Repositories\WebhookRepository;
 use Webkul\Automation\Services\WebhookService;
 use Webkul\Contact\Repositories\PersonRepository;
 use Webkul\EmailTemplate\Repositories\EmailTemplateRepository;
 use Webkul\Lead\Contracts\Lead as ContractsLead;
+use Webkul\Lead\Models\Pipeline;
 use Webkul\Lead\Models\Stage;
 use Webkul\Lead\Repositories\LeadRepository;
 use Webkul\Tag\Repositories\TagRepository;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Log;
-use Webkul\Attribute\Repositories\AttributeValueRepository;
 use Webkul\User\Repositories\UserRepository;
 
 class Lead extends AbstractEntity
 {
+    /**
+     * Hidden context key: set while a user changes the stage themselves (lead view, kanban).
+     */
+    public const MANUAL_STAGE_CHANGE = 'lead.manual_stage_change';
+
     /**
      * Define the entity type.
      */
@@ -65,20 +73,30 @@ class Lead extends AbstractEntity
      */
     public function getAttributes(string $entityType, array $skipAttributes = ['textarea', 'image', 'file', 'address']): array
     {
+        $pipelines = Pipeline::all()->pluck('name', 'id');
+        $stages = collect(PipelineStage::cases())
+            ->filter(fn ($stage) => $stage->isLead() && $pipelines->has($stage->pipeline()))
+            ->map(fn ($stage) => [
+                'id'   => (string) $stage->id(),
+                'name' => $pipelines[$stage->pipeline()].' | '.$stage->name(),
+            ])
+            ->values();
+
         $attributes = [
             [
                 'id'          => 'lead_pipeline_stage_id',
-                'type'        => 'text',
+                'type'        => 'select',
                 'name'        => 'Status code',
-                'lookup_type' => 'stage',
-                'options'     => collect(),
+                'lookup_type' => null,
+                'options'     => $stages,
             ],
             [
                 'id'          => 'description',
                 'type'        => 'text',
-                'name'        => 'Omschrijving'
-            ]
+                'name'        => 'Omschrijving',
+            ],
         ];
+
         return array_merge($attributes, parent::getAttributes($entityType, $skipAttributes));
 
     }
@@ -120,27 +138,27 @@ class Lead extends AbstractEntity
                 'options' => $webhooksOptions,
             ],
             [
-                'id'      => 'create_activity',
-                'name'    => 'Activiteit aanmaken',
+                'id'         => 'create_activity',
+                'name'       => 'Activiteit aanmaken',
                 'attributes' => [
                     [
-                        'id' => 'title',
+                        'id'   => 'title',
                         'name' => 'Titel',
                         'type' => 'text',
                     ],
                     [
-                        'id' => 'description',
+                        'id'   => 'description',
                         'name' => 'Beschrijving',
                         'type' => 'textarea',
                     ],
                     [
-                        'id' => 'type',
-                        'name' => 'Type',
-                        'type' => 'select',
+                        'id'      => 'type',
+                        'name'    => 'Type',
+                        'type'    => 'select',
                         'options' => [
                             ['id' => ActivityType::CALL->value, 'name' => ActivityType::CALL->label()],
                             ['id' => ActivityType::TASK->value, 'name' => ActivityType::TASK->label()],
-                        ]
+                        ],
                     ],
                     [
                         'id'   => 'deadline_in_days',
@@ -191,13 +209,13 @@ class Lead extends AbstractEntity
                     try {
                         $this->createActivityForLeadOrSalesAction->execute($sales, false,
                             [
-                                'title' => $title,
-                                'type' => $type,
-                                'comment' => $comment,
-                                'user_id' => $assignedUserId,
+                                'title'         => $title,
+                                'type'          => $type,
+                                'comment'       => $comment,
+                                'user_id'       => $assignedUserId,
                                 'schedule_from' => $scheduleFrom,
-                                'schedule_to' => $scheduleTo,
-                                'file' => null,
+                                'schedule_to'   => $scheduleTo,
+                                'file'          => null,
                             ]
                         );
                     } catch (DuplicateException $e) {
@@ -212,27 +230,27 @@ class Lead extends AbstractEntity
 
                     if ($currentValue != $newValue) {
                         Log::info('Updating lead attribute', [
-                            'lead_id' => $sales->id,
+                            'lead_id'   => $sales->id,
                             'attribute' => $action['attribute'],
                             'old_value' => $currentValue,
                             'new_value' => $newValue,
                         ]);
 
-                    $sales = $this->leadRepository->update(
-                        [
-                            'entity_type'        => 'leads',
-                            $action['attribute'] => $action['value'],
-                        ],
-                        $sales->id,
-                        [$action['attribute']]
-                    );
+                        $sales = $this->leadRepository->update(
+                            [
+                                'entity_type'        => 'leads',
+                                $action['attribute'] => $action['value'],
+                            ],
+                            $sales->id,
+                            [$action['attribute']]
+                        );
 
-                    Event::dispatch('lead.workflows.after', $sales);
+                        Event::dispatch('lead.workflows.after', $sales);
                     } else {
                         Log::info('Skipping lead update - no change detected', [
-                            'lead_id' => $sales->id,
+                            'lead_id'   => $sales->id,
                             'attribute' => $action['attribute'],
-                            'value' => $newValue,
+                            'value'     => $newValue,
                         ]);
                     }
 
@@ -260,7 +278,7 @@ class Lead extends AbstractEntity
                             $emailAddresses = array_merge($emailAddresses, data_get($person->emails, '*.value', []));
                         }
 
-                        if (!empty($emailAddresses)) {
+                        if (! empty($emailAddresses)) {
                             Mail::queue(new Common([
                                 'to'      => $emailAddresses,
                                 'subject' => $this->replacePlaceholders($sales, $emailTemplate->subject),
@@ -286,7 +304,7 @@ class Lead extends AbstractEntity
                             'subject' => $this->replacePlaceholders($sales, $emailTemplate->subject),
                             'body'    => $this->replacePlaceholders($sales, $emailTemplate->content),
                         ]));
-                    }catch (Exception $e) {
+                    } catch (Exception $e) {
                         logger()->error('Could not send email to person; '.$e->getMessage(), $e);
                     }
                     break;
@@ -312,9 +330,9 @@ class Lead extends AbstractEntity
                     break;
                 default:
                     Log::warning('Unknown action type encountered in workflow', [
-                        'action_id' => $action['id'],
+                        'action_id'   => $action['id'],
                         'workflow_id' => $workflow->id,
-                        'lead_id' => $sales->id,
+                        'lead_id'     => $sales->id,
                     ]);
                     break;
             }
@@ -341,6 +359,11 @@ class Lead extends AbstractEntity
 
         if ($currentStage?->is_won || $currentStage?->is_lost) {
             return true;
+        }
+
+        // A user reopening a won/lost lead wants its workflow activities; only automatic resets are skipped.
+        if (Context::getHidden(self::MANUAL_STAGE_CHANGE)) {
+            return false;
         }
 
         $originalStageId = $sales->getOriginal('lead_pipeline_stage_id');

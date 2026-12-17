@@ -2,10 +2,13 @@
 
 use App\Enums\ActivityType;
 use App\Enums\LostReason;
+use App\Enums\PipelineStage;
 use Database\Seeders\TestSeeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Webkul\Activity\Models\Activity;
 use Webkul\Automation\Models\Workflow;
+use Webkul\Contact\Models\Person;
 use Webkul\Lead\Models\Lead;
 use Webkul\Lead\Models\Pipeline;
 use Webkul\Lead\Models\Stage;
@@ -286,4 +289,67 @@ test('lead workflow create_activity is skipped when the lead is moving into a wo
     $lead->update(['lead_pipeline_stage_id' => $lostStage->id]);
 
     expect(Activity::where('lead_id', $lead->id)->where('title', 'Should not be created')->count())->toBe(0);
+});
+
+test('lead workflow condition status code is a select with pipeline and stage names', function () {
+    $attribute = collect(app(Webkul\Automation\Helpers\Entity\Lead::class)->getAttributes('leads'))
+        ->firstWhere('id', 'lead_pipeline_stage_id');
+
+    $stage = PipelineStage::KLANT_ADVISEREN_START;
+    $pipelineName = Pipeline::find($stage->pipeline())->name;
+
+    expect($attribute['type'])->toBe('select')
+        ->and($attribute['options']->firstWhere('id', (string) $stage->id()))
+        ->toBe(['id' => (string) $stage->id(), 'name' => $pipelineName.' | '.$stage->name()])
+        ->and($attribute['options']->pluck('id'))
+        ->not->toContain((string) PipelineStage::ORDER_CONFIRM->id());
+});
+
+test('lead workflow create_activity runs when a user reopens a lost lead, but not on an automatic reset', function () {
+    $this->actingAs(makeUser(), 'user');
+
+    $lostStage = PipelineStage::LOST_HERNIA;
+    $targetStage = PipelineStage::KLANT_ADVISEREN_WACHTEN_OP_MRI_HERNIA;
+
+    Workflow::create([
+        'name'           => 'Beelden binnen?',
+        'description'    => 'Test',
+        'entity_type'    => 'leads',
+        'event'          => 'lead.update_stage.after',
+        'condition_type' => 'and',
+        'conditions'     => [[
+            'value'          => (string) $targetStage->id(),
+            'operator'       => '==',
+            'attribute'      => 'lead_pipeline_stage_id',
+            'attribute_type' => 'select',
+        ]],
+        'actions' => [[
+            'id'         => 'create_activity',
+            'attributes' => ['title' => 'Beelden binnen?', 'type' => ActivityType::TASK->value, 'user_id' => ''],
+        ]],
+    ]);
+
+    // Set the lost stage directly: creating a lead resets it to its department's first stage.
+    $makeLostLead = function () use ($lostStage) {
+        $lead = Lead::factory()->create();
+        DB::table('leads')->where('id', $lead->id)->update([
+            'lead_pipeline_id'       => $lostStage->pipeline(),
+            'lead_pipeline_stage_id' => $lostStage->id(),
+            'lost_reason'            => LostReason::Informative->value,
+        ]);
+
+        return $lead->fresh();
+    };
+
+    $reopened = $makeLostLead();
+    $reopened->persons()->attach(Person::factory()->create());
+    $this->putJson(route('admin.leads.stage.update', $reopened->id), [
+        'lead_pipeline_stage_id' => $targetStage->id(),
+    ])->assertOk();
+
+    $reset = $makeLostLead();
+    $reset->update(['lead_pipeline_stage_id' => $targetStage->id()]);
+
+    expect(Activity::where('lead_id', $reopened->id)->where('title', 'Beelden binnen?')->count())->toBe(1)
+        ->and(Activity::where('lead_id', $reset->id)->where('title', 'Beelden binnen?')->count())->toBe(0);
 });

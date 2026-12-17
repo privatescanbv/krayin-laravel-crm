@@ -486,9 +486,8 @@
                             } else if (this.outcomeRequiredCodes.includes(stage?.code) && ! this.additionalResearchAllowed(stage)) {
                                 this.currentAdditionalResearch = false;
                             }
-                            if (this.$parent.$refs.activities) {
-                                this.$parent.$refs.activities.get();
-                            }
+                            // Refresh the activity list (workflow tasks, closed activities); it is not a $parent ref inside the tab.
+                            this.$emitter.emit('on-activity-added');
                             this.$emitter.emit('add-flash', {type: 'success', message: response.data.message});
                         } catch (error) {
                             this.isUpdating = false;
@@ -521,8 +520,9 @@
                         const all = Array.isArray(res?.data?.data) ? res.data.data : [];
                         openCount = all.length;
                         @else
-                        // Regular lead context
-                        openCount = Number({{ $lead->open_activities_count ?? $lead->openActivitiesCount ?? 0 }});
+                        // Regular lead context: count live, the lead view does not load open_activities_count
+                        const leadRes = await this.$axios.get("{{ route('admin.activities.by_lead_open', $lead->id) }}");
+                        openCount = Array.isArray(leadRes?.data?.data) ? leadRes.data.data.length : 0;
                         entityIdForConfirm = {{ $lead->id }};
                         @endif
                         if (openCount > 0) {

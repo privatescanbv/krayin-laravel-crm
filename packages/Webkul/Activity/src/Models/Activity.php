@@ -51,7 +51,8 @@ class Activity extends Model implements ActivityContract
 
     /**
      * Uiterste invuldatum (#732): wijziging van de instelling per formuliertype en van de deadline per formulier.
-     * Zichtbaar in het wijzigingslogboek, maar alleen via recordAudit() aan te maken en nooit te wijzigen.
+     * Afgeschermd: alleen global admins zien ze (logboek); alleen via recordAudit() aan te maken, nooit te wijzigen.
+     * Zonder entity-FK: het dossier staat in `additional.subject_type`/`subject_id`.
      */
     public const AUDIT_FORM_DEADLINE = 'form_deadline';
 
@@ -69,7 +70,7 @@ class Activity extends Model implements ActivityContract
     /**
      * Audit records that are only visible to global admins and can only be created through recordAudit().
      */
-    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE, self::AUDIT_FORMS];
+    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE, self::AUDIT_FORM_DEADLINE, self::AUDIT_FORMS];
 
     /**
      * Define table name of property
@@ -267,6 +268,20 @@ class Activity extends Model implements ActivityContract
     public function scopeRestrictedAudit(Builder $query): Builder
     {
         return $query->where('type', ActivityType::SYSTEM)->whereIn('additional->audit', self::RESTRICTED_AUDITS);
+    }
+
+    /**
+     * Leaves out the restricted audit records for everybody but global admins (lists of system activities).
+     */
+    public function scopeWithoutRestrictedAuditsForCurrentUser(Builder $query): Builder
+    {
+        if (auth()->guard('user')->user()?->isGlobalAdmin()) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $q) => $q
+            ->whereNull('additional->audit')
+            ->orWhereNotIn('additional->audit', self::RESTRICTED_AUDITS));
     }
 
     public function isRestrictedAudit(): bool

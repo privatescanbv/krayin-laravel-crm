@@ -14,7 +14,8 @@ use Illuminate\Validation\Validator;
  *
  * Only fields that exist in the server-side definition (core_config) are accepted, each with the shape and
  * validation of that definition. Unknown fields, nested values under a scalar field and `delete` markers on
- * fields that are not a file or image are refused with a field message, so nothing is partially saved.
+ * fields that are not a file or image are refused with a field message, so nothing is partially saved. Names with a
+ * literal dot or wildcard are refused as well, and what is stored comes from the validated data only.
  * The posted `keys[]` can only add rules (for fields on the page that were not posted), never weaken them.
  * Invalid input is not flashed to the session: the page may hold passwords and API keys.
  */
@@ -105,10 +106,12 @@ class ConfigurationForm extends FormRequest
      */
     public function configurationData(): array
     {
+        $validated = $this->validated();
         $values = [];
 
         foreach ($this->inspect()['fields'] as $key => $value) {
-            $values[$key] = $value ?? '';
+            // A delete marker has no rule; its shape (['delete' => scalar] on a file field) was checked in walk().
+            $values[$key] = $this->isDelete($value) ? $value : (Arr::get($validated, $key) ?? '');
         }
 
         return Arr::undot($values);
@@ -137,6 +140,15 @@ class ConfigurationForm extends FormRequest
     {
         foreach ($input as $name => $value) {
             $key = $prefix === '' ? (string) $name : $prefix.'.'.$name;
+
+            // The form posts nested names only. A literal dot or wildcard in a name would make the stored key differ
+            // from the structure the validator checks (`a.b` as one key versus a → b).
+            if (! $this->isPlainSegment((string) $name)) {
+                $this->inspected['refused'][$key] = 'Dit veld bestaat niet in de configuratie.';
+
+                continue;
+            }
+
             $field = core()->getConfigField($key);
 
             if ($field !== null) {
@@ -179,6 +191,11 @@ class ConfigurationForm extends FormRequest
         }
 
         return $value === null || is_scalar($value);
+    }
+
+    private function isPlainSegment(string $name): bool
+    {
+        return $name !== '' && ! str_contains($name, '.') && ! str_contains($name, '*');
     }
 
     private function isDelete(mixed $value): bool

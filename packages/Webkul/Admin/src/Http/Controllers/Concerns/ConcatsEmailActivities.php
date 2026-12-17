@@ -33,6 +33,7 @@ trait ConcatsEmailActivities
 
         $paginated = $query
             ->where('type', ActivityType::SYSTEM)
+            ->withoutRestrictedAuditsForCurrentUser()
             ->orderByDesc('created_at')
             ->paginate($perPage, ['*'], 'page', $page);
 

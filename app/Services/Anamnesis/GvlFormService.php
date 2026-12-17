@@ -213,8 +213,9 @@ class GvlFormService
                 throw new GvlFormNotAllowedException('Formulier behoort niet tot deze anamnese.');
             }
 
-            // Het recht op de actuele koppeling, niet op wat het scherm of de request vooraf zag.
-            if (! $this->deadlines->mayEdit(Anamnesis::whereKey($anamnesisId)->sharedLock()->first())) {
+            // Het recht op de actuele koppeling en eigenaar, niet op wat het scherm of de request vooraf zag: anamnese
+            // en dossier blijven vergrendeld tot de wijziging en de auditregel zijn vastgelegd.
+            if (! $this->deadlines->mayEdit(Anamnesis::whereKey($anamnesisId)->lockForUpdate()->first(), lockDossier: true)) {
                 throw new AuthorizationException('Je mag de uiterste invuldatum van dit formulier niet wijzigen.');
             }
 

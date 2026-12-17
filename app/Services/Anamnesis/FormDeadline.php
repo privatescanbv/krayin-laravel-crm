@@ -161,12 +161,14 @@ class FormDeadline
      * Wijzigrecht op het dossier én binnen de gebruikers- of groepsscope van de medewerker: wie alleen eigen (of
      * groeps-)leads ziet, wijzigt ook geen deadline op een dossier van een collega. Personen zijn in de CRM niet
      * eigenaar-gebonden, dus daar telt alleen het recht.
+     *
+     * @param  bool  $lockDossier  binnen een transactie: vergrendel het dossier, zodat de eigenaar niet wisselt
      */
-    public function mayEdit(?Anamnesis $anamnesis): bool
+    public function mayEdit(?Anamnesis $anamnesis, bool $lockDossier = false): bool
     {
         return $anamnesis !== null
             && bouncer()->hasPermission($this->editPermission($anamnesis))
-            && $this->ownerIsAccessible($anamnesis);
+            && $this->ownerIsAccessible($anamnesis, $lockDossier);
     }
 
     /**
@@ -219,36 +221,49 @@ class FormDeadline
                     'subject_type' => self::AUDIT_SUBJECT,
                     'subject_id'   => $typeValue,
                     'action'       => 'updated',
-                    'channel'      => app()->runningInConsole() ? 'console' : 'web',
-                    'actor'        => $userId ? ['type' => 'user', 'id' => $userId, 'name' => auth()->guard('user')->user()->name] : ['type' => 'system'],
                     'attribute'    => "Uiterste invuldatum {$type->label()}",
                     'old'          => ['value' => $old, 'label' => $oldLabel],
                     'new'          => ['value' => $days, 'label' => $newLabel],
-                    'occurred_at'  => now('UTC')->toIso8601String(),
+                    // Actor, kanaal, tijdstip en tijdens impersonation ook de nagebootste persoon (alleen id's).
+                    ...$this->auditLogger->auditContext(),
                 ],
             ]));
         }
     }
 
-    private function ownerIsAccessible(Anamnesis $anamnesis): bool
+    /**
+     * `null` van de bouncer betekent globale toegang; een (ook lege) lijst is een scope. Een groepsgebruiker zonder
+     * groepsleden of een dossier zonder eigenaar valt dus buiten de scope, net als in de lead-, sales- en
+     * orderschermen (alleen een toegewezen eigenaar binnen de scope telt).
+     */
+    private function ownerIsAccessible(Anamnesis $anamnesis, bool $lockDossier): bool
     {
         $authorizedUserIds = bouncer()->getAuthorizedUserIds();
+        $hasDossier = $anamnesis->order_id || $anamnesis->sales_id || $anamnesis->lead_id;
 
-        if (! $authorizedUserIds) {
+        if ($authorizedUserIds === null && ! $lockDossier) {
             return true;
         }
 
-        $dossier = match (true) {
-            (bool) $anamnesis->order_id => $anamnesis->order()->first(['id', 'user_id']),
-            (bool) $anamnesis->sales_id => $anamnesis->sales()->first(['id', 'user_id']),
-            (bool) $anamnesis->lead_id  => $anamnesis->lead()->first(['id', 'user_id']),
+        $relation = match (true) {
+            (bool) $anamnesis->order_id => $anamnesis->order(),
+            (bool) $anamnesis->sales_id => $anamnesis->sales(),
+            (bool) $anamnesis->lead_id  => $anamnesis->lead(),
             default                     => null,
         };
 
+        $dossier = $relation?->when($lockDossier, fn ($query) => $query->lockForUpdate())->first(['id', 'user_id']);
+
         if ($dossier === null) {
-            return ! ($anamnesis->order_id || $anamnesis->sales_id || $anamnesis->lead_id);
+            // Persoonsniveau: niet eigenaar-gebonden. Verdwenen dossier: geen toegang.
+            return ! $hasDossier;
         }
 
-        return $dossier->user_id === null || in_array((int) $dossier->user_id, array_map('intval', $authorizedUserIds), true);
+        if ($authorizedUserIds === null) {
+            return true;
+        }
+
+        return $dossier->user_id !== null
+            && in_array((int) $dossier->user_id, array_map('intval', (array) $authorizedUserIds), true);
     }
 }

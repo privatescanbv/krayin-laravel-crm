@@ -6,15 +6,19 @@ use App\Enums\FormType;
 use App\Exceptions\GvlFormNotAllowedException;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
+use App\Models\Order;
+use App\Models\SalesLead;
 use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
 use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
 use App\Services\Anamnesis\FormDeadline;
+use App\Services\Anamnesis\GvlAuditLogger;
 use App\Services\Anamnesis\GvlFormService;
 use Carbon\CarbonImmutable;
 use Database\Seeders\TestSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -367,12 +371,14 @@ test('an open form gets a chosen date ending at 23:59 local, logged once with ol
         ->and($form->fresh()->deadline_at->format('d-m-Y H:i'))->toBe('01-07-2027 23:59')
         ->and($log)->toHaveCount(1)
         ->and($log[0]->user_id)->toBe($this->admin->id)
-        ->and($log[0]->lead_id)->toBe($anamnesis->lead_id)
+        ->and($log[0]->lead_id)->toBeNull()
+        ->and($log[0]->additional['subject_type'])->toBe('lead')
+        ->and($log[0]->additional['subject_id'])->toBe($anamnesis->lead_id)
         ->and($log[0]->title)->toBe('GVL deadline gewijzigd: 31-12-2026 23:59 → 01-07-2027 23:59')
         ->and($log[0]->title)->not->toContain($person->last_name)
         ->and(json_encode($log[0]->additional))->not->toContain($person->last_name)
         ->and($log[0]->additional['audit'])->toBe(Activity::AUDIT_FORM_DEADLINE)
-        ->and($log[0]->isRestrictedAudit())->toBeFalse()
+        ->and($log[0]->isRestrictedAudit())->toBeTrue()
         ->and($log[0]->additional['old']['value'])->toBe('2026-12-31T22:59:00+00:00')
         ->and($log[0]->additional['new']['value'])->toBe('2027-07-01T21:59:00+00:00')
         ->and($log[0]->additional['actor']['id'])->toBe($this->admin->id)
@@ -755,7 +761,7 @@ test('deadline audit records are protected: they cannot be forged, changed or re
 
     expect($setting->additional['audit'])->toBe(Activity::AUDIT_FORM_DEADLINE)
         ->and($setting->isProtectedAudit())->toBeTrue()
-        ->and(fn () => $setting->update(['title' => 'anders']))->toThrow(AuthorizationException::class)
+        ->and(fn () => $setting->update(['title' => 'anders']))->toThrow(AccessDeniedHttpException::class)
         ->and(fn () => $formEntry->delete())->toThrow(AuthorizationException::class)
         ->and(fn () => Activity::create(['type' => ActivityType::SYSTEM, 'title' => 'vervalst', 'additional' => ['audit' => Activity::AUDIT_FORM_DEADLINE]]))
         ->toThrow(AccessDeniedHttpException::class);
@@ -812,4 +818,226 @@ test('saves of the configuration are serialized through one lock', function () {
     expect(app(FormDeadline::class)->days(FormType::PrivateScan))->toBe(21)
         ->and(CoreConfig::where('code', 'forms.deadline.days.privatescan')->count())->toBe(1)
         ->and(fdSettingLog())->toHaveCount(1);
+});
+
+// --- Herstel bevindingen Architect (op 8572361) ----------------------------------------------------------
+
+/**
+ * @return array{0: Anamnesis, 1: Model}
+ */
+function fdDossierAnamnesis(string $level, ?int $ownerId): array
+{
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create(['user_id' => $ownerId]);
+    $sales = SalesLead::factory()->create(['lead_id' => $lead->id, 'user_id' => $ownerId]);
+    $order = Order::factory()->create(['sales_lead_id' => $sales->id, 'user_id' => $ownerId]);
+
+    [$dossier, $attributes] = match ($level) {
+        'order' => [$order, ['order_id' => $order->id, 'lead_id' => null]],
+        'sales' => [$sales, ['sales_id' => $sales->id, 'lead_id' => null]],
+        default => [$lead, ['lead_id' => $lead->id]],
+    };
+
+    $dossier->forceFill(['user_id' => $ownerId])->saveQuietly();
+
+    return [Anamnesis::factory()->create($attributes + ['person_id' => $person->id]), $dossier];
+}
+
+const FD_DOSSIER_PERMISSIONS = ['leads', 'leads.view', 'leads.edit', 'sales-leads', 'sales-leads.view', 'sales-leads.edit', 'orders', 'orders.view', 'orders.edit'];
+
+test('a group-scoped user without group members is not treated as global', function (string $level) {
+    $user = fdScopedUser('group', FD_DOSSIER_PERMISSIONS);
+    [$anamnesis] = fdDossierAnamnesis($level, makeUser()->id);
+    $form = fdForm($anamnesis);
+    $this->actingAs($user, 'user');
+
+    expect(bouncer()->getAuthorizedUserIds())->toBe([]);
+
+    $this->postJson(fdDeadlineUrl($anamnesis, $form), ['deadline' => '2027-07-01'])->assertForbidden();
+
+    expect(fn () => app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::now()))->toThrow(AuthorizationException::class)
+        ->and(fdRawDeadline($form))->toBeNull()
+        ->and(fdFormLog($form))->toHaveCount(0);
+})->with(['lead' => 'lead', 'sales' => 'sales', 'order' => 'order']);
+
+test('a scoped user cannot change the deadline on a dossier without owner, a global user can', function (string $level, string $viewPermission, bool $allowed) {
+    [$anamnesis] = fdDossierAnamnesis($level, null);
+    $form = fdForm($anamnesis);
+    $this->actingAs(fdScopedUser($viewPermission, FD_DOSSIER_PERMISSIONS), 'user');
+
+    $this->postJson(fdDeadlineUrl($anamnesis, $form), ['deadline' => '2027-07-01'])->assertStatus($allowed ? 200 : 403);
+
+    expect(fdRawDeadline($form) !== null)->toBe($allowed)
+        ->and(fdFormLog($form))->toHaveCount($allowed ? 1 : 0);
+})->with([
+    'eigen leads, lead zonder eigenaar'   => ['lead', 'individual', false],
+    'groep, sales zonder eigenaar'        => ['sales', 'group', false],
+    'eigen leads, order zonder eigenaar'  => ['order', 'individual', false],
+    'globaal, lead zonder eigenaar'       => ['lead', 'global', true],
+    'globaal, order zonder eigenaar'      => ['order', 'global', true],
+]);
+
+test('a scoped user cannot change the deadline on a sales or order dossier of a colleague, but can on an own one', function (string $level) {
+    $user = fdScopedUser('individual', FD_DOSSIER_PERMISSIONS);
+    [$own] = fdDossierAnamnesis($level, $user->id);
+    [$other] = fdDossierAnamnesis($level, makeUser()->id);
+    $ownForm = fdForm($own);
+    $otherForm = fdForm($other, formId: '901');
+    $this->actingAs($user, 'user');
+
+    $this->postJson(fdDeadlineUrl($own, $ownForm), ['deadline' => '2027-07-01'])->assertOk();
+    $this->postJson(fdDeadlineUrl($other, $otherForm), ['deadline' => '2027-07-01'])->assertForbidden();
+
+    expect(fdRawDeadline($ownForm))->not->toBeNull()
+        ->and(fdRawDeadline($otherForm))->toBeNull();
+})->with(['sales' => 'sales', 'order' => 'order']);
+
+test('the configuration refuses names with a literal dot or wildcard and stores nothing of them', function (array $payload, string $errorKey) {
+    $this->postJson(route('admin.configuration.store', ['slug' => 'forms', 'slug2' => 'deadline']), $payload)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors($errorKey);
+
+    expect(CoreConfig::where('code', 'like', 'forms.%')->count())->toBe(0)
+        ->and(fdSettingLog())->toHaveCount(0)
+        ->and(app(FormDeadline::class)->days(FormType::PrivateScan))->toBe(14);
+})->with([
+    'volledige sleutel met punten, tekst' => [['forms.deadline.days.privatescan' => 'FICTIEF-GEHEIM'], 'forms.deadline.days.privatescan'],
+    'volledige sleutel, negatief'         => [['forms.deadline.days.privatescan' => '-5'], 'forms.deadline.days.privatescan'],
+    'volledige sleutel, geldig getal'     => [['forms.deadline.days.privatescan' => '30'], 'forms.deadline.days.privatescan'],
+    'deels met punten'                    => [['forms' => ['deadline.days' => ['privatescan' => 'FICTIEF']]], 'forms.deadline.days'],
+    'jokerteken'                          => [['forms' => ['deadline' => ['days' => ['*' => 'FICTIEF']]]], 'forms.deadline.days.*'],
+]);
+
+test('the stored setting comes from the validated value', function () {
+    $this->postJson(route('admin.configuration.store', ['slug' => 'forms', 'slug2' => 'deadline']), [
+        'forms' => ['deadline' => ['days' => ['privatescan' => '21']]],
+    ])->assertRedirect();
+
+    expect(CoreConfig::where('code', 'forms.deadline.days.privatescan')->value('value'))->toBe('21')
+        ->and(CoreConfig::where('code', 'like', 'forms.%')->count())->toBe(1);
+});
+
+test('deadline audit records are restricted: generic activity routes and lists only show them to global admins', function () {
+    fdSaveSettings(['privatescan' => '21'])->assertSessionHasNoErrors();
+    [$anamnesis, , $lead] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::parse('2027-07-01 23:59', 'Europe/Amsterdam'));
+    $entries = [fdSettingLog()->sole(), fdFormLog($form)->sole()];
+
+    $this->actingAs(fdUser(['activities', 'activities.view', 'activities.edit', 'leads', 'leads.view', 'leads.edit']), 'user');
+
+    foreach ($entries as $entry) {
+        expect($entry->isRestrictedAudit())->toBeTrue()
+            ->and($entry->lead_id)->toBeNull();
+
+        $this->get(route('admin.activities.edit', $entry->id))->assertForbidden();
+        $this->get(route('admin.activities.view', $entry->id))->assertForbidden();
+    }
+
+    $systemTab = $this->getJson(route('admin.leads.activities.index', ['id' => $lead->id, 'tab' => 'system']))->assertOk()->json('data');
+    $grid = $this->getJson(route('admin.activities.get'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->json('records');
+    $this->getJson(route('admin.settings.audit_log.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertForbidden();
+
+    expect(collect($systemTab)->pluck('id'))->not->toContain($entries[1]->id)
+        ->and(collect($grid)->pluck('id'))->not->toContain($entries[0]->id, $entries[1]->id);
+
+    $this->actingAs($this->admin, 'user');
+    $this->get(route('admin.activities.edit', $entries[1]->id))->assertOk();
+    $logIds = collect($this->getJson(route('admin.settings.audit_log.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->json('records'))->pluck('id');
+    expect($logIds)->toContain($entries[0]->id, $entries[1]->id);
+});
+
+test('ordinary system activities stay visible in the dossier for users without global access', function () {
+    [$anamnesis, , $lead] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    app(GvlAuditLogger::class)->log($form, 'aangemaakt');
+    $this->actingAs(fdUser(['leads', 'leads.view']), 'user');
+
+    $titles = collect($this->getJson(route('admin.leads.activities.index', ['id' => $lead->id, 'tab' => 'system']))->assertOk()->json('data'))->pluck('title');
+
+    expect($titles->filter(fn (string $title) => str_contains($title, 'aangemaakt')))->not->toBeEmpty();
+});
+
+test('expired form audit records are purged per category, others and recent ones stay', function () {
+    fdSaveSettings(['privatescan' => '21'])->assertSessionHasNoErrors();
+    [$anamnesis, $person] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::parse('2027-07-01 23:59', 'Europe/Amsterdam'));
+    $this->withSession(['impersonating' => ['type' => 'patient', 'person_id' => $person->id, 'person_name' => 'Fictieve Patiënt']])->get(route('admin.anamnesis.edit', $anamnesis->id))->assertOk();
+    $viewed = Activity::where('additional->audit', Activity::AUDIT_FORMS)->sole();
+    $ordinary = app(GvlAuditLogger::class)->log($form, 'aangemaakt');
+
+    // 6 jaar later: de inzageregel (5 jaar) is verlopen, de deadlinehistorie (20 jaar) niet.
+    $this->travel(6)->years();
+    $this->artisan('crm:purge-form-audit')->assertSuccessful();
+
+    expect(Activity::find($viewed->id))->toBeNull()
+        ->and(fdSettingLog())->toHaveCount(1)
+        ->and(fdFormLog($form))->toHaveCount(1)
+        ->and(Activity::find($ordinary->id))->not->toBeNull();
+
+    $this->travel(15)->years();
+    $this->artisan('crm:purge-form-audit')->assertSuccessful();
+
+    expect(fdSettingLog())->toHaveCount(0)
+        ->and(fdFormLog($form))->toHaveCount(0)
+        ->and(Activity::find($ordinary->id))->not->toBeNull();
+});
+
+test('a retention below one year is treated as one year', function () {
+    config(['anamnesis.audit_retention_years.form_deadline' => 0]);
+    fdSaveSettings(['privatescan' => '21'])->assertSessionHasNoErrors();
+
+    $this->travel(6)->months();
+    $this->artisan('crm:purge-form-audit')->assertSuccessful();
+
+    expect(fdSettingLog())->toHaveCount(1);
+});
+
+test('during impersonation deadline changes record both actor ids, outside it only the employee', function () {
+    [$anamnesis, $person] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    $session = ['impersonating' => ['type' => 'patient', 'person_id' => $person->id, 'person_name' => 'Fictieve Patiënt', 'admin_id' => $this->admin->id]];
+
+    $this->postJson(fdDeadlineUrl($anamnesis, $form), ['deadline' => '2027-07-01'])->assertOk();
+    $this->withSession($session)->postJson(fdDeadlineUrl($anamnesis, $form), ['deadline' => '2027-08-01'])->assertOk();
+    $this->withSession($session);
+    fdSaveSettings(['privatescan' => '21'])->assertSessionHasNoErrors();
+
+    [$outside, $inside] = fdFormLog($form)->sortBy('id')->values()->all();
+    $setting = fdSettingLog()->sole();
+
+    expect($outside->additional)->not->toHaveKey('impersonating')
+        ->and($inside->additional['actor']['id'])->toBe($this->admin->id)
+        ->and($inside->additional['impersonating'])->toBe(['type' => 'patient', 'person_id' => $person->id])
+        ->and($setting->additional['actor']['id'])->toBe($this->admin->id)
+        ->and($setting->additional['impersonating'])->toBe(['type' => 'patient', 'person_id' => $person->id])
+        ->and(json_encode($inside->additional))->not->toContain('Fictieve Patiënt');
+});
+
+test('viewing the deadline history is only recorded during impersonation, restricted, with both actor ids', function () {
+    [$anamnesis, $person] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::parse('2027-07-01 23:59', 'Europe/Amsterdam'));
+    $entry = fdFormLog($form)->sole();
+    $views = fn () => Activity::where('additional->action', 'history_viewed')->where('additional->audit', Activity::AUDIT_FORM_DEADLINE)->orderBy('id')->get();
+    $ajax = ['X-Requested-With' => 'XMLHttpRequest'];
+
+    $this->getJson(route('admin.settings.audit_log.index'), $ajax)->assertOk();
+    $this->get(route('admin.activities.edit', $entry->id))->assertOk();
+    expect($views())->toHaveCount(0);
+
+    $this->withSession(['impersonating' => ['type' => 'clinic_user', 'user_id' => 4242, 'person_name' => 'Fictieve Kliniekgebruiker', 'admin_id' => $this->admin->id]]);
+    $this->getJson(route('admin.settings.audit_log.index'), $ajax)->assertOk();
+    $this->get(route('admin.activities.edit', $entry->id))->assertOk();
+
+    [$log, $single] = $views()->all();
+
+    expect($log->isRestrictedAudit())->toBeTrue()
+        ->and($log->additional['subject_type'])->toBe(GvlAuditLogger::SUBJECT_AUDIT_LOG)
+        ->and($log->additional['actor']['id'])->toBe($this->admin->id)
+        ->and($log->additional['impersonating'])->toBe(['type' => 'clinic_user', 'user_id' => 4242])
+        ->and($single->additional['subject_type'])->toBe(GvlAuditLogger::SUBJECT_ACTIVITY)
+        ->and($single->additional['subject_id'])->toBe($entry->id)
+        ->and($single->lead_id)->toBeNull();
 });

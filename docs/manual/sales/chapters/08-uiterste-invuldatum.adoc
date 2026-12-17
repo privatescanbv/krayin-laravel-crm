@@ -17,7 +17,7 @@ Heb je nog niets ingesteld, dan geldt: GVL 14 dagen, Narcose 14 dagen, Diagnose 
 
 *Geen deadline gebruiken?* Laat het veld leeg of vul *0* in. Nieuwe formulieren van dat type krijgen dan geen uiterste invuldatum.
 
-Elke wijziging van een termijn komt in het logboek, bijvoorbeeld _Deadline GVL gewijzigd: 14 → 21 dagen_, met wie het wijzigde en wanneer.
+Elke wijziging van een termijn komt in het logboek (Instellingen → Logboek, alleen zichtbaar voor global admins), bijvoorbeeld _Deadline GVL gewijzigd: 14 → 21 dagen_, met wie het wijzigde en wanneer.
 
 *Lukt het niet?*
 
@@ -32,7 +32,7 @@ Voor: medewerkers die de order, de sales of de lead mogen bewerken waar het form
 . Kies bij het formulier in het veld *Invullen vóór* een andere datum. Wil je geen deadline, maak het veld dan leeg.
 . Klik op *Opslaan* naast het veld.
 
-Resultaat: het formulier moet vóór 23:59 uur op de gekozen datum zijn ingevuld. De wijziging staat in het wijzigingslogboek van het dossier, bijvoorbeeld _GVL deadline gewijzigd: 31-12-2026 23:59 → 07-01-2027 23:59_, met wie het wijzigde en wanneer.
+Resultaat: het formulier moet vóór 23:59 uur op de gekozen datum zijn ingevuld. De wijziging staat in het logboek (Instellingen → Logboek, alleen zichtbaar voor global admins; filter op het dossier), bijvoorbeeld _GVL deadline gewijzigd: 31-12-2026 23:59 → 07-01-2027 23:59_, met wie het wijzigde en wanneer. In het wijzigingslogboek van het dossier zelf staat deze regel niet.
 
 Het veld staat alleen bij formulieren die nog open zijn: *Nieuw* of deels ingevuld (*Stap 1* tot en met *Stap 3*). Bij een voltooid of ingetrokken formulier kun je de datum niet meer aanpassen. Mag je het dossier niet bewerken, dan zie je de datum wel, maar kun je hem niet wijzigen.
 

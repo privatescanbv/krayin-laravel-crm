@@ -48,6 +48,7 @@ class AuditLogDataGrid extends DataGrid
             PatientMessageCategory::AUDIT_SUBJECT => 'Chatcategorie',
             FormDeadline::AUDIT_SUBJECT           => 'Uiterste invuldatum (instelling)',
             GvlAuditLogger::SUBJECT_ANAMNESIS     => 'Anamnese',
+            GvlAuditLogger::SUBJECT_ACTIVITY      => 'Logboekregel',
             self::NO_ENTITY                       => 'Geen',
         ];
     }

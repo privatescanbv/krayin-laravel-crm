@@ -88,7 +88,7 @@ class SystemConfig
         }
 
         if ($slug2 = request()->route('slug2')) {
-            $activeItem = $activeItem->getChildren()[$slug2];
+            $activeItem = $activeItem->getChildren()->get($slug2);
         }
 
         return $activeItem;

@@ -7,8 +7,6 @@ use App\Http\Controllers\Admin\Settings\ClinicController;
 use App\Http\Controllers\Admin\Settings\ClinicDepartmentController;
 use App\Http\Controllers\Admin\Settings\DepartmentController;
 use App\Http\Controllers\Admin\Settings\DocumentTypeController;
-use App\Http\Controllers\Admin\Settings\ImportLogController;
-use App\Http\Controllers\Admin\Settings\ImportRunController;
 use App\Http\Controllers\Admin\Settings\MarketingCampaignController;
 use App\Http\Controllers\Admin\Settings\ProductTypeController;
 use App\Http\Controllers\Admin\Settings\ResourceController;
@@ -142,26 +140,6 @@ Route::prefix('settings')->group(function () {
         Route::get('search', 'search')->name('admin.settings.document_types.search');
         Route::delete('', 'destroy')->name('admin.settings.document_types.bulk_delete');
         Route::delete('{id}', 'destroy')->name('admin.settings.document_types.delete');
-    });
-
-    /**
-     * Import Runs routes.
-     */
-    Route::controller(ImportRunController::class)->prefix('import-runs')->group(function () {
-        Route::get('', 'index')->name('admin.settings.import-runs.index');
-        Route::get('view/{id}', 'view')->name('admin.settings.import-runs.view');
-        Route::delete('', 'destroy')->name('admin.settings.import-runs.bulk_delete');
-        Route::delete('{id}', 'destroy')->name('admin.settings.import-runs.delete');
-    });
-
-    /**
-     * Import Logs routes.
-     */
-    Route::controller(ImportLogController::class)->prefix('import-logs')->group(function () {
-        Route::get('', 'index')->name('admin.settings.import-logs.index');
-        Route::get('view/{id}', 'view')->name('admin.settings.import-logs.view');
-        Route::delete('', 'destroy')->name('admin.settings.import-logs.bulk_delete');
-        Route::delete('{id}', 'destroy')->name('admin.settings.import-logs.delete');
     });
 
     /**

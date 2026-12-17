@@ -1,52 +1,43 @@
 <?php
 
-namespace Tests\Feature;
-
 use App\Models\ImportLog;
 use App\Models\ImportRun;
+use Database\Seeders\TestSeeder;
 use Webkul\Installer\Http\Middleware\CanInstall;
+use Webkul\User\Models\Role;
 
+/**
+ * The SugarCRM import history screens (Import Logs) are removed; the data itself stays.
+ */
 beforeEach(function () {
-    config(['api.keys' => ['valid-api-key-123', 'another-valid-key']]);
     test()->withoutMiddleware(CanInstall::class);
-
-    $user = makeUser();
-    $this->actingAs($user, 'user');
+    $this->seed(TestSeeder::class);
+    $this->actingAs(getDefaultAdmin(), 'user');
 });
 
-test('import logs index returns datagrid json', function () {
+test('the import logs screens and delete actions no longer exist, also not for a full admin', function () {
     $run = ImportRun::factory()->create();
-    $log1 = ImportLog::factory()->create(['import_run_id' => $run->id]);
-    $log2 = ImportLog::factory()->create(['import_run_id' => $run->id]);
+    $log = ImportLog::factory()->create(['import_run_id' => $run->id, 'level' => 'error', 'message' => 'Fictieve fout', 'record_id' => 'fictief-1']);
 
-    $response = $this->getJson(route('admin.settings.import-logs.index'));
-    $response->assertOk();
+    $this->get('/admin/settings/import-logs')->assertNotFound();
+    $this->get("/admin/settings/import-logs/view/{$log->id}")->assertNotFound();
+    $this->delete('/admin/settings/import-logs', ['indices' => [$log->id]])->assertNotFound();
+    $this->delete("/admin/settings/import-logs/{$log->id}")->assertNotFound();
 
-    $ids = getDatagridIds($response);
-    expect($ids)->toContain($log1->id, $log2->id);
+    expect(ImportLog::count())->toBe(1)
+        ->and(ImportRun::count())->toBe(1)
+        ->and($log->fresh()->only(['import_run_id', 'level', 'message', 'record_id']))
+        ->toBe(['import_run_id' => $run->id, 'level' => 'error', 'message' => 'Fictieve fout', 'record_id' => 'fictief-1']);
 });
 
-test('can view import log', function () {
-    $run = ImportRun::factory()->create();
-    $log = ImportLog::factory()->create([
-        'import_run_id' => $run->id,
-        'level'         => 'error',
-        'message'       => 'Test error message',
-        'record_id'     => 'test-123',
-    ]);
+test('a user without admin rights gets no access to import logs either', function () {
+    $log = ImportLog::factory()->create();
+    $role = Role::create(['name' => 'Fictieve medewerker', 'permission_type' => 'custom', 'permissions' => ['settings']]);
+    $this->actingAs(makeUser(['role_id' => $role->id, 'view_permission' => 'global']), 'user');
 
-    $response = $this->getJson(route('admin.settings.import-logs.view', ['id' => $log->id]));
-    $response->assertOk();
-});
+    $this->get('/admin/settings/import-logs')->assertNotFound();
+    $this->get("/admin/settings/import-logs/view/{$log->id}")->assertNotFound();
+    $this->delete("/admin/settings/import-logs/{$log->id}")->assertNotFound();
 
-test('can delete import log', function () {
-    $run = ImportRun::factory()->create();
-    $log = ImportLog::factory()->create(['import_run_id' => $run->id]);
-
-    $response = $this->deleteJson(route('admin.settings.import-logs.delete', ['id' => $log->id]));
-    $response->assertOk();
-
-    $this->assertDatabaseMissing('import_logs', [
-        'id' => $log->id,
-    ]);
+    expect(ImportLog::whereKey($log->id)->exists())->toBeTrue();
 });

@@ -35,6 +35,7 @@ class AnamnesisGvlForm extends Model
         'gvl_form_status' => FormStatus::class,
         'gvl_form_type'   => FormType::class,
         'completed_at'    => 'immutable_datetime',
+        'withdrawn_at'    => 'immutable_datetime',
         'duplicate_seq'   => 'integer',
     ];
 
@@ -59,6 +60,14 @@ class AnamnesisGvlForm extends Model
         return rtrim(config('services.portal.patient.web_url'), '/').'/patient/forms/'.$this->gvl_form_id.'/step/1';
     }
 
+    /**
+     * Ingetrokken: de antwoorden blijven bewaard, maar het formulier telt nergens meer mee.
+     */
+    public function isWithdrawn(): bool
+    {
+        return $this->withdrawn_at !== null;
+    }
+
     public function anamnesis(): BelongsTo
     {
         return $this->belongsTo(Anamnesis::class);
@@ -70,7 +79,7 @@ class AnamnesisGvlForm extends Model
      */
     private function assignOpenSlot(): void
     {
-        if ($this->gvl_form_status === FormStatus::Completed) {
+        if ($this->gvl_form_status === FormStatus::Completed || $this->isWithdrawn()) {
             $this->open_slot = null;
 
             return;

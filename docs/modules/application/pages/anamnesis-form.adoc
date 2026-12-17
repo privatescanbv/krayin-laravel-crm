@@ -2,19 +2,128 @@
 
 Het anamnesis formulier wordt automatisch aangemaakt bij elke nieuwe lead en bevat belangrijke medische en persoonlijke informatie.
 
-==== Toegang tot Anamnesis
+==== Over anamnese en vragenlijsten
 
-===== Vanuit Lead
+Een patiënt heeft een anamnese op de lead. Een sale of order gebruikt die anamnese, tenzij je er een eigen kopie voor maakt (zie <<anamnese-overnemen>>). Het CRM kiest altijd de meest specifieke: eerst de eigen anamnese van de order, dan die van de sale, dan die van de lead.
 
-. Open een lead in de lead overzichtspagina
-. Klik op de "Anamnesis" tab of link
-. Het anamnesis formulier opent zich in een nieuw venster
+De patiënt vult de *vragenlijsten* zelf in via het patiëntportaal: GVL, Narcose en bij Herniapoli de diagnoseformulieren. Per order, patiënt en soort vragenlijst is er altijd precies één *actief*:
 
-===== Direct Bewerken
+* Een voltooide vragenlijst gaat voor; van de voltooide de meest recente.
+* Is er geen voltooide, dan de nieuwste.
+* Heeft de order een eigen anamnese, dan tellen alleen de vragenlijsten daarvan.
 
-. Ga naar het anamnesis overzicht
-. Selecteer de gewenste anamnesis
-. Klik op "Bewerken" om het formulier te openen
+Alleen een actieve, voltooide vragenlijst gaat mee naar de kliniek (AFB-mail en kliniekgids). De andere staan onder *Oudere formulieren* en gaan niet mee. Een ingetrokken vragenlijst is nooit actief.
+
+Zijn de anamnese of een voltooide vragenlijst ouder dan het ingestelde aantal maanden (standaard 6), dan zie je bovenaan *⚠ Ouder dan … maanden*. Dat is alleen een waarschuwing: je beoordeelt zelf of de gegevens nog bruikbaar zijn.
+
+==== Anamnese bekijken en bewerken
+
+. Open de lead, sale of order en ga naar het blok *Anamnese*.
+. Klap de patiënt open. Je ziet waar de anamnese vandaan komt (lead, sale of order) en wanneer die is gewijzigd.
+. Klik op *Bewerken* om de antwoorden aan te passen en klik op *Opslaan*.
+
+Wil je antwoorden uit een oudere anamnese van dezelfde patiënt gebruiken? Klik op *Synchroniseer met oudere Anamneses* en kies per veld de waarde. Er verandert niets totdat je opslaat.
+
+[[anamnese-overnemen]]
+==== Anamnese overnemen voor een sale of order
+
+Doe dit alleen als de antwoorden voor deze sale of order anders zijn, of als de bestaande anamnese te oud is en je die opnieuw wilt laten invullen. Anders is het niet nodig: de bestaande anamnese geldt hier al.
+
+. Open de sale of order en ga naar *Anamnese*.
+. Klik bij de patiënt op *Overnemen voor Sales* of *Overnemen voor Order* en bevestig.
+
+Resultaat: de sale of order heeft een eigen kopie van de anamnese. De anamnese van de lead (of sale) blijft ongewijzigd. Pas je de kopie aan, dan verandert alleen deze sale of order.
+
+Een order met een eigen anamnese gebruikt de vragenlijsten van sale en lead niet meer. Zet daarna onder *Vragenlijsten* een nieuwe vragenlijst uit (zie <<vragenlijst-uitzetten>>). Gelden de antwoorden van een eerder ingevulde vragenlijst nog, gebruik die dan (zie <<vragenlijst-hergebruiken>>).
+
+===== Terugzetten
+
+Wil je de eigen anamnese van de sale of order weer weg? Klik op *Terugzetten* en bevestig. De sale of order gebruikt dan weer de anamnese van de sale of lead.
+
+*Lukt het niet?* De knop staat grijs zolang er een vragenlijst aan de eigen anamnese hangt. Ga met de muis op de knop staan voor de reden:
+
+* _Verwijder eerst de lege vragenlijst; daarna kun je terugzetten._ Verwijder de lege vragenlijst (zie <<vragenlijst-verwijderen>>).
+* _Er is een (deels) ingevulde vragenlijst gekoppeld; terugzetten kan niet._ Wat de patiënt invulde blijft bewaard, dus terugzetten kan niet meer.
+
+[[vragenlijst-uitzetten]]
+==== Een vragenlijst uitzetten
+
+De patiënt heeft een account op het patiëntportaal nodig. Zonder account staat er: _Maak eerst een patiëntportaal account aan om formulieren te koppelen._
+
+. Open de lead, sale of order en ga naar *Anamnese*. Klap de patiënt open.
+. Zoek onder *Vragenlijsten* de regel van de vragenlijst, bijvoorbeeld GVL of Narcose.
+. Klik op *Nieuwe vragenlijst*. Voor een diagnoseformulier (Herniapoli, op de sale) klik je op *Klaarzetten*.
+
+Resultaat: de vragenlijst staat met status *Nieuw* in de lijst, en de patiënt ziet hem in het portaal.
+
+*Staat er geen knop?* Dan staat er de reden:
+
+* _Staat klaar bij <lead, sale of order>, nog niet ingevuld._ Per patiënt staat er van elke vragenlijst maar één open. Hoort die bij deze lead, sale of order, bijvoorbeeld omdat de andere niet doorgaat? Klik op *Verplaats hierheen*. De patiënt vult hem dan in voor deze lead, sale of order.
+* _Wordt ingevuld bij <lead, sale of order>._ De patiënt is al begonnen. Wacht tot die klaar is, of trek die in (zie <<vragenlijst-intrekken>>).
+* _Op <datum> ingevuld bij <lead, sale of order>._ Zie <<vragenlijst-hergebruiken>>.
+
+*Foutmeldingen bij Nieuwe vragenlijst*
+
+* _GVL staat al op deze anamnese. Verwijder dat formulier eerst._ Er staat al een lege. Verwijder die eerst of gebruik die.
+* _GVL wordt al ingevuld door de patiënt. Een tweede kan niet._ Wacht tot de patiënt klaar is, of trek de vragenlijst in.
+* _GVL is al ingevuld op deze anamnese. Gebruik Overnemen voor Order of Sales voor een nieuwe._ Wil je een nieuwe laten invullen, neem dan de anamnese over voor de sale of order (zie <<anamnese-overnemen>>), of trek de ingevulde in.
+
+[[vragenlijst-hergebruiken]]
+==== Een ingevulde vragenlijst ook hier gebruiken
+
+Heeft de patiënt de vragenlijst al ingevuld voor een andere lead, sale of order? Dan hoeft dat niet opnieuw.
+
+. Zoek onder *Vragenlijsten* de regel met _Op <datum> ingevuld bij …_.
+. Klik op *Gebruik ook hier*. Is de vragenlijst ouder dan het ingestelde aantal maanden, dan vraagt het CRM of je dat zeker weet.
+
+Resultaat: dezelfde ingevulde vragenlijst hoort nu ook bij deze lead, sale of order. De patiënt hoeft niets te doen.
+
+[[vragenlijst-verwijderen]]
+==== Een lege vragenlijst verwijderen
+
+Alleen een vragenlijst met status *Nieuw* (nog niet ingevuld) kun je verwijderen.
+
+. Klik in de regel van de vragenlijst op *Verwijderen* en bevestig.
+
+Resultaat: de vragenlijst is weg, ook uit het patiëntportaal. In het logboek staat _verwijderd_.
+
+*Lukt het niet?*
+
+* _De patiënt is dit formulier al aan het invullen; verwijderen kan niet. Trek het in._ De patiënt begon net. Vernieuw de pagina en trek de vragenlijst in.
+
+[[vragenlijst-intrekken]]
+==== Een ingevulde vragenlijst intrekken
+
+Is een (deels) ingevulde vragenlijst niet meer bruikbaar, bijvoorbeeld omdat de antwoorden niet kloppen of te oud zijn? Trek hem dan in. De antwoorden blijven bewaard, want medische gegevens gooi je niet weg.
+
+. Klik in de regel van de vragenlijst op *Intrekken* en bevestig.
+
+Resultaat:
+
+* De vragenlijst staat onder *Oudere formulieren* met _Ingetrokken <datum>_.
+* Hij telt niet meer mee en gaat niet naar de kliniek. Een oudere voltooide vragenlijst wordt dan weer de actieve, als die er is.
+* Je kunt meteen een nieuwe uitzetten (zie <<vragenlijst-uitzetten>>).
+* In het logboek staat _ingetrokken_.
+
+[IMPORTANT]
+====
+De patiënt ziet een ingetrokken vragenlijst nog in het patiëntportaal. Een deels ingevulde vragenlijst staat daar nog als open, en de patiënt kan hem afmaken. Wat de patiënt daarna invult, telt niet mee. Alleen de melding over de vragenlijst verdwijnt uit het portaal.
+
+Zet je een nieuwe uit, laat de patiënt dan weten welke vragenlijst ingevuld moet worden, bijvoorbeeld met een bericht.
+====
+
+Intrekken kun je niet ongedaan maken.
+
+==== Vragenlijsten: statussen
+
+[cols="1,3",options="header"]
+|===
+|Status |Betekenis
+|Nieuw |Uitgezet, de patiënt is nog niet begonnen. Je kunt hem verwijderen.
+|Stap 1, Stap 2, Stap 3 |De patiënt is bezig. Je kunt hem intrekken.
+|Voltooid |De patiënt is klaar. Gaat naar de kliniek als hij actief is. Je kunt hem intrekken.
+|Ingetrokken <datum> |Bewaard, maar telt niet meer mee. Staat onder Oudere formulieren. De patiënt ziet hem nog in het portaal.
+|===
 
 ==== Formulier Gebruik
 

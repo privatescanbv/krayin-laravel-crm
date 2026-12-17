@@ -308,7 +308,7 @@ class Anamnesis extends Model
 
     /**
      * Waarom een eigen order-/sales-anamnese niet teruggezet kan worden, of null als het mag.
-     * Alleen een leeg formulier kan worden ontkoppeld; ingevulde antwoorden blijven hier staan.
+     * Alleen een leeg formulier kan worden verwijderd; ingevulde antwoorden blijven hier staan.
      */
     public function revertBlockReason(): ?string
     {
@@ -316,7 +316,7 @@ class Anamnesis extends Model
 
         return match (true) {
             $forms->isEmpty()                                                                                             => null,
-            $forms->every(fn (AnamnesisGvlForm $form) => in_array($form->gvl_form_status, [null, FormStatus::New], true)) => 'Ontkoppel eerst de gekoppelde vragenlijst; daarna kun je terugzetten.',
+            $forms->every(fn (AnamnesisGvlForm $form) => in_array($form->gvl_form_status, [null, FormStatus::New], true)) => 'Verwijder eerst de lege vragenlijst; daarna kun je terugzetten.',
             default                                                                                                       => 'Er is een (deels) ingevulde vragenlijst gekoppeld; terugzetten kan niet.',
         };
     }
@@ -330,12 +330,13 @@ class Anamnesis extends Model
     {
         if ($this->relationLoaded('gvlForms')) {
             return $this->gvlForms
-                ->filter(fn (AnamnesisGvlForm $f) => $f->gvl_form_type === null || $f->gvl_form_type->isGvlForm())
+                ->filter(fn (AnamnesisGvlForm $f) => ! $f->isWithdrawn() && ($f->gvl_form_type === null || $f->gvl_form_type->isGvlForm()))
                 ->sortByDesc('id')
                 ->first();
         }
 
         return $this->gvlForms()
+            ->whereNull('withdrawn_at')
             ->where(fn ($q) => $q->whereNull('gvl_form_type')->orWhereIn('gvl_form_type', FormType::gvlValues()))
             ->latest()
             ->first();

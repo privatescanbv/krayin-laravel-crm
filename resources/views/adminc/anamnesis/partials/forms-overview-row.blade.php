@@ -64,17 +64,32 @@
 
     @include('adminc.anamnesis.partials.forms-overview-actions', ['actions' => $actions, 'type' => $form['type']])
 
-    {{-- Alleen een leeg formulier kan weg; wat de patiënt invulde blijft bewaard. --}}
-    @if ($form['status'] === 'new')
+    {{-- Een leeg formulier kan weg; een (deels) ingevuld formulier wordt ingetrokken en blijft bewaard. --}}
+    @if ($form['is_withdrawn'] ?? false)
+        <span class="ml-auto text-xs text-gray-500 dark:text-gray-400">Ingetrokken {{ $form['withdrawn_at'] }}</span>
+    @elseif ($form['status'] === 'new')
         <span class="ml-auto text-xs">
             <button
                 type="button"
                 class="forms-overview-action text-red-600 hover:underline"
                 data-action="detach"
                 data-url="{{ $form['detach_url'] }}"
-                data-confirm="Weet je zeker dat je dit lege formulier wil ontkoppelen en verwijderen?"
+                data-confirm="Weet je zeker dat je dit lege formulier wil verwijderen?"
             >
-                Ontkoppel
+                Verwijderen
+            </button>
+        </span>
+    @elseif (! empty($form['withdraw_url']))
+        <span class="ml-auto text-xs">
+            <button
+                type="button"
+                class="forms-overview-action text-red-600 hover:underline"
+                data-action="withdraw"
+                data-url="{{ $form['withdraw_url'] }}"
+                data-confirm="Het formulier blijft bewaard, maar telt niet meer mee en gaat niet naar de kliniek. Let op: de patiënt ziet het nog wel in het patiëntportaal. Intrekken?"
+                title="Telt niet meer mee en gaat niet naar de kliniek. De patiënt ziet het nog in het patiëntportaal."
+            >
+                Intrekken
             </button>
         </span>
     @endif

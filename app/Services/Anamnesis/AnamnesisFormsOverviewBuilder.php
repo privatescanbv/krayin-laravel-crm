@@ -335,7 +335,9 @@ class AnamnesisFormsOverviewBuilder
     ): array {
         $hasPortal = ! empty($person->keycloak_user_id);
 
+        // Ingetrokken achteraan, zodat ze nooit als actief formulier van de plek gekozen worden.
         return $this->resolver->newestFirst($anamnesis->relationLoaded('gvlForms') ? $anamnesis->gvlForms : $anamnesis->gvlForms()->get())
+            ->sortBy(fn (AnamnesisGvlForm $form) => $form->isWithdrawn())
             ->map(fn (AnamnesisGvlForm $form) => $this->toFormEntry(
                 $form,
                 $anamnesis,
@@ -366,7 +368,10 @@ class AnamnesisFormsOverviewBuilder
      *     entity_label: string,
      *     entity_url: ?string,
      *     is_active: bool,
-     *     detach_url: string
+     *     is_withdrawn: bool,
+     *     withdrawn_at: ?string,
+     *     detach_url: string,
+     *     withdraw_url: string
      * }
      */
     private function toFormEntry(
@@ -399,8 +404,11 @@ class AnamnesisFormsOverviewBuilder
             'entity_id'      => $entityId,
             'entity_label'   => $entityLabel,
             'entity_url'     => $entityUrl,
-            'is_active'      => $status !== FormStatus::Completed,
+            'is_active'      => $status !== FormStatus::Completed && ! $form->isWithdrawn(),
+            'is_withdrawn'   => $form->isWithdrawn(),
+            'withdrawn_at'   => $form->withdrawn_at?->format('d-m-Y H:i'),
             'detach_url'     => route('admin.anamnesis.gvl-form.detach', [$anamnesis->id, $form->id]),
+            'withdraw_url'   => route('admin.anamnesis.gvl-form.withdraw', [$anamnesis->id, $form->id]),
             'shared_with'    => [],
         ];
     }
@@ -501,6 +509,11 @@ class AnamnesisFormsOverviewBuilder
      */
     private function resolveActiveFormForType(array $row, string $entityType, int $contextEntityId, array $chainOrderIds): ?array
     {
+        $counts = fn (?array $form) => $form !== null && ! $form['is_withdrawn'];
+        $row['orders'] = array_values(array_filter($row['orders'], $counts));
+        $row['sales'] = array_values(array_filter($row['sales'], $counts));
+        $row['lead'] = $counts($row['lead']) ? $row['lead'] : null;
+
         if ($row['orders'] !== []) {
             if ($entityType === 'order') {
                 $match = collect($row['orders'])->firstWhere('entity_id', $contextEntityId);

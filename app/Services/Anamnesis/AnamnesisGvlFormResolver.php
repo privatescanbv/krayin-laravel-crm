@@ -99,6 +99,7 @@ class AnamnesisGvlFormResolver
 
     /**
      * Het actieve GVL- en narcoseformulier van een patient voor een order: een per type.
+     * Een ingetrokken formulier is nooit actief.
      * Een eigen order-anamnese sluit die van sales en lead uit.
      *
      * @param  Collection<int, Anamnesis>  $allAnamneses  uit loadForOrder()
@@ -115,6 +116,7 @@ class AnamnesisGvlFormResolver
 
         $forms = $sources
             ->flatMap(fn (Anamnesis $a) => $a->gvlForms)
+            ->filter(fn (AnamnesisGvlForm $f) => ! $f->isWithdrawn())
             ->filter(fn (AnamnesisGvlForm $f) => $f->gvl_form_type === null || $f->gvl_form_type->isGvlForm());
 
         return $this->newestFirst($forms)

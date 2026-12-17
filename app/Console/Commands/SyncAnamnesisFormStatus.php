@@ -46,6 +46,7 @@ class SyncAnamnesisFormStatus extends Command
 
         AnamnesisGvlForm::query()
             ->whereNotNull('gvl_form_id')
+            ->whereNull('withdrawn_at')
             ->where(function ($query) {
                 $query->whereNull('gvl_form_status')
                     ->orWhere('gvl_form_status', '!=', FormStatus::Completed->value);

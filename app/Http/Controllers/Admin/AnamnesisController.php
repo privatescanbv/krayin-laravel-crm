@@ -319,8 +319,8 @@ class AnamnesisController extends Controller
         $response = $this->detachResponse($gvlForm);
 
         return $response->getStatusCode() === 200
-            ? $this->redirectWithReturnUrl('admin.sales-leads.view', [$salesId], 'success', 'Diagnoseformulier is ontkoppeld.')
-            : $this->redirectWithReturnUrl('admin.sales-leads.view', [$salesId], 'error', $response->getData(true)['message'] ?? 'Ontkoppelen is mislukt.');
+            ? $this->redirectWithReturnUrl('admin.sales-leads.view', [$salesId], 'success', 'Diagnoseformulier is verwijderd.')
+            : $this->redirectWithReturnUrl('admin.sales-leads.view', [$salesId], 'error', $response->getData(true)['message'] ?? 'Verwijderen is mislukt.');
     }
 
     public function detachGvlForm(Request $request, string $id, int $gvlFormRecordId): JsonResponse
@@ -332,6 +332,26 @@ class AnamnesisController extends Controller
         }
 
         return $this->detachResponse($gvlForm);
+    }
+
+    /**
+     * Trekt een (deels) ingevuld formulier in; de antwoorden blijven bewaard.
+     */
+    public function withdrawGvlForm(string $id, int $gvlFormRecordId): JsonResponse
+    {
+        $gvlForm = AnamnesisGvlForm::findOrFail($gvlFormRecordId);
+
+        if ($gvlForm->anamnesis_id !== $id) {
+            return response()->json(['message' => 'Formulier behoort niet tot deze anamnesis.'], 403);
+        }
+
+        try {
+            $this->gvlForms->withdraw($gvlForm);
+        } catch (GvlFormNotAllowedException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => 'Formulier is ingetrokken.']);
     }
 
     public function cleanUpForLead(string $personId, string $leadId): void
@@ -570,7 +590,7 @@ class AnamnesisController extends Controller
         try {
             $this->gvlForms->detach($gvlForm);
 
-            return response()->json(['message' => 'GVL formulier is ontkoppeld.']);
+            return response()->json(['message' => 'Formulier is verwijderd.']);
         } catch (GvlFormNotAllowedException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (Exception $e) {
@@ -583,7 +603,7 @@ class AnamnesisController extends Controller
             $status = $e->getCode();
 
             return response()->json([
-                'message' => $status ? $e->getMessage() : 'GVL formulier ontkoppelen is mislukt: '.$e->getMessage(),
+                'message' => $status ? $e->getMessage() : 'GVL formulier verwijderen is mislukt: '.$e->getMessage(),
             ], is_int($status) && $status >= 400 && $status < 600 ? $status : 500);
         }
     }

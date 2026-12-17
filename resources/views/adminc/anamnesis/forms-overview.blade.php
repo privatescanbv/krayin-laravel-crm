@@ -383,7 +383,7 @@
                 return;
             }
 
-            if (action === 'detach') {
+            if (action === 'detach' || action === 'withdraw') {
                 const confirmMsg = btn.dataset.confirm;
                 if (confirmMsg && ! window.confirm(confirmMsg)) {
                     resetButton();
@@ -391,7 +391,7 @@
                 }
 
                 const res = await fetch(btn.dataset.url, {
-                    method: 'DELETE',
+                    method: action === 'detach' ? 'DELETE' : 'POST',
                     headers: {
                         'X-CSRF-TOKEN': csrf(),
                         'Accept': 'application/json',
@@ -402,7 +402,7 @@
                 const data = await res.json().catch(() => ({}));
 
                 if (res.ok) {
-                    flash('success', data.message || 'Formulier ontkoppeld.');
+                    flash('success', data.message || (action === 'detach' ? 'Formulier verwijderd.' : 'Formulier ingetrokken.'));
                     setTimeout(() => location.reload(), 400);
                     return;
                 }

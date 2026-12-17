@@ -26,6 +26,10 @@ class AnamnesisGvlFormObserver
             $this->logger->log($form, 'gewijzigd', $this->change($form, 'gvl_form_id'));
         }
 
+        if ($form->wasChanged('withdrawn_at') && $form->isWithdrawn()) {
+            $this->logger->log($form, 'ingetrokken');
+        }
+
         // Voltooien logt LogGvlFormCompleted als "afgerond".
         if ($form->wasChanged('gvl_form_status') && $form->gvl_form_status !== FormStatus::Completed) {
             $this->logger->log($form, 'status gewijzigd', $this->change($form, 'gvl_form_status'));

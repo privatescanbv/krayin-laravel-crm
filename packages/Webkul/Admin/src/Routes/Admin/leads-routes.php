@@ -105,5 +105,6 @@ Route::prefix('anamnesis')->group(function () {
     Route::post('{id}/gvl-form/reuse', [AnamnesisController::class, 'reuseGvlForm'])->name('admin.anamnesis.gvl-form.reuse');
     Route::post('{id}/gvl-form/move', [AnamnesisController::class, 'moveGvlForm'])->name('admin.anamnesis.gvl-form.move');
     Route::delete('{id}/gvl-form/{gvlFormRecordId}', [AnamnesisController::class, 'detachGvlForm'])->name('admin.anamnesis.gvl-form.detach');
+    Route::post('{id}/gvl-form/{gvlFormRecordId}/withdraw', [AnamnesisController::class, 'withdrawGvlForm'])->name('admin.anamnesis.gvl-form.withdraw');
     Route::get('{id}/gvl-form/{gvlFormRecordId}/status', [AnamnesisController::class, 'getGvlFormStatus'])->name('admin.anamnesis.gvl-form.status');
 });

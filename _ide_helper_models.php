@@ -451,6 +451,7 @@ namespace App\Models{
  * @property string|null $gvl_form_id
  * @property \App\Enums\FormStatus|null $gvl_form_status
  * @property \Carbon\CarbonImmutable|null $completed_at
+ * @property \Carbon\CarbonImmutable|null $withdrawn_at
  * @property \App\Enums\FormType $gvl_form_type
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -477,6 +478,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereOpenSlot($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereWithdrawnAt($value)
  * @mixin \Eloquent
  */
 	#[\AllowDynamicProperties]
@@ -1532,10 +1534,13 @@ namespace App\Models{
 /**
  * @property int $id
  * @property int|null $activity_id
+ * @property int|null $attachment_activity_id
  * @property int $person_id
  * @property \App\Enums\PatientMessageSenderType $sender_type
  * @property int|null $sender_id
  * @property string $body
+ * @property string|null $category
+ * @property int|null $sales_lead_id
  * @property bool $is_read
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -1547,11 +1552,14 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereActivityId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereAttachmentActivityId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCategory($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereIsRead($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage wherePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSalesLeadId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSenderId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSenderType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereUpdatedAt($value)

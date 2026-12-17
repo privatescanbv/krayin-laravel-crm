@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Patient\StartPatientConversationAction;
 use App\Enums\ActivityType;
 use App\Enums\PatientMessageSenderType;
 use App\Models\PatientMessage;
@@ -96,8 +97,8 @@ test('it_allows_adding_message_via_api_as_patient', function () {
     $response = $this->withHeaders([
         'X-API-KEY' => $apiKey,
     ])->postJson("/api/patient/{$keycloakUserId}/messages", [
-        'body'     => 'Message from patient via API',
-        'category' => PatientMessageCategory::query()->value('id'),
+        'body'            => 'Message from patient via API',
+        'conversation_id' => app(StartPatientConversationAction::class)->handle($person, 'Vraag', PatientMessageCategory::query()->value('id'), null, null)->id,
     ]);
 
     // Assert

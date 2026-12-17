@@ -12,6 +12,7 @@ use App\Models\Clinic;
 use App\Models\DocumentType;
 use App\Models\Order;
 use App\Models\PatientMessage;
+use App\Models\PatientMessageCategory;
 use App\Models\SalesLead;
 use App\Traits\HasAuditTrail;
 use Carbon\Carbon;
@@ -85,6 +86,7 @@ class Activity extends Model implements ActivityContract
         'assigned_at'          => 'datetime',
         'additional'           => 'array',
         'document_type_id'     => 'integer',
+        'patient_message_category_id' => 'integer',
         'is_done'              => 'boolean',
         'type'                 => ActivityType::class,
         'status'               => ActivityStatus::class,
@@ -102,6 +104,7 @@ class Activity extends Model implements ActivityContract
         'comment',
         'additional',
         'document_type_id',
+        'patient_message_category_id',
         'schedule_from',
         'schedule_to',
         'completed_at',
@@ -328,6 +331,14 @@ class Activity extends Model implements ActivityContract
     }
 
     /**
+     * Category of a patient portal conversation (PATIENT_MESSAGE activity).
+     */
+    public function patientMessageCategory(): BelongsTo
+    {
+        return $this->belongsTo(PatientMessageCategory::class, 'patient_message_category_id');
+    }
+
+    /**
      * Get the patient messages associated with the activity.
      */
     public function patientMessages(): HasMany
@@ -355,6 +366,11 @@ class Activity extends Model implements ActivityContract
 
     public function isPublishedToPortal(): bool
     {
+        // A chat conversation is always in the patient portal (shown by person_id, not via portalPersons).
+        if ($this->type === ActivityType::PATIENT_MESSAGE) {
+            return true;
+        }
+
         return $this->portalPersons()->exists();
     }
 

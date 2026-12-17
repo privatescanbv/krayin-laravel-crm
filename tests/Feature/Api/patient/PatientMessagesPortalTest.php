@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Patient\StartPatientConversationAction;
 use App\Enums\PatientMessageSenderType;
 use App\Models\Department;
 use App\Models\PatientMessage;
@@ -12,7 +13,8 @@ use Webkul\Contact\Models\Person;
 
 /*
  * Ticket PatientPortaal 11: categories, sale link, newest-first cursor and read up to an id.
- * The current portal keeps working: ascending list and PUT mark_as_read. A category is required on POST.
+ * The current portal keeps working: ascending list and PUT mark_as_read. A message is a reply in a conversation
+ * (conversation_id); the category belongs to the conversation, see PatientConversationsTest.
  */
 
 beforeEach(function () {
@@ -22,6 +24,8 @@ beforeEach(function () {
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-messages']);
     $this->sale = SalesLead::factory()->create(['name' => 'Jan de Vries', 'department_id' => Department::findPrivateScanId()]);
     $this->sale->persons()->attach($this->person->id);
+    $this->conversation = app(StartPatientConversationAction::class)
+        ->handle($this->person, 'Vraag over de afspraak', PatientMessageCategory::query()->where('name', 'Afspraak')->value('id'), $this->sale->id, null);
 });
 
 function staffMessage(Person $person, array $attributes = []): PatientMessage
@@ -44,34 +48,34 @@ it('lists the active message categories in their order, with the current name', 
         ->and($response->json('data.1'))->toBe(['id' => PatientMessageCategory::query()->where('name', 'Afspraak')->value('id'), 'label' => 'Afspraak']);
 });
 
-it('stores a message with category and sale, and rejects a message without category', function () {
-    $appointment = PatientMessageCategory::query()->where('name', 'Afspraak')->firstOrFail();
-
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Vraag', 'category' => $appointment->id, 'sale_id' => $this->sale->id], $this->headers)
+it('stores a reply in the conversation, with the sale of the conversation, and requires a conversation', function () {
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Vraag', 'conversation_id' => $this->conversation->id], $this->headers)
         ->assertCreated();
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Zonder categorie'], $this->headers)
-        ->assertUnprocessable()->assertJsonValidationErrors('category');
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Zonder gesprek'], $this->headers)
+        ->assertUnprocessable()->assertJsonValidationErrors('conversation_id');
 
-    expect(PatientMessage::query()->where('patient_message_category_id', $appointment->id)->where('sales_lead_id', $this->sale->id)->count())->toBe(1)
-        ->and(PatientMessage::query()->where('body', 'Zonder categorie')->exists())->toBeFalse();
+    expect(PatientMessage::query()->where('body', 'Vraag')->sole())
+        ->activity_id->toBe($this->conversation->id)
+        ->sales_lead_id->toBe($this->sale->id)
+        ->and(PatientMessage::query()->where('body', 'Zonder gesprek')->exists())->toBeFalse();
 });
 
-it('rejects an unknown or inactive category and a sale of another patient', function () {
+it('rejects a conversation or sale of another patient', function () {
     $foreignSale = SalesLead::factory()->create();
-    $inactive = PatientMessageCategory::factory()->create(['is_active' => false]);
+    $other = Person::factory()->create(['keycloak_user_id' => 'kc-other']);
+    $otherConversation = app(StartPatientConversationAction::class)->handle($other, 'Andere vraag', PatientMessageCategory::query()->value('id'), null, null);
 
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'category' => 999999], $this->headers)
-        ->assertUnprocessable()->assertJsonValidationErrors('category');
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'category' => $inactive->id], $this->headers)
-        ->assertUnprocessable()->assertJsonValidationErrors('category');
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'category' => PatientMessageCategory::query()->value('id'), 'sale_id' => $foreignSale->id], $this->headers)
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'conversation_id' => $otherConversation->id], $this->headers)
+        ->assertNotFound();
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'conversation_id' => $this->conversation->id, 'sale_id' => $foreignSale->id], $this->headers)
         ->assertUnprocessable()->assertJsonValidationErrors('sale_id');
+
+    expect(PatientMessage::query()->count())->toBe(0);
 });
 
 it('lists newest first with a before cursor and a sale filter, and keeps ascending as default', function () {
     $first = staffMessage($this->person, ['created_at' => now()->subDays(2)]);
-    $preparation = PatientMessageCategory::query()->where('name', 'Voorbereiding')->firstOrFail();
-    $second = staffMessage($this->person, ['created_at' => now()->subDay(), 'sales_lead_id' => $this->sale->id, 'patient_message_category_id' => $preparation->id]);
+    $second = staffMessage($this->person, ['created_at' => now()->subDay(), 'sales_lead_id' => $this->sale->id, 'activity_id' => $this->conversation->id]);
     $third = staffMessage($this->person, ['created_at' => now()]);
 
     $this->getJson('/api/patient/kc-messages/messages', $this->headers)->assertJsonPath('data.0.id', $first->id);
@@ -80,7 +84,8 @@ it('lists newest first with a before cursor and a sale filter, and keeps ascendi
     $this->getJson("/api/patient/kc-messages/messages?order=desc&per_page=1&before={$third->id}", $this->headers)
         ->assertJsonPath('data.0.id', $second->id)
         ->assertJsonPath('data.0.sale', ['id' => (string) $this->sale->id, 'label' => 'Privatescan'])
-        ->assertJsonPath('data.0.category', ['id' => $preparation->id, 'label' => 'Voorbereiding']);
+        ->assertJsonPath('data.0.conversation_id', $this->conversation->id)
+        ->assertJsonPath('data.0.category', ['id' => $this->conversation->patient_message_category_id, 'label' => 'Afspraak']);
 
     $this->getJson("/api/patient/kc-messages/messages?before={$third->id}&page=2", $this->headers)->assertUnprocessable();
 
@@ -107,10 +112,10 @@ it('stores attachments as one own-upload document, shows them on the message and
     Storage::fake();
 
     $response = $this->post('/api/patient/kc-messages/messages', [
-        'body'        => 'Zie bijlagen',
-        'category'    => PatientMessageCategory::query()->value('id'),
-        'sale_id'     => $this->sale->id,
-        'attachments' => [
+        'body'            => 'Zie bijlagen',
+        'conversation_id' => $this->conversation->id,
+        'sale_id'         => $this->sale->id,
+        'attachments'     => [
             UploadedFile::fake()->create('verwijsbrief.pdf', 10, 'application/pdf'),
             UploadedFile::fake()->image('foto.jpg'),
         ],
@@ -152,4 +157,18 @@ it('returns an empty attachments list for a message without attachments', functi
     staffMessage($this->person);
 
     $this->getJson('/api/patient/kc-messages/messages', $this->headers)->assertJsonPath('data.0.attachments', []);
+});
+
+it('filters messages on a conversation and refuses a conversation of another patient', function () {
+    $other = Person::factory()->create(['keycloak_user_id' => 'kc-other']);
+    $otherConversation = app(StartPatientConversationAction::class)->handle($other, 'Andere vraag', PatientMessageCategory::query()->value('id'), null, null);
+    $second = app(StartPatientConversationAction::class)->handle($this->person, 'Tweede vraag', PatientMessageCategory::query()->value('id'), null, null);
+    $inFirst = staffMessage($this->person, ['activity_id' => $this->conversation->id]);
+    staffMessage($this->person, ['activity_id' => $second->id]);
+
+    $this->getJson("/api/patient/kc-messages/messages?conversation_id={$this->conversation->id}", $this->headers)
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $inFirst->id);
+    $this->getJson("/api/patient/kc-messages/messages?conversation_id={$otherConversation->id}", $this->headers)
+        ->assertNotFound();
 });

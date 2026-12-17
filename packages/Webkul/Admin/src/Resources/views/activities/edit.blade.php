@@ -309,8 +309,8 @@
                             @endforeach
                         </x-adminc::components.field>
 
-                        <!-- Portal publishing (only for FILE/PATIENT_MESSAGE) -->
-                        @if(in_array($activity->type, [ActivityType::FILE, ActivityType::PATIENT_MESSAGE]))
+                        <!-- Portal publishing (only for FILE; a chat conversation is always in the portal) -->
+                        @if($activity->type === ActivityType::FILE)
                             <input type="hidden" name="publish_to_portal" value="0" />
                             <x-adminc::components.field
                                 type="checkbox"

@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Resources;
 
+use App\Enums\ActivityType;
 use App\Enums\CallStatus;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -43,10 +44,10 @@ class ActivityResource extends JsonResource
             'activity_type'      => data_get($this->resource, 'activity_type', null),
             'folder_name'        => data_get($this->resource, 'folder_name', null),
             'publish_to_portal'  => $this->resource instanceof \Webkul\Activity\Models\Activity
-                ? $this->resource->portalPersons->isNotEmpty()
+                ? $this->resource->type === ActivityType::PATIENT_MESSAGE || $this->resource->portalPersons->isNotEmpty()
                 : (bool) data_get($this->resource, 'publish_to_portal', false),
             'is_published_to_portal' => $this->resource instanceof \Webkul\Activity\Models\Activity
-                ? $this->resource->portalPersons->isNotEmpty()
+                ? $this->resource->type === ActivityType::PATIENT_MESSAGE || $this->resource->portalPersons->isNotEmpty()
                 : (bool) data_get($this->resource, 'publish_to_portal', false),
             'portal_persons'     => $this->resource instanceof \Webkul\Activity\Models\Activity
                 ? $this->resource->portalPersons->map(fn ($p) => ['id' => $p->id, 'name' => $p->name])->values()

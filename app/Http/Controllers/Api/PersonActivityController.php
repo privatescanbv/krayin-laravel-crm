@@ -36,10 +36,11 @@ class PersonActivityController extends Controller
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
-     * @responseField data[].category object|null Category `{id, label}`, null for messages without a category.
+     * @responseField data[].conversation_id integer|null The conversation (GET conversations) the message belongs to.
+     * @responseField data[].category object|null Category `{id, label}` of the conversation, null for a conversation without a category.
      * @responseField data[].sale object|null Sale `{id, label}` the message is about.
      *
-     * @response 200 scenario="Success" {"data":[{"id":1,"person_id":123,"sender_type":"patient","sender_id":null,"body":"Hallo","is_read":false,"category":{"id":2,"label":"Afspraak"},"attachments":[{"id":456,"file_name":"verwijsbrief.pdf","download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download"}],"sale":{"id":"101","label":"Total Bodyscan Royal+"},"created_at":"2026-02-01T10:00:00+01:00","updated_at":"2026-02-01T10:00:00+01:00","sender":null,"sender_name":"Patient"}],"meta":{"current_page":1,"per_page":15,"total":42}}
+     * @response 200 scenario="Success" {"data":[{"id":1,"person_id":123,"sender_type":"patient","sender_id":null,"body":"Hallo","is_read":false,"conversation_id":12,"category":{"id":2,"label":"Afspraak"},"attachments":[{"id":456,"file_name":"verwijsbrief.pdf","download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download"}],"sale":{"id":"101","label":"Total Bodyscan Royal+"},"created_at":"2026-02-01T10:00:00+01:00","updated_at":"2026-02-01T10:00:00+01:00","sender":null,"sender_name":"Patient"}],"meta":{"current_page":1,"per_page":15,"total":42}}
      * @response 200 scenario="Success (empty)" {"data":[],"meta":{"current_page":1,"per_page":15,"total":0}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -51,10 +52,15 @@ class PersonActivityController extends Controller
         $perPage = (int) ($validated['per_page'] ?? 15);
         $direction = $validated['order'] ?? 'asc';
 
+        if (isset($validated['conversation_id'])) {
+            PatientConversationController::conversationsOf($person)->findOrFail($validated['conversation_id']);
+        }
+
         $paginator = PatientMessage::query()
             ->where('person_id', $person->id)
-            ->with(['sender', 'person', 'category', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files'])
+            ->with(['sender', 'person', 'activity.patientMessageCategory', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files'])
             ->when(isset($validated['sale_id']), fn ($q) => $q->where('sales_lead_id', $validated['sale_id']))
+            ->when(isset($validated['conversation_id']), fn ($q) => $q->where('activity_id', $validated['conversation_id']))
             ->when(isset($validated['before']), fn ($q) => $q->where('id', '<', $validated['before']))
             ->orderBy('created_at', $direction)
             ->orderBy('id', $direction)
@@ -88,13 +94,14 @@ class PersonActivityController extends Controller
     }
 
     /**
-     * Store a new patient message or reply.
+     * Reply in a conversation (start one with POST conversations).
      *
      * @group Patient messages
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
      * @response 201 scenario="Created (data is the message activity, kept for the current portal)" {"message":"Message created successfully.","data":{"id":12,"type":"patient_message"},"attachments":[{"id":456,"file_name":"verwijsbrief.pdf","download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download"}]}
+     * @response 404 scenario="Conversation of another patient" {"message":"Not Found"}
      * @response 422 scenario="Sale of another patient" {"message":"The selected sale id is invalid.","errors":{"sale_id":["The selected sale id is invalid."]}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -106,7 +113,9 @@ class PersonActivityController extends Controller
 
         $this->ownUploadService->assertSaleOfPatient($validated['sale_id'] ?? null, $person);
 
-        $patientMessage = DB::transaction(function () use ($request, $validated, $person) {
+        $conversation = PatientConversationController::conversationsOf($person)->findOrFail($validated['conversation_id']);
+
+        $patientMessage = DB::transaction(function () use ($request, $validated, $person, $conversation) {
             $attachmentActivity = $request->hasFile('attachments')
                 ? $this->ownUploadService->store(
                     $person,
@@ -121,8 +130,8 @@ class PersonActivityController extends Controller
                 'sender_type'                 => PatientMessageSenderType::PATIENT->value,
                 'body'                        => $validated['body'],
                 'person_id'                   => $person->id,
-                'patient_message_category_id' => $validated['category'] ?? null,
-                'sales_lead_id'               => $validated['sale_id'] ?? null,
+                'activity_id'                 => $conversation->id,
+                'sales_lead_id'               => $validated['sale_id'] ?? $conversation->sales_lead_id,
                 'attachment_activity_id'      => $attachmentActivity?->id,
             ]);
         });

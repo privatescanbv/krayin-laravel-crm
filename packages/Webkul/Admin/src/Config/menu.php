@@ -135,7 +135,7 @@ return [
         'name'       => 'admin::app.layouts.settings',
         'route'      => 'admin.settings.index',
         'sort'       => 14,
-        'icon-class' => 'icon-setting',
+        'icon-class' => 'icon-configuration',
     ], [
         'key'        => 'settings.user',
         'name'       => 'admin::app.layouts.user',

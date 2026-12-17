@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\PatientActionController;
 use App\Http\Controllers\Api\PatientAppointmentController;
+use App\Http\Controllers\Api\PatientConversationController;
 use App\Http\Controllers\Api\PatientCounterController;
 use App\Http\Controllers\Api\PatientDocumentController;
 use App\Http\Controllers\Api\PatientFileUploadController;
@@ -47,6 +48,10 @@ Route::prefix('patient/{id}')
             ->name('api.patient.messages.read');
         Route::get('message-categories', [PersonActivityController::class, 'categories'])
             ->name('api.patient.message-categories.index');
+        Route::get('conversations', [PatientConversationController::class, 'index'])
+            ->name('api.patient.conversations.index');
+        Route::post('conversations', [PatientConversationController::class, 'store'])
+            ->name('api.patient.conversations.store');
 
         // Patient counters (menu badges): unread messages + future appointments
         Route::get('counters', PatientCounterController::class)

@@ -2,7 +2,9 @@
 
 namespace Webkul\Admin\Http\Controllers\Contact\Persons;
 
+use App\Actions\Patient\StartPatientConversationAction;
 use App\Enums\ActivityType;
+use App\Http\Requests\StartPatientConversationRequest;
 use App\Models\Anamnesis;
 use App\Models\Order;
 use App\Support\LeadReference;
@@ -146,39 +148,23 @@ class ActivityController extends Controller
     }
 
     /**
-     * Start a patient message chat for a person.
+     * Start a new patient portal conversation (subject, category, optional sale) for this person.
      */
-    public function store(int $id): RedirectResponse
+    public function store(StartPatientConversationRequest $request, StartPatientConversationAction $startConversation, int $id): RedirectResponse
     {
-        if (! bouncer()->hasPermission('activities.create')) {
-            abort(403);
-        }
-
         $person = Person::query()->findOrFail($id);
-        $existingActivity = $person->primaryActivities()
-            ->where('type', ActivityType::PATIENT_MESSAGE->value)
-            ->orderByDesc('updated_at')
-            ->first();
+        $validated = $request->validated();
 
-        if ($existingActivity) {
-            return redirect()->to(route('admin.contacts.persons.view', $person->id) . '#patient-berichten');
-        }
+        $conversation = $startConversation->handle(
+            $person,
+            $validated['subject'],
+            (int) $validated['category'],
+            isset($validated['sale_id']) ? (int) $validated['sale_id'] : null,
+            $validated['body'] ?? null,
+            auth()->guard('user')->id(),
+        );
 
-        $activity = $this->activityRepository->create([
-            'type'          => ActivityType::PATIENT_MESSAGE->value,
-            'title'         => 'Berichten patiënt portaal',
-            'comment'       => null,
-            'user_id'       => auth()->guard('user')->id(),
-            'schedule_from' => now(),
-            'schedule_to'   => now(),
-            'is_done'       => 0,
-            'person_id'     => $person->id,
-            'additional'    => [
-                'skip_patient_message_creation' => true,
-            ],
-        ]);
-
-        return redirect()->to(route('admin.contacts.persons.view', $person->id) . '#patient-berichten');
+        return redirect()->route('admin.activities.view', $conversation->id);
     }
 
     /**

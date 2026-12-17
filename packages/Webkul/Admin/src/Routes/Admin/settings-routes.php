@@ -155,26 +155,6 @@ Route::prefix('settings')->group(function () {
     });
 
     /**
-     * Import Runs routes.
-     */
-    Route::controller(ImportRunController::class)->prefix('import-runs')->group(function () {
-        Route::get('', 'index')->name('admin.settings.import-runs.index');
-        Route::get('view/{id}', 'view')->name('admin.settings.import-runs.view');
-        Route::delete('', 'destroy')->name('admin.settings.import-runs.bulk_delete');
-        Route::delete('{id}', 'destroy')->name('admin.settings.import-runs.delete');
-    });
-
-    /**
-     * Import Logs routes.
-     */
-    Route::controller(ImportLogController::class)->prefix('import-logs')->group(function () {
-        Route::get('', 'index')->name('admin.settings.import-logs.index');
-        Route::get('view/{id}', 'view')->name('admin.settings.import-logs.view');
-        Route::delete('', 'destroy')->name('admin.settings.import-logs.bulk_delete');
-        Route::delete('{id}', 'destroy')->name('admin.settings.import-logs.delete');
-    });
-
-    /**
      * Assessment outcome ("Uitkomst beoordeling") routes.
      */
     Route::controller(AssessmentOutcomeController::class)->prefix('assessment-outcomes')->group(function () {

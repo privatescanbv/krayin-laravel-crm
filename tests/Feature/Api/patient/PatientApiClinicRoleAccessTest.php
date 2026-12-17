@@ -78,7 +78,9 @@ it('forbids a clinic-portal user from every patient API call, using their own be
     $this->getJson("/api/patient/{$keycloakUserId}/preferences", $headers)->assertForbidden();
     $this->putJson("/api/patient/{$keycloakUserId}/preferences", [], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/messages", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/messages", ['body' => 'hoi', 'category' => PatientMessageCategory::query()->value('id')], $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/messages", ['body' => 'hoi', 'conversation_id' => 1], $headers)->assertForbidden();
+    $this->getJson("/api/patient/{$keycloakUserId}/conversations", $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/conversations", ['subject' => 'x', 'category' => PatientMessageCategory::query()->value('id'), 'body' => 'hoi'], $headers)->assertForbidden();
     $this->putJson("/api/patient/{$keycloakUserId}/messages/mark_as_read", [], $headers)->assertForbidden();
 
     $this->post(

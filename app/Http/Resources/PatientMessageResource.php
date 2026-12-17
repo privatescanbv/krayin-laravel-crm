@@ -48,19 +48,20 @@ class PatientMessageResource extends JsonResource
         }
 
         return [
-            'id'          => $this->id,
-            'person_id'   => $this->person_id,
-            'sender_type' => $this->sender_type,
-            'sender_id'   => $this->sender_id,
-            'body'        => $this->body,
-            'is_read'     => $this->is_read,
-            'category'    => $this->categoryLink(),
-            'attachments' => self::attachmentsOf($this->resource),
-            'sale'        => SaleLink::of($this->salesLead),
-            'created_at'  => $this->created_at,
-            'updated_at'  => $this->updated_at,
-            'sender'      => $this->whenLoaded('sender'),
-            'sender_name' => $sendName,
+            'id'              => $this->id,
+            'person_id'       => $this->person_id,
+            'sender_type'     => $this->sender_type,
+            'sender_id'       => $this->sender_id,
+            'body'            => $this->body,
+            'is_read'         => $this->is_read,
+            'conversation_id' => $this->activity_id,
+            'category'        => $this->categoryLink(),
+            'attachments'     => self::attachmentsOf($this->resource),
+            'sale'            => SaleLink::of($this->salesLead),
+            'created_at'      => $this->created_at,
+            'updated_at'      => $this->updated_at,
+            'sender'          => $this->whenLoaded('sender'),
+            'sender_name'     => $sendName,
         ];
     }
 
@@ -69,6 +70,8 @@ class PatientMessageResource extends JsonResource
      */
     private function categoryLink(): ?array
     {
-        return $this->category ? ['id' => $this->category->id, 'label' => $this->category->name] : null;
+        $category = $this->activity?->patientMessageCategory;
+
+        return $category ? ['id' => $category->id, 'label' => $category->name] : null;
     }
 }

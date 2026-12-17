@@ -25,7 +25,6 @@ class PatientMessage extends Model
         'is_read',
         'activity_id',
         'attachment_activity_id',
-        'patient_message_category_id',
         'sales_lead_id',
     ];
 
@@ -37,11 +36,6 @@ class PatientMessage extends Model
     public function person(): BelongsTo
     {
         return $this->belongsTo(PersonProxy::modelClass());
-    }
-
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(PatientMessageCategory::class, 'patient_message_category_id');
     }
 
     public function salesLead(): BelongsTo

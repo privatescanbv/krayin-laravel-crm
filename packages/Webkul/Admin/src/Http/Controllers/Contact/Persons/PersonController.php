@@ -7,6 +7,8 @@ use App\Support\EmailNormalizer;
 use App\Support\PhoneNormalizer;
 use App\Actions\Persons\DeletePortalAccountAction;
 use App\Enums\ActivityType;
+use App\Enums\PatientMessageSenderType;
+use App\Http\Controllers\Api\PatientConversationController;
 use App\Enums\ContactLabel;
 use App\Enums\DuplicateEntityType;
 use App\Enums\PortalRevocationReason;
@@ -472,10 +474,17 @@ class PersonController extends Controller
         // instead of waiting for the hourly index rebuild (same as DuplicateController::index).
         $this->personDuplicateCacheService->persistHasDuplicatesFlag($person->id, $duplicates->pluck('id'));
         $activitiesCount = $this->activityRepository->countOpen($person)->getData()->data;
-        $patientMessageActivity = $person->primaryActivities()
-            ->where('type', ActivityType::PATIENT_MESSAGE->value)
-            ->orderByDesc('updated_at')
-            ->first();
+        // Patient portal conversations (PATIENT_MESSAGE activities), most recent message first.
+        $patientConversations = PatientConversationController::conversationsOf($person)
+            ->with(['patientMessageCategory', 'salesLead.department', 'salesLead.lead.department'])
+            ->withMax('patientMessages as last_message_at', 'created_at')
+            ->withCount(['patientMessages as unread_count' => fn ($query) => $query
+                ->where('sender_type', PatientMessageSenderType::PATIENT->value)
+                ->where('is_read', false)])
+            ->withCasts(['last_message_at' => 'datetime'])
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
+            ->get();
 
         // Persons this one was marked "not a duplicate" with, so a wrong marking can be undone from the UI.
         $falsePositivePersons = Person::whereIn(
@@ -498,7 +507,7 @@ class PersonController extends Controller
             'mergedPersons'        => $mergedPersons,
             'sortedLeads'     => $sortedLeads,
             'activitiesCount' => $activitiesCount,
-            'patientMessageActivity' => $patientMessageActivity,
+            'patientConversations' => $patientConversations,
         ]);
     }
 

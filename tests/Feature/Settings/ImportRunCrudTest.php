@@ -76,7 +76,8 @@ test('an unknown configuration page gives a 404 instead of a server error', func
 });
 
 test('the reports menu keeps its remaining reports and the regular import stays reachable', function () {
-    $this->get(route('admin.configuration.index'))
+    // The reports group (core_config) is shown on the settings page.
+    $this->get(route('admin.settings.index'))
         ->assertOk()
         ->assertSee('href="'.route('admin.reports.missing-purchase-prices.index').'"', false)
         ->assertSee('href="'.route('admin.settings.audit_log.index').'"', false)

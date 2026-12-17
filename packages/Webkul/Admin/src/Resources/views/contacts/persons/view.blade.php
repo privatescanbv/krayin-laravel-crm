@@ -180,7 +180,7 @@
             </div>
 
             <div v-else-if="leadDetailSection === 'patient-berichten'" class="flex w-full flex-col gap-4 rounded-lg">
-                @include('adminc::persons.partials.tab-patient-messages', ['person' => $person, 'patientMessageActivity' => $patientMessageActivity])
+                @include('adminc::persons.partials.tab-patient-messages', ['person' => $person, 'conversations' => $patientConversations])
             </div>
 
             <div v-else-if="leadDetailSection === 'activiteiten'" class="flex w-full flex-col gap-4 rounded-lg">

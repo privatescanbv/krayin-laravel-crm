@@ -1,22 +1,31 @@
 @php
-    use App\Enums\ActivityType;
     use App\Enums\PatientMessageSenderType;
-    // Get all patient messages linked to this person, sorted by created_at
-    // We assume the activity has a person attached or lead->person
-    $person = $activity->person ?? ($activity->lead?->person ?? null);
 
-    $messages = collect();
-    if($person) {
-        $messages = $person->patientMessages()->orderBy('created_at')->get();
-    }
+    // One conversation: only the messages of this PATIENT_MESSAGE activity.
+    $messages = $activity->patientMessages()->with(['sender', 'person'])->orderBy('created_at')->orderBy('id')->get();
+    $conversationCategory = $activity->patientMessageCategory;
+    $conversationSale = $activity->salesLead;
 @endphp
+
+<div class="mb-4 flex flex-wrap gap-x-6 gap-y-1 rounded-lg border bg-white px-4 py-3 text-sm dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+    <span><span class="text-gray-500">Onderwerp:</span> {{ $activity->title }}</span>
+    <span><span class="text-gray-500">Categorie:</span> {{ $conversationCategory?->name ?? 'Geen' }}</span>
+    <span>
+        <span class="text-gray-500">Sales:</span>
+        @if ($conversationSale)
+            <a href="{{ route('admin.sales-leads.view', $conversationSale->id) }}" class="text-brandColor hover:underline">{{ $conversationSale->name }}</a>
+        @else
+            Geen
+        @endif
+    </span>
+</div>
 
 <div class="flex w-full flex-1 flex-col h-[600px] rounded-lg border bg-gray-100 dark:bg-gray-950 dark:border-gray-800">
     <!-- Chat Area -->
     <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chat-container">
         @if($messages->isEmpty())
             <div class="text-center text-gray-500 py-10">
-                Geen berichten gevonden voor deze persoon.
+                Nog geen berichten in dit gesprek.
             </div>
         @else
             @foreach($messages as $message)

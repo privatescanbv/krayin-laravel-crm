@@ -2,9 +2,11 @@
 
 namespace Webkul\Admin\Http\Controllers\Configuration;
 
+use App\Services\Anamnesis\FormDeadline;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -19,7 +21,10 @@ class ConfigurationController extends Controller
      *
      * @return void
      */
-    public function __construct(protected ConfigurationRepository $configurationRepository) {}
+    public function __construct(
+        protected ConfigurationRepository $configurationRepository,
+        protected FormDeadline $formDeadline,
+    ) {}
 
     /**
      * Display a listing of the resource.
@@ -46,7 +51,14 @@ class ConfigurationController extends Controller
     {
         Event::dispatch('core.configuration.save.before');
 
-        $this->configurationRepository->create($request->all());
+        // Saving and the logboek entries for changed form deadlines (#732) succeed or fail together.
+        DB::transaction(function () use ($request) {
+            $deadlinesBefore = $this->formDeadline->settings();
+
+            $this->configurationRepository->create($request->all());
+
+            $this->formDeadline->logSettingChanges($deadlinesBefore);
+        });
 
         Event::dispatch('core.configuration.save.after');
 

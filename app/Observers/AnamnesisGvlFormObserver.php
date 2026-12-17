@@ -4,8 +4,10 @@ namespace App\Observers;
 
 use App\Enums\FormStatus;
 use App\Models\AnamnesisGvlForm;
+use App\Services\Anamnesis\FormDeadline;
 use App\Services\Anamnesis\GvlAuditLogger;
 use App\Services\Anamnesis\GvlFormAnswerService;
+use Carbon\CarbonImmutable;
 
 class AnamnesisGvlFormObserver
 {
@@ -26,6 +28,10 @@ class AnamnesisGvlFormObserver
             $this->logger->log($form, 'gewijzigd', $this->change($form, 'gvl_form_id'));
         }
 
+        if ($form->wasChanged('deadline_at')) {
+            $this->logDeadlineChange($form);
+        }
+
         if ($form->wasChanged('withdrawn_at') && $form->isWithdrawn()) {
             $this->logger->log($form, 'ingetrokken');
         }
@@ -43,6 +49,31 @@ class AnamnesisGvlFormObserver
         if ($form->gvl_form_id && app(GvlFormAnswerService::class)->prune($form->gvl_form_id) > 0) {
             $this->logger->log($form, 'antwoorden verwijderd');
         }
+    }
+
+    /**
+     * Oude en nieuwe datum, in UTC (ISO 8601) en als leesbaar lokaal label; "geen deadline" bij gewist.
+     */
+    private function logDeadlineChange(AnamnesisGvlForm $form): void
+    {
+        $old = $form->getRawOriginal('deadline_at');
+        $new = $form->getAttributes()['deadline_at'] ?? null;
+
+        $toUtc = fn (?string $value) => $value === null ? null : CarbonImmutable::parse($value, 'UTC');
+        $oldLabel = FormDeadline::label($toUtc($old));
+        $newLabel = FormDeadline::label($toUtc($new));
+
+        $this->logger->log(
+            $form,
+            'deadline gewijzigd',
+            ['deadline_at' => ['old' => $toUtc($old)?->toIso8601String(), 'new' => $toUtc($new)?->toIso8601String()]],
+            "Invullen vóór: {$oldLabel} → {$newLabel}",
+            [
+                'attribute' => 'Invullen vóór',
+                'old'       => ['value' => $toUtc($old)?->toIso8601String(), 'label' => $oldLabel],
+                'new'       => ['value' => $toUtc($new)?->toIso8601String(), 'label' => $newLabel],
+            ],
+        );
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Exceptions\GvlFormNotAllowedException;
 use App\Helpers\Comparable;
 use App\Http\Controllers\Concerns\HandlesReturnUrl;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateGvlFormDeadlineRequest;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use App\Models\Department;
@@ -15,6 +16,7 @@ use App\Models\SalesLead;
 use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
 use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
 use App\Services\Anamnesis\AnamnesisOrderResolver;
+use App\Services\Anamnesis\FormDeadline;
 use App\Services\Anamnesis\GvlFormService;
 use App\Services\FormService;
 use App\Support\LeadReference;
@@ -352,6 +354,29 @@ class AnamnesisController extends Controller
         }
 
         return response()->json(['message' => 'Formulier is ingetrokken.']);
+    }
+
+    /**
+     * Wijzigt of wist "Invullen vóór" van een open formulier. Een gekozen datum eindigt om 23:59 lokale tijd.
+     */
+    public function updateGvlFormDeadline(UpdateGvlFormDeadlineRequest $request, FormDeadline $deadlines, string $id, int $gvlFormRecordId): JsonResponse
+    {
+        $gvlForm = AnamnesisGvlForm::where('anamnesis_id', $id)->findOrFail($gvlFormRecordId);
+        $date = $request->validated('deadline');
+
+        try {
+            $gvlForm = $this->gvlForms->updateDeadline($gvlForm, $id, $date === null ? null : $deadlines->endOfLocalDay($date));
+        } catch (GvlFormNotAllowedException $e) {
+            return response()->json(['message' => $e->getMessage(), 'errors' => ['deadline' => [$e->getMessage()]]], 422);
+        }
+
+        return response()->json([
+            'message' => $gvlForm->deadline_at ? 'Uiterste invuldatum is opgeslagen.' : 'Uiterste invuldatum is gewist.',
+            'data'    => [
+                'deadline'   => $gvlForm->deadline_at?->format('Y-m-d'),
+                'is_expired' => $deadlines->isExpired($gvlForm),
+            ],
+        ]);
     }
 
     public function cleanUpForLead(string $personId, string $leadId): void

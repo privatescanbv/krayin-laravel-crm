@@ -20,6 +20,7 @@ class AnamnesisFormsOverviewBuilder
     public function __construct(
         private AnamnesisGvlFormResolver $resolver,
         private GvlFormSharedOnPersonService $sharedOnPerson,
+        private FormDeadline $deadlines,
     ) {}
 
     /**
@@ -371,7 +372,8 @@ class AnamnesisFormsOverviewBuilder
      *     is_withdrawn: bool,
      *     withdrawn_at: ?string,
      *     detach_url: string,
-     *     withdraw_url: string
+     *     withdraw_url: string,
+     *     deadline: array{show_deadline: bool, deadline_date: ?string, deadline_label: ?string, is_expired: bool, can_edit_deadline: bool, deadline_url: string}
      * }
      */
     private function toFormEntry(
@@ -410,6 +412,7 @@ class AnamnesisFormsOverviewBuilder
             'detach_url'     => route('admin.anamnesis.gvl-form.detach', [$anamnesis->id, $form->id]),
             'withdraw_url'   => route('admin.anamnesis.gvl-form.withdraw', [$anamnesis->id, $form->id]),
             'shared_with'    => [],
+            'deadline'       => $this->deadlines->viewData($form, $anamnesis),
         ];
     }
 

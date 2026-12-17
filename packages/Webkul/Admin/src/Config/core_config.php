@@ -167,6 +167,55 @@ return [
     ],
 
     /**
+     * Formulieren (#732): uiterste invuldatum per formuliertype, in dagen na aanmaak.
+     * Uitlezen via App\Services\Anamnesis\FormDeadline; leeg of 0 = geen deadline.
+     */
+    [
+        'key'  => 'forms',
+        'name' => 'Formulieren',
+        'info' => 'Instellingen voor de formulieren die de patiënt in het patiëntportaal invult.',
+        'sort' => 4,
+    ], [
+        'key'  => 'forms.deadline',
+        'name' => 'Uiterste invuldatum',
+        'info' => 'Standaardtermijn per formuliertype voor nieuw klaargezette formulieren.',
+        'icon' => 'icon-setting',
+        'sort' => 1,
+    ], [
+        'key'    => 'forms.deadline.days',
+        'name'   => 'Aantal dagen na aanmaak',
+        'info'   => 'Een nieuw formulier moet vóór 23:59 op de aanmaakdatum plus dit aantal dagen zijn ingevuld. Laat leeg of vul 0 in voor geen deadline. Een wijziging geldt alleen voor formulieren die daarna worden klaargezet. Een verlopen formulier krijgt het label "Verlopen"; de patiënt kan het nog steeds invullen.',
+        'sort'   => 1,
+        'fields' => [
+            [
+                'name'       => 'privatescan',
+                'title'      => 'GVL',
+                'type'       => 'number',
+                'default'    => 14,
+                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+            ], [
+                'name'       => 'hernianarcose',
+                'title'      => 'Narcose',
+                'type'       => 'number',
+                'default'    => 14,
+                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+            ], [
+                'name'       => 'herniapoli_lagerugpijn',
+                'title'      => 'Diagnose lage rugpijn',
+                'type'       => 'number',
+                'default'    => 7,
+                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+            ], [
+                'name'       => 'herniapoli_nekpijn',
+                'title'      => 'Diagnose nekpijn',
+                'type'       => 'number',
+                'default'    => 7,
+                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+            ],
+        ],
+    ],
+
+    /**
      * Email.
      */
     [

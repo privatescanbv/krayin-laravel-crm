@@ -21,10 +21,12 @@ class GvlAuditLogger
     ) {}
 
     /**
-     * @param  'aangemaakt'|'verwijderd'|'ingetrokken'|'afgerond'|'overgenomen'|'verplaatst'|'gewijzigd'|'status gewijzigd'|'achteraf vastgelegd'|'antwoorden opgehaald'|'antwoorden verwijderd'  $verb
+     * @param  'aangemaakt'|'verwijderd'|'ingetrokken'|'afgerond'|'overgenomen'|'verplaatst'|'gewijzigd'|'status gewijzigd'|'achteraf vastgelegd'|'antwoorden opgehaald'|'antwoorden verwijderd'|'deadline gewijzigd'  $verb
      * @param  array<string, array{old: mixed, new: mixed}>  $changes
+     * @param  ?string  $comment  toelichting; standaard de auditNote van het formulier
+     * @param  array{attribute?: string, old?: array{value: mixed, label: string}, new?: array{value: mixed, label: string}}  $field  gewijzigd veld voor de kolommen van het logboek
      */
-    public function log(AnamnesisGvlForm $form, string $verb, array $changes = []): ?Activity
+    public function log(AnamnesisGvlForm $form, string $verb, array $changes = [], ?string $comment = null, array $field = []): ?Activity
     {
         $anamnesis = $form->anamnesis()->with('person')->first();
 
@@ -45,8 +47,8 @@ class GvlAuditLogger
         return $this->activityRepository->createSystem(array_merge($fk, [
             'title'      => sprintf('%s %s: %s', $typeLabel, $verb, $personName),
             'user_id'    => auth()->guard('user')->id(),
-            'comment'    => $form->auditNote,
-            'additional' => array_filter([
+            'comment'    => $comment ?? $form->auditNote,
+            'additional' => array_filter($field + [
                 'gvl_form_record_id' => $form->id,
                 'gvl_form_id'        => $form->gvl_form_id,
                 'gvl_form_type'      => $form->gvl_form_type?->value,

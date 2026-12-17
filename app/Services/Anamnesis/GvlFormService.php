@@ -16,6 +16,7 @@ use App\Models\PatientNotification;
 use App\Models\SalesLead;
 use App\Services\FormService;
 use App\Support\LeadReference;
+use Carbon\CarbonInterface;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,6 +40,7 @@ class GvlFormService
 {
     public function __construct(
         private readonly FormService $formService,
+        private readonly FormDeadline $deadlines,
     ) {}
 
     /**
@@ -138,6 +140,7 @@ class GvlFormService
                     'anamnesis_id'  => $anamnesis->id,
                     'gvl_form_id'   => $formId,
                     'gvl_form_type' => $type,
+                    'deadline_at'   => $this->deadlines->forCreation($type, now()),
                 ]));
             } catch (Throwable $exception) {
                 if (! $existed) {
@@ -163,7 +166,8 @@ class GvlFormService
     }
 
     /**
-     * Koppelt een al bestaand portaalformulier (overnemen, herstellen).
+     * Koppelt een al bestaand portaalformulier (overnemen, herstellen). Geef bij overnemen de deadline van het
+     * bronformulier mee (`deadline_at`, ook null): de koppeling is nieuw, de deadline niet.
      *
      * @param  array<string, mixed>  $attributes
      *
@@ -188,6 +192,37 @@ class GvlFormService
         DB::transaction(fn () => $form->save());
 
         return $form;
+    }
+
+    /**
+     * Wijzigt of wist de uiterste invuldatum van een open formulier. Status en koppeling worden in dezelfde
+     * transactie opnieuw gelezen, zodat een formulier dat intussen is voltooid, ingetrokken of verplaatst niet meer
+     * wijzigt. De observer schrijft de logregel in die transactie.
+     *
+     * @throws GvlFormNotAllowedException als het formulier niet (meer) open is of niet bij de anamnese hoort
+     */
+    public function updateDeadline(AnamnesisGvlForm $form, string $anamnesisId, ?CarbonInterface $deadline): AnamnesisGvlForm
+    {
+        return DB::transaction(function () use ($form, $anamnesisId, $deadline) {
+            $current = AnamnesisGvlForm::whereKey($form->getKey())->lockForUpdate()->first()
+                ?? throw new GvlFormNotAllowedException('Dit formulier is al verwijderd.');
+
+            if ($current->anamnesis_id !== $anamnesisId) {
+                throw new GvlFormNotAllowedException('Formulier behoort niet tot deze anamnese.');
+            }
+
+            if (! $current->isOpen()) {
+                throw new GvlFormNotAllowedException('Dit formulier is voltooid of ingetrokken. De uiterste invuldatum kan niet meer worden gewijzigd.');
+            }
+
+            $current->deadline_at = $deadline;
+
+            if ($current->isDirty('deadline_at')) {
+                $current->save();
+            }
+
+            return $current;
+        });
     }
 
     /**

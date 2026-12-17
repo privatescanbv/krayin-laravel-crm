@@ -5,6 +5,9 @@ namespace App\Models;
 use App\Enums\FormStatus;
 use App\Enums\FormType;
 use App\Traits\HasAuditTrail;
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,6 +30,7 @@ class AnamnesisGvlForm extends Model
         'gvl_form_status',
         'gvl_form_type',
         'completed_at',
+        'deadline_at',
         'created_by',
         'updated_by',
     ];
@@ -68,9 +72,34 @@ class AnamnesisGvlForm extends Model
         return $this->withdrawn_at !== null;
     }
 
+    /**
+     * Open: nog niet voltooid en niet ingetrokken (nieuw of deels ingevuld).
+     */
+    public function isOpen(): bool
+    {
+        return $this->gvl_form_status !== FormStatus::Completed && ! $this->isWithdrawn();
+    }
+
     public function anamnesis(): BelongsTo
     {
         return $this->belongsTo(Anamnesis::class);
+    }
+
+    /**
+     * Uiterste invuldatum. Opgeslagen in UTC; gelezen in de tijdzone van de applicatie.
+     */
+    protected function deadlineAt(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => $value === null
+                ? null
+                : CarbonImmutable::parse($value, 'UTC')->setTimezone(config('app.timezone')),
+            set: fn (DateTimeInterface|string|null $value) => $value === null || $value === ''
+                ? null
+                : ($value instanceof DateTimeInterface
+                    ? CarbonImmutable::instance($value)
+                    : CarbonImmutable::parse($value, config('app.timezone')))->utc()->format('Y-m-d H:i:s'),
+        );
     }
 
     /**

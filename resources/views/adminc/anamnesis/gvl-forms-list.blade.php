@@ -5,10 +5,12 @@
 ])
 @php
     use App\Enums\FormType;
+    use App\Services\Anamnesis\FormDeadline;
     use App\Services\Anamnesis\GvlFormService;
     use App\Support\GvlFormLink;
 
     $typeOptions = app(GvlFormService::class)->typeOptions($anamnesis, FormType::manualCases());
+    $formDeadline = app(FormDeadline::class);
 
     $gvlForms = ($anamnesis->relationLoaded('gvlForms') ? $anamnesis->gvlForms : $anamnesis->gvlForms()->get())
         // Only GVL-flow forms belong here; diagnose forms have their own block.
@@ -66,6 +68,7 @@
                             <span>Aangemaakt: {{ $gvlForm->created_at?->format('d-m-Y H:i') ?? '—' }}</span>
                             <span>Voltooid: {{ $gvlForm->completed_at?->format('d-m-Y H:i') ?? '—' }}</span>
                         </div>
+                        @include('adminc.anamnesis.partials.form-deadline', ['deadline' => $formDeadline->viewData($gvlForm, $anamnesis)])
                     </div>
                     @if ($gvlForm->isWithdrawn())
                         <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">Ingetrokken op {{ $gvlForm->withdrawn_at->format('d-m-Y') }}</span>

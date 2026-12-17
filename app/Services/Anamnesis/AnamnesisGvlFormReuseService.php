@@ -102,6 +102,7 @@ class AnamnesisGvlFormReuseService
             'gvl_form_status' => FormStatus::Completed,
             'gvl_form_type'   => $source->gvl_form_type,
             'completed_at'    => $source->completed_at,
+            'deadline_at'     => $source->deadline_at,
         ], 'overgenomen');
     }
 

@@ -62,6 +62,10 @@
         @endif
     </span>
 
+    @isset($form['deadline'])
+        @include('adminc.anamnesis.partials.form-deadline', ['deadline' => $form['deadline']])
+    @endisset
+
     @include('adminc.anamnesis.partials.forms-overview-actions', ['actions' => $actions, 'type' => $form['type']])
 
     {{-- Een leeg formulier kan weg; een (deels) ingevuld formulier wordt ingetrokken en blijft bewaard. --}}

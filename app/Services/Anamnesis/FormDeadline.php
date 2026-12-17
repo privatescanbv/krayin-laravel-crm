@@ -155,9 +155,23 @@ class FormDeadline
         };
     }
 
+    /**
+     * Same rule as the dossier screen itself: the edit permission, and for a lead the user scope (like
+     * LeadController::view()). Sales, orders and persons have no owner scope in this app.
+     */
     public function mayEdit(?Anamnesis $anamnesis): bool
     {
-        return $anamnesis !== null && bouncer()->hasPermission($this->editPermission($anamnesis));
+        if ($anamnesis === null || ! bouncer()->hasPermission($this->editPermission($anamnesis))) {
+            return false;
+        }
+
+        $userIds = bouncer()->getAuthorizedUserIds();
+
+        if (! $userIds || $anamnesis->order_id || $anamnesis->sales_id || ! $anamnesis->lead_id) {
+            return true;
+        }
+
+        return in_array($anamnesis->lead?->user_id, $userIds);
     }
 
     /**

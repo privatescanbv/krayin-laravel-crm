@@ -54,6 +54,14 @@
 
         error.hidden = true;
         error.textContent = '';
+
+        // A half-filled date has an empty value: never send that as null, it would clear the deadline.
+        if (! input.checkValidity()) {
+            error.textContent = 'Vul een geldige datum in, of maak het veld helemaal leeg.';
+            error.hidden = false;
+            return;
+        }
+
         btn.disabled = true;
         const originalText = btn.textContent;
         btn.textContent = 'Bezig...';

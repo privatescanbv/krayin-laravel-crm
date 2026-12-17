@@ -471,6 +471,22 @@ test('with edit permission on the dossier the deadline can be changed', function
     expect(fdRawDeadline($form))->toBe('2027-07-01 21:59:00');
 });
 
+test('a user with only own leads cannot change the deadline on a lead of someone else', function () {
+    $role = Role::create(['name' => 'Fictieve rol '.uniqid(), 'permission_type' => 'custom', 'permissions' => ['leads', 'leads.view', 'leads.edit']]);
+    $user = makeUser(['role_id' => $role->id, 'view_permission' => 'individual']);
+    [$anamnesis, , $lead] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    $this->actingAs($user, 'user');
+
+    $lead->update(['user_id' => $this->admin->id]);
+    $this->postJson(fdDeadlineUrl($anamnesis, $form), ['deadline' => '2027-07-01'])->assertForbidden();
+    expect(fdRawDeadline($form))->toBeNull();
+
+    $lead->update(['user_id' => $user->id]);
+    $this->postJson(fdDeadlineUrl($anamnesis, $form), ['deadline' => '2027-07-01'])->assertOk();
+    expect(fdRawDeadline($form))->toBe('2027-07-01 21:59:00');
+});
+
 test('a form of another dossier or an unknown dossier gives 404 without change', function () {
     [$anamnesis] = fdAnamnesis();
     [$other] = fdAnamnesis();

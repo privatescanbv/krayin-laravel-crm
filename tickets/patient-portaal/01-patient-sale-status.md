@@ -5,7 +5,7 @@
   - Afwijkend van het ticket: `forSale(?int $stageId, bool $hasFutureAppointment)` in plaats van `fromStage()`, omdat een SalesLead een `pipeline_stage_id` heeft. De regel "in_review + toekomstige afspraak → scheduled" zit erin.
   - Afwijkend van het ticket: het filter actief/afgerond gebruikt de bestaande `SalesLead::scopeClosedStage()` (fases met is_won/is_lost), dus geen eigen lijst met fase-ids.
   - Labels: Aanvraag ontvangen, In behandeling bij {afdeling}, Besluit over behandeling, Ingepland, Nazorg, Afgerond, Gestopt.
-  - Nog open: de groepering van de Hernia-fases is niet bevestigd (zie Open vraag).
+  - Besluit 17-12-2026: de groepering blijft zoals hieronder. Ze is afgeleid van de sales-pipeline, die per afdeling verschilt. De open vraag hieronder is daarmee afgehandeld.
 
 **Trello:** https://trello.com/c/Znx4N71V
 **Trello-label:** `NOT_READY`

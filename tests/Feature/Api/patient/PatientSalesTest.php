@@ -64,6 +64,16 @@ it('falls back to received, and makes a sale in review with a future appointment
         ->and(PatientSaleStatus::forSale(PipelineStage::SALES_MET_SUCCES_AFGEROND->id(), true))->toBe(PatientSaleStatus::Completed);
 });
 
+it('groups the Hernia stages by the label the CRM shows', function (PipelineStage $stage, PatientSaleStatus $expected) {
+    expect(PatientSaleStatus::forSale($stage->id(), false))->toBe($expected);
+})->with([
+    'Onderzoek via Privatescan'      => [PipelineStage::SALES_ORDER_PREVENTIE_HERNIA, PatientSaleStatus::InReview],
+    'Casus bij arts ter beoordeling' => [PipelineStage::SALES_DOCTOR_ASSESSMENT_HERNIA, PatientSaleStatus::InReview],
+    'Patient bedenktijd'             => [PipelineStage::SALES_PATIENT_REFLECTION_TIME_HERNIA, PatientSaleStatus::Decision],
+    'Behandeling gepland'            => [PipelineStage::SALES_TREATMENT_PLANNED_HERNIA, PatientSaleStatus::Scheduled],
+    '1e Nazorg'                      => [PipelineStage::SALES_AFTERCARE1_HERNIA, PatientSaleStatus::Aftercare],
+]);
+
 it('labels in_review per department', function () {
     expect(PatientSaleStatus::InReview->label(Department::find(Department::findPrivateScanId())))->toBe('In behandeling bij Privatescan')
         ->and(PatientSaleStatus::InReview->label(Department::find(Department::findHerniaId())))->toBe('In behandeling bij Herniapoli');

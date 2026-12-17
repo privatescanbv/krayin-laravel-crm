@@ -36,16 +36,25 @@ enum PatientSaleStatus: string
     }
 
     /**
+     * Grouped by the stage labels the CRM shows; the Hernia case names do not match those labels
+     * (e.g. SALES_AFTERCARE1_HERNIA is "1e Nazorg"). Received has no stage of its own: it is the fallback.
+     *
      * @return list<PipelineStage>
      */
     public function stages(): array
     {
         return match ($this) {
-            self::Received  => [PipelineStage::SALES_ORDER_PREVENTIE_HERNIA, PipelineStage::SALES_DOCTOR_ASSESSMENT_HERNIA],
-            self::InReview  => [PipelineStage::SALES_IN_BEHANDELING, PipelineStage::SALES_ASSESSMENT_DONE_HERNIA, PipelineStage::SALES_PATIENT_REFLECTION_TIME_HERNIA],
-            self::Decision  => [PipelineStage::SALES_PLANNED_FOR_ADDITIONAL_RESEARCH_HERNIA, PipelineStage::SALES_WAIT_HEALTH_INSURER_HERNIA, PipelineStage::SALES_CONFIRM_TREATMENT_HERNIA],
-            self::Scheduled => [PipelineStage::SALES_TREATMENT_PLANNED_HERNIA, PipelineStage::SALES_AFTERCARE1_HERNIA],
-            self::Aftercare => [PipelineStage::SALES_AFTERCARE2_HERNIA, PipelineStage::SALES_PHYSICAL_CONSULTATION_HERNIA],
+            self::Received  => [],
+            self::InReview  => [PipelineStage::SALES_IN_BEHANDELING, PipelineStage::SALES_ORDER_PREVENTIE_HERNIA, PipelineStage::SALES_DOCTOR_ASSESSMENT_HERNIA],
+            self::Decision  => [
+                PipelineStage::SALES_ASSESSMENT_DONE_HERNIA,
+                PipelineStage::SALES_PATIENT_REFLECTION_TIME_HERNIA,
+                PipelineStage::SALES_PLANNED_FOR_ADDITIONAL_RESEARCH_HERNIA,
+                PipelineStage::SALES_WAIT_HEALTH_INSURER_HERNIA,
+                PipelineStage::SALES_CONFIRM_TREATMENT_HERNIA,
+            ],
+            self::Scheduled => [PipelineStage::SALES_TREATMENT_PLANNED_HERNIA],
+            self::Aftercare => [PipelineStage::SALES_AFTERCARE1_HERNIA, PipelineStage::SALES_AFTERCARE2_HERNIA, PipelineStage::SALES_PHYSICAL_CONSULTATION_HERNIA],
             self::Completed => [PipelineStage::SALES_MET_SUCCES_AFGEROND, PipelineStage::SALES_COMPLETE_HERNIA],
             self::Closed    => [PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND, PipelineStage::SALES_COMPLETE_NOT_SUCCESSFULLY_HERNIA],
         };

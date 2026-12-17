@@ -2,16 +2,20 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\WithoutFlashedInput;
 use App\Models\Anamnesis;
 use App\Services\Anamnesis\FormDeadline;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * "Invullen vóór" van één formulier (#732): een lokale kalenderdatum, of leeg om de deadline te wissen.
- * Alleen met wijzigrecht op het dossier waar het formulier bij hoort (order, sales, lead of persoon).
+ * Alleen met wijzigrecht op het dossier waar het formulier bij hoort (order, sales, lead of persoon), binnen de
+ * gebruikers- of groepsscope van de medewerker. Ongeldige invoer komt niet in de sessie.
  */
 class UpdateGvlFormDeadlineRequest extends FormRequest
 {
+    use WithoutFlashedInput;
+
     public function authorize(): bool
     {
         $anamnesis = Anamnesis::findOrFail($this->route('id'));

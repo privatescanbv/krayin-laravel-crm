@@ -7,6 +7,7 @@ use App\Enums\EntityType;
 use App\Helpers\DatabaseHelper;
 use App\Models\PatientMessageCategory;
 use App\Services\Anamnesis\FormDeadline;
+use App\Services\Anamnesis\GvlAuditLogger;
 use App\Services\Insurance\InsuranceAuditLogger;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
@@ -46,6 +47,7 @@ class AuditLogDataGrid extends DataGrid
             ...array_diff_key(InsuranceAuditLogger::SUBJECT_LABELS, $labels),
             PatientMessageCategory::AUDIT_SUBJECT => 'Chatcategorie',
             FormDeadline::AUDIT_SUBJECT           => 'Uiterste invuldatum (instelling)',
+            GvlAuditLogger::SUBJECT_ANAMNESIS     => 'Anamnese',
             self::NO_ENTITY                       => 'Geen',
         ];
     }
@@ -59,6 +61,8 @@ class AuditLogDataGrid extends DataGrid
             self::CHANGE_LOG                 => 'Wijzigingslogboek',
             Activity::AUDIT_INSURANCE        => 'Verzekering',
             Activity::AUDIT_LOST_REASON      => 'Verliesreden',
+            Activity::AUDIT_FORM_DEADLINE    => 'Uiterste invuldatum',
+            Activity::AUDIT_FORMS            => 'Formulieren (inzage)',
         ];
     }
 

@@ -22,16 +22,17 @@ Elke wijziging van een termijn komt in het logboek, bijvoorbeeld _Deadline GVL g
 *Lukt het niet?*
 
 * _Het veld GVL moet een geheel getal zijn._, _… moet minimaal 0 zijn._ of _… mag niet groter zijn dan 3650._ (met de naam van het veld): vul een heel aantal dagen in, zonder komma of tekst, van 0 tot en met 3650. Er wordt dan niets opgeslagen; pas de waarde aan en klik opnieuw op *Opslaan*.
+* _De instellingen worden op dit moment door iemand anders opgeslagen._ Een collega slaat tegelijk de configuratie op. Er is niets gewijzigd: klik na een paar seconden opnieuw op *Opslaan*.
 
 === De uiterste invuldatum van één formulier aanpassen
 
-Voor: medewerkers die de order, de sales of de lead mogen bewerken waar het formulier bij hoort.
+Voor: medewerkers die de order, de sales of de lead mogen bewerken waar het formulier bij hoort. Zie je alleen je eigen dossiers (of die van je groep), dan kun je de datum ook alleen daar aanpassen.
 
 . Open de order, sales of lead en ga naar de vragenlijsten bij de anamnese (of open de anamnese zelf).
 . Kies bij het formulier in het veld *Invullen vóór* een andere datum. Wil je geen deadline, maak het veld dan leeg.
 . Klik op *Opslaan* naast het veld.
 
-Resultaat: het formulier moet vóór 23:59 uur op de gekozen datum zijn ingevuld. De wijziging staat in het wijzigingslogboek als _deadline gewijzigd_, met de oude en de nieuwe datum.
+Resultaat: het formulier moet vóór 23:59 uur op de gekozen datum zijn ingevuld. De wijziging staat in het wijzigingslogboek van het dossier, bijvoorbeeld _GVL deadline gewijzigd: 31-12-2026 23:59 → 07-01-2027 23:59_, met wie het wijzigde en wanneer.
 
 Het veld staat alleen bij formulieren die nog open zijn: *Nieuw* of deels ingevuld (*Stap 1* tot en met *Stap 3*). Bij een voltooid of ingetrokken formulier kun je de datum niet meer aanpassen. Mag je het dossier niet bewerken, dan zie je de datum wel, maar kun je hem niet wijzigen.
 

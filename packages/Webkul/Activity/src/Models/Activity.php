@@ -50,15 +50,26 @@ class Activity extends Model implements ActivityContract
     public const AUDIT_INSURANCE = 'insurance';
 
     /**
+     * Uiterste invuldatum (#732): wijziging van de instelling per formuliertype en van de deadline per formulier.
+     * Zichtbaar in het wijzigingslogboek, maar alleen via recordAudit() aan te maken en nooit te wijzigen.
+     */
+    public const AUDIT_FORM_DEADLINE = 'form_deadline';
+
+    /**
+     * Inzage van de formulierenlijst van een patiënt tijdens een impersonation-sessie (#732).
+     */
+    public const AUDIT_FORMS = 'forms';
+
+    /**
      * Audit kinds that can only be written through {@see recordAudit()} and never be changed.
      * Every restricted audit is protected as well.
      */
-    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE, self::AUDIT_INSURANCE];
+    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE, self::AUDIT_INSURANCE, self::AUDIT_FORM_DEADLINE, self::AUDIT_FORMS];
 
     /**
      * Audit records that are only visible to global admins and can only be created through recordAudit().
      */
-    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE];
+    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE, self::AUDIT_FORMS];
 
     /**
      * Define table name of property

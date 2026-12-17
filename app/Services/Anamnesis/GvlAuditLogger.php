@@ -2,7 +2,9 @@
 
 namespace App\Services\Anamnesis;
 
+use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
+use Carbon\CarbonInterface;
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 
@@ -16,17 +18,21 @@ use Webkul\Activity\Repositories\ActivityRepository;
  */
 class GvlAuditLogger
 {
+    /** Onderwerp van een inzageregel (geen entity-FK, zie {@see formsViewed()}). */
+    public const SUBJECT_ANAMNESIS = 'anamnesis';
+
+    /** Request-attribuut met de anamneses waarvan de inzage al is vastgelegd: één regel per scherm, niet per lijst. */
+    private const VIEWED_ATTRIBUTE = 'gvl_audit.viewed_anamnesis_ids';
+
     public function __construct(
         private readonly ActivityRepository $activityRepository,
     ) {}
 
     /**
-     * @param  'aangemaakt'|'verwijderd'|'ingetrokken'|'afgerond'|'overgenomen'|'verplaatst'|'gewijzigd'|'status gewijzigd'|'achteraf vastgelegd'|'antwoorden opgehaald'|'antwoorden verwijderd'|'deadline gewijzigd'  $verb
+     * @param  'aangemaakt'|'verwijderd'|'ingetrokken'|'afgerond'|'overgenomen'|'verplaatst'|'gewijzigd'|'status gewijzigd'|'achteraf vastgelegd'|'antwoorden opgehaald'|'antwoorden verwijderd'  $verb
      * @param  array<string, array{old: mixed, new: mixed}>  $changes
-     * @param  ?string  $comment  toelichting; standaard de auditNote van het formulier
-     * @param  array{attribute?: string, old?: array{value: mixed, label: string}, new?: array{value: mixed, label: string}}  $field  gewijzigd veld voor de kolommen van het logboek
      */
-    public function log(AnamnesisGvlForm $form, string $verb, array $changes = [], ?string $comment = null, array $field = []): ?Activity
+    public function log(AnamnesisGvlForm $form, string $verb, array $changes = []): ?Activity
     {
         $anamnesis = $form->anamnesis()->with('person')->first();
 
@@ -37,18 +43,13 @@ class GvlAuditLogger
         $typeLabel = $form->gvl_form_type?->label() ?? 'GVL-formulier';
         $personName = $anamnesis->person?->name ?? 'onbekend';
 
-        $fk = match (true) {
-            (bool) $anamnesis->order_id => ['order_id' => $anamnesis->order_id],
-            (bool) $anamnesis->sales_id => ['sales_lead_id' => $anamnesis->sales_id],
-            (bool) $anamnesis->lead_id  => ['lead_id' => $anamnesis->lead_id],
-            default                     => ['person_id' => $anamnesis->person_id],
-        };
+        $fk = $this->entityKey($anamnesis);
 
         return $this->activityRepository->createSystem(array_merge($fk, [
             'title'      => sprintf('%s %s: %s', $typeLabel, $verb, $personName),
             'user_id'    => auth()->guard('user')->id(),
-            'comment'    => $comment ?? $form->auditNote,
-            'additional' => array_filter($field + [
+            'comment'    => $form->auditNote,
+            'additional' => array_filter([
                 'gvl_form_record_id' => $form->id,
                 'gvl_form_id'        => $form->gvl_form_id,
                 'gvl_form_type'      => $form->gvl_form_type?->value,
@@ -62,6 +63,100 @@ class GvlAuditLogger
                 'changes'            => $changes,
             ], fn (mixed $value) => $value !== null && $value !== []),
         ]));
+    }
+
+    /**
+     * "deadline gewijzigd" (#732) als beschermde, append-only auditregel (`additional.audit = form_deadline`) op het
+     * dossier. Alleen wat nodig is: formulierkoppeling, type, dossier, oude en nieuwe datum, actor en tijdstip; geen
+     * patiëntnaam, geen formulierinhoud. De regel blijft staan als de formulierregel later wordt opgeschoond.
+     */
+    public function deadlineChanged(AnamnesisGvlForm $form, ?CarbonInterface $old, ?CarbonInterface $new): ?Activity
+    {
+        $anamnesis = $form->anamnesis()->first();
+
+        if ($anamnesis === null) {
+            return null;
+        }
+
+        $oldLabel = FormDeadline::label($old);
+        $newLabel = FormDeadline::label($new);
+
+        return Activity::recordAudit(fn () => $this->activityRepository->createSystem(array_merge($this->entityKey($anamnesis), [
+            'title'      => sprintf('%s deadline gewijzigd: %s → %s', $form->gvl_form_type?->label() ?? 'Formulier', $oldLabel, $newLabel),
+            'user_id'    => auth()->guard('user')->id(),
+            'additional' => [
+                'audit'              => Activity::AUDIT_FORM_DEADLINE,
+                'action'             => 'deadline_updated',
+                'gvl_form_record_id' => $form->id,
+                'gvl_form_type'      => $form->gvl_form_type?->value,
+                'anamnesis_id'       => $anamnesis->id,
+                'attribute'          => 'Invullen vóór',
+                'old'                => ['value' => $old?->toIso8601String(), 'label' => $oldLabel],
+                'new'                => ['value' => $new?->toIso8601String(), 'label' => $newLabel],
+                'actor'              => $this->actor(),
+                'channel'            => $this->channel(),
+                'occurred_at'        => now('UTC')->toIso8601String(),
+            ],
+        ])));
+    }
+
+    /**
+     * Inzage van de formulierenlijst (met deadlines) wordt alleen tijdens een impersonation-sessie vastgelegd, met
+     * de medewerker en de nagebootste persoon of gebruiker (alleen id's). Afgeschermd (`additional.audit = forms`):
+     * alleen global admins zien deze regels. Zonder entity-FK, anders loopt het logboek van het dossier vol.
+     */
+    public function formsViewed(Anamnesis $anamnesis): ?Activity
+    {
+        $impersonating = request()->hasSession() ? request()->session()->get('impersonating') : null;
+
+        $viewed = request()->attributes->get(self::VIEWED_ATTRIBUTE, []);
+
+        if (! $impersonating || in_array($anamnesis->id, $viewed, true)) {
+            return null;
+        }
+
+        request()->attributes->set(self::VIEWED_ATTRIBUTE, [...$viewed, $anamnesis->id]);
+        $userId = auth()->guard('user')->id();
+
+        return Activity::recordAudit(fn () => $this->activityRepository->createSystem([
+            'title'      => 'Formulieren ingezien: anamnese #'.$anamnesis->id,
+            'user_id'    => $userId,
+            'additional' => [
+                'audit'         => Activity::AUDIT_FORMS,
+                'action'        => 'viewed',
+                'subject_type'  => self::SUBJECT_ANAMNESIS,
+                'subject_id'    => $anamnesis->id,
+                'actor'         => $this->actor(),
+                'channel'       => $this->channel(),
+                'ip'            => request()->ip(),
+                'occurred_at'   => now('UTC')->toIso8601String(),
+                'impersonating' => array_filter([
+                    'type'      => $impersonating['type'] ?? 'patient',
+                    'person_id' => $impersonating['person_id'] ?? null,
+                    'user_id'   => $impersonating['user_id'] ?? null,
+                ]),
+            ],
+        ]));
+    }
+
+    /**
+     * Het dossier waar de anamnese aan hangt: order, sales, lead of persoon.
+     *
+     * @return array<string, mixed>
+     */
+    private function entityKey(Anamnesis $anamnesis): array
+    {
+        return match (true) {
+            (bool) $anamnesis->order_id => ['order_id' => $anamnesis->order_id],
+            (bool) $anamnesis->sales_id => ['sales_lead_id' => $anamnesis->sales_id],
+            (bool) $anamnesis->lead_id  => ['lead_id' => $anamnesis->lead_id],
+            default                     => ['person_id' => $anamnesis->person_id],
+        };
+    }
+
+    private function channel(): string
+    {
+        return app()->runningInConsole() && ! app()->runningUnitTests() ? 'console' : 'web';
     }
 
     /**

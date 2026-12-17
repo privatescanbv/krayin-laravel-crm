@@ -8,6 +8,7 @@ use App\Models\AnamnesisGvlForm;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Log;
+use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 
 /**
@@ -36,6 +37,7 @@ class FormDeadline
 
     public function __construct(
         private readonly ActivityRepository $activityRepository,
+        private readonly GvlAuditLogger $auditLogger,
     ) {}
 
     /**
@@ -155,18 +157,28 @@ class FormDeadline
         };
     }
 
+    /**
+     * Wijzigrecht op het dossier én binnen de gebruikers- of groepsscope van de medewerker: wie alleen eigen (of
+     * groeps-)leads ziet, wijzigt ook geen deadline op een dossier van een collega. Personen zijn in de CRM niet
+     * eigenaar-gebonden, dus daar telt alleen het recht.
+     */
     public function mayEdit(?Anamnesis $anamnesis): bool
     {
-        return $anamnesis !== null && bouncer()->hasPermission($this->editPermission($anamnesis));
+        return $anamnesis !== null
+            && bouncer()->hasPermission($this->editPermission($anamnesis))
+            && $this->ownerIsAccessible($anamnesis);
     }
 
     /**
-     * Gegevens voor het veld "Invullen vóór" in de formulierenlijsten.
+     * Gegevens voor het veld "Invullen vóór" in de formulierenlijsten (anamnese, order, sales).
      *
      * @return array{show_deadline: bool, deadline_date: ?string, deadline_label: ?string, is_expired: bool, can_edit_deadline: bool, deadline_url: string}
      */
     public function viewData(AnamnesisGvlForm $form, Anamnesis $anamnesis): array
     {
+        // Eén plek voor alle formulierenlijsten: inzage alleen vastgelegd tijdens impersonation.
+        $this->auditLogger->formsViewed($anamnesis);
+
         return [
             'show_deadline'     => $form->isOpen(),
             'deadline_date'     => $form->deadline_at?->format('Y-m-d'),
@@ -197,12 +209,13 @@ class FormDeadline
             $oldLabel = self::daysLabel($old);
             $newLabel = self::daysLabel($days);
 
-            $this->activityRepository->createSystem([
+            Activity::recordAudit(fn () => $this->activityRepository->createSystem([
                 'title'      => $old !== null && $days !== null
                     ? "Deadline {$type->label()} gewijzigd: {$old} → {$days} dagen"
                     : "Deadline {$type->label()} gewijzigd: {$oldLabel} → {$newLabel}",
                 'user_id'    => $userId,
                 'additional' => [
+                    'audit'        => Activity::AUDIT_FORM_DEADLINE,
                     'subject_type' => self::AUDIT_SUBJECT,
                     'subject_id'   => $typeValue,
                     'action'       => 'updated',
@@ -211,8 +224,31 @@ class FormDeadline
                     'attribute'    => "Uiterste invuldatum {$type->label()}",
                     'old'          => ['value' => $old, 'label' => $oldLabel],
                     'new'          => ['value' => $days, 'label' => $newLabel],
+                    'occurred_at'  => now('UTC')->toIso8601String(),
                 ],
-            ]);
+            ]));
         }
+    }
+
+    private function ownerIsAccessible(Anamnesis $anamnesis): bool
+    {
+        $authorizedUserIds = bouncer()->getAuthorizedUserIds();
+
+        if (! $authorizedUserIds) {
+            return true;
+        }
+
+        $dossier = match (true) {
+            (bool) $anamnesis->order_id => $anamnesis->order()->first(['id', 'user_id']),
+            (bool) $anamnesis->sales_id => $anamnesis->sales()->first(['id', 'user_id']),
+            (bool) $anamnesis->lead_id  => $anamnesis->lead()->first(['id', 'user_id']),
+            default                     => null,
+        };
+
+        if ($dossier === null) {
+            return ! ($anamnesis->order_id || $anamnesis->sales_id || $anamnesis->lead_id);
+        }
+
+        return $dossier->user_id === null || in_array((int) $dossier->user_id, array_map('intval', $authorizedUserIds), true);
     }
 }

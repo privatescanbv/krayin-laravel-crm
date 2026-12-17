@@ -182,26 +182,17 @@ class CoreConfigRepository extends Repository
 
     /**
      * Recursive array.
+     *
+     * Flattens posted form data to `code => value`. No static state: values of an earlier save in the same process
+     * (tests, queue workers, Octane) must not be saved again.
      */
     public function recursiveArray(array $formData, string $method): array
     {
-        static $data = [];
+        $data = [];
 
-        static $recursiveArrayData = [];
+        $this->collectFieldArrays($formData, $method, $data);
 
-        foreach ($formData as $form => $formValue) {
-            $value = $method.'.'.$form;
-
-            if (is_array($formValue)) {
-                $dim = $this->countDim($formValue);
-
-                if ($dim > 1) {
-                    $this->recursiveArray($formValue, $value);
-                } elseif ($dim == 1) {
-                    $data[$value] = $formValue;
-                }
-            }
-        }
+        $recursiveArrayData = [];
 
         foreach ($data as $key => $value) {
             $field = core()->getConfigField($key);
@@ -216,6 +207,26 @@ class CoreConfigRepository extends Repository
         }
 
         return $recursiveArrayData;
+    }
+
+    /**
+     * @param  array<string, array<mixed>>  $data
+     */
+    private function collectFieldArrays(array $formData, string $method, array &$data): void
+    {
+        foreach ($formData as $form => $formValue) {
+            $value = $method.'.'.$form;
+
+            if (is_array($formValue)) {
+                $dim = $this->countDim($formValue);
+
+                if ($dim > 1) {
+                    $this->collectFieldArrays($formValue, $value, $data);
+                } elseif ($dim == 1) {
+                    $data[$value] = $formValue;
+                }
+            }
+        }
     }
 
     /**

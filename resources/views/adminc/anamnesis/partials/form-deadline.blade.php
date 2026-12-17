@@ -6,14 +6,14 @@
     @php($inputId = 'form-deadline-'.md5($deadline['deadline_url']))
     <span class="form-deadline inline-flex flex-wrap items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
         @if ($deadline['can_edit_deadline'])
-            <label for="{{ $inputId }}">Invullen vóór</label>
+            <label for="{{ $inputId }}" class="text-xs text-gray-500 dark:text-gray-400">Invullen vóór</label>
             <input
                 id="{{ $inputId }}"
                 type="date"
                 min="2000-01-01"
                 max="2099-12-31"
                 value="{{ $deadline['deadline_date'] }}"
-                class="form-deadline-input rounded border border-gray-300 px-1.5 py-0.5 text-xs text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                class="form-deadline-input inline-block w-auto rounded border border-gray-300 px-1.5 py-0.5 text-xs text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                 title="Uiterlijk om 23:59 op deze datum invullen. Leeg = geen deadline."
             >
             <button
@@ -24,7 +24,7 @@
                 Opslaan
             </button>
         @else
-            <span>Invullen vóór {{ $deadline['deadline_label'] ?? 'geen deadline' }}</span>
+            <span class="text-gray-500 dark:text-gray-400">Invullen vóór {{ $deadline['deadline_label'] ?? 'geen deadline' }}</span>
         @endif
 
         @if ($deadline['is_expired'])

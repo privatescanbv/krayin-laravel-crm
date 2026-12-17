@@ -32,7 +32,7 @@ Voor: medewerkers die de order, de sales of de lead mogen bewerken waar het form
 . Kies bij het formulier in het veld *Invullen vóór* een andere datum. Wil je geen deadline, maak het veld dan leeg.
 . Klik op *Opslaan* naast het veld.
 
-Resultaat: het formulier moet vóór 23:59 uur op de gekozen datum zijn ingevuld. De wijziging staat in het logboek (Instellingen → Logboek, alleen zichtbaar voor global admins; filter op het dossier), bijvoorbeeld _GVL deadline gewijzigd: 31-12-2026 23:59 → 07-01-2027 23:59_, met wie het wijzigde en wanneer. In het wijzigingslogboek van het dossier zelf staat deze regel niet.
+Resultaat: het formulier moet vóór 23:59 uur op de gekozen datum zijn ingevuld. De wijziging staat in het logboek (Instellingen → Logboek, alleen zichtbaar voor global admins; filter op het dossier), bijvoorbeeld _GVL deadline gewijzigd: 31-12-2026 23:59 → 07-01-2027 23:59_, met wie het wijzigde en wanneer. In het wijzigingslogboek van het dossier staat dezelfde gebeurtenis kort als _GVL deadline gewijzigd_, met wie het wijzigde en wanneer, maar zonder de oude en de nieuwe datum.
 
 Het veld staat alleen bij formulieren die nog open zijn: *Nieuw* of deels ingevuld (*Stap 1* tot en met *Stap 3*). Bij een voltooid of ingetrokken formulier kun je de datum niet meer aanpassen. Mag je het dossier niet bewerken, dan zie je de datum wel, maar kun je hem niet wijzigen.
 

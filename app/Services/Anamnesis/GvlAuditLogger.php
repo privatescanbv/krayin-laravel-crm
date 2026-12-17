@@ -2,10 +2,13 @@
 
 namespace App\Services\Anamnesis;
 
+use App\Enums\ActivityType;
 use App\Enums\EntityType;
+use App\Enums\FormType;
 use App\Models\Anamnesis;
 use App\Models\AnamnesisGvlForm;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 
@@ -73,11 +76,13 @@ class GvlAuditLogger
     }
 
     /**
-     * "deadline gewijzigd" (#732) als afgeschermde, append-only auditregel (`additional.audit = form_deadline`):
-     * alleen global admins zien hem in het logboek. Zonder entity-FK (anders verschijnt hij in de dossierlijsten van
-     * iedereen); het dossier staat in `subject_type`/`subject_id`. Alleen wat nodig is: formulierkoppeling, type,
-     * dossier, oude en nieuwe datum, actor (tijdens impersonation ook de nagebootste persoon) en tijdstip; geen
-     * patiëntnaam, geen formulierinhoud. De regel blijft staan als de formulierregel later wordt opgeschoond.
+     * "deadline gewijzigd" (#732) als afgeschermde, append-only auditregel in een hashketen (`additional.audit =
+     * form_deadline`, {@see FormAuditChain}): alleen global admins zien de volledige regel. Zonder entity-FK (generieke
+     * activiteitenlijsten en samenvoegen raken hem dan niet); het dossier staat in `subject_type`/`subject_id`, en het
+     * dossierlogboek toont dossierbevoegden dezelfde regel geminimaliseerd ({@see minimizeForDossier()}). Alleen wat
+     * nodig is: formulierkoppeling, type, dossier, oude en nieuwe datum, actor (tijdens impersonation ook de
+     * nagebootste persoon) en tijdstip; geen patiëntnaam, geen formulierinhoud. De regel blijft staan als de
+     * formulierregel later wordt opgeschoond.
      */
     public function deadlineChanged(AnamnesisGvlForm $form, ?CarbonInterface $old, ?CarbonInterface $new): ?Activity
     {
@@ -137,28 +142,102 @@ class GvlAuditLogger
     }
 
     /**
-     * Inzage van de deadlinehistorie (het logboek of één deadline-auditregel), alleen tijdens impersonation en met
-     * beide actor-id's. Eén plek beslist dit; de schermen roepen alleen deze methode aan.
+     * Inzage van de deadlinehistorie (het logboek, één deadline-auditregel of het logboek van een dossier met
+     * deadlineregels), alleen tijdens impersonation en met beide actor-id's. Valt onder inzage (`forms`, eigen
+     * bewaartermijn), niet onder de deadlinehistorie zelf. Eén plek beslist dit; de schermen roepen alleen deze
+     * methode aan.
      *
-     * @param  self::SUBJECT_AUDIT_LOG|self::SUBJECT_ACTIVITY  $subjectType
+     * @param  self::SUBJECT_AUDIT_LOG|self::SUBJECT_ACTIVITY|string  $subjectType  of het dossiertype (EntityType)
      */
-    public function deadlineHistoryViewed(string $subjectType, ?int $subjectId = null): ?Activity
+    public function deadlineHistoryViewed(string $subjectType, int|string|null $subjectId = null): ?Activity
     {
         if (! $this->impersonating()) {
             return null;
         }
 
         return Activity::recordAudit(fn () => $this->activityRepository->createSystem([
-            'title'      => $subjectType === self::SUBJECT_ACTIVITY ? "Logboekregel #{$subjectId} ingezien" : 'Logboek ingezien',
+            'title'      => match ($subjectType) {
+                self::SUBJECT_ACTIVITY  => "Logboekregel #{$subjectId} ingezien",
+                self::SUBJECT_AUDIT_LOG => 'Logboek ingezien',
+                default                 => "Wijzigingslogboek {$subjectType} #{$subjectId} ingezien",
+            },
             'user_id'    => auth()->guard('user')->id(),
             'additional' => [
-                'audit'        => Activity::AUDIT_FORM_DEADLINE,
+                'audit'        => Activity::AUDIT_FORMS,
                 'action'       => 'history_viewed',
                 'subject_type' => $subjectType,
                 'subject_id'   => $subjectId,
                 ...$this->auditContext(),
             ],
         ]));
+    }
+
+    /**
+     * Id's van de deadlinewijzigingen van de gegeven dossiers, voor het dossierlogboek.
+     *
+     * @param  array<string, list<int|string>>  $subjects  dossiertype (EntityType-waarde) => id's
+     * @return list<int>
+     */
+    public function deadlineEntryIdsFor(array $subjects): array
+    {
+        $subjects = array_filter(array_map(fn (iterable $ids) => collect($ids)->filter()->map(fn ($id) => (int) $id)->unique()->values()->all(), $subjects));
+
+        if ($subjects === []) {
+            return [];
+        }
+
+        return DB::table('activities')
+            ->where('type', ActivityType::SYSTEM->value)
+            ->where('additional->audit', Activity::AUDIT_FORM_DEADLINE)
+            ->where('additional->action', 'deadline_updated')
+            ->where(function ($query) use ($subjects) {
+                foreach ($subjects as $type => $ids) {
+                    $query->orWhere(fn ($subject) => $subject->where('additional->subject_type', $type)->whereIn('additional->subject_id', $ids));
+                }
+            })
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * Dossierlogboek: wie geen global admin is, ziet van een deadlinewijziging alleen dát de deadline van een
+     * formuliertype is gewijzigd, met actor en tijdstip; geen oude of nieuwe datum en geen ruwe `additional`.
+     * Alleen in het geheugen: de opgeslagen auditregel verandert niet. Tijdens impersonation wordt de inzage van
+     * het logboek met deze regels vastgelegd.
+     *
+     * @param  iterable<Activity>  $activities
+     * @param  array{0: string, 1: int|string}|null  $dossier  dossiertype en -id voor de inzageregel
+     */
+    public function minimizeForDossier(iterable $activities, ?array $dossier = null): void
+    {
+        $isGlobalAdmin = (bool) auth()->guard('user')->user()?->isGlobalAdmin();
+        $hasDeadlineEntries = false;
+
+        foreach ($activities as $activity) {
+            if (($activity->additional['audit'] ?? null) !== Activity::AUDIT_FORM_DEADLINE) {
+                continue;
+            }
+
+            $hasDeadlineEntries = true;
+
+            if ($isGlobalAdmin) {
+                continue;
+            }
+
+            $type = FormType::tryFrom((string) ($activity->additional['gvl_form_type'] ?? ''));
+
+            $activity->setRawAttributes([
+                ...$activity->getAttributes(),
+                'title'      => sprintf('%s deadline gewijzigd', $type?->label() ?? 'Formulier'),
+                'comment'    => null,
+                'additional' => null,
+            ]);
+        }
+
+        if ($hasDeadlineEntries && $dossier !== null) {
+            $this->deadlineHistoryViewed($dossier[0], $dossier[1]);
+        }
     }
 
     /**

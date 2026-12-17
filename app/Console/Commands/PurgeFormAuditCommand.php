@@ -2,37 +2,40 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\ActivityType;
+use App\Services\Anamnesis\FormAuditChain;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Webkul\Activity\Models\Activity;
 
 /**
- * Bewaartermijn van de afgeschermde formulier-auditregels (#732): deadlinehistorie (`additional.audit =
- * form_deadline`) en inzage tijdens impersonation (`forms`), per categorie uit config
- * `anamnesis.audit_retention_years`. Dit commando is het enige pad dat ze verwijdert (query builder: het
- * Activity-model weigert systeemregels te verwijderen). Verwijdert nooit iets dat nog binnen de termijn valt.
- * Alleen aantallen gaan naar de log.
+ * Bewaartermijn van de afgeschermde formulier-auditregels (#732), per categorie (= hashketen) uit config
+ * `anamnesis.audit_retention_years`: deadline per formulier, instelling per formuliertype en inzage. Controleert
+ * eerst alle ketens en verwijdert niets als er één niet klopt. Verwijdert per keten alleen een aaneengesloten begin
+ * van verlopen regels en houdt een checkpoint bij, zodat `crm:verify-form-audit-integrity` blijft kloppen. Het enige
+ * pad dat deze regels verwijdert. Alleen aantallen gaan naar de log.
  */
 class PurgeFormAuditCommand extends Command
 {
     protected $signature = 'crm:purge-form-audit';
 
-    protected $description = 'Verwijder formulier-auditregels (uiterste invuldatum, inzage) na de bewaartermijn (config anamnesis.audit_retention_years).';
+    protected $description = 'Verwijder formulier-auditregels (uiterste invuldatum, instelling, inzage) na de bewaartermijn (config anamnesis.audit_retention_years).';
 
-    public function handle(): int
+    public function handle(FormAuditChain $chain): int
     {
+        $check = $chain->verify();
+
+        if ($check['records'] !== [] || $check['chains'] !== []) {
+            $this->error('De integriteitscontrole faalt: niets verwijderd. Draai crm:verify-form-audit-integrity.');
+            Log::critical('crm:purge-form-audit gestopt: integriteitscontrole faalt', ['actor' => 'console:crm:purge-form-audit', 'ids' => $check]);
+
+            return self::FAILURE;
+        }
+
         $purged = [];
 
-        foreach ([Activity::AUDIT_FORM_DEADLINE, Activity::AUDIT_FORMS] as $audit) {
+        foreach (FormAuditChain::CHAINS as $audit) {
             $years = max(1, (int) config("anamnesis.audit_retention_years.{$audit}"));
 
-            $purged[$audit] = DB::table('activities')
-                ->where('type', ActivityType::SYSTEM->value)
-                ->where('additional->audit', $audit)
-                ->where('created_at', '<', now()->subYears($years))
-                ->delete();
+            $purged[$audit] = $chain->purgeExpired($audit, now()->subYears($years));
         }
 
         $this->info('Verwijderd: '.collect($purged)->map(fn (int $count, string $audit) => "{$count} {$audit}")->implode(', ').' auditregels.');

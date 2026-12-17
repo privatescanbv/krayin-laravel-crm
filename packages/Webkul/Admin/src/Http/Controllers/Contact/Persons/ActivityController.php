@@ -3,6 +3,7 @@
 namespace Webkul\Admin\Http\Controllers\Contact\Persons;
 
 use App\Actions\Patient\StartPatientConversationAction;
+use App\Enums\EntityType;
 use App\Enums\ActivityType;
 use App\Http\Requests\StartPatientConversationRequest;
 use App\Models\Anamnesis;
@@ -71,7 +72,7 @@ class ActivityController extends Controller
                         $a->entity_source = ['type' => 'order', 'label' => 'Order: '.$orderTitles[$a->order_id],      'url' => route('admin.orders.view', $a->order_id)];
                     }
                 });
-            });
+            }, [EntityType::PERSON->value => [$id], EntityType::LEAD->value => $leadIds, EntityType::SALES->value => $salesLeadIds, EntityType::ORDER->value => $orderIds]);
         }
 
         $isDoneFilter = request()->has('is_done') ? (int) request('is_done') : null;

@@ -59,11 +59,12 @@ class AuditLogDataGrid extends DataGrid
     public static function auditLabels(): array
     {
         return [
-            self::CHANGE_LOG                 => 'Wijzigingslogboek',
-            Activity::AUDIT_INSURANCE        => 'Verzekering',
-            Activity::AUDIT_LOST_REASON      => 'Verliesreden',
-            Activity::AUDIT_FORM_DEADLINE    => 'Uiterste invuldatum',
-            Activity::AUDIT_FORMS            => 'Formulieren (inzage)',
+            self::CHANGE_LOG                      => 'Wijzigingslogboek',
+            Activity::AUDIT_INSURANCE             => 'Verzekering',
+            Activity::AUDIT_LOST_REASON           => 'Verliesreden',
+            Activity::AUDIT_FORM_DEADLINE         => 'Uiterste invuldatum',
+            Activity::AUDIT_FORM_DEADLINE_SETTING => 'Uiterste invuldatum (instelling)',
+            Activity::AUDIT_FORMS                 => 'Formulieren (inzage)',
         ];
     }
 

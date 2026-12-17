@@ -14,6 +14,8 @@ use App\Models\Order;
 use App\Models\PatientMessage;
 use App\Models\PatientMessageCategory;
 use App\Models\SalesLead;
+use App\Services\Anamnesis\FormAuditChain;
+use App\Services\Anamnesis\GvlAuditLogger;
 use App\Traits\HasAuditTrail;
 use Carbon\Carbon;
 use Closure;
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Webkul\Activity\Contracts\Activity as ActivityContract;
@@ -50,14 +53,20 @@ class Activity extends Model implements ActivityContract
     public const AUDIT_INSURANCE = 'insurance';
 
     /**
-     * Uiterste invuldatum (#732): wijziging van de instelling per formuliertype en van de deadline per formulier.
-     * Afgeschermd: alleen global admins zien ze (logboek); alleen via recordAudit() aan te maken, nooit te wijzigen.
+     * Uiterste invuldatum (#732): wijziging van de deadline per formulier (patiëntgebonden, niveau 3).
+     * Afgeschermd: alleen global admins zien de volledige regel (logboek); in het dossierlogboek staat voor
+     * dossierbevoegden alleen een geminimaliseerde weergave ({@see GvlAuditLogger::minimizeForDossier()}).
      * Zonder entity-FK: het dossier staat in `additional.subject_type`/`subject_id`.
      */
     public const AUDIT_FORM_DEADLINE = 'form_deadline';
 
     /**
-     * Inzage van de formulierenlijst van een patiënt tijdens een impersonation-sessie (#732).
+     * Uiterste invuldatum (#732): wijziging van de instelling per formuliertype (configuratie, niveau 2).
+     */
+    public const AUDIT_FORM_DEADLINE_SETTING = 'form_deadline_setting';
+
+    /**
+     * Inzage van formulierenlijsten en van de deadlinehistorie tijdens een impersonation-sessie (#732).
      */
     public const AUDIT_FORMS = 'forms';
 
@@ -65,12 +74,12 @@ class Activity extends Model implements ActivityContract
      * Audit kinds that can only be written through {@see recordAudit()} and never be changed.
      * Every restricted audit is protected as well.
      */
-    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE, self::AUDIT_INSURANCE, self::AUDIT_FORM_DEADLINE, self::AUDIT_FORMS];
+    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE, self::AUDIT_INSURANCE, self::AUDIT_FORM_DEADLINE, self::AUDIT_FORM_DEADLINE_SETTING, self::AUDIT_FORMS];
 
     /**
      * Audit records that are only visible to global admins and can only be created through recordAudit().
      */
-    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE, self::AUDIT_FORM_DEADLINE, self::AUDIT_FORMS];
+    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE, self::AUDIT_FORM_DEADLINE, self::AUDIT_FORM_DEADLINE_SETTING, self::AUDIT_FORMS];
 
     /**
      * Define table name of property
@@ -136,14 +145,15 @@ class Activity extends Model implements ActivityContract
     ];
 
     /**
-     * The only way to create an audit record.
+     * The only way to create an audit record. Runs in a transaction, so a hash chain (FormAuditChain) and the record
+     * are written or rolled back together.
      */
     public static function recordAudit(Closure $callback): mixed
     {
         self::$recordingAudit = true;
 
         try {
-            return $callback();
+            return DB::transaction(fn () => $callback());
         } finally {
             self::$recordingAudit = false;
         }
@@ -217,6 +227,9 @@ class Activity extends Model implements ActivityContract
             if ($activity->isProtectedAudit() && ! self::$recordingAudit) {
                 throw new AccessDeniedHttpException('Auditregels kunnen niet handmatig worden aangemaakt.');
             }
+
+            // Form audit records (#732) are sealed into their hash chain, inside the transaction of recordAudit().
+            app(FormAuditChain::class)->seal($activity);
 
             if ($activity->type === ActivityType::FILE && $activity->document_type_id === null) {
                 $activity->document_type_id = DocumentType::fallbackId();

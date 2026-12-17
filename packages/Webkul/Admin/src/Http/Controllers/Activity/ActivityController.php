@@ -240,7 +240,7 @@ class ActivityController extends Controller
 
         abort_if($activity->isRestrictedAudit() && ! auth()->guard('user')->user()?->isGlobalAdmin(), 403);
 
-        if (($activity->additional['audit'] ?? null) === Activity::AUDIT_FORM_DEADLINE) {
+        if (in_array($activity->additional['audit'] ?? null, [Activity::AUDIT_FORM_DEADLINE, Activity::AUDIT_FORM_DEADLINE_SETTING], true)) {
             app(GvlAuditLogger::class)->deadlineHistoryViewed(GvlAuditLogger::SUBJECT_ACTIVITY, $activity->id);
         }
 

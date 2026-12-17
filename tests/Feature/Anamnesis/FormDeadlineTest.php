@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\SalesLead;
 use App\Services\Anamnesis\AnamnesisFormsOverviewBuilder;
 use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
+use App\Services\Anamnesis\FormAuditChain;
 use App\Services\Anamnesis\FormDeadline;
 use App\Services\Anamnesis\GvlAuditLogger;
 use App\Services\Anamnesis\GvlFormService;
@@ -332,6 +333,19 @@ test('the migration adds and removes the column', function () {
 
     $migration->up();
     expect(Schema::hasColumn('anamnesis_gvl_forms', 'deadline_at'))->toBeTrue();
+});
+
+test('the migration of the audit chain heads adds and removes them, once per chain', function () {
+    $migration = require base_path('database/migrations/2026_12_17_190000_create_form_audit_chain_heads.php');
+    $heads = fn () => CoreConfig::where('code', 'like', FormAuditChain::HEAD_PREFIX.'%')->pluck('code')->sort()->values()->all();
+
+    $migration->down();
+    expect($heads())->toBe([]);
+
+    $migration->up();
+    $migration->up();
+    expect($heads())->toBe(['audit_chain.form_deadline', 'audit_chain.form_deadline_setting', 'audit_chain.forms'])
+        ->and(app(FormAuditChain::class)->verify())->toBe(['records' => [], 'chains' => []]);
 });
 
 test('taking over a form keeps its deadline, also when there is none', function (?string $deadline) {
@@ -759,7 +773,8 @@ test('deadline audit records are protected: they cannot be forged, changed or re
     $setting = fdSettingLog()->sole();
     $formEntry = fdFormLog($form)->sole();
 
-    expect($setting->additional['audit'])->toBe(Activity::AUDIT_FORM_DEADLINE)
+    expect($setting->additional['audit'])->toBe(Activity::AUDIT_FORM_DEADLINE_SETTING)
+        ->and($formEntry->additional['audit'])->toBe(Activity::AUDIT_FORM_DEADLINE)
         ->and($setting->isProtectedAudit())->toBeTrue()
         ->and(fn () => $setting->update(['title' => 'anders']))->toThrow(AccessDeniedHttpException::class)
         ->and(fn () => $formEntry->delete())->toThrow(AuthorizationException::class)
@@ -938,7 +953,8 @@ test('deadline audit records are restricted: generic activity routes and lists o
     $grid = $this->getJson(route('admin.activities.get'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->json('records');
     $this->getJson(route('admin.settings.audit_log.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertForbidden();
 
-    expect(collect($systemTab)->pluck('id'))->not->toContain($entries[1]->id)
+    // In the dossier log only a minimized "deadline gewijzigd" (see the dossier log tests below), never the full record.
+    expect(collect($systemTab)->firstWhere('id', $entries[1]->id))->toMatchArray(['title' => 'GVL deadline gewijzigd', 'additional' => null])
         ->and(collect($grid)->pluck('id'))->not->toContain($entries[0]->id, $entries[1]->id);
 
     $this->actingAs($this->admin, 'user');
@@ -1020,7 +1036,7 @@ test('viewing the deadline history is only recorded during impersonation, restri
     $form = fdForm($anamnesis);
     app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::parse('2027-07-01 23:59', 'Europe/Amsterdam'));
     $entry = fdFormLog($form)->sole();
-    $views = fn () => Activity::where('additional->action', 'history_viewed')->where('additional->audit', Activity::AUDIT_FORM_DEADLINE)->orderBy('id')->get();
+    $views = fn () => Activity::where('additional->action', 'history_viewed')->where('additional->audit', Activity::AUDIT_FORMS)->orderBy('id')->get();
     $ajax = ['X-Requested-With' => 'XMLHttpRequest'];
 
     $this->getJson(route('admin.settings.audit_log.index'), $ajax)->assertOk();
@@ -1040,4 +1056,253 @@ test('viewing the deadline history is only recorded during impersonation, restri
         ->and($single->additional['subject_type'])->toBe(GvlAuditLogger::SUBJECT_ACTIVITY)
         ->and($single->additional['subject_id'])->toBe($entry->id)
         ->and($single->lead_id)->toBeNull();
+});
+
+// --- Architectuuradvies (op 6f56d8b): hashketen, categorieën, dossierlogboek -----------------------------
+
+/**
+ * One deadline change on a fresh dossier of the given level, made by the admin.
+ *
+ * @return array{0: Anamnesis, 1: Model, 2: AnamnesisGvlForm, 3: Activity}
+ */
+function fdDossierChange(string $level, string $date = '2027-07-01'): array
+{
+    [$anamnesis, $dossier] = fdDossierAnamnesis($level, getDefaultAdmin()->id);
+    $form = fdForm($anamnesis);
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, app(FormDeadline::class)->endOfLocalDay($date));
+
+    return [$anamnesis, $dossier, $form, fdFormLog($form)->sole()];
+}
+
+/**
+ * @return Collection<int, object>
+ */
+function fdChainRows(string $chain): Collection
+{
+    return DB::table('activities')->where('additional->audit', $chain)->orderBy('id')->get()
+        ->map(fn (object $row) => (object) ['id' => $row->id, 'chain' => json_decode($row->additional, true)['chain']]);
+}
+
+function fdChainIsIntact(): bool
+{
+    return app(FormAuditChain::class)->verify() === ['records' => [], 'chains' => []];
+}
+
+test('each audit category forms its own hash chain with contiguous sequence numbers', function () {
+    [$anamnesis, $person] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    fdSaveSettings(['privatescan' => '21', 'hernianarcose' => '0'])->assertSessionHasNoErrors();
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::parse('2027-07-01 23:59', 'Europe/Amsterdam'));
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, null);
+    $this->withSession(['impersonating' => ['type' => 'patient', 'person_id' => $person->id, 'person_name' => 'Fictieve Patiënt']]);
+    $this->get(route('admin.anamnesis.edit', $anamnesis->id))->assertOk();
+    $this->getJson(route('admin.settings.audit_log.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+
+    foreach ([Activity::AUDIT_FORM_DEADLINE_SETTING, Activity::AUDIT_FORM_DEADLINE, Activity::AUDIT_FORMS] as $chain) {
+        $rows = fdChainRows($chain);
+
+        expect($rows->pluck('chain.sequence')->all())->toBe([1, 2])
+            ->and($rows[0]->chain['previous_hash'])->toBe(FormAuditChain::GENESIS_HASH)
+            ->and($rows[1]->chain['previous_hash'])->toBe($rows[0]->chain['hash']);
+    }
+
+    // Inzage van de deadlinehistorie valt onder inzage (5 jaar), niet onder de deadlinehistorie (20 jaar).
+    expect(Activity::where('additional->action', 'history_viewed')->sole()->additional['audit'])->toBe(Activity::AUDIT_FORMS)
+        ->and(fdChainIsIntact())->toBeTrue();
+
+    $this->artisan('crm:verify-form-audit-integrity')->assertSuccessful();
+});
+
+test('a rolled back change leaves no audit record and does not move the chain head', function () {
+    [$anamnesis] = fdAnamnesis();
+    $form = fdForm($anamnesis);
+    $heads = app(FormAuditChain::class)->heads();
+
+    expect(fn () => DB::transaction(function () use ($form, $anamnesis) {
+        app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::parse('2027-07-01 23:59', 'Europe/Amsterdam'));
+
+        throw new RuntimeException('fictieve fout na de wijziging');
+    }))->toThrow(RuntimeException::class);
+
+    expect(fdRawDeadline($form))->toBeNull()
+        ->and(fdFormLog($form))->toHaveCount(0)
+        ->and(app(FormAuditChain::class)->heads())->toBe($heads);
+
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, CarbonImmutable::parse('2027-07-01 23:59', 'Europe/Amsterdam'));
+
+    expect(fdChainRows(Activity::AUDIT_FORM_DEADLINE)->sole()->chain['sequence'])->toBe(1)
+        ->and(fdChainIsIntact())->toBeTrue();
+});
+
+test('manipulation of the form audit is detected', function (Closure $tamper, string $expect) {
+    [, , $form] = fdDossierChange('lead');
+    app(GvlFormService::class)->updateDeadline($form, $form->anamnesis_id, app(FormDeadline::class)->endOfLocalDay('2027-08-01'));
+    app(GvlFormService::class)->updateDeadline($form, $form->anamnesis_id, null);
+    $rows = fdChainRows(Activity::AUDIT_FORM_DEADLINE);
+    expect($rows)->toHaveCount(3)->and(fdChainIsIntact())->toBeTrue();
+
+    $tamper($rows);
+
+    $result = app(FormAuditChain::class)->verify();
+
+    match ($expect) {
+        'second' => expect($result['records'])->toBe([$rows[1]->id]),
+        'third'  => expect($result['records'])->toBe([$rows[2]->id]),
+        'chain'  => expect($result['chains'])->toBe([Activity::AUDIT_FORM_DEADLINE]),
+        'all'    => expect($result['records'])->toBe($rows->pluck('id')->all()),
+    };
+
+    $this->artisan('crm:verify-form-audit-integrity')->assertFailed();
+})->with([
+    'oude datum gewijzigd' => [fn (Collection $rows) => DB::table('activities')->where('id', $rows[1]->id)->update([
+        'additional' => str_replace('01-07-2027', '01-01-2027', DB::table('activities')->where('id', $rows[1]->id)->value('additional')),
+    ]), 'second'],
+    'titel gewijzigd'      => [fn (Collection $rows) => DB::table('activities')->where('id', $rows[1]->id)->update(['title' => 'Fictief anders']), 'second'],
+    'actor gewijzigd'      => [fn (Collection $rows) => DB::table('activities')->where('id', $rows[1]->id)->update(['user_id' => makeUser()->id]), 'second'],
+    'tijdstip gewijzigd'   => [fn (Collection $rows) => DB::table('activities')->where('id', $rows[1]->id)->update(['created_at' => '2020-01-01 10:00:00']), 'second'],
+    'dossier gekoppeld'    => [fn (Collection $rows) => DB::table('activities')->where('id', $rows[1]->id)->update(['order_id' => Order::factory()->create()->id]), 'second'],
+    'middelste verwijderd' => [fn (Collection $rows) => DB::table('activities')->where('id', $rows[1]->id)->delete(), 'third'],
+    'laatste verwijderd'   => [fn (Collection $rows) => DB::table('activities')->where('id', $rows[2]->id)->delete(), 'chain'],
+    'alles verwijderd'     => [fn (Collection $rows) => DB::table('activities')->whereIn('id', $rows->pluck('id'))->delete(), 'chain'],
+    'eindpunt teruggezet'  => [function (Collection $rows) {
+        $value = json_decode(DB::table('core_config')->where('code', 'audit_chain.form_deadline')->value('value'), true);
+        $value['head']['last_sequence'] = 2;
+        $value['head']['last_hash'] = $rows[1]->chain['hash'];
+        DB::table('activities')->where('id', $rows[2]->id)->delete();
+        DB::table('core_config')->where('code', 'audit_chain.form_deadline')->update(['value' => json_encode($value)]);
+    }, 'chain'],
+    'eindpunt verwijderd'  => [fn () => DB::table('core_config')->where('code', 'audit_chain.form_deadline')->delete(), 'chain'],
+    'andere sleutel'       => [fn () => config(['anamnesis.audit_chain_key' => 'fictieve-andere-sleutel']), 'all'],
+]);
+
+test('a forged record inserted into the chain is detected', function () {
+    [, , , $entry] = fdDossierChange('lead');
+    $forged = json_decode(DB::table('activities')->where('id', $entry->id)->value('additional'), true);
+    $forged['chain']['sequence'] = 2;
+    $forged['chain']['previous_hash'] = $forged['chain']['hash'];
+
+    $id = DB::table('activities')->insertGetId(['type' => 'system', 'title' => 'Vervalst', 'is_done' => 1, 'additional' => json_encode($forged), 'created_at' => now(), 'updated_at' => now()]);
+
+    expect(app(FormAuditChain::class)->verify())->toBe(['records' => [$id], 'chains' => [Activity::AUDIT_FORM_DEADLINE]]);
+});
+
+test('the purge keeps a checkpoint so the remaining chain still verifies and continues', function () {
+    fdDossierChange('lead');
+    fdSaveSettings(['privatescan' => '21'])->assertSessionHasNoErrors();
+
+    $this->travel(18)->years();
+    fdDossierChange('order');
+
+    $this->travel(3)->years();
+    $this->artisan('crm:purge-form-audit')->assertSuccessful();
+
+    // Na 21 jaar: de eerste deadlinewijziging en de instelling (7 jaar) zijn weg, de wijziging van 3 jaar geleden niet.
+    $remaining = fdChainRows(Activity::AUDIT_FORM_DEADLINE);
+    expect($remaining->pluck('chain.sequence')->all())->toBe([2])
+        ->and(fdChainRows(Activity::AUDIT_FORM_DEADLINE_SETTING))->toHaveCount(0)
+        ->and(fdChainIsIntact())->toBeTrue();
+
+    fdDossierChange('sales');
+
+    expect(fdChainRows(Activity::AUDIT_FORM_DEADLINE)->pluck('chain.sequence')->all())->toBe([2, 3])
+        ->and(fdChainIsIntact())->toBeTrue();
+    $this->artisan('crm:verify-form-audit-integrity')->assertSuccessful();
+});
+
+test('the purge removes nothing when a chain does not verify', function () {
+    [, , , $entry] = fdDossierChange('lead');
+    fdSaveSettings(['privatescan' => '21'])->assertSessionHasNoErrors();
+    DB::table('activities')->where('id', $entry->id)->update(['title' => 'Fictief gemanipuleerd']);
+
+    $this->travel(25)->years();
+    $this->artisan('crm:purge-form-audit')->assertFailed();
+
+    expect(fdChainRows(Activity::AUDIT_FORM_DEADLINE))->toHaveCount(1)
+        ->and(fdChainRows(Activity::AUDIT_FORM_DEADLINE_SETTING))->toHaveCount(1);
+});
+
+test('the retention of the setting history is configured separately', function () {
+    config(['anamnesis.audit_retention_years.form_deadline_setting' => 2]);
+    fdSaveSettings(['privatescan' => '21'])->assertSessionHasNoErrors();
+    fdDossierChange('lead');
+
+    $this->travel(3)->years();
+    $this->artisan('crm:purge-form-audit')->assertSuccessful();
+
+    expect(fdChainRows(Activity::AUDIT_FORM_DEADLINE_SETTING))->toHaveCount(0)
+        ->and(fdChainRows(Activity::AUDIT_FORM_DEADLINE))->toHaveCount(1);
+});
+
+const FD_DOSSIER_LOG_ROUTES = [
+    'lead'  => 'admin.leads.activities.index',
+    'sales' => 'admin.sales-leads.activities.index',
+    'order' => 'admin.orders.activities.index',
+];
+
+const FD_DOSSIER_VIEW_PERMISSIONS = ['leads', 'leads.view', 'sales-leads', 'sales-leads.view', 'orders', 'orders.view', 'contacts', 'contacts.persons', 'contacts.persons.view'];
+
+test('the dossier log shows dossier users one minimized "deadline gewijzigd", global admins the full record', function (string $level) {
+    [$anamnesis, $dossier, , $entry] = fdDossierChange($level);
+    $url = route(FD_DOSSIER_LOG_ROUTES[$level], ['id' => $dossier->id, 'tab' => 'system']);
+
+    $this->actingAs(fdUser([...FD_DOSSIER_VIEW_PERMISSIONS, 'activities', 'activities.view', 'activities.edit']), 'user');
+    $item = collect($this->getJson($url)->assertOk()->json('data'))->where('id', $entry->id)->sole();
+
+    expect($item['title'])->toBe('GVL deadline gewijzigd')
+        ->and($item['additional'])->toBeNull()
+        ->and($item['comment'])->toBeNull()
+        ->and(json_encode($item))->not->toContain('01-07-2027')->not->toContain('2027-07-01');
+
+    $this->get(route('admin.activities.edit', $entry->id))->assertForbidden();
+
+    $this->actingAs($this->admin, 'user');
+    $full = collect($this->getJson($url)->assertOk()->json('data'))->where('id', $entry->id)->sole();
+
+    expect($full['title'])->toContain('deadline gewijzigd: geen deadline → 01-07-2027 23:59')
+        ->and($full['additional']['new']['label'])->toBe('01-07-2027 23:59')
+        ->and(fdFormLog(AnamnesisGvlForm::find($entry->additional['gvl_form_record_id'])))->toHaveCount(1);
+})->with(['lead' => 'lead', 'sales' => 'sales', 'order' => 'order']);
+
+test('the deadline change of a dossier does not show up in the log of another dossier', function () {
+    [, , , $entry] = fdDossierChange('lead');
+    [, $otherLead] = fdDossierAnamnesis('lead', $this->admin->id);
+
+    $ids = collect($this->getJson(route('admin.leads.activities.index', ['id' => $otherLead->id, 'tab' => 'system']))->assertOk()->json('data'))->pluck('id');
+
+    expect($ids)->not->toContain($entry->id);
+});
+
+test('the person log shows the deadline changes of its lead, sales and order dossiers minimized', function () {
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create(['user_id' => $this->admin->id]);
+    $lead->attachPersons([$person->id]);
+    $anamnesis = Anamnesis::where('lead_id', $lead->id)->where('person_id', $person->id)->firstOrFail();
+    $form = fdForm($anamnesis);
+    app(GvlFormService::class)->updateDeadline($form, $anamnesis->id, app(FormDeadline::class)->endOfLocalDay('2027-07-01'));
+    $entry = fdFormLog($form)->sole();
+
+    $this->actingAs(fdUser(FD_DOSSIER_VIEW_PERMISSIONS), 'user');
+    $item = collect($this->getJson(route('admin.contacts.persons.activities.index', ['id' => $person->id, 'tab' => 'system']))->assertOk()->json('data'))
+        ->where('id', $entry->id)->sole();
+
+    expect($item['title'])->toBe('GVL deadline gewijzigd')->and($item['additional'])->toBeNull();
+});
+
+test('viewing a dossier log with deadline changes is only recorded during impersonation, with both actor ids', function () {
+    [, $dossier] = fdDossierChange('order');
+    $url = route('admin.orders.activities.index', ['id' => $dossier->id, 'tab' => 'system']);
+    $views = fn () => Activity::where('additional->audit', Activity::AUDIT_FORMS)->where('additional->action', 'history_viewed')->get();
+
+    $this->getJson($url)->assertOk();
+    expect($views())->toHaveCount(0);
+
+    $this->withSession(['impersonating' => ['type' => 'patient', 'person_id' => 4242, 'person_name' => 'Fictieve Patiënt']])->getJson($url)->assertOk();
+
+    $view = $views()->sole();
+    expect($view->additional['subject_type'])->toBe('order')
+        ->and($view->additional['subject_id'])->toBe($dossier->id)
+        ->and($view->additional['actor']['id'])->toBe($this->admin->id)
+        ->and($view->additional['impersonating'])->toBe(['type' => 'patient', 'person_id' => 4242])
+        ->and($view->order_id)->toBeNull()
+        ->and(json_encode($view->additional))->not->toContain('Fictieve Patiënt');
 });

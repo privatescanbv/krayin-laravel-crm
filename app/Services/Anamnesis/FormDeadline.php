@@ -217,7 +217,7 @@ class FormDeadline
                     : "Deadline {$type->label()} gewijzigd: {$oldLabel} → {$newLabel}",
                 'user_id'    => $userId,
                 'additional' => [
-                    'audit'        => Activity::AUDIT_FORM_DEADLINE,
+                    'audit'        => Activity::AUDIT_FORM_DEADLINE_SETTING,
                     'subject_type' => self::AUDIT_SUBJECT,
                     'subject_id'   => $typeValue,
                     'action'       => 'updated',

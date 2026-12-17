@@ -333,7 +333,7 @@ test('can detach gvl form from anamnesis when forms api returns 200', function (
     $response = $this->deleteJson(route('admin.anamnesis.gvl-form.detach', ['id' => $anamnesis->id, 'gvlFormRecordId' => $gvlForm->id]));
 
     $response->assertOk()
-        ->assertJsonPath('message', 'GVL formulier is ontkoppeld.');
+        ->assertJsonPath('message', 'Formulier is verwijderd.');
 
     $this->assertDatabaseMissing('anamnesis_gvl_forms', [
         'id' => $gvlForm->id,

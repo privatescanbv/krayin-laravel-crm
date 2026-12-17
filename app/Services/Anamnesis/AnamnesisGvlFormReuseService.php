@@ -37,7 +37,7 @@ class AnamnesisGvlFormReuseService
             return [];
         }
 
-        $linked = $target->gvlForms()->get();
+        $linked = $target->gvlForms()->whereNull('withdrawn_at')->get();
         $alreadyLinkedIds = $linked->pluck('gvl_form_id')->filter()->all();
         $takenTypes = $linked->map(fn (AnamnesisGvlForm $form) => $form->gvl_form_type->value)->all();
 
@@ -45,6 +45,7 @@ class AnamnesisGvlFormReuseService
             ->whereHas('anamnesis', fn ($q) => $q->where('person_id', $target->person_id))
             ->where('anamnesis_id', '!=', $target->id)
             ->where('gvl_form_status', FormStatus::Completed)
+            ->whereNull('withdrawn_at')
             ->whereIn('gvl_form_type', FormType::gvlValues())
             ->whereNotIn('gvl_form_type', $takenTypes)
             ->when($alreadyLinkedIds !== [], fn ($q) => $q->whereNotIn('gvl_form_id', $alreadyLinkedIds))
@@ -66,6 +67,10 @@ class AnamnesisGvlFormReuseService
 
         if ($source === null) {
             throw new InvalidArgumentException('Bronformulier niet gevonden.');
+        }
+
+        if ($source->isWithdrawn()) {
+            throw new InvalidArgumentException('Een ingetrokken formulier kan niet worden overgenomen.');
         }
 
         if ($source->gvl_form_status !== FormStatus::Completed) {

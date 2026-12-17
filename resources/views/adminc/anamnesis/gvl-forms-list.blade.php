@@ -41,6 +41,7 @@
                         (bool) $personHasPortalAccount
                     );
                     $detachUrl = route('admin.anamnesis.gvl-form.detach', [$anamnesis->id, $gvlForm->id]);
+                    $withdrawUrl = route('admin.anamnesis.gvl-form.withdraw', [$anamnesis->id, $gvlForm->id]);
                 @endphp
                 <div class="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
                     <div class="flex flex-1 flex-col gap-0.5 overflow-hidden">
@@ -66,16 +67,28 @@
                             <span>Voltooid: {{ $gvlForm->completed_at?->format('d-m-Y H:i') ?? '—' }}</span>
                         </div>
                     </div>
-                    @if ($statusValue === 'new')
+                    @if ($gvlForm->isWithdrawn())
+                        <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">Ingetrokken op {{ $gvlForm->withdrawn_at->format('d-m-Y') }}</span>
+                    @elseif ($statusValue === 'new')
                         <button
                             type="button"
                             class="gvl-action shrink-0 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                             data-action="detach"
                             data-url="{{ $detachUrl }}"
-                            data-confirm="Weet je zeker dat je dit lege formulier wil ontkoppelen en verwijderen?"
-                            title="Ontkoppel formulier"
+                            data-confirm="Weet je zeker dat je dit lege formulier wil verwijderen?"
                         >
-                            Ontkoppel
+                            Verwijderen
+                        </button>
+                    @else
+                        <button
+                            type="button"
+                            class="gvl-action shrink-0 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                            data-action="withdraw"
+                            data-url="{{ $withdrawUrl }}"
+                            data-confirm="Het formulier blijft bewaard, maar telt niet meer mee en gaat niet naar de kliniek. Let op: de patiënt ziet het nog wel in het patiëntportaal. Intrekken?"
+                title="Telt niet meer mee en gaat niet naar de kliniek. De patiënt ziet het nog in het patiëntportaal."
+                        >
+                            Intrekken
                         </button>
                     @endif
                 </div>
@@ -157,7 +170,7 @@
             }
 
             const res = await fetch(url, {
-                method: isAttach ? 'POST' : 'DELETE',
+                method: action === 'detach' ? 'DELETE' : 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrf(),
                     'Accept': 'application/json',
@@ -170,7 +183,7 @@
             const data = await res.json().catch(() => ({}));
 
             if (res.ok) {
-                flash('success', data.message || (isAttach ? 'GVL formulier gekoppeld.' : 'GVL formulier ontkoppeld.'));
+                flash('success', data.message || (isAttach ? 'GVL formulier gekoppeld.' : 'Formulier bijgewerkt.'));
                 setTimeout(() => location.reload(), 400);
                 return;
             }

@@ -84,7 +84,7 @@ test('a second click creates neither a second portal form nor a second link', fu
     $this->postJson($url)->assertOk();
     $this->postJson($url, ['force' => true])
         ->assertStatus(422)
-        ->assertJsonPath('message', 'GVL staat al op deze anamnese. Ontkoppel dat formulier eerst.');
+        ->assertJsonPath('message', 'GVL staat al op deze anamnese. Verwijder dat formulier eerst.');
 
     expect($anamnesis->gvlForms()->count())->toBe(1);
     Http::assertSentCount(1);
@@ -125,6 +125,65 @@ test('only an empty form can be detached', function (FormStatus $status) {
     expect($form->fresh())->not->toBeNull();
     Http::assertNothingSent();
 })->with([FormStatus::Step1_completed, FormStatus::Step3_completed, FormStatus::Completed]);
+
+test('a (partly) filled form can be withdrawn and keeps its data', function (FormStatus $status) {
+    Http::fake();
+    [$anamnesis] = gvlAnamnesis();
+    $form = gvlForm($anamnesis, '1', $status);
+
+    $this->postJson(route('admin.anamnesis.gvl-form.withdraw', [$anamnesis->id, $form->id]))
+        ->assertOk()
+        ->assertJsonPath('message', 'Formulier is ingetrokken.');
+
+    $form->refresh();
+    expect($form->isWithdrawn())->toBeTrue()
+        ->and($form->gvl_form_status)->toBe($status)
+        ->and($form->open_slot)->toBeNull()
+        ->and(gvlAudit('ingetrokken'))->not->toBeNull();
+    Http::assertNothingSent();
+})->with([FormStatus::Step1_completed, FormStatus::Completed]);
+
+test('an empty or already withdrawn form cannot be withdrawn', function () {
+    [$anamnesis] = gvlAnamnesis();
+    $empty = gvlForm($anamnesis, '1');
+    $url = fn (AnamnesisGvlForm $form) => route('admin.anamnesis.gvl-form.withdraw', [$anamnesis->id, $form->id]);
+
+    $this->postJson($url($empty))->assertStatus(422);
+    expect($empty->fresh()->isWithdrawn())->toBeFalse();
+
+    $empty->delete();
+    $filled = gvlForm($anamnesis, '2', FormStatus::Completed);
+    app(GvlFormService::class)->withdraw($filled);
+
+    $this->postJson($url($filled))->assertStatus(422)->assertJsonPath('message', 'Dit formulier is al ingetrokken.');
+});
+
+test('a withdrawn form must belong to the anamnesis in the url', function () {
+    [$anamnesis, $person] = gvlAnamnesis();
+    [$other] = gvlAnamnesis($person);
+    $form = gvlForm($anamnesis, '1', FormStatus::Completed);
+
+    $this->postJson(route('admin.anamnesis.gvl-form.withdraw', [$other->id, $form->id]))->assertForbidden();
+    expect($form->fresh()->isWithdrawn())->toBeFalse();
+});
+
+test('a withdrawn form no longer blocks a new one on the same anamnesis or elsewhere', function (FormStatus $status, bool $sameAnamnesis) {
+    fakeFormCreation();
+    [$anamnesis, $person] = gvlAnamnesis();
+    $form = gvlForm($anamnesis, '1', $status);
+    $target = $sameAnamnesis ? $anamnesis : gvlAnamnesis($person)[0];
+
+    $this->postJson(route('admin.anamnesis.gvl-form.attach', $target->id))->assertStatus(422);
+
+    app(GvlFormService::class)->withdraw($form);
+
+    $this->postJson(route('admin.anamnesis.gvl-form.attach', $target->id))->assertOk();
+    expect($target->gvlForms()->whereNull('withdrawn_at')->count())->toBe(1);
+})->with([
+    'completed, same anamnesis'       => [FormStatus::Completed, true],
+    'partly filled, same anamnesis'   => [FormStatus::Step2_completed, true],
+    'partly filled, other anamnesis'  => [FormStatus::Step2_completed, false],
+]);
 
 test('a refusal by the forms app keeps the link and adopts the portal status', function () {
     Http::fake(['http://forms/api/forms/*' => Http::response(['message' => 'ingevuld', 'status' => 'step2'], 409)]);
@@ -269,7 +328,7 @@ test('screens only offer types that are still allowed', function () {
     $this->get(route('admin.anamnesis.edit', $anamnesis->id))
         ->assertOk()
         ->assertDontSee('<option value="privatescan"', false)
-        ->assertSee('Ontkoppel dat formulier eerst.');
+        ->assertSee('Verwijder dat formulier eerst.');
 });
 
 test('backfill writes the missing creation entry once, dated at the original link', function () {

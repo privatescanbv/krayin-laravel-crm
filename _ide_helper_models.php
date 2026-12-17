@@ -451,6 +451,7 @@ namespace App\Models{
  * @property string|null $gvl_form_id
  * @property \App\Enums\FormStatus|null $gvl_form_status
  * @property \Carbon\CarbonImmutable|null $completed_at
+ * @property \Carbon\CarbonImmutable|null $withdrawn_at
  * @property \App\Enums\FormType $gvl_form_type
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -477,6 +478,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereOpenSlot($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereUpdatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereWithdrawnAt($value)
  * @mixin \Eloquent
  */
 	#[\AllowDynamicProperties]
@@ -1089,50 +1091,6 @@ namespace App\Models\Inkoop{
 
 namespace App\Models{
 /**
- * Audit log (level 3) of insurance data: changes, views and changes to the insurer list.
- *
- * It never holds values of patient data, only the names of changed fields. Old and new values are only in
- * the protected business history (InsuranceHistory). Rows are written through InsuranceAuditLogger only.
- *
- * @property int $id
- * @property int $sequence
- * @property string $occurred_at UTC
- * @property int|null $actor_id
- * @property string $actor
- * @property string $channel
- * @property string|null $ip
- * @property string $action
- * @property string $subject_type
- * @property int|null $subject_id
- * @property string|null $fields Names of changed fields, never values of patient data
- * @property string|null $details Non-patient details (insurer list changes)
- * @property string $previous_hash
- * @property string $hash
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereAction($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereActor($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereActorId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereChannel($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereDetails($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereFields($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereHash($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereIp($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereOccurredAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog wherePreviousHash($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSequence($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSubjectId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|InsuranceAuditLog whereSubjectType($value)
- * @mixin \Eloquent
- */
-	#[\AllowDynamicProperties]
-	class IdeHelperInsuranceAuditLog {}
-}
-
-namespace App\Models{
-/**
  * Business history of the insurer and policy number of a person and the reimbursement of an order.
  *
  * Patient related: old and new value are encrypted (JSON) the same way as the BSN, and rows are never
@@ -1170,7 +1128,7 @@ namespace App\Models{
  * @mixin \Eloquent
  */
 	#[\AllowDynamicProperties]
-	class IdeHelperInsuranceHistory {}
+	final class IdeHelperInsuranceHistory {}
 }
 
 namespace App\Models{
@@ -1576,10 +1534,13 @@ namespace App\Models{
 /**
  * @property int $id
  * @property int|null $activity_id
+ * @property int|null $attachment_activity_id
  * @property int $person_id
  * @property \App\Enums\PatientMessageSenderType $sender_type
  * @property int|null $sender_id
  * @property string $body
+ * @property string|null $category
+ * @property int|null $sales_lead_id
  * @property bool $is_read
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -1591,11 +1552,14 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereActivityId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereAttachmentActivityId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCategory($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereIsRead($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage wherePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSalesLeadId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSenderId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSenderType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereUpdatedAt($value)

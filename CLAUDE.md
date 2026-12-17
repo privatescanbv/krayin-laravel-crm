@@ -150,7 +150,7 @@ Per order, per patiënt en per formuliertype (GVL, Narcose) is altijd precies **
 
 1. Heeft de order een eigen anamnese, dan tellen alleen de formulieren daarvan. Anders die van de sales en de lead. Formulieren van andere orders tellen nooit.
 2. Het actieve formulier is het **laatst ingevulde**: de form status telt dus mee. Een voltooid formulier gaat voor, en daarvan het meest recent voltooide. Is er geen voltooid formulier, dan het meest recent aangemaakte. Een nieuwer, nog niet voltooid formulier verdringt een voltooid formulier dus niet.
-3. Overige formulieren blijven zichtbaar onder "Oudere formulieren" en worden niet naar de kliniek gestuurd.
+3. Overige formulieren blijven zichtbaar onder "Oudere formulieren" en worden niet naar de kliniek gestuurd. Een ingetrokken formulier (`withdrawn_at`, knop "Intrekken" bij een (deels) ingevuld formulier) is nooit actief: de antwoorden blijven bewaard, maar het telt niet mee en blokkeert geen nieuw formulier. Een leeg formulier wordt verwijderd (ook uit de Forms-app).
 4. Bij het verzenden naar de kliniek (AFB-mail, kliniekgids) telt de form status: alleen een actief formulier met status voltooid gaat mee. Nieuw of deels ingevuld (stap 1-3) gaat niet mee. Diagnoseformulieren gaan niet mee.
 5. Orderscherm, AFB-verzendscherm, AFB-mail en kliniekgids gebruiken dezelfde regel. Die staat op één plek in de code: `AnamnesisGvlFormResolver` (`activeFormsForOrder`, `completedFormsForOrder`). Nieuwe schermen of mails gebruiken die ook en kiezen niet zelf.
 

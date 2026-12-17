@@ -105,6 +105,25 @@ test('a duplicate completed form is listed as older and the newest is active', f
         ->and($overview['form_count'])->toBe(2);
 });
 
+test('a withdrawn form is listed as older with its date and is never the active form', function (bool $withOlderCompleted) {
+    $person = Person::factory()->create();
+    $lead = Lead::factory()->create();
+    $anamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
+
+    $withdrawn = AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '40', 'gvl_form_status' => FormStatus::Completed, 'completed_at' => '2026-11-05 10:00:00', 'withdrawn_at' => '2026-12-01 10:00:00', 'duplicate_seq' => 1]);
+    $older = $withOlderCompleted
+        ? AnamnesisGvlForm::create(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => '41', 'gvl_form_status' => FormStatus::Completed, 'completed_at' => '2026-06-09 10:00:00'])
+        : null;
+
+    $overview = $this->builder->buildForPerson($lead, $person, 'lead');
+    $inactive = collect($overview['inactive_forms'])->keyBy('id');
+
+    expect(array_column($overview['active_forms'], 'id'))->toBe($older ? [$older->id] : [])
+        ->and($inactive[$withdrawn->id]['is_withdrawn'])->toBeTrue()
+        ->and($inactive[$withdrawn->id]['is_active'])->toBeFalse()
+        ->and($inactive[$withdrawn->id]['withdrawn_at'])->toBe('01-12-2026 10:00');
+})->with(['with an older completed form' => true, 'only the withdrawn form' => false]);
+
 test('order with its own anamnesis hides inherited GVL forms', function () {
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();

@@ -71,8 +71,8 @@
                         <input type="hidden" name="return_url" value="{{ $returnUrl }}">
                         <button type="submit"
                                 class="rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                                onclick="return confirm('Weet je zeker dat je dit diagnoseformulier wil ontkoppelen?')">
-                            Ontkoppel
+                                onclick="return confirm('Weet je zeker dat je dit diagnoseformulier wil verwijderen?')">
+                            Verwijderen
                         </button>
                     </form>
                 @else

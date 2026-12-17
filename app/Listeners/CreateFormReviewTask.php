@@ -41,7 +41,15 @@ class CreateFormReviewTask
             ],
         ];
 
-        $anamnesis = AnamnesisGvlForm::where('gvl_form_id', $event->formId)->first()?->anamnesis;
+        $forms = AnamnesisGvlForm::where('gvl_form_id', $event->formId)->get();
+
+        if ($forms->isNotEmpty() && $forms->every(fn (AnamnesisGvlForm $form) => $form->isWithdrawn())) {
+            Log::info('CreateFormReviewTask: formulier is ingetrokken, geen controletaak', ['form_id' => $event->formId]);
+
+            return;
+        }
+
+        $anamnesis = $forms->first(fn (AnamnesisGvlForm $form) => ! $form->isWithdrawn())?->anamnesis;
         if ($anamnesis === null) {
             Log::error('CreateFormReviewTask: geen anamnese gevonden voor GVL formulier', ['form_id' => $event->formId]);
 

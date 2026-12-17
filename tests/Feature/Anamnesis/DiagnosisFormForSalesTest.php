@@ -215,7 +215,7 @@ it('shows status and a view link once a diagnose form is set up', function () {
     test()->get(route('admin.sales-leads.view', $salesLead->id))
         ->assertOk()
         ->assertSee('Bekijken')
-        ->assertSee('Ontkoppel')
+        ->assertSee('Verwijderen')
         ->assertSee('Diagnose nekpijn');
 });
 

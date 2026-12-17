@@ -117,6 +117,23 @@ test('one form per type is active: the most recently completed one, even when an
     expect(activeFormsFor($order, $person))->toBe(['10', '13']);
 });
 
+test('a withdrawn form is never active; the next completed form takes its place', function () {
+    [$order, $person, $lead] = activeFormsOrder();
+    $anamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);
+
+    foreach ([
+        ['15', '2026-11-05 10:00:00', '2026-12-01 10:00:00', 0],
+        ['16', '2026-06-09 10:00:00', null, 1],
+    ] as [$formId, $completedAt, $withdrawnAt, $seq]) {
+        AnamnesisGvlForm::forceCreate(['anamnesis_id' => $anamnesis->id, 'gvl_form_id' => $formId, 'gvl_form_status' => FormStatus::Completed, 'completed_at' => $completedAt, 'withdrawn_at' => $withdrawnAt, 'gvl_form_type' => FormType::PrivateScan, 'duplicate_seq' => $seq]);
+    }
+
+    $resolver = app(AnamnesisGvlFormResolver::class);
+
+    expect(activeFormsFor($order, $person))->toBe(['16'])
+        ->and($resolver->completedFormsForOrder($resolver->loadForOrder($order), $order, $person->id)->pluck('gvl_form_id')->all())->toBe(['16']);
+});
+
 test('without an own anamnesis the most recent form of sales and lead is active', function () {
     [$order, $person, $lead, $salesLead] = activeFormsOrder();
     $leadAnamnesis = Anamnesis::factory()->create(['lead_id' => $lead->id, 'person_id' => $person->id]);

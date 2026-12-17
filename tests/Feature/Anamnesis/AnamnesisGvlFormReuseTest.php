@@ -9,6 +9,7 @@ use App\Models\SalesLead;
 use App\Services\Afb\AfbDispatchService;
 use App\Services\Anamnesis\AnamnesisGvlFormResolver;
 use App\Services\Anamnesis\AnamnesisGvlFormReuseService;
+use App\Services\Anamnesis\GvlFormService;
 use App\Services\FormService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Http\Client\Response;
@@ -206,6 +207,19 @@ test('candidates list completed GVL from another order and hide it after reuse',
     $service->reuseOnto($ctx['targetAnamnesis'], $ctx['sourceForm']->id);
 
     expect($service->candidatesForAnamnesis($ctx['targetAnamnesis']->fresh()))->toBeEmpty();
+});
+
+test('a withdrawn form is neither offered nor accepted for reuse', function () {
+    $ctx = makeGvlReuseOrders();
+    app(GvlFormService::class)->withdraw($ctx['sourceForm']);
+
+    expect(app(AnamnesisGvlFormReuseService::class)->candidatesForAnamnesis($ctx['targetAnamnesis']))->toBeEmpty();
+
+    $this->postJson(route('admin.anamnesis.gvl-form.reuse', $ctx['targetAnamnesis']->id), [
+        'source_gvl_form_record_id' => $ctx['sourceForm']->id,
+    ])
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'Een ingetrokken formulier kan niet worden overgenomen.');
 });
 
 test('candidates warn when the completed GVL is older than the configured number of months', function () {

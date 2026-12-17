@@ -31,6 +31,7 @@ use Throwable;
  * 1. Per anamnese nooit twee formulieren van hetzelfde type.
  * 2. Per patient en type maximaal een open (niet ingevuld) formulier.
  * 3. Alleen een leeg formulier (status nieuw) kan worden verwijderd; de Forms-app beslist dat.
+ * 4. Een (deels) ingevuld formulier kan worden ingetrokken: het blijft bewaard, maar telt nergens meer mee.
  *
  * Elke wijziging gaat via het model, zodat de observer de logregel schrijft.
  */
@@ -52,7 +53,7 @@ class GvlFormService
 
             return match (true) {
                 $open === null      => "{$type->label()} is al ingevuld op deze anamnese. Gebruik Overnemen voor Order of Sales voor een nieuwe.",
-                $this->isNew($open) => "{$type->label()} staat al op deze anamnese. Ontkoppel dat formulier eerst.",
+                $this->isNew($open) => "{$type->label()} staat al op deze anamnese. Verwijder dat formulier eerst.",
                 default             => "{$type->label()} wordt al ingevuld door de patiënt. Een tweede kan niet.",
             };
         }
@@ -70,7 +71,7 @@ class GvlFormService
         $where = $this->entityLabel($elsewhere->anamnesis);
 
         return $this->isNew($elsewhere)
-            ? "{$type->label()} staat al open bij {$where}. Ontkoppel dat formulier eerst."
+            ? "{$type->label()} staat al open bij {$where}. Verwijder dat formulier eerst."
             : "{$type->label()} wordt al ingevuld bij {$where}. Een tweede kan niet.";
     }
 
@@ -86,6 +87,7 @@ class GvlFormService
         return AnamnesisGvlForm::query()
             ->where('gvl_form_type', $type)
             ->where('anamnesis_id', '!=', $anamnesis->id)
+            ->whereNull('withdrawn_at')
             ->where(fn (Builder $query) => $this->whereOpen($query))
             ->whereHas('anamnesis', fn (Builder $query) => $query->where('person_id', $anamnesis->person_id))
             ->with(['anamnesis.order', 'anamnesis.sales', 'anamnesis.lead'])
@@ -189,7 +191,7 @@ class GvlFormService
     }
 
     /**
-     * Ontkoppelt en verwijdert een leeg formulier.
+     * Verwijdert een leeg formulier, ook uit de Forms-app.
      *
      * @throws GvlFormNotAllowedException als het formulier (deels) is ingevuld
      * @throws Exception als de Forms-app niet meewerkt
@@ -199,10 +201,10 @@ class GvlFormService
         $anamnesis = $form->anamnesis;
 
         $this->locked($anamnesis?->person_id, $form->gvl_form_type, function () use ($form, $anamnesis, $note) {
-            $current = $form->fresh() ?? throw new GvlFormNotAllowedException('Dit formulier is al ontkoppeld.');
+            $current = $form->fresh() ?? throw new GvlFormNotAllowedException('Dit formulier is al verwijderd.');
 
             if (! $this->isNew($current)) {
-                throw new GvlFormNotAllowedException('Dit formulier is (deels) ingevuld en kan niet worden ontkoppeld.');
+                throw new GvlFormNotAllowedException('Dit formulier is (deels) ingevuld en kan niet worden verwijderd. Trek het in.');
             }
 
             $isLastReference = ! $this->hasOtherReferences($current);
@@ -212,18 +214,47 @@ class GvlFormService
             }
 
             DB::transaction(function () use ($current, $anamnesis, $note, $isLastReference) {
-                if ($anamnesis?->person_id && $current->gvl_form_id && $isLastReference) {
-                    PatientNotification::where('reference_id', $current->gvl_form_id)
-                        ->whereIn('reference_type', [
-                            NotificationReferenceType::GVL_FORM,
-                            NotificationReferenceType::DIAGNOSIS_FORM,
-                        ])
-                        ->where('patient_id', $anamnesis->person_id)
-                        ->delete();
+                if ($isLastReference) {
+                    $this->deletePatientNotifications($current, $anamnesis);
                 }
 
                 $current->auditNote = $note;
                 $current->delete();
+            });
+        });
+    }
+
+    /**
+     * Trekt een (deels) ingevuld formulier in. De antwoorden blijven bewaard; het formulier is niet meer
+     * actief, gaat niet naar de kliniek en houdt een nieuw formulier niet tegen. De Forms-app houdt het formulier.
+     *
+     * @throws GvlFormNotAllowedException als het formulier leeg of al ingetrokken is
+     */
+    public function withdraw(AnamnesisGvlForm $form, ?string $note = null): void
+    {
+        $anamnesis = $form->anamnesis;
+
+        $this->locked($anamnesis?->person_id, $form->gvl_form_type, function () use ($form, $anamnesis, $note) {
+            $current = $form->fresh() ?? throw new GvlFormNotAllowedException('Dit formulier is al verwijderd.');
+
+            if ($current->isWithdrawn()) {
+                throw new GvlFormNotAllowedException('Dit formulier is al ingetrokken.');
+            }
+
+            if ($this->isNew($current)) {
+                throw new GvlFormNotAllowedException('Dit formulier is nog leeg. Verwijder het in plaats van intrekken.');
+            }
+
+            DB::transaction(function () use ($current, $anamnesis, $note) {
+                if (! $this->hasOtherReferences($current)) {
+                    $this->deletePatientNotifications($current, $anamnesis);
+                }
+
+                // Maakt de plek vrij voor een nieuw formulier van dit type op deze anamnese.
+                $current->duplicate_seq = $this->highestDuplicateSeq($current->anamnesis_id, $current->gvl_form_type) + 1;
+                $current->withdrawn_at = now();
+                $current->auditNote = $note;
+                $current->save();
             });
         });
     }
@@ -269,7 +300,7 @@ class GvlFormService
         }
 
         DB::transaction(function () use ($form, $target) {
-            $highest = $this->formsOfType($target, $form->gvl_form_type)->max('duplicate_seq');
+            $highest = AnamnesisGvlForm::where('anamnesis_id', $target->id)->where('gvl_form_type', $form->gvl_form_type)->max('duplicate_seq');
 
             $form->duplicate_seq = $highest === null ? 0 : $highest + 1;
             $form->anamnesis_id = $target->id;
@@ -292,7 +323,7 @@ class GvlFormService
         }
 
         $this->locked($target->person_id, $type, function () use ($form, $target, $type) {
-            $current = $form->fresh() ?? throw new GvlFormNotAllowedException('Dit formulier is al ontkoppeld.');
+            $current = $form->fresh() ?? throw new GvlFormNotAllowedException('Dit formulier is al verwijderd.');
 
             if (! $this->isNew($current)) {
                 throw new GvlFormNotAllowedException('De patiënt is al begonnen met invullen. Verplaatsen kan niet meer.');
@@ -485,11 +516,33 @@ class GvlFormService
     }
 
     /**
+     * Formulieren van dit type op de anamnese die meetellen (ingetrokken niet).
+     *
      * @return Collection<int, AnamnesisGvlForm>
      */
     private function formsOfType(Anamnesis $anamnesis, FormType $type): Collection
     {
-        return AnamnesisGvlForm::where('anamnesis_id', $anamnesis->id)->where('gvl_form_type', $type)->get();
+        return AnamnesisGvlForm::where('anamnesis_id', $anamnesis->id)->where('gvl_form_type', $type)->whereNull('withdrawn_at')->get();
+    }
+
+    private function highestDuplicateSeq(string|int $anamnesisId, FormType $type): int
+    {
+        return (int) AnamnesisGvlForm::where('anamnesis_id', $anamnesisId)->where('gvl_form_type', $type)->max('duplicate_seq');
+    }
+
+    private function deletePatientNotifications(AnamnesisGvlForm $form, ?Anamnesis $anamnesis): void
+    {
+        if (! $anamnesis?->person_id || ! $form->gvl_form_id) {
+            return;
+        }
+
+        PatientNotification::where('reference_id', $form->gvl_form_id)
+            ->whereIn('reference_type', [
+                NotificationReferenceType::GVL_FORM,
+                NotificationReferenceType::DIAGNOSIS_FORM,
+            ])
+            ->where('patient_id', $anamnesis->person_id)
+            ->delete();
     }
 
     /**
@@ -499,6 +552,8 @@ class GvlFormService
      */
     private function redundantNewForms(Collection $forms, array $preferred): Collection
     {
+        $forms = $forms->reject(fn (AnamnesisGvlForm $form) => $form->isWithdrawn());
+
         if ($forms->filter(fn (AnamnesisGvlForm $form) => $this->isOpen($form) && ! $this->isNew($form))->count() > 1) {
             throw new GvlFormNotAllowedException(
                 "Samenvoegen kan niet: {$forms->first()->gvl_form_type->label()} wordt op twee plekken ingevuld."
@@ -532,7 +587,7 @@ class GvlFormService
 
     private function isOpen(AnamnesisGvlForm $form): bool
     {
-        return $form->gvl_form_status !== FormStatus::Completed;
+        return $form->gvl_form_status !== FormStatus::Completed && ! $form->isWithdrawn();
     }
 
     private function whereOpen(Builder $query): void
@@ -567,10 +622,10 @@ class GvlFormService
         if ($status === 409) {
             $this->adoptPortalStatus($form, $json['status'] ?? null);
 
-            throw new GvlFormNotAllowedException('De patiënt is dit formulier al aan het invullen; ontkoppelen kan niet.');
+            throw new GvlFormNotAllowedException('De patiënt is dit formulier al aan het invullen; verwijderen kan niet. Trek het in.');
         }
 
-        throw new Exception($json['message'] ?? 'GVL formulier ontkoppelen is mislukt.', (int) $status);
+        throw new Exception($json['message'] ?? 'GVL formulier verwijderen is mislukt.', (int) $status);
     }
 
     /**

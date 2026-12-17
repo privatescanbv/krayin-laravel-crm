@@ -44,8 +44,8 @@ Bronnen:
 
 | # | Ticket | Afhankelijk van | Grootte | Prio |
 |---|---|---|---|---|
-| 01 | [Patiëntstatus van een sale](01-patient-sale-status.md) | – | S | M |
-| 02 | [Endpoint sales: lijst + detail](02-sales-endpoint.md) | 01 | M | M |
+| 01 | [Patiëntstatus van een sale](01-patient-sale-status.md) · **gedaan (17-12-2026)** | – | S | M |
+| 02 | [Endpoint sales: lijst + detail](02-sales-endpoint.md) · **gedaan (17-12-2026)** | 01 | M | M |
 | 03 | [`sale_id`-filter op afspraken en documenten](03-sale-filter.md) | – | S | M |
 | 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) | – | M | M |
 | 05 | [Security-fixes bestaande patiënt-API](05-security-fixes.md) | – | S | M |

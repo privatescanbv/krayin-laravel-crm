@@ -82,7 +82,7 @@ it('shows the timeline of a sale', function () {
 it('answers 501 on every stub endpoint while stubs are off, so no patient gets example data', function () {
     config(['patient_portal.stubs_enabled' => false]);
 
-    foreach (['sales', 'sales/101', 'sales/101/timeline', 'forms', 'actions'] as $path) {
+    foreach (['sales/101/timeline', 'forms', 'actions'] as $path) {
         $this->getJson("/api/patient/kc-stubs/{$path}", $this->headers)->assertStatus(501);
     }
 

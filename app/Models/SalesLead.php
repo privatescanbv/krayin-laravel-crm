@@ -311,6 +311,14 @@ class SalesLead extends Model
     }
 
     /**
+     * Sales the patient (Person) is linked to.
+     */
+    public function scopeForPerson(Builder $query, Person $person): Builder
+    {
+        return $query->whereHas('persons', fn (Builder $q) => $q->whereKey($person->id));
+    }
+
+    /**
      * Legacy alias to support filters like person.name used by RequestCriteria.
      * Returns the same relation as persons().
      */

@@ -45,12 +45,12 @@
     </span>
 </a>
 <div class="tocify-wrapper">
-
+    
             <div class="lang-selector">
                                             <button type="button" class="lang-button" data-language-name="bash">bash</button>
                                             <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
                     </div>
-
+    
     <div class="search">
         <input type="text" class="search" id="input-search" placeholder="Search">
     </div>
@@ -477,7 +477,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 
         <h1 id="application-webhooks">Application webhooks</h1>
 
-
+    
 
                                 <h2 id="application-webhooks-PUTapi-webhooks-event">Handle an application webhook event.</h2>
 
@@ -731,7 +731,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="clinic-appointments">Clinic appointments</h1>
 
-
+    
 
                                 <h2 id="clinic-appointments-GETapi-clinic--keycloakUserId--appointments--appointmentId-">GET api/clinic/{keycloakUserId}/appointments/{appointmentId}</h2>
 
@@ -782,7 +782,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 8ed7978e-f1a4-40c5-beff-9f2100831a37
+x-request-id: 8b43d6a6-c7e2-4809-a76c-2f85cbd6a900
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
@@ -919,7 +919,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="clinic-profile">Clinic profile</h1>
 
-
+    
 
                                 <h2 id="clinic-profile-GETapi-clinic--keycloakUserId--naw">Get the profile of a clinic user.</h2>
 
@@ -1493,7 +1493,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="clinic-sales">Clinic sales</h1>
 
-
+    
 
                                 <h2 id="clinic-sales-GETapi-clinic--keycloakUserId--sales-stages">Stages (kanban columns) of the Herniapoli sales pipeline that the user&#039;s role may see.</h2>
 
@@ -3747,7 +3747,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 7d557074-b934-49b0-a489-6fabdbd7034c
+x-request-id: da2e3525-bbf0-48ba-82e6-f1f2842aed31
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
@@ -3896,7 +3896,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="endpoints">Endpoints</h1>
 
-
+    
 
                                 <h2 id="endpoints-POSTapi-leads-hernia">Create a Hernia lead from the inbound (Gravity Forms) payload schema.</h2>
 
@@ -5314,7 +5314,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 3a06884f-f231-47f7-ad75-e221810095af
+x-request-id: 157f0d03-329d-4dd5-a98c-1ab53086f0a8
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
@@ -6341,7 +6341,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: fd634910-886e-4ea4-bfde-115b8ffca6cd
+x-request-id: f810c759-2bd5-43c0-be07-4313f2e36590
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
@@ -6499,7 +6499,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 917755e3-58f6-4d5d-be3f-a546cd400e80
+x-request-id: 1f270ff2-917c-4cce-a840-1e33be30c8e2
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
@@ -6868,7 +6868,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 12d72c60-48f7-422f-b784-0998201eb045
+x-request-id: 89fa48d2-551d-4908-a22a-991eabc1067e
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
@@ -6996,11 +6996,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"file\",
+    \"type\": \"task\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-17 15:36:24\"
+    \"schedule_to\": \"2026-12-17 16:21:58\"
 }"
 </code></pre></div>
 
@@ -7017,11 +7017,11 @@ const headers = {
 };
 
 let body = {
-    "type": "file",
+    "type": "task",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-17 15:36:24"
+    "schedule_to": "2026-12-17 16:21:58"
 };
 
 fetch(url, {
@@ -7138,10 +7138,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="file"
+               value="task"
                data-component="body">
     <br>
-<p>Example: <code>file</code></p>
+<p>Example: <code>task</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7200,10 +7200,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-17 15:36:24"
+               value="2026-12-17 16:21:58"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-17 15:36:24</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-17 16:21:58</code></p>
         </div>
         </form>
 
@@ -8208,7 +8208,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="forms-callbacks">Forms callbacks</h1>
 
-
+    
 
                                 <h2 id="forms-callbacks-PUTapi-forms--formId--status">Forms reports that a form was submitted. After this the form is read-only in the CRM.</h2>
 
@@ -8653,7 +8653,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="keycloak">Keycloak</h1>
 
-
+    
 
                                 <h2 id="keycloak-GETapi-keycloak-persons--keycloakUserId-">Haal person id op op basis van Keycloak user id.</h2>
 
@@ -9049,7 +9049,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-naw">Patient NAW</h1>
 
-
+    
 
                                 <h2 id="patient-naw-GETapi-patient--id--naw">Get NAW data for a patient.</h2>
 
@@ -9833,7 +9833,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-password">Patient Password</h1>
 
-
+    
 
                                 <h2 id="patient-password-POSTapi-patient-password-reset">Reset the password with a portal reset token (forgot-password flow). Successor of
 POST patient/{id}/password/reset, outside the logged-in routes (ticket PatientPortaal 05, K6).</h2>
@@ -10499,7 +10499,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-actions">Patient actions</h1>
 
-
+    
 
                                 <h2 id="patient-actions-GETapi-patient--id--actions">Open actions for the patient, soonest due first. A completed action disappears from the list.</h2>
 
@@ -10796,7 +10796,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="patient-appointments">Patient appointments</h1>
 
-
+    
 
                                 <h2 id="patient-appointments-GETapi-patient--id--appointments">Get appointments for a patient (derived from Orders).</h2>
 
@@ -11129,7 +11129,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c9400e09-b315-4d4f-886e-f638f17d579e
+x-request-id: d079f672-75ec-4752-9ee8-78896cab81f5
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
@@ -11532,7 +11532,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-counters">Patient counters</h1>
 
-
+    
 
                                 <h2 id="patient-counters-GETapi-patient--id--counters">Menu badge counters of the current patient portal (privateforms).</h2>
 
@@ -11712,8 +11712,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p><code>open_actions</code> and <code>sales</code> are null while their endpoints are not built yet (stubs off); with
-PATIENT_PORTAL_STUBS on they hold fixed example data.</p>
+<p><code>open_actions</code> is null while its endpoint is not built yet (stubs off); with PATIENT_PORTAL_STUBS on it
+holds fixed example data.</p>
 
 <span id="example-requests-GETapi-patient--id--dashboard">
 <blockquote>Example request:</blockquote>
@@ -11763,7 +11763,16 @@ fetch(url, {
             &quot;start_at&quot;: &quot;2027-01-12T09:00:00+01:00&quot;
         },
         &quot;open_actions&quot;: null,
-        &quot;sales&quot;: null,
+        &quot;sales&quot;: [
+            {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;,
+                &quot;status&quot;: {
+                    &quot;id&quot;: &quot;scheduled&quot;,
+                    &quot;label&quot;: &quot;Ingepland&quot;
+                }
+            }
+        ],
         &quot;contact&quot;: {
             &quot;phone&quot;: &quot;+31 20 000 0000&quot;,
             &quot;email&quot;: &quot;info@example.com&quot;,
@@ -11933,11 +11942,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sales</code></b>&nbsp;&nbsp;
-<small>object[]|null</small>&nbsp;
+<small>object[]</small>&nbsp;
  &nbsp;
  &nbsp;
 <br>
-<p>Active sales <code>{id, label, status: {id, label}}</code>. Null while not available.</p>
+<p>Active sales <code>{id, label, status: {id, label}}</code>, newest first.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>contact</code></b>&nbsp;&nbsp;
@@ -11949,7 +11958,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="patient-details">Patient details</h1>
 
-
+    
 
                                 <h2 id="patient-details-GETapi-patient--id--details">Personal details of the patient, with the fields the patient may change. Successor of GET naw.</h2>
 
@@ -12202,15 +12211,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"relatie\",
+            \"label\": \"eigen\",
             \"is_default\": true
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
-            \"is_default\": false
+            \"label\": \"relatie\",
+            \"is_default\": true
         }
     ],
     \"address\": {
@@ -12251,15 +12260,15 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "relatie",
+            "label": "eigen",
             "is_default": true
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "anders",
-            "is_default": false
+            "label": "relatie",
+            "is_default": true
         }
     ],
     "address": {
@@ -12566,10 +12575,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="relatie"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>relatie</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -12626,10 +12635,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="anders"
+               value="relatie"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>relatie</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -12653,7 +12662,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -12871,7 +12880,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"married_name_prefix\"
+        \"first_name\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -12891,7 +12900,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "married_name_prefix"
+        "first_name"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -13073,7 +13082,7 @@ Must be one of:
 
                 <h1 id="patient-documents">Patient documents</h1>
 
-
+    
 
                                 <h2 id="patient-documents-GETapi-patient--id--documents">Get all documents for a patient (FILE activities published to their portal via pivot).</h2>
 
@@ -13433,7 +13442,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/tmp/phpvp7bef8tvi4s6fWguOA" </code></pre></div>
+    --form "file=@/tmp/php9rplcfp7kvt1dCfKL1x" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13637,7 +13646,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/phpvp7bef8tvi4s6fWguOA</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/php9rplcfp7kvt1dCfKL1x</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -13889,7 +13898,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 2118b766-a3d3-4450-8617-3b26c7e48f96
+x-request-id: 8cf935bf-f0a4-40f4-a50c-fecd5f156ac8
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
@@ -14205,7 +14214,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-forms">Patient forms</h1>
 
-
+    
 
                                 <h2 id="patient-forms-GETapi-patient--id--forms">Forms the patient has to fill in or has submitted, per sale.</h2>
 
@@ -14547,7 +14556,7 @@ Must be one of:
         </div>
                     <h1 id="patient-messages">Patient messages</h1>
 
-
+    
 
                                 <h2 id="patient-messages-GETapi-patient--id--messages">Get all patient messages for a person, grouped by thread.</h2>
 
@@ -16163,7 +16172,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-notifications">Patient notifications</h1>
 
-
+    
 
                                 <h2 id="patient-notifications-GETapi-patient--id--notifications">Get notifications for a patient.</h2>
 
@@ -16221,7 +16230,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: f790f4b5-d1a8-4a67-b1fe-a65136e701fa
+x-request-id: 1bd2e6b2-d766-4e9d-98ed-0ead33896775
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
@@ -17109,7 +17118,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-preferences">Patient preferences</h1>
 
-
+    
 
                                 <h2 id="patient-preferences-GETapi-patient--id--preferences">Get preferences for a patient.</h2>
 
@@ -17160,7 +17169,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 7f353dbf-9874-45f5-a02f-96708304549c
+x-request-id: 00bd809b-9694-4e84-9513-a696e766103a
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
@@ -17375,7 +17384,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-17T15:36:25\",
+        \"onboarding_completed_at\": \"2026-12-17T16:21:59\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -17398,7 +17407,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-17T15:36:25",
+        "onboarding_completed_at": "2026-12-17T16:21:59",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -17581,10 +17590,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-17T15:36:25"
+               value="2026-12-17T16:21:59"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-17T15:36:25</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-17T16:21:59</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -17658,7 +17667,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-sales">Patient sales</h1>
 
-
+    
 
                                 <h2 id="patient-sales-GETapi-patient--id--sales">List the sales (trajecten) of a patient, newest first.</h2>
 
@@ -17666,7 +17675,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Stub: returns fixed example data; the format is final.</p>
+
 
 <span id="example-requests-GETapi-patient--id--sales">
 <blockquote>Example request:</blockquote>
@@ -17718,7 +17727,7 @@ fetch(url, {
         {
             &quot;id&quot;: &quot;101&quot;,
             &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;,
-            &quot;description&quot;: &quot;Bodyscan bij Privatescan, ingepland op 12 jan 2027&quot;
+            &quot;description&quot;: &quot;Ingepland, afspraak op 12 jan 2027&quot;
         }
     ],
     &quot;meta&quot;: {
@@ -17918,7 +17927,7 @@ Must be one of:
  &nbsp;
  &nbsp;
 <br>
-<p>Short patient-facing description to show in the list.</p>
+<p>Short patient-facing description: the patient status, plus the date of the next appointment.</p>
                     </div>
                                     </details>
         </div>
@@ -17928,9 +17937,7 @@ Must be one of:
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Stub: returns fixed example data; the format is final, more fields follow later.
-TODO (ticket 01): the status values and their mapping from the internal sales stages are not decided yet;
-the ids below are examples so the portal can start.</p>
+<p><code>type</code>, <code>payment_status</code>, <code>outstanding_amount</code> and <code>features</code> are filled in tickets 17 and 18; until then null and [].</p>
 
 <span id="example-requests-GETapi-patient--id--sales--saleId-">
 <blockquote>Example request:</blockquote>
@@ -17973,15 +17980,12 @@ fetch(url, {
     &quot;data&quot;: {
         &quot;id&quot;: &quot;101&quot;,
         &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;,
-        &quot;description&quot;: &quot;Bodyscan bij Privatescan, ingepland op 12 jan 2027&quot;,
+        &quot;description&quot;: &quot;Ingepland, afspraak op 12 jan 2027&quot;,
         &quot;department&quot;: {
             &quot;id&quot;: &quot;privatescan&quot;,
             &quot;label&quot;: &quot;Privatescan&quot;
         },
-        &quot;type&quot;: {
-            &quot;id&quot;: &quot;bodyscan&quot;,
-            &quot;label&quot;: &quot;Bodyscan&quot;
-        },
+        &quot;type&quot;: null,
         &quot;status&quot;: {
             &quot;id&quot;: &quot;scheduled&quot;,
             &quot;label&quot;: &quot;Ingepland&quot;
@@ -18002,19 +18006,9 @@ fetch(url, {
             &quot;documents&quot;: 2,
             &quot;appointments&quot;: 1
         },
-        &quot;payment_status&quot;: {
-            &quot;id&quot;: &quot;partially_paid&quot;,
-            &quot;label&quot;: &quot;Deels betaald&quot;
-        },
-        &quot;outstanding_amount&quot;: {
-            &quot;amount&quot;: 125000,
-            &quot;currency&quot;: &quot;EUR&quot;
-        },
-        &quot;features&quot;: [
-            &quot;forms&quot;,
-            &quot;payments&quot;,
-            &quot;results&quot;
-        ]
+        &quot;payment_status&quot;: null,
+        &quot;outstanding_amount&quot;: null,
+        &quot;features&quot;: []
     }
 }</code>
  </pre>
@@ -18173,7 +18167,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Patient-facing title of the sale.</p>
+<p>Patient-facing title of the sale: the products of the first order.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
@@ -18185,7 +18179,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>department</code></b>&nbsp;&nbsp;
-<small>object</small>&nbsp;
+<small>object|null</small>&nbsp;
  &nbsp;
  &nbsp;
 <br>
@@ -18193,11 +18187,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
-<small>object</small>&nbsp;
+<small>object|null</small>&nbsp;
  &nbsp;
  &nbsp;
 <br>
-<p>Sale type <code>{id, label}</code>.</p>
+<p>Sale type <code>{id, label}</code>. Null until ticket 18.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -18205,7 +18199,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Patient status <code>{id, label}</code>. Example ids (not final): received, in_review, decision, scheduled, aftercare, completed, closed.</p>
+<p>Patient status <code>{id, label}</code>. Ids: received, in_review, decision, scheduled, aftercare, completed, closed.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>is_closed</code></b>&nbsp;&nbsp;
@@ -18261,7 +18255,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Null without an order.</p>
+<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Null without an order; null until ticket 17.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>outstanding_amount</code></b>&nbsp;&nbsp;
@@ -18269,7 +18263,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Amount still to pay <code>{amount, currency}</code>; amount in cents, currency EUR. Null without an order.</p>
+<p>Amount still to pay <code>{amount, currency}</code>; amount in cents, currency EUR. Null without an order; null until ticket 17.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>features</code></b>&nbsp;&nbsp;
@@ -18277,7 +18271,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Portal blocks for this sale. Values: forms, payments, results, insurance, aftercare.</p>
+<p>Portal blocks for this sale. Values: forms, payments, results, insurance, aftercare. Empty until ticket 18.</p>
                     </div>
                                     </details>
         </div>
@@ -18522,9 +18516,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
                                     </details>
         </div>
+                
 
-
-
+        
     </div>
     <div class="dark-box">
                     <div class="lang-selector">

@@ -212,7 +212,8 @@ test('counters keep exactly the three keys of the current portal', function () {
     expect(array_keys($json))->toBe(['new_messages_count', 'new_appointments_count', 'new_docs_count']);
 });
 
-test('dashboard returns the new fields, without example data while stubs are off', function () {
+test('dashboard returns the new fields, without example actions while stubs are off', function () {
+    config(['patient_portal.stubs_enabled' => false]);
     $keycloakUserId = (string) Str::uuid();
     Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
 
@@ -224,12 +225,12 @@ test('dashboard returns the new fields, without example data while stubs are off
             'unread_documents' => 0,
             'next_appointment' => null,
             'open_actions'     => null,
-            'sales'            => null,
+            'sales'            => [],
             'contact'          => config('patient_portal.contact'),
         ]]);
 });
 
-test('dashboard fills open_actions and sales with example data when stubs are on', function () {
+test('dashboard fills open_actions with example data when stubs are on', function () {
     config(['patient_portal.stubs_enabled' => true]);
     $keycloakUserId = (string) Str::uuid();
     Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
@@ -238,7 +239,6 @@ test('dashboard fills open_actions and sales with example data when stubs are on
         ->assertOk()
         ->assertJsonStructure(['data' => [
             'open_actions' => ['count', 'items' => [['id', 'type', 'label', 'sale', 'due_at', 'target']]],
-            'sales'        => [['id', 'label', 'status' => ['id', 'label']]],
         ]]);
 });
 

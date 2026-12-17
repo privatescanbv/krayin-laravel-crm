@@ -1,5 +1,15 @@
 # 02 — Endpoint sales: lijst + detail
 
+- **Status:** gedaan (17-12-2026). Repo krayin-laravel-crm, branch `development`, commit "feat(patient-api): echte sales en patiëntstatus".
+  - Gebouwd: `GET sales` en `GET sales/{saleId}` geven echte SalesLead-data. De `patient.stub`-middleware is van deze routes af. Ook `sales` in het dashboard is echt (lege lijst zonder actieve sales; was `null`).
+  - Code: `App\Services\PatientPortal\PatientSaleService`, `SalesLead::scopeForPerson()`. Tests in `tests/Feature/Api/patient/PatientSalesTest.php` (12, inclusief een vast aantal queries).
+  - Afwijkend van het ticket: het formaat van de stub blijft leidend, want het portaal is daarop gebouwd. Dus `label` in plaats van `title`, de lijst geeft alleen `{id, label, description}`, en `department.id` is `privatescan`/`herniapoli`.
+  - Titel (`label`): de namen van de orderregels (niet verloren) van de eerste order, anders de afdelingsnaam. `SalesLead.name` is de patiëntnaam en wordt niet gebruikt.
+  - `description`: de patiëntstatus, plus ", afspraak op {datum}" als er een toekomstige afspraak is.
+  - `next_appointment` en `clinic` gebruiken dezelfde logica als het dashboard (verplaatst naar de service). `counts` gebruikt dezelfde queries als de documenten- en afsprakenlijst.
+  - Nog niet: `type` en `features` (ticket 18) en `payment_status`/`outstanding_amount` (ticket 17) zijn `null`/`[]`. De tijdlijn (ticket 20) blijft stub.
+  - Nog open: `SaleLink` (het `sale`-label in afspraken, documenten en berichten) toont nog de afdelingsnaam, niet de nieuwe titel.
+
 **Trello:** https://trello.com/c/mLDk8KHf
 **Trello-label:** `NOT_READY`
 

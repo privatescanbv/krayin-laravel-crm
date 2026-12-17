@@ -1,45 +1,171 @@
 <?php
 
+use App\Enums\PatientSaleStatus;
+use App\Enums\PipelineDefaultKeys;
+use App\Enums\PipelineStage;
+use App\Models\Department;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
+use Illuminate\Support\Facades\DB;
 use Webkul\Contact\Models\Person;
+
+/*
+ * Tickets PatientPortaal 01 (patient status of a sale) and 02 (sales list + detail).
+ */
 
 beforeEach(function () {
     $this->seed(TestSeeder::class);
     config(['api.keys' => ['test-api-key']]);
-    config(['patient_portal.stubs_enabled' => true]);
-    Person::factory()->create(['keycloak_user_id' => 'kc-sales-stub']);
     $this->headers = ['X-API-KEY' => 'test-api-key'];
+    $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-sales']);
 });
 
-it('lists the sales of a patient with only id, title and description', function () {
-    $this->getJson('/api/patient/kc-sales-stub/sales', $this->headers)
+function patientSale(Person $person, PipelineStage $stage, array $attributes = []): SalesLead
+{
+    $sale = SalesLead::factory()->create($attributes + [
+        'name'              => 'Jan de Vries',
+        'pipeline_stage_id' => $stage->id(),
+        'department_id'     => Department::findPrivateScanId(),
+    ]);
+    $sale->persons()->attach($person->id);
+
+    return $sale;
+}
+
+function saleOrder(SalesLead $sale, array $attributes = [], array $itemNames = []): Order
+{
+    $order = Order::factory()->create($attributes + ['sales_lead_id' => $sale->id]);
+
+    foreach ($itemNames as $name) {
+        OrderItem::factory()->create(['order_id' => $order->id, 'name' => $name]);
+    }
+
+    return $order;
+}
+
+it('maps every sales stage of both pipelines to a patient status', function () {
+    $salesStages = array_filter(PipelineStage::cases(), fn (PipelineStage $stage) => in_array($stage->pipeline(), [
+        PipelineDefaultKeys::PIPELINE_PRIVATESCAN_SALES_ID->value,
+        PipelineDefaultKeys::PIPELINE_HERNIA_SALES_ID->value,
+    ], true));
+    $mapped = collect(PatientSaleStatus::cases())->flatMap(fn (PatientSaleStatus $status) => $status->stages());
+
+    foreach ($salesStages as $stage) {
+        expect($mapped->contains($stage))->toBeTrue("{$stage->value} has no patient status");
+    }
+});
+
+it('falls back to received, and makes a sale in review with a future appointment scheduled', function () {
+    expect(PatientSaleStatus::forSale(null, false))->toBe(PatientSaleStatus::Received)
+        ->and(PatientSaleStatus::forSale(PipelineStage::SALES_IN_BEHANDELING->id(), false))->toBe(PatientSaleStatus::InReview)
+        ->and(PatientSaleStatus::forSale(PipelineStage::SALES_IN_BEHANDELING->id(), true))->toBe(PatientSaleStatus::Scheduled)
+        ->and(PatientSaleStatus::forSale(PipelineStage::SALES_MET_SUCCES_AFGEROND->id(), true))->toBe(PatientSaleStatus::Completed);
+});
+
+it('labels in_review per department', function () {
+    expect(PatientSaleStatus::InReview->label(Department::find(Department::findPrivateScanId())))->toBe('In behandeling bij Privatescan')
+        ->and(PatientSaleStatus::InReview->label(Department::find(Department::findHerniaId())))->toBe('In behandeling bij Herniapoli');
+});
+
+it('lists only the sales of this patient, newest first, titled by the products and never by the patient name', function () {
+    $older = patientSale($this->person, PipelineStage::SALES_MET_SUCCES_AFGEROND, ['created_at' => now()->subYear()]);
+    $newer = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    saleOrder($newer, [], ['Total Bodyscan Royal+']);
+    patientSale(Person::factory()->create(), PipelineStage::SALES_IN_BEHANDELING);
+
+    $this->getJson('/api/patient/kc-sales/sales', $this->headers)
         ->assertOk()
         ->assertJsonPath('meta.total', 2)
-        ->assertExactJsonStructure(['data' => [['id', 'label', 'description'], ['id', 'label', 'description']], 'meta' => ['current_page', 'per_page', 'total']]);
+        ->assertJsonPath('data.0', ['id' => (string) $newer->id, 'label' => 'Total Bodyscan Royal+', 'description' => 'In behandeling bij Privatescan'])
+        ->assertJsonPath('data.1', ['id' => (string) $older->id, 'label' => 'Privatescan', 'description' => 'Afgerond']);
 });
 
-it('filters sales on active and closed', function (string $status, string $expectedId) {
-    $this->getJson("/api/patient/kc-sales-stub/sales?status={$status}", $this->headers)
+it('filters sales on active and closed', function (string $status, string $expected) {
+    $sales = [
+        'active' => patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING),
+        'closed' => patientSale($this->person, PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND),
+    ];
+
+    $this->getJson("/api/patient/kc-sales/sales?status={$status}", $this->headers)
         ->assertOk()
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $expectedId);
-})->with([['active', '101'], ['closed', '87']]);
+        ->assertJsonPath('data.0.id', (string) $sales[$expected]->id);
+})->with([['active', 'active'], ['closed', 'closed']]);
 
 it('rejects an unknown status filter', function () {
-    $this->getJson('/api/patient/kc-sales-stub/sales?status=open', $this->headers)->assertUnprocessable();
+    $this->getJson('/api/patient/kc-sales/sales?status=open', $this->headers)->assertUnprocessable();
 });
 
-it('shows one sale and 404s on an unknown sale or patient', function () {
-    $this->getJson('/api/patient/kc-sales-stub/sales/101', $this->headers)
-        ->assertOk()
-        ->assertJsonPath('data.status.id', 'scheduled')
-        ->assertJsonPath('data.outstanding_amount', ['amount' => 125000, 'currency' => 'EUR'])
-        ->assertJsonStructure(['data' => [
-            'id', 'label', 'description', 'department'                                     => ['id', 'label'], 'type' => ['id', 'label'], 'status' => ['id', 'label'],
-            'is_closed', 'started_at', 'closed_at', 'clinic', 'next_appointment', 'counts' => ['documents', 'appointments'],
-            'payment_status', 'outstanding_amount', 'features',
-        ]]);
+it('shows a sale with its next appointment, counts and status scheduled', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $next = saleOrder($sale, ['pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDays(2)], ['MRI knie']);
+    saleOrder($sale, ['pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDays(9)]);
 
-    $this->getJson('/api/patient/kc-sales-stub/sales/999', $this->headers)->assertNotFound();
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.label', 'MRI knie')
+        ->assertJsonPath('data.department', ['id' => 'privatescan', 'label' => 'Privatescan'])
+        ->assertJsonPath('data.status', ['id' => 'scheduled', 'label' => 'Ingepland'])
+        ->assertJsonPath('data.is_closed', false)
+        ->assertJsonPath('data.closed_at', null)
+        ->assertJsonPath('data.next_appointment.id', 'order-'.$next->id)
+        ->assertJsonPath('data.counts', ['documents' => 0, 'appointments' => 2])
+        ->assertJsonStructure(['data' => [
+            'id', 'label', 'description', 'department', 'type', 'status', 'is_closed', 'started_at', 'closed_at',
+            'clinic', 'next_appointment' => ['id', 'label', 'start_at'], 'counts', 'payment_status', 'outstanding_amount', 'features',
+        ]]);
+});
+
+it('shows a closed sale without appointment', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_COMPLETE_HERNIA, ['department_id' => Department::findHerniaId()]);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.department.id', 'herniapoli')
+        ->assertJsonPath('data.status.id', 'completed')
+        ->assertJsonPath('data.is_closed', true)
+        ->assertJsonPath('data.next_appointment', null)
+        ->assertJsonPath('data.clinic', null);
+});
+
+it('404s on a sale of another patient, an unknown sale and an unknown patient', function () {
+    $foreign = patientSale(Person::factory()->create(), PipelineStage::SALES_IN_BEHANDELING);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$foreign->id}", $this->headers)->assertNotFound();
+    $this->getJson('/api/patient/kc-sales/sales/abc', $this->headers)->assertNotFound();
     $this->getJson('/api/patient/kc-unknown/sales', $this->headers)->assertNotFound();
+});
+
+it('keeps the number of queries constant when the patient has more sales', function () {
+    $queriesFor = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson('/api/patient/kc-sales/sales', $this->headers)->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+
+    saleOrder(patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING), [], ['Bodyscan']);
+    $one = $queriesFor();
+
+    foreach (range(1, 3) as $i) {
+        saleOrder(patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING), [], ['Bodyscan']);
+    }
+
+    expect($queriesFor())->toBe($one);
+});
+
+it('shows the active sales on the dashboard', function () {
+    $active = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    patientSale($this->person, PipelineStage::SALES_MET_SUCCES_AFGEROND);
+
+    $this->getJson('/api/patient/kc-sales/dashboard', $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.sales', [[
+            'id'     => (string) $active->id,
+            'label'  => 'Privatescan',
+            'status' => ['id' => 'in_review', 'label' => 'In behandeling bij Privatescan'],
+        ]]);
 });

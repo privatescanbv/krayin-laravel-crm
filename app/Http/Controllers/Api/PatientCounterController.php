@@ -11,10 +11,8 @@ use App\Models\PatientMessage;
 use App\Repositories\OrderRepository;
 use App\Services\FormService;
 use App\Services\Keycloak\KeycloakService;
-use App\Services\OrderCheckService;
-use App\Support\AppointmentReference;
+use App\Services\PatientPortal\PatientSaleService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -27,7 +25,7 @@ class PatientCounterController extends Controller
         private readonly KeycloakService $keycloakService,
         private readonly OrderRepository $orderRepository,
         private readonly FormService $formService,
-        private readonly OrderCheckService $orderCheckService,
+        private readonly PatientSaleService $patientSaleService,
     ) {}
 
     /**
@@ -62,8 +60,8 @@ class PatientCounterController extends Controller
     /**
      * Dashboard data for the new patient portal (ticket PatientPortaal 16). Replaces GET counters for the new portal.
      *
-     * `open_actions` and `sales` are null while their endpoints are not built yet (stubs off); with
-     * PATIENT_PORTAL_STUBS on they hold fixed example data.
+     * `open_actions` is null while its endpoint is not built yet (stubs off); with PATIENT_PORTAL_STUBS on it
+     * holds fixed example data.
      *
      * @group Patient counters
      *
@@ -74,10 +72,10 @@ class PatientCounterController extends Controller
      * @responseField unread_documents integer Published documents the patient has not marked as read.
      * @responseField next_appointment object|null Next appointment `{id, label, start_at}`; id matches the appointments API.
      * @responseField open_actions object|null `{count, items}`: number of open actions and the first 3 (same format as GET actions). Null while not available.
-     * @responseField sales object[]|null Active sales `{id, label, status: {id, label}}`. Null while not available.
+     * @responseField sales object[] Active sales `{id, label, status: {id, label}}`, newest first.
      * @responseField contact object Contact block `{phone, email, opening_hours}`.
      *
-     * @response 200 scenario="Success" {"data":{"unread_messages":3,"open_forms":1,"unread_documents":2,"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"open_actions":null,"sales":null,"contact":{"phone":"+31 20 000 0000","email":"info@example.com","opening_hours":"Ma-vr 8:30-17:00"}}}
+     * @response 200 scenario="Success" {"data":{"unread_messages":3,"open_forms":1,"unread_documents":2,"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"open_actions":null,"sales":[{"id":"101","label":"Total Bodyscan Royal+","status":{"id":"scheduled","label":"Ingepland"}}],"contact":{"phone":"+31 20 000 0000","email":"info@example.com","opening_hours":"Ma-vr 8:30-17:00"}}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Not found" {"message":"Not Found"}
      */
@@ -91,14 +89,9 @@ class PatientCounterController extends Controller
             'unread_messages'  => $this->unreadMessagesCount($person),
             'open_forms'       => $this->openFormsCount($person),
             'unread_documents' => $this->unseenDocumentsCount($person),
-            'next_appointment' => $this->nextAppointment($this->futureAppointments($person)->first(), $person),
+            'next_appointment' => $this->patientSaleService->appointmentLink($this->futureAppointments($person)->first(), $person)['appointment'] ?? null,
             'open_actions'     => $actions === null ? null : ['count' => count($actions), 'items' => array_slice($actions, 0, 3)],
-            'sales'            => $stubs
-                ? collect(PatientSalesController::staticSales())
-                    ->reject(fn (array $sale) => $sale['is_closed'])
-                    ->map(fn (array $sale) => Arr::only($sale, ['id', 'label', 'status']))
-                    ->values()
-                : null,
+            'sales'            => $this->patientSaleService->activeForDashboard($person),
             'contact'          => config('patient_portal.contact'),
         ]]);
     }
@@ -147,25 +140,5 @@ class PatientCounterController extends Controller
                 ->visibleInPatientPortal()
                 ->whereHas('portalPersons', fn ($p) => $p->where('persons.id', $person->id)->whereNull('activity_portal_persons.seen_at')))
             ->count();
-    }
-
-    /**
-     * @return array{id: string, label: string, start_at: string|null}|null
-     */
-    private function nextAppointment(?Order $order, Person $person): ?array
-    {
-        if ($order === null) {
-            return null;
-        }
-
-        $booking = $this->orderCheckService->retrieveFirstBookingForOrder($order, $person);
-        $start = $order->firstExaminationCarbon();
-        $clinicName = $booking?->resource?->clinic?->name;
-
-        return [
-            'id'       => AppointmentReference::encode($order, $booking),
-            'label'    => implode(', ', array_filter([$start?->locale('nl')->translatedFormat('j M Y'), $clinicName])),
-            'start_at' => $start?->toIso8601String(),
-        ];
     }
 }

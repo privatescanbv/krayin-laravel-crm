@@ -1,5 +1,12 @@
 # 01 — Patiëntstatus van een sale
 
+- **Status:** gedaan (17-12-2026). Repo krayin-laravel-crm, branch `development`, commit "feat(patient-api): echte sales en patiëntstatus".
+  - Gebouwd: `app/Enums/PatientSaleStatus.php` met de mapping hieronder. Elke salesfase van beide pipelines heeft een status (getest).
+  - Afwijkend van het ticket: `forSale(?int $stageId, bool $hasFutureAppointment)` in plaats van `fromStage()`, omdat een SalesLead een `pipeline_stage_id` heeft. De regel "in_review + toekomstige afspraak → scheduled" zit erin.
+  - Afwijkend van het ticket: het filter actief/afgerond gebruikt de bestaande `SalesLead::scopeClosedStage()` (fases met is_won/is_lost), dus geen eigen lijst met fase-ids.
+  - Labels: Aanvraag ontvangen, In behandeling bij {afdeling}, Besluit over behandeling, Ingepland, Nazorg, Afgerond, Gestopt.
+  - Nog open: de groepering van de Hernia-fases is niet bevestigd (zie Open vraag).
+
 **Trello:** https://trello.com/c/Znx4N71V
 **Trello-label:** `NOT_READY`
 

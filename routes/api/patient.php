@@ -68,12 +68,10 @@ Route::prefix('patient/{id}')
             ->middleware('patient.stub')
             ->name('api.patient.appointments.requests.store');
 
-        // Patient sales (trajecten); stub with fixed data, see PatientSalesController
+        // Patient sales (trajecten); the timeline is still a stub with fixed data (ticket PatientPortaal 20)
         Route::get('sales', [PatientSalesController::class, 'index'])
-            ->middleware('patient.stub')
             ->name('api.patient.sales.index');
         Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])
-            ->middleware('patient.stub')
             ->name('api.patient.sales.show');
         Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])
             ->middleware('patient.stub')

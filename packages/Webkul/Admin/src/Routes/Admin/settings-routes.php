@@ -7,8 +7,6 @@ use App\Http\Controllers\Admin\Settings\ClinicController;
 use App\Http\Controllers\Admin\Settings\ClinicDepartmentController;
 use App\Http\Controllers\Admin\Settings\DepartmentController;
 use App\Http\Controllers\Admin\Settings\DocumentTypeController;
-use App\Http\Controllers\Admin\Settings\ImportLogController;
-use App\Http\Controllers\Admin\Settings\ImportRunController;
 use App\Http\Controllers\Admin\Settings\MarketingCampaignController;
 use App\Http\Controllers\Admin\Settings\PatientMessageCategoryController;
 use App\Http\Controllers\Admin\Settings\ProductTypeController;

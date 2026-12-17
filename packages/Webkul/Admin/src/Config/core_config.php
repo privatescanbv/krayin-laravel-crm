@@ -171,14 +171,6 @@ return [
         'route' => 'admin.reports.missing-purchase-prices.index',
         'icon'  => 'icon-setting',
         'sort'  => 2,
-    ], [
-        'key'          => 'report.audit-log',
-        'name'         => 'admin::app.layouts.audit_log',
-        'info'         => 'admin::app.layouts.audit_log-info',
-        'route'        => 'admin.settings.audit_log.index',
-        'icon'         => 'icon-setting',
-        'sort'         => 3,
-        'global_admin' => true,
     ],
 
     /**

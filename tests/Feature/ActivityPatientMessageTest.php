@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ActivityType;
 use App\Enums\PatientMessageSenderType;
 use App\Models\PatientMessage;
+use App\Models\PatientMessageCategory;
 use Exception;
 use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
@@ -95,7 +96,8 @@ test('it_allows_adding_message_via_api_as_patient', function () {
     $response = $this->withHeaders([
         'X-API-KEY' => $apiKey,
     ])->postJson("/api/patient/{$keycloakUserId}/messages", [
-        'body' => 'Message from patient via API',
+        'body'     => 'Message from patient via API',
+        'category' => PatientMessageCategory::query()->value('id'),
     ]);
 
     // Assert

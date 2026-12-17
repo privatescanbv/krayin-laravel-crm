@@ -1773,6 +1773,19 @@ return [
                 'save-btn'   => 'Opslaan',
             ],
         ],
+        'patient_message_categories' => [
+            'title'          => 'Chatcategorieën',
+            'create-btn'     => 'Chatcategorie toevoegen',
+            'create-title'   => 'Chatcategorie toevoegen',
+            'edit-title'     => 'Chatcategorie bewerken',
+            'name'           => 'Naam',
+            'is_active'      => 'Actief',
+            'sort_order'     => 'Volgorde',
+            'save-btn'       => 'Opslaan',
+            'create-success' => 'Chatcategorie toegevoegd.',
+            'update-success' => 'Chatcategorie bijgewerkt.',
+        ],
+
         'document_types' => [
             'index' => [
                 'title'           => 'Documenttypen',
@@ -2750,6 +2763,8 @@ return [
         'assessment_outcomes'      => 'Uitkomst beoordeling',
         'document_types'           => 'Documenttypen',
         'document_types-info'      => 'Beheer documenttypen voor het kliniek- en patiëntportaal',
+        'patient_message_categories'      => 'Chatcategorieën',
+        'patient_message_categories-info' => 'Beheer de categorieën die een patiënt kiest bij een bericht in het patiëntportaal',
         'assessment_outcomes-info' => 'Beheer de uitkomsten van de Herniapoli-beoordeling',
         'lost_reasons' => 'Verliesredenen',
         'lost_reasons-info' => 'Voeg verliesredenen toe en pas labels aan',

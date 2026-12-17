@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RoleCode;
+use App\Models\PatientMessageCategory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -77,7 +78,7 @@ it('forbids a clinic-portal user from every patient API call, using their own be
     $this->getJson("/api/patient/{$keycloakUserId}/preferences", $headers)->assertForbidden();
     $this->putJson("/api/patient/{$keycloakUserId}/preferences", [], $headers)->assertForbidden();
     $this->getJson("/api/patient/{$keycloakUserId}/messages", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/messages", ['body' => 'hoi'], $headers)->assertForbidden();
+    $this->postJson("/api/patient/{$keycloakUserId}/messages", ['body' => 'hoi', 'category' => PatientMessageCategory::query()->value('id')], $headers)->assertForbidden();
     $this->putJson("/api/patient/{$keycloakUserId}/messages/mark_as_read", [], $headers)->assertForbidden();
 
     $this->post(

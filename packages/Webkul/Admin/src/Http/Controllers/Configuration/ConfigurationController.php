@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Controllers\Configuration;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -23,7 +24,7 @@ class ConfigurationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
         if (
             request()->route('slug')
@@ -32,7 +33,8 @@ class ConfigurationController extends Controller
             return view('admin::configuration.edit');
         }
 
-        return view('admin::configuration.index');
+        // The configuration overview is part of the settings page.
+        return redirect()->route('admin.settings.index');
     }
 
     /**
@@ -54,7 +56,7 @@ class ConfigurationController extends Controller
     /**
      * download the file for the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function download()
     {

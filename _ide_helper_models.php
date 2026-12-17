@@ -1539,13 +1539,16 @@ namespace App\Models{
  * @property \App\Enums\PatientMessageSenderType $sender_type
  * @property int|null $sender_id
  * @property string $body
- * @property string|null $category
+ * @property int|null $patient_message_category_id
  * @property int|null $sales_lead_id
  * @property bool $is_read
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Webkul\Activity\Models\Activity|null $activity
+ * @property-read \Webkul\Activity\Models\Activity|null $attachmentActivity
+ * @property-read \App\Models\PatientMessageCategory|null $category
  * @property-read \Webkul\Contact\Models\Person|null $person
+ * @property-read \App\Models\SalesLead|null $salesLead
  * @property-read \Webkul\User\Models\User|null $sender
  * @method static \Database\Factories\PatientMessageFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage newModelQuery()
@@ -1554,10 +1557,10 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereActivityId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereAttachmentActivityId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereBody($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCategory($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereIsRead($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage wherePatientMessageCategoryId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage wherePersonId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSalesLeadId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSenderId($value)
@@ -1567,6 +1570,39 @@ namespace App\Models{
  */
 	#[\AllowDynamicProperties]
 	class IdeHelperPatientMessage {}
+}
+
+namespace App\Models{
+/**
+ * Category a patient picks for a portal chat message. Never deleted: inactive ones keep old messages valid.
+ *
+ * @property int $id
+ * @property string $name
+ * @property bool $is_active
+ * @property int $sort_order
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property-read \Webkul\User\Models\User|null $creator
+ * @property-read \Webkul\User\Models\User|null $updater
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory active()
+ * @method static \Database\Factories\PatientMessageCategoryFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereSortOrder($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessageCategory whereUpdatedBy($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperPatientMessageCategory {}
 }
 
 namespace App\Models{

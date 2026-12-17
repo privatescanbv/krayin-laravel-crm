@@ -97,12 +97,16 @@ class Vite
             $relative = trim($cfg['package_assets_directory'], '/') . '/' . $url;
         }
 
-        // Fix devserver host in hot file before using it
+        // Fix devserver host in hot file before using it. Only write when the URL really changes:
+        // a concurrent request can read the file while it is being written (empty) and would
+        // otherwise write that empty value back, breaking every admin page.
         if (File::exists($hotFile)) {
-            $raw = File::get($hotFile);
-            $fixed = $this->fixHotUrl($raw, $cfg);
-            // Temporarily write the fixed URL to the hot file
-            File::put($hotFile, $fixed);
+            $raw = trim(File::get($hotFile));
+            $fixed = $raw === '' ? '' : $this->fixHotUrl($raw, $cfg);
+
+            if ($fixed !== '' && $fixed !== $raw) {
+                File::put($hotFile, $fixed, true);
+            }
         }
 
         $vite = BaseVite::useHotFile($hotFile)
@@ -135,12 +139,16 @@ class Vite
 
         $hotFile = $this->hotFilePath($cfg);
 
-        // Fix devserver host in hot file before using it
+        // Fix devserver host in hot file before using it. Only write when the URL really changes:
+        // a concurrent request can read the file while it is being written (empty) and would
+        // otherwise write that empty value back, breaking every admin page.
         if (File::exists($hotFile)) {
-            $raw = File::get($hotFile);
-            $fixed = $this->fixHotUrl($raw, $cfg);
-            // Temporarily write the fixed URL to the hot file
-            File::put($hotFile, $fixed);
+            $raw = trim(File::get($hotFile));
+            $fixed = $raw === '' ? '' : $this->fixHotUrl($raw, $cfg);
+
+            if ($fixed !== '' && $fixed !== $raw) {
+                File::put($hotFile, $fixed, true);
+            }
         }
 
         $vite = BaseVite::useHotFile($hotFile)

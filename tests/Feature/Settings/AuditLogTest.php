@@ -77,22 +77,19 @@ test('the logboek filters on period and shows the newest first', function () {
         ->and(getDatagridIds(auditLog(['created_at' => [[$from, $to]]])))->toContain($new->id)->not->toContain($old->id);
 });
 
-test('only global admins see the logboek, in the menu and in the configuration', function () {
+test('only global admins see the logboek, once on the settings page', function () {
     $menuKeys = function ($items = null) use (&$menuKeys): array {
         return collect($items ?? menu()->getItems('admin'))->flatMap(fn ($item) => [$item->getKey(), ...$menuKeys($item->getChildren())])->all();
     };
-    $configKeys = fn () => system_config()->getItems()->flatMap(fn ($item) => $item->getChildren()->map->getKey())->all();
 
-    expect($menuKeys())->toContain('settings.other_settings.audit_log')
-        ->and($configKeys())->toContain('report.audit-log');
+    expect($menuKeys())->toContain('settings.other_settings.audit_log');
 
-    // The configuration card opens the logboek itself, not an empty settings page.
-    $this->get(route('admin.configuration.index'))->assertOk()->assertSee('href="'.route('admin.settings.audit_log.index').'"', false);
+    // The settings page (incl. the former configuration groups) links to the logboek exactly once.
+    $html = $this->get(route('admin.settings.index'))->assertOk()->getContent();
+    expect(substr_count($html, 'href="'.route('admin.settings.audit_log.index').'"'))->toBe(1);
 
     $role = Role::create(['name' => 'Beheer', 'permission_type' => 'custom', 'permissions' => ['settings', 'settings.other_settings', 'configuration']]);
     $this->actingAs(makeUser(['role_id' => $role->id, 'view_permission' => 'global']), 'user');
-    app()->forgetInstance('system_config');
 
     $this->get(route('admin.settings.audit_log.index'))->assertForbidden();
-    expect($configKeys())->not->toContain('report.audit-log');
 });

@@ -377,6 +377,14 @@ return [
         'sort'       => 2,
         'icon-class' => 'icon-setting',
     ], [
+        'key'        => 'settings.other_settings.patient_message_categories',
+        'acl'        => 'settings.patient_message_categories',
+        'name'       => 'admin::app.layouts.patient_message_categories',
+        'info'       => 'admin::app.layouts.patient_message_categories-info',
+        'route'      => 'admin.settings.patient_message_categories.index',
+        'sort'       => 2,
+        'icon-class' => 'icon-setting',
+    ], [
         // Not a grantable permission: the logboek holds restricted audit records, only global admins get this item.
         'key'          => 'settings.other_settings.audit_log',
         'acl'          => 'settings.other_settings',
@@ -389,15 +397,9 @@ return [
     ],
 
     /**
-     * Configuration.
+     * Configuration (core_config) is shown on the settings page, see settings/index.blade.php.
      */
     [
-        'key'        => 'configuration',
-        'name'       => 'admin::app.layouts.configuration',
-        'route'      => 'admin.configuration.index',
-        'sort'       => 15,
-        'icon-class' => 'icon-configuration',
-    ], [
         'key'        => 'patient_portal',
         'name'       => 'Patient Portaal',
         'url'        => config('services.portal.patient.web_url'),

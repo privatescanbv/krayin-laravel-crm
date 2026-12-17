@@ -418,6 +418,21 @@ return [
         'route' => ['admin.settings.document_types.delete'],
         'sort'  => 3,
     ], [
+        'key'   => 'settings.patient_message_categories',
+        'name'  => 'admin::app.layouts.patient_message_categories',
+        'route' => 'admin.settings.patient_message_categories.index',
+        'sort'  => 2,
+    ], [
+        'key'   => 'settings.patient_message_categories.create',
+        'name'  => 'admin::app.acl.create',
+        'route' => ['admin.settings.patient_message_categories.create', 'admin.settings.patient_message_categories.store'],
+        'sort'  => 1,
+    ], [
+        'key'   => 'settings.patient_message_categories.edit',
+        'name'  => 'admin::app.acl.edit',
+        'route' => ['admin.settings.patient_message_categories.edit', 'admin.settings.patient_message_categories.update'],
+        'sort'  => 2,
+    ], [
         'key'   => 'settings.health_insurers',
         'name'  => 'Zorgverzekeraars beheren',
         'route' => [

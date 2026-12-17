@@ -619,6 +619,20 @@ Breadcrumbs::for('settings.document_types.edit', function (BreadcrumbTrail $trai
     $trail->push('', route('admin.settings.document_types.create'));
 });
 
+// Settings > Chatcategorieën
+Breadcrumbs::for('settings.patient_message_categories', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings');
+    $trail->push(trans('admin::app.layouts.patient_message_categories'), route('admin.settings.patient_message_categories.index'));
+});
+Breadcrumbs::for('settings.patient_message_categories.create', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings.patient_message_categories');
+    $trail->push(trans('admin::app.settings.patient_message_categories.create-title'), route('admin.settings.patient_message_categories.create'));
+});
+Breadcrumbs::for('settings.patient_message_categories.edit', function (BreadcrumbTrail $trail) {
+    $trail->parent('settings.patient_message_categories');
+    $trail->push(trans('admin::app.settings.patient_message_categories.edit-title'));
+});
+
 // Settings > Resource Types > Create
 Breadcrumbs::for('settings.resource_types.create', function (BreadcrumbTrail $trail) {
     $trail->parent('settings.resource_types');
@@ -705,8 +719,9 @@ Breadcrumbs::for('settings.data_transfers.import', function (BreadcrumbTrail $tr
 });
 
 // Configuration
+// Configuration groups are shown on the settings page.
 Breadcrumbs::for('configuration', function (BreadcrumbTrail $trail) {
-    $trail->push(trans('admin::app.layouts.configuration'), route('admin.configuration.index'));
+    $trail->parent('settings');
 });
 
 // Configuration > Config

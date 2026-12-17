@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\Settings\DocumentTypeController;
 use App\Http\Controllers\Admin\Settings\ImportLogController;
 use App\Http\Controllers\Admin\Settings\ImportRunController;
 use App\Http\Controllers\Admin\Settings\MarketingCampaignController;
+use App\Http\Controllers\Admin\Settings\PatientMessageCategoryController;
 use App\Http\Controllers\Admin\Settings\ProductTypeController;
 use App\Http\Controllers\Admin\Settings\ResourceController;
 use App\Http\Controllers\Admin\Settings\AssessmentOutcomeController;
@@ -142,6 +143,17 @@ Route::prefix('settings')->group(function () {
         Route::get('search', 'search')->name('admin.settings.document_types.search');
         Route::delete('', 'destroy')->name('admin.settings.document_types.bulk_delete');
         Route::delete('{id}', 'destroy')->name('admin.settings.document_types.delete');
+    });
+
+    /**
+     * Patient portal chat categories (no delete: deactivate instead).
+     */
+    Route::controller(PatientMessageCategoryController::class)->prefix('patient-message-categories')->group(function () {
+        Route::get('', 'index')->name('admin.settings.patient_message_categories.index');
+        Route::get('create', 'create')->name('admin.settings.patient_message_categories.create');
+        Route::post('create', 'store')->name('admin.settings.patient_message_categories.store');
+        Route::get('edit/{id}', 'edit')->where('id', '[0-9]{1,18}')->name('admin.settings.patient_message_categories.edit');
+        Route::put('edit/{id}', 'update')->where('id', '[0-9]{1,18}')->name('admin.settings.patient_message_categories.update');
     });
 
     /**

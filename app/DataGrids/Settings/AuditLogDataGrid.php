@@ -5,6 +5,7 @@ namespace App\DataGrids\Settings;
 use App\Enums\ActivityType;
 use App\Enums\EntityType;
 use App\Helpers\DatabaseHelper;
+use App\Models\PatientMessageCategory;
 use App\Services\Insurance\InsuranceAuditLogger;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
@@ -42,7 +43,8 @@ class AuditLogDataGrid extends DataGrid
         return [
             ...$labels,
             ...array_diff_key(InsuranceAuditLogger::SUBJECT_LABELS, $labels),
-            self::NO_ENTITY => 'Geen',
+            PatientMessageCategory::AUDIT_SUBJECT => 'Chatcategorie',
+            self::NO_ENTITY                       => 'Geen',
         ];
     }
 

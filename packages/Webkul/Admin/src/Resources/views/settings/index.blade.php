@@ -16,43 +16,32 @@
     <!-- Page Content -->
     <div class="grid gap-y-8">
         @foreach (menu()->getAdminMenuByKey('settings')->getChildren() as $setting)
-            <div>
-                <div class="grid gap-1">
-                    <!-- Title of the Main Card -->
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">
-                        {{ $setting->getName() }}
-                    </p>
-
-                    <!-- Info of the Main Card -->
-                    <p class="text-gray-600 dark:text-gray-300">
-                        {{ $setting->getInfo() }}
-                    </p>
-                </div>
-            
-                <div class="box-shadow max-1580:grid-cols-3 mt-2 grid grid-cols-4 flex-wrap justify-between gap-x-12 gap-y-6 rounded bg-white p-4 dark:bg-gray-900 max-xl:grid-cols-2 max-lg:gap-y-4 max-sm:grid-cols-1">
-                    <!-- Menus cards -->
-                    @foreach ($setting->getChildren() as $key => $child)
-                        <a 
-                            class="flex max-w-[360px] items-center gap-2 rounded-lg p-2 transition-all hover:bg-neutral-bg dark:hover:bg-gray-950"
-                            href="{{ $child->getUrl() }}"
-                        >
-                            <div class="rounded-lg bg-neutral-bg p-3 dark:bg-gray-800">
-                                <i class="{{ $child->getIcon() }} text-3xl"></i>
-                            </div>
-
-                            <div class="grid">
-                                <p class="mb-1.5 text-base font-semibold text-gray-800 dark:text-white">
-                                    {{ $child->getName() }}
-                                </p>
-                                
-                                <p class="text-xs text-gray-600 dark:text-gray-300">
-                                    {{ $child->getInfo() }}
-                                </p>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-            </div>
+            @include('admin::settings.partials.group', [
+                'name'  => $setting->getName(),
+                'info'  => $setting->getInfo(),
+                'tiles' => collect($setting->getChildren())->map(fn ($child) => [
+                    'url'  => $child->getUrl(),
+                    'icon' => $child->getIcon(),
+                    'name' => $child->getName(),
+                    'info' => $child->getInfo(),
+                ]),
+            ])
         @endforeach
+
+        {{-- Former "Configuratie" page (core_config): same page, own permission. --}}
+        @if (bouncer()->hasPermission('configuration'))
+            @foreach (system_config()->getItems() as $item)
+                @include('admin::settings.partials.group', [
+                    'name'  => $item->getName(),
+                    'info'  => $item->getInfo(),
+                    'tiles' => collect($item->getChildren())->map(fn ($child, $key) => [
+                        'url'  => $child->route ? $child->getUrl() : route('admin.configuration.index', $item->getKey().'/'.$key),
+                        'icon' => $child->getIcon(),
+                        'name' => $child->getName(),
+                        'info' => $child->getInfo(),
+                    ]),
+                ])
+            @endforeach
+        @endif
     </div>
 </x-admin::layouts>

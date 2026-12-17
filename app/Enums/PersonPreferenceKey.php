@@ -15,7 +15,7 @@ enum PersonPreferenceKey: string
     {
         return match ($this) {
             self::EMAIL_NOTIFICATIONS_ENABLED => true,
-            // TODO (ticket PatientPortaal 21): defaults for sms and push are not decided yet.
+            // Decided 17-12 (ticket PatientPortaal 21): e-mail on, sms off. Push stays off until decided.
             self::SMS_NOTIFICATIONS_ENABLED, self::PUSH_NOTIFICATIONS_ENABLED => false,
         };
     }

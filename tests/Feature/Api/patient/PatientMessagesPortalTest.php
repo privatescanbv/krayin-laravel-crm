@@ -3,6 +3,7 @@
 use App\Enums\PatientMessageSenderType;
 use App\Models\Department;
 use App\Models\PatientMessage;
+use App\Models\PatientMessageCategory;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
 use Illuminate\Http\UploadedFile;
@@ -11,7 +12,7 @@ use Webkul\Contact\Models\Person;
 
 /*
  * Ticket PatientPortaal 11: categories, sale link, newest-first cursor and read up to an id.
- * The current portal keeps working: body-only POST, ascending list and PUT mark_as_read.
+ * The current portal keeps working: ascending list and PUT mark_as_read. A category is required on POST.
  */
 
 beforeEach(function () {
@@ -32,34 +33,45 @@ function staffMessage(Person $person, array $attributes = []): PatientMessage
     ], $attributes));
 }
 
-it('lists the message categories from config', function () {
-    $this->getJson('/api/patient/kc-messages/message-categories', $this->headers)
-        ->assertOk()
-        ->assertJsonPath('data.0', ['id' => 'question', 'label' => 'Algemene vraag', 'expected_response' => 'Binnen 2 werkdagen']);
+it('lists the active message categories in their order, with the current name', function () {
+    PatientMessageCategory::query()->where('name', 'Overig')->update(['is_active' => false]);
+    PatientMessageCategory::query()->where('name', 'Uitslag')->update(['name' => 'Uitslag en verslag']);
+
+    $response = $this->getJson('/api/patient/kc-messages/message-categories', $this->headers)->assertOk();
+
+    expect(collect($response->json('data'))->pluck('label')->all())
+        ->toBe(['Voorbereiding', 'Afspraak', 'Financiële vraag', 'Uitslag en verslag'])
+        ->and($response->json('data.1'))->toBe(['id' => PatientMessageCategory::query()->where('name', 'Afspraak')->value('id'), 'label' => 'Afspraak']);
 });
 
-it('stores a message with category and sale, and still accepts a body-only message', function () {
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Vraag', 'category' => 'appointment', 'sale_id' => $this->sale->id], $this->headers)
+it('stores a message with category and sale, and rejects a message without category', function () {
+    $appointment = PatientMessageCategory::query()->where('name', 'Afspraak')->firstOrFail();
+
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Vraag', 'category' => $appointment->id, 'sale_id' => $this->sale->id], $this->headers)
         ->assertCreated();
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Oud portaal'], $this->headers)
-        ->assertCreated();
-
-    expect(PatientMessage::query()->where('category', 'appointment')->where('sales_lead_id', $this->sale->id)->count())->toBe(1)
-        ->and(PatientMessage::query()->where('body', 'Oud portaal')->value('category'))->toBeNull();
-});
-
-it('rejects an unknown category and a sale of another patient', function () {
-    $foreignSale = SalesLead::factory()->create();
-
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'category' => 'unknown'], $this->headers)
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'Zonder categorie'], $this->headers)
         ->assertUnprocessable()->assertJsonValidationErrors('category');
-    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'sale_id' => $foreignSale->id], $this->headers)
+
+    expect(PatientMessage::query()->where('patient_message_category_id', $appointment->id)->where('sales_lead_id', $this->sale->id)->count())->toBe(1)
+        ->and(PatientMessage::query()->where('body', 'Zonder categorie')->exists())->toBeFalse();
+});
+
+it('rejects an unknown or inactive category and a sale of another patient', function () {
+    $foreignSale = SalesLead::factory()->create();
+    $inactive = PatientMessageCategory::factory()->create(['is_active' => false]);
+
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'category' => 999999], $this->headers)
+        ->assertUnprocessable()->assertJsonValidationErrors('category');
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'category' => $inactive->id], $this->headers)
+        ->assertUnprocessable()->assertJsonValidationErrors('category');
+    $this->postJson('/api/patient/kc-messages/messages', ['body' => 'x', 'category' => PatientMessageCategory::query()->value('id'), 'sale_id' => $foreignSale->id], $this->headers)
         ->assertUnprocessable()->assertJsonValidationErrors('sale_id');
 });
 
 it('lists newest first with a before cursor and a sale filter, and keeps ascending as default', function () {
     $first = staffMessage($this->person, ['created_at' => now()->subDays(2)]);
-    $second = staffMessage($this->person, ['created_at' => now()->subDay(), 'sales_lead_id' => $this->sale->id, 'category' => 'question']);
+    $preparation = PatientMessageCategory::query()->where('name', 'Voorbereiding')->firstOrFail();
+    $second = staffMessage($this->person, ['created_at' => now()->subDay(), 'sales_lead_id' => $this->sale->id, 'patient_message_category_id' => $preparation->id]);
     $third = staffMessage($this->person, ['created_at' => now()]);
 
     $this->getJson('/api/patient/kc-messages/messages', $this->headers)->assertJsonPath('data.0.id', $first->id);
@@ -68,7 +80,7 @@ it('lists newest first with a before cursor and a sale filter, and keeps ascendi
     $this->getJson("/api/patient/kc-messages/messages?order=desc&per_page=1&before={$third->id}", $this->headers)
         ->assertJsonPath('data.0.id', $second->id)
         ->assertJsonPath('data.0.sale', ['id' => (string) $this->sale->id, 'label' => 'Privatescan'])
-        ->assertJsonPath('data.0.category', ['id' => 'question', 'label' => 'Algemene vraag']);
+        ->assertJsonPath('data.0.category', ['id' => $preparation->id, 'label' => 'Voorbereiding']);
 
     $this->getJson("/api/patient/kc-messages/messages?before={$third->id}&page=2", $this->headers)->assertUnprocessable();
 
@@ -96,6 +108,7 @@ it('stores attachments as one own-upload document, shows them on the message and
 
     $response = $this->post('/api/patient/kc-messages/messages', [
         'body'        => 'Zie bijlagen',
+        'category'    => PatientMessageCategory::query()->value('id'),
         'sale_id'     => $this->sale->id,
         'attachments' => [
             UploadedFile::fake()->create('verwijsbrief.pdf', 10, 'application/pdf'),

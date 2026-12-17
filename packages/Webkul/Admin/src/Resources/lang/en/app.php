@@ -938,6 +938,19 @@ return [
             ],
         ],
 
+        'patient_message_categories' => [
+            'title'          => 'Chat categories',
+            'create-btn'     => 'Add chat category',
+            'create-title'   => 'Add chat category',
+            'edit-title'     => 'Edit chat category',
+            'name'           => 'Name',
+            'is_active'      => 'Active',
+            'sort_order'     => 'Sort order',
+            'save-btn'       => 'Save',
+            'create-success' => 'Chat category added.',
+            'update-success' => 'Chat category updated.',
+        ],
+
         'document_types' => [
             'index' => [
                 'title'           => 'Document Types',
@@ -2758,6 +2771,8 @@ return [
         'audit_log-info' => 'All changes and audits in the system, filterable by entity, user and period',
         'document_types'           => 'Document Types',
         'document_types-info'      => 'Manage document types for the clinic and patient portal',
+        'patient_message_categories'      => 'Chat categories',
+        'patient_message_categories-info' => 'Manage the categories a patient picks for a message in the patient portal',
         'resource_types'       => 'Resource Types',
         'resource_types-info'  => 'Manage resource types',
         'product_types'        => 'Product Types',

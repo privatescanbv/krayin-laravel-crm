@@ -65,12 +65,10 @@ class PatientMessageResource extends JsonResource
     }
 
     /**
-     * @return array{id: string, label: string}|null
+     * @return array{id: int, label: string}|null
      */
     private function categoryLink(): ?array
     {
-        $label = $this->category ? config("patient_portal.message_categories.{$this->category}.label") : null;
-
-        return $label ? ['id' => $this->category, 'label' => $label] : null;
+        return $this->category ? ['id' => $this->category->id, 'label' => $this->category->name] : null;
     }
 }

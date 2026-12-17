@@ -57,6 +57,44 @@ it('maps every sales stage of both pipelines to a patient status', function () {
     }
 });
 
+/*
+ * Snapshot of the sales pipelines. Fails when a sales stage is added, removed, renamed or moved:
+ * then check the grouping in App\Enums\PatientSaleStatus::stages() and update this list.
+ */
+it('has a patient status for exactly the current sales stages', function () {
+    $pipelines = [
+        PipelineDefaultKeys::PIPELINE_PRIVATESCAN_SALES_ID->value => 'Privatescan',
+        PipelineDefaultKeys::PIPELINE_HERNIA_SALES_ID->value      => 'Herniapoli',
+    ];
+
+    $actual = collect(PipelineStage::cases())
+        ->filter(fn (PipelineStage $stage) => isset($pipelines[$stage->pipeline()]))
+        ->mapWithKeys(fn (PipelineStage $stage) => [
+            "{$pipelines[$stage->pipeline()]} | {$stage->label()}" => PatientSaleStatus::forSale($stage->id(), false)->value,
+        ])
+        ->sortKeys()
+        ->all();
+
+    expect($actual)->toBe(collect([
+        'Privatescan | In behandeling'                   => 'in_review',
+        'Privatescan | Met succes afgerond'              => 'completed',
+        'Privatescan | Niet succesvol afgerond'          => 'closed',
+        'Herniapoli | Onderzoek via Privatescan'         => 'in_review',
+        'Herniapoli | Casus bij arts ter beoordeling'    => 'in_review',
+        'Herniapoli | Beoordeling gereed'                => 'decision',
+        'Herniapoli | Patient bedenktijd'                => 'decision',
+        'Herniapoli | Gepland voor aanvullend onderzoek' => 'decision',
+        'Herniapoli | Wachten op zorgverzekeraar'        => 'decision',
+        'Herniapoli | Behandeling bevestigen'            => 'decision',
+        'Herniapoli | Behandeling gepland'               => 'scheduled',
+        'Herniapoli | 1e Nazorg'                         => 'aftercare',
+        'Herniapoli | 2e Nazorg'                         => 'aftercare',
+        'Herniapoli | Gepland voor fysieke nacontrole'   => 'aftercare',
+        'Herniapoli | Met succes afgerond'               => 'completed',
+        'Herniapoli | Niet succesvol afgerond'           => 'closed',
+    ])->sortKeys()->all(), 'Sales pipeline changed: check App\Enums\PatientSaleStatus::stages() and update this snapshot.');
+});
+
 it('falls back to received, and makes a sale in review with a future appointment scheduled', function () {
     expect(PatientSaleStatus::forSale(null, false))->toBe(PatientSaleStatus::Received)
         ->and(PatientSaleStatus::forSale(PipelineStage::SALES_IN_BEHANDELING->id(), false))->toBe(PatientSaleStatus::InReview)

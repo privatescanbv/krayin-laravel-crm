@@ -3,13 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Configuration;
 
 use App\Services\Anamnesis\FormDeadline;
-use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
@@ -49,45 +45,20 @@ class ConfigurationController extends Controller
     }
 
     /**
-     * Seconds a save waits for another save of the configuration to finish.
-     */
-    private const SAVE_LOCK_WAIT = 5;
-
-    /**
      * Store a newly created resource in storage.
-     *
-     * Saves are serialized: reading the old deadline settings, the first insert of a setting, the update and the
-     * logboek entries (#732) happen for one save at a time and in one transaction. A save that cannot get its turn,
-     * or that hits a unique conflict, is refused with a message and changes nothing.
      */
     public function store(ConfigurationForm $request): RedirectResponse
     {
         Event::dispatch('core.configuration.save.before');
 
-        try {
-            Cache::lock('core-config:save', 30)->block(self::SAVE_LOCK_WAIT, function () use ($request) {
-                DB::transaction(function () use ($request) {
-                    $data = $request->configurationData();
+        // Saving and the logboek entries for changed form deadlines (#732) succeed or fail together.
+        DB::transaction(function () use ($request) {
+            $deadlinesBefore = $this->formDeadline->settings();
 
-                    // Rows of the posted settings stay locked until commit, also for a save on another server.
-                    $this->configurationRepository->getModel()->newQuery()
-                        ->whereIn('code', array_keys(Arr::dot($data)))
-                        ->lockForUpdate()
-                        ->get(['id']);
+            $this->configurationRepository->create($request->all());
 
-                    $deadlinesBefore = $this->formDeadline->settings();
-
-                    $this->configurationRepository->create($data);
-
-                    $this->formDeadline->logSettingChanges($deadlinesBefore);
-                });
-            });
-        } catch (LockTimeoutException|UniqueConstraintViolationException) {
-            $message = 'De instellingen worden op dit moment door iemand anders opgeslagen. Er is niets gewijzigd; probeer het opnieuw.';
-
-            // No input in the session: the page may hold passwords and API keys.
-            return redirect()->back()->with('error', $message)->withErrors(['configuration' => $message]);
-        }
+            $this->formDeadline->logSettingChanges($deadlinesBefore);
+        });
 
         Event::dispatch('core.configuration.save.after');
 

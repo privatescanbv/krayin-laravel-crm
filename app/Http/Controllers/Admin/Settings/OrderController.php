@@ -6,7 +6,6 @@ use App\Actions\Activities\CreatePatientMessageFromActivityAction;
 use App\DataGrids\Settings\OrderDataGrid;
 use App\Enums\ActivityType;
 use App\Enums\Currency;
-use App\Enums\EntityType;
 use App\Enums\OrderItemStatus;
 use App\Enums\OrderPaymentStatus;
 use App\Enums\PaymentMethod;
@@ -457,7 +456,7 @@ class OrderController extends SimpleEntityController
         $order = $this->orderRepository->with(['salesLead'])->findOrFail($id);
 
         if (request('tab') === ActivityType::SYSTEM->value) {
-            return $this->paginateSystemActivities(Activity::where('order_id', $order->id), deadlineSubjects: [EntityType::ORDER->value => [$order->id]]);
+            return $this->paginateSystemActivities(Activity::where('order_id', $order->id));
         }
 
         $isDoneFilter = request()->has('is_done') ? (int) request('is_done') : null;

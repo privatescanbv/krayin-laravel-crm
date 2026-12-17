@@ -15,7 +15,6 @@ use Illuminate\Validation\Rule;
 use App\Models\Order;
 use App\Models\SalesLead;
 use App\Services\ActivityStatusService;
-use App\Services\Anamnesis\GvlAuditLogger;
 use App\Services\patientmessages\PatientMessageService;
 use App\Services\WebhookService;
 use Exception;
@@ -239,10 +238,6 @@ class ActivityController extends Controller
         ])->findOrFail($id);
 
         abort_if($activity->isRestrictedAudit() && ! auth()->guard('user')->user()?->isGlobalAdmin(), 403);
-
-        if (in_array($activity->additional['audit'] ?? null, [Activity::AUDIT_FORM_DEADLINE, Activity::AUDIT_FORM_DEADLINE_SETTING], true)) {
-            app(GvlAuditLogger::class)->deadlineHistoryViewed(GvlAuditLogger::SUBJECT_ACTIVITY, $activity->id);
-        }
 
         $groups = app(GroupRepository::class)->all();
 

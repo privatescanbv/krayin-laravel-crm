@@ -19,7 +19,6 @@ use App\Support\LeadReference;
 use Carbon\CarbonInterface;
 use Closure;
 use Exception;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -201,7 +200,6 @@ class GvlFormService
      * wijzigt. De observer schrijft de logregel in die transactie.
      *
      * @throws GvlFormNotAllowedException als het formulier niet (meer) open is of niet bij de anamnese hoort
-     * @throws AuthorizationException als de medewerker het dossier (meer) niet mag wijzigen
      */
     public function updateDeadline(AnamnesisGvlForm $form, string $anamnesisId, ?CarbonInterface $deadline): AnamnesisGvlForm
     {
@@ -211,12 +209,6 @@ class GvlFormService
 
             if ($current->anamnesis_id !== $anamnesisId) {
                 throw new GvlFormNotAllowedException('Formulier behoort niet tot deze anamnese.');
-            }
-
-            // Het recht op de actuele koppeling en eigenaar, niet op wat het scherm of de request vooraf zag: anamnese
-            // en dossier blijven vergrendeld tot de wijziging en de auditregel zijn vastgelegd.
-            if (! $this->deadlines->mayEdit(Anamnesis::whereKey($anamnesisId)->lockForUpdate()->first(), lockDossier: true)) {
-                throw new AuthorizationException('Je mag de uiterste invuldatum van dit formulier niet wijzigen.');
             }
 
             if (! $current->isOpen()) {

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\DataGrids\SalesLeadDataGrid;
 use App\Enums\ActivityStatus;
 use App\Enums\ActivityType;
-use App\Enums\EntityType;
 use App\Enums\LostReason as LostReasonCode;
 use App\Enums\PipelineStage;
 use App\Enums\PipelineType;
@@ -527,7 +526,7 @@ class SalesLeadController extends Controller
                         ];
                     }
                 });
-            }, [EntityType::SALES->value => [$salesLead->id], EntityType::ORDER->value => $orderIds]);
+            });
         }
 
         $isDoneFilter = request()->has('is_done') ? (int) request('is_done') : null;

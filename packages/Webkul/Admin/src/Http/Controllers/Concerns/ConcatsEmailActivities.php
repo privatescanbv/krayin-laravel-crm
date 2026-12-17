@@ -4,7 +4,6 @@ namespace Webkul\Admin\Http\Controllers\Concerns;
 
 use App\Enums\ActivityType;
 use App\Models\Order;
-use App\Services\Anamnesis\GvlAuditLogger;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Collection;
@@ -26,39 +25,16 @@ trait ConcatsEmailActivities
      * ordering, then returns an ActivityResource collection wrapping a paginator.
      * Pass an optional $decorate callback to enrich the loaded items (e.g. set
      * entity_source on each activity) before serialisation.
-     *
-     * Pass the dossiers of the log in $deadlineSubjects (EntityType value => ids, the dossier itself first): the
-     * "deadline gewijzigd" audit records (#732) of those dossiers carry no entity FK, so they are added here, and
-     * shown minimized to everybody but global admins (GvlAuditLogger::minimizeForDossier()).
-     *
-     * @param  array<string, iterable<int|string>>  $deadlineSubjects
      */
-    protected function paginateSystemActivities(Builder $query, ?callable $decorate = null, array $deadlineSubjects = []): AnonymousResourceCollection
+    protected function paginateSystemActivities(Builder $query, ?callable $decorate = null): AnonymousResourceCollection
     {
         $page = max(1, (int) request('page', 1));
         $perPage = min(100, (int) request('per_page', 20));
 
-        $query
-            ->where('type', ActivityType::SYSTEM)
-            ->withoutRestrictedAuditsForCurrentUser();
-
-        $auditLogger = app(GvlAuditLogger::class);
-        $deadlineIds = $auditLogger->deadlineEntryIdsFor(array_map(fn (iterable $ids) => collect($ids)->all(), $deadlineSubjects));
-
-        if ($deadlineIds !== []) {
-            $scoped = $query->getQuery();
-            $query = $query->getModel()->newQuery()
-                ->where(fn (Builder $any) => $any->addNestedWhereQuery($scoped)->orWhereIn('activities.id', $deadlineIds));
-        }
-
         $paginated = $query
+            ->where('type', ActivityType::SYSTEM)
             ->orderByDesc('created_at')
             ->paginate($perPage, ['*'], 'page', $page);
-
-        $dossierType = array_key_first($deadlineSubjects);
-        $dossierId = $dossierType === null ? null : collect($deadlineSubjects[$dossierType])->first();
-
-        $auditLogger->minimizeForDossier($paginated->getCollection(), $dossierId === null ? null : [$dossierType, $dossierId]);
 
         if ($decorate !== null) {
             $decorate($paginated->getCollection());

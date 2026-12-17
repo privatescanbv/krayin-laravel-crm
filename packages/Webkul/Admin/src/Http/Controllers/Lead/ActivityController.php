@@ -4,7 +4,6 @@ namespace Webkul\Admin\Http\Controllers\Lead;
 
 use App\Actions\Activities\CreateActivityForLeadAction;
 use App\Actions\Activities\DuplicateException;
-use App\Enums\EntityType;
 use App\Enums\ActivityType;
 use App\Models\Department;
 use Exception;
@@ -118,7 +117,7 @@ class ActivityController extends Controller
     public function index(string $leadId)
     {
         if (request('tab') === ActivityType::SYSTEM->value) {
-            return $this->paginateSystemActivities(Activity::where('lead_id', $leadId), deadlineSubjects: [EntityType::LEAD->value => [$leadId]]);
+            return $this->paginateSystemActivities(Activity::where('lead_id', $leadId));
         }
 
         $isDoneFilter = request()->has('is_done') ? (int) request('is_done') : null;

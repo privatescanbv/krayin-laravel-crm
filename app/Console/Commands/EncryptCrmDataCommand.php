@@ -43,10 +43,6 @@ class EncryptCrmDataCommand extends Command
             $this->warn('INSURANCE_CHAIN_KEY is leeg: zet die op de waarde van de oude APP_KEY, anders klopt de hashketen van de verzekeringshistorie niet meer (crm:verify-insurance-integrity).');
         }
 
-        if ($this->option('reencrypt') && blank(config('anamnesis.audit_chain_key'))) {
-            $this->warn('FORM_AUDIT_CHAIN_KEY is leeg: zet die op de waarde van de oude APP_KEY, anders klopt de hashketen van de formulier-auditregels niet meer (crm:verify-form-audit-integrity).');
-        }
-
         foreach (EncryptedColumns::COLUMNS as $table => $columns) {
             foreach ($columns as $column) {
                 if (! Schema::hasColumn($table, $column)) {

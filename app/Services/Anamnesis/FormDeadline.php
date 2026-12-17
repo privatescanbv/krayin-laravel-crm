@@ -8,7 +8,6 @@ use App\Models\AnamnesisGvlForm;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Log;
-use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 
 /**
@@ -37,7 +36,6 @@ class FormDeadline
 
     public function __construct(
         private readonly ActivityRepository $activityRepository,
-        private readonly GvlAuditLogger $auditLogger,
     ) {}
 
     /**
@@ -157,30 +155,18 @@ class FormDeadline
         };
     }
 
-    /**
-     * Wijzigrecht op het dossier én binnen de gebruikers- of groepsscope van de medewerker: wie alleen eigen (of
-     * groeps-)leads ziet, wijzigt ook geen deadline op een dossier van een collega. Personen zijn in de CRM niet
-     * eigenaar-gebonden, dus daar telt alleen het recht.
-     *
-     * @param  bool  $lockDossier  binnen een transactie: vergrendel het dossier, zodat de eigenaar niet wisselt
-     */
-    public function mayEdit(?Anamnesis $anamnesis, bool $lockDossier = false): bool
+    public function mayEdit(?Anamnesis $anamnesis): bool
     {
-        return $anamnesis !== null
-            && bouncer()->hasPermission($this->editPermission($anamnesis))
-            && $this->ownerIsAccessible($anamnesis, $lockDossier);
+        return $anamnesis !== null && bouncer()->hasPermission($this->editPermission($anamnesis));
     }
 
     /**
-     * Gegevens voor het veld "Invullen vóór" in de formulierenlijsten (anamnese, order, sales).
+     * Gegevens voor het veld "Invullen vóór" in de formulierenlijsten.
      *
      * @return array{show_deadline: bool, deadline_date: ?string, deadline_label: ?string, is_expired: bool, can_edit_deadline: bool, deadline_url: string}
      */
     public function viewData(AnamnesisGvlForm $form, Anamnesis $anamnesis): array
     {
-        // Eén plek voor alle formulierenlijsten: inzage alleen vastgelegd tijdens impersonation.
-        $this->auditLogger->formsViewed($anamnesis);
-
         return [
             'show_deadline'     => $form->isOpen(),
             'deadline_date'     => $form->deadline_at?->format('Y-m-d'),
@@ -211,59 +197,22 @@ class FormDeadline
             $oldLabel = self::daysLabel($old);
             $newLabel = self::daysLabel($days);
 
-            Activity::recordAudit(fn () => $this->activityRepository->createSystem([
+            $this->activityRepository->createSystem([
                 'title'      => $old !== null && $days !== null
                     ? "Deadline {$type->label()} gewijzigd: {$old} → {$days} dagen"
                     : "Deadline {$type->label()} gewijzigd: {$oldLabel} → {$newLabel}",
                 'user_id'    => $userId,
                 'additional' => [
-                    'audit'        => Activity::AUDIT_FORM_DEADLINE_SETTING,
                     'subject_type' => self::AUDIT_SUBJECT,
                     'subject_id'   => $typeValue,
                     'action'       => 'updated',
+                    'channel'      => app()->runningInConsole() ? 'console' : 'web',
+                    'actor'        => $userId ? ['type' => 'user', 'id' => $userId, 'name' => auth()->guard('user')->user()->name] : ['type' => 'system'],
                     'attribute'    => "Uiterste invuldatum {$type->label()}",
                     'old'          => ['value' => $old, 'label' => $oldLabel],
                     'new'          => ['value' => $days, 'label' => $newLabel],
-                    // Actor, kanaal, tijdstip en tijdens impersonation ook de nagebootste persoon (alleen id's).
-                    ...$this->auditLogger->auditContext(),
                 ],
-            ]));
+            ]);
         }
-    }
-
-    /**
-     * `null` van de bouncer betekent globale toegang; een (ook lege) lijst is een scope. Een groepsgebruiker zonder
-     * groepsleden of een dossier zonder eigenaar valt dus buiten de scope, net als in de lead-, sales- en
-     * orderschermen (alleen een toegewezen eigenaar binnen de scope telt).
-     */
-    private function ownerIsAccessible(Anamnesis $anamnesis, bool $lockDossier): bool
-    {
-        $authorizedUserIds = bouncer()->getAuthorizedUserIds();
-        $hasDossier = $anamnesis->order_id || $anamnesis->sales_id || $anamnesis->lead_id;
-
-        if ($authorizedUserIds === null && ! $lockDossier) {
-            return true;
-        }
-
-        $relation = match (true) {
-            (bool) $anamnesis->order_id => $anamnesis->order(),
-            (bool) $anamnesis->sales_id => $anamnesis->sales(),
-            (bool) $anamnesis->lead_id  => $anamnesis->lead(),
-            default                     => null,
-        };
-
-        $dossier = $relation?->when($lockDossier, fn ($query) => $query->lockForUpdate())->first(['id', 'user_id']);
-
-        if ($dossier === null) {
-            // Persoonsniveau: niet eigenaar-gebonden. Verdwenen dossier: geen toegang.
-            return ! $hasDossier;
-        }
-
-        if ($authorizedUserIds === null) {
-            return true;
-        }
-
-        return $dossier->user_id !== null
-            && in_array((int) $dossier->user_id, array_map('intval', (array) $authorizedUserIds), true);
     }
 }

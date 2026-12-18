@@ -50,6 +50,26 @@ sail artisan test --filter=testName
 
 Tests use SQLite in-memory database. See `tests/Pest.php` for helper functions like `getDefaultAdmin()`, `actingAsSanctumAuthenticatedAdmin()`, and `makeUser()`.
 
+`tests/Mysql/` valt buiten de Unit/Feature-suites: die tests hebben echt MySQL-gedrag nodig
+(rijlocks, meerdere gelijktijdige verbindingen) en draaien in CI in een eigen stap. Lokaal:
+
+```bash
+MYSQL_TEST_HOST=127.0.0.1 MYSQL_TEST_PORT=3306 MYSQL_TEST_DATABASE=crm_test \
+  MYSQL_TEST_USERNAME=root MYSQL_TEST_PASSWORD=... vendor/bin/pest tests/Mysql
+```
+
+De database wordt bij elke run met `migrate:fresh` leeggegooid, dus de naam moet op `_test`
+eindigen; zonder die variabelen slaan deze tests zichzelf over. Het laden van de schemadump
+vereist de `mysql`-client op de PATH.
+
+`packages/Webkul/Admin/tests/js/` bevat Playwright-componenttests die de Vue-component rechtstreeks
+uit zijn blade-bestand in een kale pagina monteren: geen Laravel-server, geen database. Ze draaien
+in CI in een eigen stap en lokaal met:
+
+```bash
+cd packages/Webkul/Admin && npx playwright install chromium && npm test
+```
+
 ### Code Formatting
 ```bash
 # Use Duster (wraps Pint) - always use Duster, not Pint directly

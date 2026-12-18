@@ -22,6 +22,11 @@ class PersonDataGrid extends DataGrid
     ];
 
     /**
+     * Qualified, because the left join on organizations puts a second "id" in the select list.
+     */
+    protected $sortColumn = 'persons.id';
+
+    /**
      * Create a new class instance.
      *
      * @return void

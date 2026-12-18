@@ -2,7 +2,6 @@
 
 use Database\Seeders\TestSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Webkul\Admin\DataGrids\Contact\PersonDataGrid;
 use Webkul\Contact\Models\Person;
 use Webkul\Installer\Http\Middleware\CanInstall;
@@ -29,10 +28,6 @@ test('name fields are filter-only columns', function () {
 });
 
 test('datagrid filters persons by individual name fields', function (string $field, string $value) {
-    if (DB::connection()->getDriverName() === 'sqlite') {
-        $this->markTestSkipped('Requires MySQL: PersonDataGrid uses CONCAT_WS');
-    }
-
     $target = Person::factory()->create([$field => $value]);
     $other = Person::factory()->create([$field => 'zzzonbekend']);
 

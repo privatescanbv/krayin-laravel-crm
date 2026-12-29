@@ -466,6 +466,7 @@ class GvlFormService
 
     /**
      * Verwerkt een statusmelding van de Forms-app op alle koppelingen van het formulier.
+     * Een voltooid formulier is alleen-lezen: een latere melding van een eerdere stap verandert het niet.
      *
      * @return int aantal gevonden koppelingen
      */
@@ -475,6 +476,10 @@ class GvlFormService
 
         DB::transaction(function () use ($forms, $status) {
             foreach ($forms as $form) {
+                if ($form->gvl_form_status === FormStatus::Completed && $status !== FormStatus::Completed) {
+                    continue;
+                }
+
                 // Stamp the first moment a form reaches "completed"; keep it stable afterwards.
                 if ($status === FormStatus::Completed) {
                     $form->completed_at ??= now();

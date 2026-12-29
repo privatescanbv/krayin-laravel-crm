@@ -33,7 +33,7 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
                 'query'            => $this->limitArrayDepth($request->query->all(), 5),
                 'request_headers'  => $this->redactHeaders($request->headers->all()),
                 'request_body'     => $this->snippetRequestBody($request),
-                'response_body'    => $this->snippetResponseBody($response),
+                'response_body'    => $this->snippetResponseBody($request, $response),
             ];
 
             if (config('api-http-log.log_response_headers', true)) {
@@ -75,10 +75,18 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
             $decoded = json_decode($request->getContent(), true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 return $this->truncateString(
-                    json_encode($this->redactArray($decoded), JSON_UNESCAPED_UNICODE),
+                    json_encode($this->redactArray($decoded, $request), JSON_UNESCAPED_UNICODE),
                     $max
                 );
             }
+        }
+
+        // A form-encoded body is parsed into the input bag: log that redacted, never the raw string.
+        if ($request->request->count() > 0) {
+            return $this->truncateString(
+                json_encode($this->redactArray($request->request->all(), $request), JSON_UNESCAPED_UNICODE),
+                $max
+            );
         }
 
         $raw = $request->getContent();
@@ -89,7 +97,7 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
             );
             if ($merged !== []) {
                 return $this->truncateString(
-                    json_encode($this->redactArray($merged), JSON_UNESCAPED_UNICODE),
+                    json_encode($this->redactArray($merged, $request), JSON_UNESCAPED_UNICODE),
                     $max
                 );
             }
@@ -108,7 +116,7 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
         return $this->truncateString($raw, $max);
     }
 
-    private function snippetResponseBody(Response $response): string
+    private function snippetResponseBody(Request $request, Response $response): string
     {
         $max = (int) config('api-http-log.max_response_body_bytes', 8192);
 
@@ -130,7 +138,7 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
             $decoded = json_decode($content, true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 return $this->truncateString(
-                    json_encode($this->redactArray($decoded), JSON_UNESCAPED_UNICODE),
+                    json_encode($this->redactArray($decoded, $request), JSON_UNESCAPED_UNICODE),
                     $max
                 );
             }
@@ -143,9 +151,11 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function redactArray(array $data): array
+    private function redactArray(array $data, Request $request): array
     {
-        $keys = array_map('strtolower', config('api-http-log.redact_input_keys', []));
+        // Route names contain dots, so not via a dotted config key.
+        $routeKeys = config('api-http-log.redact_input_keys_by_route', [])[$request->route()?->getName() ?? ''] ?? [];
+        $keys = array_map('strtolower', array_merge(config('api-http-log.redact_input_keys', []), $routeKeys));
 
         $flat = Arr::dot($data);
         foreach ($flat as $key => $_value) {

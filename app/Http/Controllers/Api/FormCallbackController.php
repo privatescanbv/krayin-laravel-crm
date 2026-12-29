@@ -2,80 +2,92 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\FormStatus;
+use App\Enums\FormType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\FormAlertStoreRequest;
+use App\Http\Requests\Api\FormStatusUpdateRequest;
+use App\Models\AnamnesisGvlForm;
+use App\Services\Anamnesis\FormAlertTaskService;
+use App\Services\Anamnesis\FormStatusReceiver;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 /**
- * Calls from Forms to the CRM about a form (ticket PatientPortaal 14). API-key only.
- *
- * ponytail: STUB — validates the request and answers in the final format, but stores nothing.
- * Build the status update (read-only after submit) and the alert task (idempotent on alert_key) in ticket 14.
+ * Calls from Forms to the CRM about a form (ticket PatientPortaal 14). API-key only: a Keycloak token is refused
+ * (ApiKeyAuth only accepts one on patient and clinic routes).
  */
 class FormCallbackController extends Controller
 {
+    public function __construct(
+        private readonly FormStatusReceiver $statusReceiver,
+        private readonly FormAlertTaskService $alertTasks,
+    ) {}
+
     /**
-     * Forms reports that a form was submitted. After this the form is read-only in the CRM.
+     * Forms reports that a form was submitted. After this the form is read-only in the CRM: a later step
+     * (callback, webhook or sync) does not change it back.
      *
-     * Stub: validates and answers, stores nothing yet.
+     * Same processing as the status webhook (PUT webhooks/event): status completed, completed_at, one review task
+     * and one logbook line, also when both arrive. The version is checked, not stored.
      *
      * @group Forms callbacks
      *
      * @urlParam formId string required The form id in Forms. Example: 5501
      *
-     * @bodyParam status string required Allowed values: submitted. Example: submitted
-     * @bodyParam version integer required Version of the submitted answers. Example: 1
-     *
      * @response 200 scenario="Success" {"data":{"id":"5501","status":"submitted","version":1,"read_only":true}}
      * @response 401 scenario="No valid X-API-KEY" {"error":"Unauthorized","message":"This endpoint requires a valid X-API-KEY"}
+     * @response 404 scenario="Form unknown in the CRM" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The status field is required."}
      */
-    public function updateStatus(Request $request, string $formId): JsonResponse
+    public function updateStatus(FormStatusUpdateRequest $request, string $formId): JsonResponse
     {
-        $validated = $request->validate([
-            'status'  => ['required', 'string', 'in:submitted'],
-            'version' => ['required', 'integer', 'min:1'],
-        ]);
+        $validated = $request->validated();
+
+        $forms = AnamnesisGvlForm::query()->where('gvl_form_id', $formId)->with('anamnesis.person')->get();
+        abort_if($forms->isEmpty(), 404);
+
+        $form = $forms->first(fn (AnamnesisGvlForm $form) => ! $form->isWithdrawn()) ?? $forms->first();
+
+        $this->statusReceiver->receive(
+            $formId,
+            FormStatus::Completed,
+            $form->gvl_form_type ?? FormType::PrivateScan,
+            $form->anamnesis?->person,
+        );
 
         return response()->json(['data' => [
             'id'        => $formId,
-            'status'    => $validated['status'],
+            'status'    => 'submitted',
             'version'   => (int) $validated['version'],
             'read_only' => true,
         ]]);
     }
 
     /**
-     * Forms raises an alert on a form (e.g. an answer that needs attention). Creates a high-priority task on the sale.
-     * Idempotent on alert_key: the same key returns the existing task.
-     *
-     * Stub: validates and answers, creates no task yet.
+     * Forms raises an alert on a form (an answer that needs attention). Creates a task for the department on the
+     * sale of the form (otherwise its lead), to be picked up now. Idempotent on form and alert_key: the same key
+     * returns the existing task. Title and message are not stored; the task links to the form.
      *
      * @group Forms callbacks
      *
      * @urlParam formId string required The form id in Forms. Example: 5501
      *
-     * @bodyParam alert_key string required Unique key of this alert, for idempotency. Example: 5501-allergy-contrast
-     * @bodyParam title string required Short title for the task. Example: Allergie voor contrastvloeistof
-     * @bodyParam message string Optional explanation. Example: Patiënt meldt allergie in vraag 12.
-     *
      * @response 201 scenario="Task created" {"data":{"task_id":"321","alert_key":"5501-allergy-contrast","created":true}}
      * @response 200 scenario="Same alert_key again" {"data":{"task_id":"321","alert_key":"5501-allergy-contrast","created":false}}
      * @response 401 scenario="No valid X-API-KEY" {"error":"Unauthorized","message":"This endpoint requires a valid X-API-KEY"}
+     * @response 404 scenario="Form unknown in the CRM" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The alert key field is required."}
      */
-    public function storeAlert(Request $request, string $formId): JsonResponse
+    public function storeAlert(FormAlertStoreRequest $request, string $formId): JsonResponse
     {
-        $validated = $request->validate([
-            'alert_key' => ['required', 'string', 'max:255'],
-            'title'     => ['required', 'string', 'max:255'],
-            'message'   => ['nullable', 'string', 'max:2000'],
-        ]);
+        $alertKey = (string) $request->validated('alert_key');
+
+        $result = $this->alertTasks->raise($formId, $alertKey) ?? abort(404);
 
         return response()->json(['data' => [
-            'task_id'   => '321',
-            'alert_key' => $validated['alert_key'],
-            'created'   => true,
-        ]], 201);
+            'task_id'   => (string) $result['task']->id,
+            'alert_key' => $alertKey,
+            'created'   => $result['created'],
+        ]], $result['created'] ? 201 : 200);
     }
 }

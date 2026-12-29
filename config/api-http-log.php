@@ -54,4 +54,14 @@ return [
         'api_key',
         'x-api-key',
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Extra keys per route name, for fields that are only sensitive there.
+    |--------------------------------------------------------------------------
+    | Forms alerts: title, message and alert key can describe an answer (health data).
+    */
+    'redact_input_keys_by_route' => [
+        'api.forms.alerts.store' => ['alert_key', 'title', 'message'],
+    ],
 ];

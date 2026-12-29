@@ -11,7 +11,7 @@ use App\Services\PatientPortal\PatientSaleTimelineService;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Patient sales (tickets PatientPortaal 01, 02, 17) and the sale timeline (20). Features (18) follow.
+ * Patient sales (tickets PatientPortaal 01, 02, 17, 18) and the sale timeline (20).
  */
 class PatientSalesController extends Controller
 {
@@ -54,13 +54,14 @@ class PatientSalesController extends Controller
     /**
      * Detail of one sale of the patient.
      *
-     * `type` and `features` are filled in ticket 18; until then null and [].
+     * `type` is the product type of the first order with an active line that has one; `features` are the portal
+     * blocks for the department of the sale, optionally per product type.
      *
      * @responseField data.id string Sale id.
      * @responseField data.label string Patient-facing title of the sale: the products of the first order.
      * @responseField data.description string Short patient-facing description.
      * @responseField data.department object|null Department `{id, label}`. Ids: privatescan, herniapoli.
-     * @responseField data.type object|null Sale type `{id, label}`. Null until ticket 18.
+     * @responseField data.type object|null Sale type `{id, label}`: the product type (e.g. Total Bodyscan, MRI scan, Operaties) of the first order, by order id, with an active (not lost) line that has a product type. Null without such a line.
      * @responseField data.status object Patient status `{id, label}`. Ids: received, in_review, decision, scheduled, aftercare, completed, closed.
      * @responseField data.is_closed boolean True for completed or closed sales.
      * @responseField data.started_at string ISO 8601 start of the sale.
@@ -70,14 +71,14 @@ class PatientSalesController extends Controller
      * @responseField data.counts object Number of published `documents` and `appointments` in this sale.
      * @responseField data.payment_status object|null Payment status `{id, label}`. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay.
      * @responseField data.outstanding_amount object|null Amount still to pay `{amount, currency}`; amount in cents (never below 0), currency EUR. Null when payment_status is null.
-     * @responseField data.features string[] Portal blocks for this sale. Values: forms, payments, results, insurance, aftercare. Empty until ticket 18.
+     * @responseField data.features string[] Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department.
      *
      * @group Patient sales
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      * @urlParam saleId string required The sale id, as returned by the list endpoint. Example: 101
      *
-     * @response 200 scenario="Success" {"data":{"id":"101","label":"Total Bodyscan Royal+","description":"Ingepland, afspraak op 12 jan 2027","department":{"id":"privatescan","label":"Privatescan"},"type":null,"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":2,"appointments":1},"payment_status":{"id":"partially_paid","label":"Gedeeltelijk betaald"},"outstanding_amount":{"amount":99500,"currency":"EUR"},"features":[]}}
+     * @response 200 scenario="Success" {"data":{"id":"101","label":"Total Bodyscan Royal+","description":"Ingepland, afspraak op 12 jan 2027","department":{"id":"privatescan","label":"Privatescan"},"type":{"id":"1","label":"Total Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":2,"appointments":1},"payment_status":{"id":"partially_paid","label":"Gedeeltelijk betaald"},"outstanding_amount":{"amount":99500,"currency":"EUR"},"features":["forms","payments","results"]}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */

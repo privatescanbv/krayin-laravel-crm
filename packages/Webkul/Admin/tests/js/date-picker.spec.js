@@ -30,6 +30,7 @@ async function mountPicker(page, value = '') {
 
     return {
         hidden,
+        typed,
         error: page.locator('[data-date-picker-error]'),
         submits: () => page.evaluate(() => window.submits),
         typeAndSave: async (text) => {
@@ -89,9 +90,16 @@ test('blocks saving while the date is invalid, also when clicking save straight 
     await expect(picker.error).toContainText('"01-01-972655" is geen geldige datum');
     expect(await picker.submits()).toBe(0);
 
+    // Wait for the previous date to be put back before typing again: that restore runs in a
+    // timeout and would otherwise land on top of the next input, so Enter would parse the
+    // restored date instead of what was typed.
+    await expect(picker.typed).toHaveValue('26-03-1972');
+
     await picker.type('abc');
     await page.getByRole('button', { name: 'Opslaan' }).click();
     expect(await picker.submits()).toBe(0);
+
+    await expect(picker.typed).toHaveValue('26-03-1972');
 
     await picker.typeAndSave('01-01-72');
     await expect(picker.error).toHaveCount(0);

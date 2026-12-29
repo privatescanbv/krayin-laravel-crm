@@ -75,10 +75,29 @@ jobs:
       - name: Install and build frontend dependencies (root)
         run: ./build.sh
 
+      - name: Run Admin component tests (Playwright, no server needed)
+        working-directory: packages/Webkul/Admin
+        run: |
+          set -o pipefail
+          npx playwright install --with-deps chromium
+          npm test -- --reporter=line |& tee -a ../../../ci_error.txt
+
       - name: Run backend tests
         run: |
           set -o pipefail
           php artisan test --parallel --colors=always |& tee -a ci_error.txt
+
+      - name: Run MySQL-only tests (row locks, concurrent sessions)
+        run: |
+          set -o pipefail
+          mysql -h 127.0.0.1 -P ${{ job.services.mysql.ports['3306'] }} -uroot -proot -e "CREATE DATABASE IF NOT EXISTS krayin_test"
+          vendor/bin/pest tests/Mysql --colors=always |& tee -a ci_error.txt
+        env:
+          MYSQL_TEST_HOST: 127.0.0.1
+          MYSQL_TEST_PORT: ${{ job.services.mysql.ports['3306'] }}
+          MYSQL_TEST_DATABASE: krayin_test
+          MYSQL_TEST_USERNAME: root
+          MYSQL_TEST_PASSWORD: root
 
       - name: Start Laravel server
         run: php artisan serve --host=0.0.0.0 --port=8000 &

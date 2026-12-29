@@ -7,19 +7,18 @@ use App\Http\Requests\Api\PatientSalesIndexRequest;
 use App\Models\SalesLead;
 use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientSaleService;
+use App\Services\PatientPortal\PatientSaleTimelineService;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Patient sales (tickets PatientPortaal 01, 02). Payment status (17), features (18) and the timeline (20) follow.
+ * Patient sales (tickets PatientPortaal 01, 02, 17) and the sale timeline (20). Features (18) follow.
  */
 class PatientSalesController extends Controller
 {
-    /** ponytail: STUB — the timeline (ticket 20) still answers for these example sale ids only. */
-    private const TIMELINE_STUB_SALE_IDS = ['101', '87'];
-
     public function __construct(
         private readonly KeycloakService $keycloakService,
         private readonly PatientSaleService $patientSaleService,
+        private readonly PatientSaleTimelineService $patientSaleTimelineService,
     ) {}
 
     /**
@@ -55,7 +54,7 @@ class PatientSalesController extends Controller
     /**
      * Detail of one sale of the patient.
      *
-     * `type`, `payment_status`, `outstanding_amount` and `features` are filled in tickets 17 and 18; until then null and [].
+     * `type` and `features` are filled in ticket 18; until then null and [].
      *
      * @responseField data.id string Sale id.
      * @responseField data.label string Patient-facing title of the sale: the products of the first order.
@@ -69,8 +68,8 @@ class PatientSalesController extends Controller
      * @responseField data.clinic object|null Clinic `{id, label}` of the next appointment, null without a future appointment.
      * @responseField data.next_appointment object|null Next appointment `{id, label, start_at}`; id matches the appointments API.
      * @responseField data.counts object Number of published `documents` and `appointments` in this sale.
-     * @responseField data.payment_status object|null Payment status `{id, label}`. Ids: open, partially_paid, paid, refunded. Null without an order; null until ticket 17.
-     * @responseField data.outstanding_amount object|null Amount still to pay `{amount, currency}`; amount in cents, currency EUR. Null without an order; null until ticket 17.
+     * @responseField data.payment_status object|null Payment status `{id, label}`. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay.
+     * @responseField data.outstanding_amount object|null Amount still to pay `{amount, currency}`; amount in cents (never below 0), currency EUR. Null when payment_status is null.
      * @responseField data.features string[] Portal blocks for this sale. Values: forms, payments, results, insurance, aftercare. Empty until ticket 18.
      *
      * @group Patient sales
@@ -78,7 +77,7 @@ class PatientSalesController extends Controller
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      * @urlParam saleId string required The sale id, as returned by the list endpoint. Example: 101
      *
-     * @response 200 scenario="Success" {"data":{"id":"101","label":"Total Bodyscan Royal+","description":"Ingepland, afspraak op 12 jan 2027","department":{"id":"privatescan","label":"Privatescan"},"type":null,"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":2,"appointments":1},"payment_status":null,"outstanding_amount":null,"features":[]}}
+     * @response 200 scenario="Success" {"data":{"id":"101","label":"Total Bodyscan Royal+","description":"Ingepland, afspraak op 12 jan 2027","department":{"id":"privatescan","label":"Privatescan"},"type":null,"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":2,"appointments":1},"payment_status":{"id":"partially_paid","label":"Gedeeltelijk betaald"},"outstanding_amount":{"amount":99500,"currency":"EUR"},"features":[]}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */
@@ -96,34 +95,29 @@ class PatientSalesController extends Controller
 
     /**
      * Milestones of one sale, oldest first: patient status changes, appointments and published results.
-     * Never internal stages.
-     *
-     * Stub (ticket PatientPortaal 20): returns fixed example data; the format is final.
+     * Never internal stages: a status item only appears when the patient status changes (ticket PatientPortaal 20).
+     * Appointments are past and future appointments with a date; results are published reports ("Verslagen").
+     * On the same moment: status before appointment before result.
      *
      * @group Patient sales
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      * @urlParam saleId string required The sale id. Example: 101
      *
-     * @responseField data[].at string ISO 8601 moment.
+     * @responseField data[].at string ISO 8601 moment in the app timezone: status change, appointment start or publication of the report.
      * @responseField data[].label string Patient-facing text.
      * @responseField data[].kind string Kind: status, appointment, result.
-     * @responseField data[].target object|null Where to go `{id, label}`: appointment id, document id or null for a status.
+     * @responseField data[].target object|null Where to go `{id, label}`: appointment id (as in GET appointments), document id (as in GET documents) or null for a status.
      *
-     * @response 200 scenario="Success" {"data":[{"at":"2026-11-02T10:00:00+01:00","label":"Aanvraag ontvangen","kind":"status","target":null},{"at":"2027-01-12T09:00:00+01:00","label":"Afspraak bij Evidia Essen","kind":"appointment","target":{"id":"order-77","label":"12 jan 2027, Evidia Essen"}}]}
+     * @response 200 scenario="Success" {"data":[{"at":"2026-11-02T10:00:00+01:00","label":"In behandeling bij Herniapoli","kind":"status","target":null},{"at":"2026-11-20T15:30:00+01:00","label":"Besluit over behandeling","kind":"status","target":null},{"at":"2027-01-12T09:00:00+01:00","label":"Afspraak bij Evidia Essen","kind":"appointment","target":{"id":"order-77","label":"12 jan 2027, Evidia Essen"}},{"at":"2027-01-15T11:00:00+01:00","label":"Uitslag beschikbaar","kind":"result","target":{"id":"456","label":"MRI uitslag knie"}}]}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */
     public function timeline(string $keycloakUserId, string $saleId): JsonResponse
     {
-        $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $sale = $this->patientSaleService->findForPerson($person, $saleId) ?? abort(404);
 
-        in_array($saleId, self::TIMELINE_STUB_SALE_IDS, true) || abort(404);
-
-        return response()->json(['data' => [
-            ['at' => '2026-11-02T10:00:00+01:00', 'label' => 'Aanvraag ontvangen', 'kind' => 'status', 'target' => null],
-            ['at' => '2026-11-20T15:30:00+01:00', 'label' => 'Ingepland', 'kind' => 'status', 'target' => null],
-            ['at' => '2027-01-12T09:00:00+01:00', 'label' => 'Afspraak bij Evidia Essen', 'kind' => 'appointment', 'target' => ['id' => 'order-77', 'label' => '12 jan 2027, Evidia Essen']],
-        ]]);
+        return response()->json(['data' => $this->patientSaleTimelineService->forSale($sale, $person)]);
     }
 }

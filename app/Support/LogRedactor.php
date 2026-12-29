@@ -33,11 +33,12 @@ class LogRedactor
      * Replaces the value of every configured key, also nested ones.
      *
      * @param  array<array-key, mixed>  $data
+     * @param  list<string>  $extraKeys  Keys that are only sensitive in this context (e.g. per route).
      * @return array<array-key, mixed>
      */
-    public static function input(array $data): array
+    public static function input(array $data, array $extraKeys = []): array
     {
-        $keys = array_map('strtolower', config('api-http-log.redact_input_keys', []));
+        $keys = array_map('strtolower', array_merge(config('api-http-log.redact_input_keys', []), $extraKeys));
 
         $flat = Arr::dot($data);
         foreach (array_keys($flat) as $key) {

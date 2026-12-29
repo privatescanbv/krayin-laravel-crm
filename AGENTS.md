@@ -127,6 +127,14 @@ Dit geldt niet voor de portalen (patiënt- en kliniekportaal).
 - API keys via `X-API-KEY` header
 - Keycloak OAuth2/SSO support
 - Laravel Sanctum for token authentication
+- API request- en response-bodies worden gelogd (tot 8 KB, `LogApiHttpTraffic`). Een nieuw API-veld met vrije tekst
+  of gevoelige gegevens hoort in `redact_input_keys` (of `redact_input_keys_by_route`) in `config/api-http-log.php`.
+- Tekst die een patiënt typt en in `activities.comment` komt is platte tekst: zet `additional.source = patient_portal`,
+  dan toont de activiteitenlijst hem letterlijk (`activityCommentText`) in plaats van als HTML.
+- MySQL-gedrag (rij-locks, gelijktijdigheid) test je in `tests/Mysql` met `MysqlTestCase` tegen een wegwerpdatabase
+  (commando in `tests/Mysql/PrivatescanSalesConcurrencyTest.php`); zonder `mysql`-client volstaat een wrapper op het
+  PATH die stdin doorgeeft aan `docker exec -i <container> mysql` en `--host`/`--port` weglaat (in de container
+  geldt de gepubliceerde poort niet).
 
 ## Local Development URLs
 

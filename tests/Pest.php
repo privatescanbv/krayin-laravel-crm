@@ -19,6 +19,8 @@ use App\Models\Resource;
 use App\Models\ResourceOrderItem;
 use App\Models\Shift;
 use Carbon\Carbon;
+use Dom\HTMLDocument;
+use Dom\XPath;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Log\Events\MessageLogged;
@@ -26,6 +28,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\Sanctum;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
 use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
@@ -201,6 +205,63 @@ function createMainPurchasePrice(OrderItem $item, float $amount): void
 function insuranceAudit(): Builder
 {
     return Activity::query()->where('type', 'system')->where('additional->audit', Activity::AUDIT_INSURANCE);
+}
+
+/**
+ * Bearer headers for a patient-portal call as the Keycloak user $subject (API keys off, token mocked).
+ *
+ * @return array{Authorization: string}
+ */
+function asKeycloakPatient(string $subject): array
+{
+    config(['api.keys' => []]);
+    $socialiteUser = new SocialiteUser;
+    $socialiteUser->setRaw(['sub' => $subject]);
+    $socialiteUser->map(['id' => $subject]);
+    $provider = Mockery::mock();
+    $provider->shouldReceive('userFromToken')->andReturn($socialiteUser);
+    Socialite::shouldReceive('driver')->with('keycloak')->andReturn($provider);
+
+    return ['Authorization' => 'Bearer test-token'];
+}
+
+/**
+ * Assert that every occurrence of $needle in the page is shown literally: text inside the Vue-mounted #app or
+ * inside a Vue x-template must sit in a v-pre element, otherwise Vue compiles "{{ ... }}" as a template.
+ *
+ * @return int Number of occurrences found (in the page and its x-templates)
+ */
+function expectTextNotCompiledByVue(string $html, string $needle): int
+{
+    $occurrences = 0;
+
+    $inspect = function (string $markup, bool $isTemplate) use (&$inspect, &$occurrences, $needle): void {
+        $document = HTMLDocument::createFromString($markup, LIBXML_NOERROR | \Dom\HTML_NO_DEFAULT_NS);
+        $xpath = new XPath($document);
+
+        foreach ($xpath->query('//script[@type="text/x-template"]') as $template) {
+            $inspect($template->textContent, true);
+        }
+
+        foreach ($xpath->query('//text()[not(ancestor::script)]') as $text) {
+            if (! str_contains($text->textContent, $needle)) {
+                continue;
+            }
+
+            if (! $isTemplate && $xpath->query('ancestor::*[@id="app"]', $text)->length === 0) {
+                continue;
+            }
+
+            $occurrences++;
+
+            expect($xpath->query('ancestor::*[@v-pre]', $text)->length)
+                ->toBeGreaterThan(0, "Text \"{$needle}\" is compiled by Vue: <{$text->parentNode->nodeName}> has no v-pre ancestor.");
+        }
+    };
+
+    $inspect($html, false);
+
+    return $occurrences;
 }
 
 /**

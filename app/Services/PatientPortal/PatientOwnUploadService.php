@@ -18,7 +18,10 @@ use Webkul\Contact\Models\Person;
  */
 class PatientOwnUploadService
 {
-    public function __construct(private readonly ActivityRepository $activityRepository) {}
+    public function __construct(
+        private readonly ActivityRepository $activityRepository,
+        private readonly PatientDocumentRequestService $documentRequests,
+    ) {}
 
     /**
      * @throws ValidationException when the sale is not one of this patient
@@ -27,6 +30,19 @@ class PatientOwnUploadService
     {
         if ($saleId !== null && ! SalesLead::query()->whereKey($saleId)->whereHas('persons', fn ($q) => $q->whereKey($person->id))->exists()) {
             throw ValidationException::withMessages(['sale_id' => __('validation.exists', ['attribute' => 'sale id'])]);
+        }
+    }
+
+    /**
+     * A request id must be an open document request published to this patient, so an upload is never linked to a
+     * request of someone else, a closed request or an unrelated id.
+     *
+     * @throws ValidationException
+     */
+    public function assertOpenRequestOfPatient(?int $requestId, Person $person): void
+    {
+        if ($requestId !== null && ! $this->documentRequests->isOpenForPerson($requestId, $person)) {
+            throw ValidationException::withMessages(['request_id' => __('validation.exists', ['attribute' => 'request id'])]);
         }
     }
 

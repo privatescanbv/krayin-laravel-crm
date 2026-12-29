@@ -20,8 +20,9 @@ abstract class AbstractCreateActivityAction
         int $groupId,
         bool $isDone,
         array $activityData,
+        bool $checkDuplicate = true,
     ): Activity {
-        $isDuplicate = $this->activityRepository
+        $isDuplicate = $checkDuplicate && $this->activityRepository
             ->where($fkField, $fkValue)
             ->where('title', $activityData['title'] ?? null)
             ->where('is_done', 0)

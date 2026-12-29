@@ -25,7 +25,7 @@
                 <x-admin::breadcrumbs name="activities.edit" :entity="$activity" />
                 <div class="text-xl font-bold dark:text-gray-300 flex items-center gap-2">
                     <x-admin::activities.icon :type="$activity->type"/>
-                    <span>{{ $activity->title ?: __('admin::app.activities.edit.title') }}</span>
+                    <span v-pre>{{ $activity->title ?: __('admin::app.activities.edit.title') }}</span>
                 </div>
             </div>
 
@@ -239,6 +239,7 @@
                                     class="w-full rounded border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
                                     rows="3"
                                     disabled
+                                    v-pre
                                 >{{ $activity->comment }}</textarea>
                                 <input type="hidden" name="comment" value="{{ $activity->comment }}">
                             </x-admin::form.control-group>
@@ -329,7 +330,7 @@
                 @if (is_array($activity->additional) && !empty($activity->additional) && $activity->type !== \App\Enums\ActivityType::SYSTEM)
                     <div class="p-4 border-t border-gray-200 dark:border-gray-800">
                         <div class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Extra gegevens</div>
-                        <dl class="grid grid-cols-2 gap-x-4 gap-y-2">
+                        <dl class="grid grid-cols-2 gap-x-4 gap-y-2" v-pre>
                             @foreach ($activity->additional as $key => $value)
                                 <dt class="text-xs text-gray-400 dark:text-gray-500">{{ \Illuminate\Support\Str::title(str_replace('_', ' ', $key)) }}</dt>
                                 <dd class="text-xs text-gray-900 dark:text-gray-100 break-all">

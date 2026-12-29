@@ -17937,7 +17937,7 @@ Must be one of:
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p><code>type</code>, <code>payment_status</code>, <code>outstanding_amount</code> and <code>features</code> are filled in tickets 17 and 18; until then null and [].</p>
+<p><code>type</code> and <code>features</code> are filled in ticket 18; until then null and [].</p>
 
 <span id="example-requests-GETapi-patient--id--sales--saleId-">
 <blockquote>Example request:</blockquote>
@@ -18006,8 +18006,14 @@ fetch(url, {
             &quot;documents&quot;: 2,
             &quot;appointments&quot;: 1
         },
-        &quot;payment_status&quot;: null,
-        &quot;outstanding_amount&quot;: null,
+        &quot;payment_status&quot;: {
+            &quot;id&quot;: &quot;partially_paid&quot;,
+            &quot;label&quot;: &quot;Gedeeltelijk betaald&quot;
+        },
+        &quot;outstanding_amount&quot;: {
+            &quot;amount&quot;: 99500,
+            &quot;currency&quot;: &quot;EUR&quot;
+        },
         &quot;features&quot;: []
     }
 }</code>
@@ -18255,7 +18261,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Null without an order; null until ticket 17.</p>
+<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>outstanding_amount</code></b>&nbsp;&nbsp;
@@ -18263,7 +18269,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Amount still to pay <code>{amount, currency}</code>; amount in cents, currency EUR. Null without an order; null until ticket 17.</p>
+<p>Amount still to pay <code>{amount, currency}</code>; amount in cents (never below 0), currency EUR. Null when payment_status is null.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>features</code></b>&nbsp;&nbsp;

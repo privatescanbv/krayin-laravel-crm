@@ -36,6 +36,23 @@ enum PatientSaleStatus: string
     }
 
     /**
+     * The patient status of a known sales stage, without the fallback of {@see self::forSale()}: null for an id that
+     * belongs to no sales stage (ticket 20: an unknown stage in the history gives no timeline item).
+     */
+    public static function forKnownStage(int $stageId): ?self
+    {
+        foreach (self::cases() as $case) {
+            foreach ($case->stages() as $stage) {
+                if ($stage->id() === $stageId) {
+                    return $case;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Grouped by the stage labels the CRM shows; the Hernia case names do not match those labels
      * (e.g. SALES_AFTERCARE1_HERNIA is "1e Nazorg"). Received has no stage of its own: it is the fallback.
      *

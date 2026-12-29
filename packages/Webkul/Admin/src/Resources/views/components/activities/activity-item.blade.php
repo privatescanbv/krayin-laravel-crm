@@ -314,9 +314,9 @@
             <p
                 class="truncate text-sm leading-5 text-gray-600 dark:text-gray-300"
                 v-if="activity.comment"
-                :title="activitySummaryText(activity.comment)"
+                :title="activityCommentText(activity)"
             >
-                @{{ activitySummaryText(activity.comment) }}
+                @{{ activityCommentText(activity) }}
             </p>
 
             <!-- Actions timeline (task + call) -->

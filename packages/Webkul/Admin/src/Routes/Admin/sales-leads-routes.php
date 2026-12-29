@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\SalesLeadController;
+use App\Http\Controllers\Admin\SalesLeadDocumentRequestController;
 use App\Http\Controllers\Admin\SalesLeadEmailController;
 use App\Http\Controllers\Admin\SalesLeadTeamChatController;
 use Illuminate\Support\Facades\File;
@@ -26,6 +27,10 @@ Route::group(['middleware' => ['user']], function () {
     Route::get('sales-leads/{id}/activities', [SalesLeadController::class, 'activities'])->name('admin.sales-leads.activities.index');
     Route::post('sales-leads/{id}/team-chat', [SalesLeadTeamChatController::class, 'store'])->name('admin.sales-leads.team-chat.store');
     Route::post('sales-leads/{id}/activities', [SalesLeadController::class, 'storeActivity'])->name('admin.sales-leads.activities.store');
+    // Document request for the patient portal (ticket PatientPortaal 15); rights checked in StoreDocumentRequestRequest
+    Route::post('sales-leads/{id}/document-requests', [SalesLeadDocumentRequestController::class, 'store'])
+        ->whereNumber('id')
+        ->name('admin.sales-leads.document-requests.store');
 
     // Email routes
     Route::controller(SalesLeadEmailController::class)->prefix('sales-leads/{id}/emails')->group(function () {

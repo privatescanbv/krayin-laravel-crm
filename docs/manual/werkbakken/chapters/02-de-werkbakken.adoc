@@ -102,6 +102,8 @@ Gebruik deze bak als teamoverzicht:
 
 TIP: Dit is een gedeeld overzicht. Iedereen in het team kan taken van een ander overnemen.
 
+*Verzoeken uit het patiëntenportaal:* vraagt een patiënt een afspraak te wijzigen of te annuleren, dan staat hier een taak *Verzoek afspraak wijzigen* of *Verzoek afspraak annuleren* op de order. In de omschrijving staan de afspraakdatum, de reden en de voorkeur van de patiënt. Zolang de taak open staat, maakt een nieuw verzoek voor dezelfde afspraak geen tweede taak. Rond de taak af als het verzoek is behandeld; daarna kan de patiënt een nieuw verzoek doen.
+
 *Sortering:* Op deadline oplopend.
 
 ---

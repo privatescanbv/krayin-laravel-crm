@@ -5,22 +5,22 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PatientFormsIndexRequest;
 use App\Services\Keycloak\KeycloakService;
+use App\Services\PatientPortal\PatientFormListService;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Forms of a patient per sale (ticket PatientPortaal 14).
- *
- * ponytail: STUB — fixed data in the final format so the portal can be built against it.
- * Replace with Anamnesis/GVL + FormService data when ticket 14 is built.
+ * Forms of a patient per sale (ticket PatientPortaal 14), from the CRM (PatientFormListService).
  */
 class PatientFormController extends Controller
 {
-    public function __construct(private readonly KeycloakService $keycloakService) {}
+    public function __construct(
+        private readonly KeycloakService $keycloakService,
+        private readonly PatientFormListService $formList,
+    ) {}
 
     /**
-     * Forms the patient has to fill in or has submitted, per sale.
-     *
-     * Stub: returns fixed example data; the format is final.
+     * Forms the patient has to fill in or has submitted, per sale. Forms still to fill in first, then newest first.
+     * Withdrawn forms are never listed. The status follows Forms within the hour.
      *
      * @group Patient forms
      *
@@ -30,68 +30,33 @@ class PatientFormController extends Controller
      * @responseField data[].type object Form type `{id, label}`. Ids: gvl, narcose, diagnosis.
      * @responseField data[].title string Patient-facing title.
      * @responseField data[].status object `{id, label}`. Ids: open, in_progress, submitted.
-     * @responseField data[].sale object|null Sale `{id, label}`.
+     * @responseField data[].sale object|null Sale `{id, label}`. A form on the lead without a sale filter: only when the lead has exactly one sale.
      * @responseField data[].deadline_at string|null ISO 8601 deadline to fill in the form.
-     * @responseField data[].estimated_minutes integer|null Estimated time to fill in.
+     * @responseField data[].estimated_minutes integer|null Estimated time to fill in. Null: no source yet.
      * @responseField data[].open_url string|null URL to open the form in Forms; null once submitted.
      * @responseField data[].submitted_at string|null ISO 8601 moment of submission.
      *
-     * @response 200 scenario="Success" {"data":[{"id":"5501","type":{"id":"gvl","label":"Gezondheidsvragenlijst"},"title":"Gezondheidsvragenlijst","status":{"id":"open","label":"Nog invullen"},"sale":{"id":"101","label":"Total Bodyscan Royal+"},"deadline_at":"2027-01-05T23:59:00+01:00","estimated_minutes":15,"open_url":"https://forms.example.com/patient/forms/5501/step/1","submitted_at":null}],"meta":{"current_page":1,"per_page":15,"total":1}}
+     * @response 200 scenario="Success" {"data":[{"id":"5501","type":{"id":"gvl","label":"Gezondheidsvragenlijst"},"title":"Gezondheidsvragenlijst","status":{"id":"open","label":"Nog invullen"},"sale":{"id":"101","label":"Total Bodyscan Royal+"},"deadline_at":"2027-01-05T23:59:00+01:00","estimated_minutes":null,"open_url":"https://forms.example.com/patient/forms/5501/step/1","submitted_at":null}],"meta":{"current_page":1,"per_page":15,"total":1}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
     public function index(PatientFormsIndexRequest $request, string $keycloakUserId): JsonResponse
     {
-        $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
 
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);
         $page = (int) ($validated['page'] ?? 1);
 
-        $forms = collect($this->staticForms())
-            ->when(isset($validated['status']), fn ($forms) => $forms->filter(
-                fn (array $form) => ($form['status']['id'] === 'submitted') === ($validated['status'] === 'submitted')
-            ))
-            ->when(isset($validated['sale_id']), fn ($forms) => $forms->where('sale.id', (string) $validated['sale_id']))
-            ->values();
+        $forms = $this->formList->forPerson(
+            $person,
+            isset($validated['sale_id']) ? (int) $validated['sale_id'] : null,
+            $validated['status'] ?? null,
+        );
 
         return response()->json([
             'data' => $forms->forPage($page, $perPage)->values(),
             'meta' => ['current_page' => $page, 'per_page' => $perPage, 'total' => $forms->count()],
         ]);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function staticForms(): array
-    {
-        $sale = ['id' => '101', 'label' => 'Total Bodyscan Royal+'];
-        $formsUrl = rtrim((string) config('services.portal.patient.web_url'), '/');
-
-        return [
-            [
-                'id'                => '5501',
-                'type'              => ['id' => 'gvl', 'label' => 'Gezondheidsvragenlijst'],
-                'title'             => 'Gezondheidsvragenlijst',
-                'status'            => ['id' => 'open', 'label' => 'Nog invullen'],
-                'sale'              => $sale,
-                'deadline_at'       => '2027-01-05T23:59:00+01:00',
-                'estimated_minutes' => 15,
-                'open_url'          => $formsUrl.'/patient/forms/5501/step/1',
-                'submitted_at'      => null,
-            ],
-            [
-                'id'                => '5502',
-                'type'              => ['id' => 'narcose', 'label' => 'Narcosevragenlijst'],
-                'title'             => 'Narcosevragenlijst',
-                'status'            => ['id' => 'submitted', 'label' => 'Verzonden'],
-                'sale'              => $sale,
-                'deadline_at'       => '2027-01-05T23:59:00+01:00',
-                'estimated_minutes' => 10,
-                'open_url'          => null,
-                'submitted_at'      => '2026-12-10T14:12:00+01:00',
-            ],
-        ];
     }
 }

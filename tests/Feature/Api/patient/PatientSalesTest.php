@@ -1,18 +1,23 @@
 <?php
 
 use App\Enums\PatientSaleStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentType;
 use App\Enums\PipelineDefaultKeys;
 use App\Enums\PipelineStage;
 use App\Models\Department;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderPayment;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Webkul\Contact\Models\Person;
 
 /*
- * Tickets PatientPortaal 01 (patient status of a sale) and 02 (sales list + detail).
+ * Tickets PatientPortaal 01 (patient status of a sale), 02 (sales list + detail) and 17 (payment status).
  */
 
 beforeEach(function () {
@@ -146,6 +151,30 @@ it('rejects an unknown status filter', function () {
     $this->getJson('/api/patient/kc-sales/sales?status=open', $this->headers)->assertUnprocessable();
 });
 
+/**
+ * An order of $sale with one line of $price; lost puts it in the stage Verloren.
+ */
+function payableOrder(SalesLead $sale, float $price, bool $lost = false): Order
+{
+    $stage = $lost ? PipelineStage::ORDER_VERLOREN : PipelineStage::ORDER_WACHTEN_UITVOERING;
+    $order = Order::factory()->create(['sales_lead_id' => $sale->id, 'pipeline_stage_id' => $stage->id(), 'total_price' => $price]);
+    OrderItem::factory()->create(['order_id' => $order->id, 'name' => 'Bodyscan', 'total_price' => $price]);
+
+    return $order;
+}
+
+function orderPayment(Order $order, float $amount, PaymentType $type = PaymentType::ADVANCE, bool $paidOut = true): OrderPayment
+{
+    return OrderPayment::create([
+        'order_id' => $order->id,
+        'amount'   => $amount,
+        'type'     => $type,
+        'method'   => PaymentMethod::BANK,
+        'paid_at'  => $paidOut ? now() : null,
+        'currency' => 'EUR',
+    ]);
+}
+
 it('shows a sale with its next appointment, counts and status scheduled', function () {
     $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
     $next = saleOrder($sale, ['pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDays(2)], ['MRI knie']);
@@ -180,8 +209,13 @@ it('shows a closed sale without appointment', function () {
 
 it('404s on a sale of another patient, an unknown sale and an unknown patient', function () {
     $foreign = patientSale(Person::factory()->create(), PipelineStage::SALES_IN_BEHANDELING);
+    orderPayment(payableOrder($foreign, 1295.00), 300.00);
 
-    $this->getJson("/api/patient/kc-sales/sales/{$foreign->id}", $this->headers)->assertNotFound();
+    $this->getJson("/api/patient/kc-sales/sales/{$foreign->id}", $this->headers)
+        ->assertNotFound()
+        ->assertJsonMissingPath('data')
+        ->assertDontSee('outstanding_amount')
+        ->assertDontSee('99500');
     $this->getJson('/api/patient/kc-sales/sales/abc', $this->headers)->assertNotFound();
     $this->getJson('/api/patient/kc-unknown/sales', $this->headers)->assertNotFound();
 });
@@ -216,4 +250,180 @@ it('shows the active sales on the dashboard', function () {
             'label'  => 'Privatescan',
             'status' => ['id' => 'in_review', 'label' => 'In behandeling bij Privatescan'],
         ]]);
+});
+
+it('has no payment status for a sale without an order', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status', null)
+        ->assertJsonPath('data.outstanding_amount', null);
+});
+
+it('derives the payment status and outstanding amount from the payments of the order', function (array $advances, string $id, string $label, int $outstanding) {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $order = payableOrder($sale, 1295.00);
+    foreach ($advances as $amount) {
+        orderPayment($order, $amount);
+    }
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status', ['id' => $id, 'label' => $label])
+        ->assertJsonPath('data.outstanding_amount', ['amount' => $outstanding, 'currency' => 'EUR']);
+})->with([
+    'open'                => [[], 'open', 'Openstaand', 129500],
+    'partially paid'      => [[300.00], 'partially_paid', 'Gedeeltelijk betaald', 99500],
+    'smallest payment'    => [[0.01], 'partially_paid', 'Gedeeltelijk betaald', 129499],
+    'paid'                => [[1295.00], 'paid', 'Betaald', 0],
+    'paid in two parts'   => [[300.00, 995.00], 'paid', 'Betaald', 0],
+    'overpaid, never < 0' => [[1400.00], 'paid', 'Betaald', 0],
+]);
+
+it('shows a lost order refunded only once the refund is paid out', function (bool $refundPaidOut, string $id, string $label) {
+    $sale = patientSale($this->person, PipelineStage::SALES_NIET_SUCCESVOL_AFGEROND);
+    $order = payableOrder($sale, 1295.00, lost: true);
+    orderPayment($order, 300.00);
+    orderPayment($order, 300.00, PaymentType::REFUND, paidOut: $refundPaidOut);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status', ['id' => $id, 'label' => $label])
+        ->assertJsonPath('data.outstanding_amount', ['amount' => 0, 'currency' => 'EUR']);
+})->with([
+    'refund paid out'     => [true, 'refunded', 'Terugbetaald'],
+    'refund not paid out' => [false, 'paid', 'Betaald'],
+]);
+
+it('determines the outstanding amount per order and sums it over the orders of the sale', function (float $paidOnA, int $outstanding) {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    orderPayment(payableOrder($sale, 500.00), $paidOnA);
+    payableOrder($sale, 795.00);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status.id', 'partially_paid')
+        ->assertJsonPath('data.outstanding_amount.amount', $outstanding);
+})->with([
+    'A paid'              => [500.00, 79500],
+    'A overpaid, B stays' => [900.00, 79500],
+]);
+
+it('has no payment status when there is nothing to pay', function (bool $lost) {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    payableOrder($sale, $lost ? 1295.00 : 0.00, $lost);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status', null)
+        ->assertJsonPath('data.outstanding_amount', null);
+})->with(['order of 0.00' => [false], 'lost order without payment' => [true]]);
+
+it('ignores payments on an order of another sale of the same patient', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    payableOrder($sale, 1295.00);
+    orderPayment(payableOrder(patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING), 1295.00), 1295.00);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status.id', 'open')
+        ->assertJsonPath('data.outstanding_amount.amount', 129500);
+});
+
+it('shows the same payment status to a co-person on the sale', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $sale->persons()->attach(Person::factory()->create(['keycloak_user_id' => 'kc-sales-partner'])->id);
+    orderPayment(payableOrder($sale, 1295.00), 300.00);
+
+    $this->getJson("/api/patient/kc-sales-partner/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status.id', 'partially_paid')
+        ->assertJsonPath('data.outstanding_amount.amount', 99500);
+});
+
+it('refuses the token of another patient on the sale detail', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    orderPayment(payableOrder($sale, 1295.00), 300.00);
+    Person::factory()->create(['keycloak_user_id' => 'kc-sales-other']);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", asKeycloakPatient('kc-sales-other'))
+        ->assertForbidden()
+        ->assertDontSee('payment_status')
+        ->assertDontSee('99500');
+});
+
+it('shows the own sale detail with the bearer of the patient', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    orderPayment(payableOrder($sale, 1295.00), 300.00);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", asKeycloakPatient('kc-sales'))
+        ->assertOk()
+        ->assertJsonPath('data.outstanding_amount.amount', 99500);
+});
+
+it('sends nothing about payments but the payment status and outstanding amount', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $order = payableOrder($sale, 1295.00);
+    orderPayment($order, 300.00);
+    orderPayment($order, 100.00, PaymentType::REFUND, paidOut: false);
+
+    $response = $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)->assertOk();
+
+    expect(array_keys($response->json('data')))->toBe([
+        'id', 'label', 'description', 'department', 'type', 'status', 'is_closed', 'started_at', 'closed_at',
+        'clinic', 'next_appointment', 'counts', 'payment_status', 'outstanding_amount', 'features',
+    ])
+        ->and(array_keys($response->json('data.payment_status')))->toBe(['id', 'label'])
+        ->and(array_keys($response->json('data.outstanding_amount')))->toBe(['amount', 'currency']);
+    $response->assertJsonStructure(['data' => ['payment_status' => ['id', 'label'], 'outstanding_amount' => ['amount', 'currency']]])
+        ->assertDontSee('total_price')
+        ->assertDontSee('purchase')
+        ->assertDontSee('method')
+        ->assertDontSee('1295')
+        ->assertDontSee('"300');
+});
+
+it('logs neither the amount nor the payment status', function () {
+    $logged = [];
+    Event::listen(MessageLogged::class, function (MessageLogged $event) use (&$logged) {
+        $logged[] = $event;
+    });
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    orderPayment(payableOrder($sale, 1295.00), 300.00);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)
+        ->assertOk()
+        ->assertJsonPath('data.payment_status.id', 'partially_paid');
+
+    expect($logged)->not->toBeEmpty();
+    foreach ($logged as $event) {
+        expect($event->message)->not->toContain('99500')->not->toContain('partially_paid');
+        expect((string) ($event->context['response_body'] ?? ''))->not->toContain('99500')
+            ->not->toContain('partially_paid')->not->toContain('Gedeeltelijk betaald');
+    }
+});
+
+it('loads the payments in a fixed number of queries, whatever the number of orders', function () {
+    $queriesFor = function (SalesLead $sale): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", $this->headers)->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+    $saleWithOrders = function (int $count): SalesLead {
+        $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+        foreach (range(1, $count) as $i) {
+            orderPayment(payableOrder($sale, 1295.00), 100.00);
+        }
+
+        return $sale;
+    };
+
+    $one = $saleWithOrders(1);
+    $three = $saleWithOrders(3);
+    $queriesForOne = $queriesFor($one);
+
+    expect($queriesFor($three))->toBe($queriesForOne);
 });

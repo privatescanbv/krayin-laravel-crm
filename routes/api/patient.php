@@ -65,24 +65,20 @@ Route::prefix('patient/{id}')
         Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])
             ->name('api.patient.appointments.show');
         Route::post('appointments/{appointmentId}/requests', [PatientAppointmentController::class, 'storeRequest'])
-            ->middleware('patient.stub')
             ->name('api.patient.appointments.requests.store');
 
-        // Patient sales (trajecten); the timeline is still a stub with fixed data (ticket PatientPortaal 20)
+        // Patient sales (trajecten) and the sale timeline (ticket PatientPortaal 20)
         Route::get('sales', [PatientSalesController::class, 'index'])
             ->name('api.patient.sales.index');
         Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])
             ->name('api.patient.sales.show');
         Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])
-            ->middleware('patient.stub')
             ->name('api.patient.sales.timeline');
 
-        // Patient forms and actions; stubs with fixed data (tickets PatientPortaal 14, 15)
+        // Patient forms (ticket PatientPortaal 14) and open actions (ticket 15)
         Route::get('forms', [PatientFormController::class, 'index'])
-            ->middleware('patient.stub')
             ->name('api.patient.forms.index');
         Route::get('actions', [PatientActionController::class, 'index'])
-            ->middleware('patient.stub')
             ->name('api.patient.actions.index');
 
         // Patient documents (derived from Orders -> Activities type=file)

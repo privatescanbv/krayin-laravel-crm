@@ -3,10 +3,14 @@
 namespace App\Services\PatientPortal;
 
 use App\Enums\AppointmentTimeFilter;
+use App\Enums\Currency;
 use App\Enums\Departments;
+use App\Enums\PatientPaymentStatus;
 use App\Enums\PatientSaleStatus;
+use App\Enums\PaymentType;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderPayment;
 use App\Models\SalesLead;
 use App\Repositories\ActivityRepository;
 use App\Repositories\OrderRepository;
@@ -22,7 +26,8 @@ use Webkul\Contact\Models\Person;
  */
 class PatientSaleService
 {
-    private const RELATIONS = ['department', 'lead.department', 'orders.activeOrderItems'];
+    /** Relations the sale label and status need; eager load them wherever a sale reference is shown. */
+    public const RELATIONS = ['department', 'lead.department', 'orders.activeOrderItems'];
 
     public function __construct(
         private readonly OrderRepository $orderRepository,
@@ -106,7 +111,7 @@ class PatientSaleService
     }
 
     /**
-     * Full detail of one sale. type, payment_status, outstanding_amount and features follow in tickets 17 and 18.
+     * Full detail of one sale. type and features follow in ticket 18.
      *
      * @return array<string, mixed>
      */
@@ -115,6 +120,7 @@ class PatientSaleService
         $status = PatientSaleStatus::forSale($sale->pipeline_stage_id, $nextAppointment !== null);
         $department = $sale->getDepartment();
         $appointment = $this->appointmentLink($nextAppointment, $person);
+        $payment = $this->payment($sale);
 
         return $this->summary($sale, $nextAppointment) + [
             'department'         => $department ? ['id' => Departments::tryFrom($department->name)?->key() ?? (string) $department->id, 'label' => $department->name] : null,
@@ -129,8 +135,8 @@ class PatientSaleService
                 'documents'    => $this->activityRepository->paginateDocumentFilesForPerson($person, 1, saleIdFilter: $sale->id)->total(),
                 'appointments' => $this->orderRepository->getPatientAppointmentOrdersForPerson($person, null, now(), $sale->id)->count(),
             ],
-            'payment_status'     => null,
-            'outstanding_amount' => null,
+            'payment_status'     => $payment['payment_status'],
+            'outstanding_amount' => $payment['outstanding_amount'],
             'features'           => [],
         ];
     }
@@ -157,6 +163,50 @@ class PatientSaleService
                 'start_at' => $start?->toIso8601String(),
             ],
             'clinic' => $clinic ? ['id' => (string) $clinic->id, 'label' => $clinic->name] : null,
+        ];
+    }
+
+    /**
+     * The sale reference `{id, label}` with the same label as GET sales/{id}. Load {@see self::RELATIONS} first.
+     *
+     * @return array{id: string, label: string}
+     */
+    public function link(SalesLead $sale): array
+    {
+        return ['id' => (string) $sale->id, 'label' => $this->title($sale)];
+    }
+
+    /**
+     * Payment status and outstanding amount over all orders of the sale; both null when there is nothing to pay.
+     * Outstanding is determined per order (never below 0, so overpaying one order does not lower another) and then summed.
+     * Only these two values go to the patient: no prices, purchase prices or payment lines (FIN-005).
+     *
+     * @return array{payment_status: array{id: string, label: string}|null, outstanding_amount: array{amount: int, currency: string}|null}
+     */
+    private function payment(SalesLead $sale): array
+    {
+        $sale->loadMissing(['orders.payments', 'orders.orderItems', 'orders.stage']);
+
+        $outstandingCents = 0;
+        $hasPayable = $hasReceived = $hasPaidOutRefund = false;
+
+        foreach ($sale->orders as $order) {
+            $payable = $order->payableTotal();
+            $received = $order->netReceivedAmount();
+
+            $outstandingCents += (int) round(max(0.0, $payable - $received) * 100);
+            $hasPayable = $hasPayable || $payable > 0;
+            $hasReceived = $hasReceived || $received > 0;
+            $hasPaidOutRefund = $hasPaidOutRefund || $order->payments->contains(
+                fn (OrderPayment $payment) => $payment->type === PaymentType::REFUND && $payment->paid_at !== null
+            );
+        }
+
+        $status = PatientPaymentStatus::forSale($hasPayable, $outstandingCents, $hasReceived, $hasPaidOutRefund);
+
+        return [
+            'payment_status'     => $status ? ['id' => $status->value, 'label' => $status->label()] : null,
+            'outstanding_amount' => $status ? ['amount' => $outstandingCents, 'currency' => Currency::default()->value] : null,
         ];
     }
 

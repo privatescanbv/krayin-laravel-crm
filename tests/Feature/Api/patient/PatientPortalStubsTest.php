@@ -7,8 +7,8 @@ use Database\Seeders\TestSeeder;
 use Webkul\Contact\Models\Person;
 
 /*
- * Stubs with fixed data in the final format: tickets PatientPortaal 15 (actions), 19 (appointment requests)
- * and 20 (sale timeline). Forms (14) is built: PatientFormsTest and FormCallbackTest.
+ * Stubs with fixed data in the final format: tickets PatientPortaal 19 (appointment requests) and 20 (sale timeline).
+ * Built: forms (14, PatientFormsTest and FormCallbackTest) and actions (15, PatientActionsTest).
  */
 
 beforeEach(function () {
@@ -17,20 +17,6 @@ beforeEach(function () {
     config(['patient_portal.stubs_enabled' => true]);
     $this->headers = ['X-API-KEY' => 'test-api-key'];
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-stubs']);
-});
-
-it('lists actions and filters on sale', function () {
-    $this->getJson('/api/patient/kc-stubs/actions', $this->headers)
-        ->assertOk()
-        ->assertJsonStructure(['data' => [['id', 'type', 'label', 'sale' => ['id', 'label'], 'due_at', 'target' => ['id', 'label']]]]);
-    $this->getJson('/api/patient/kc-stubs/actions?sale_id=999', $this->headers)->assertJsonCount(0, 'data');
-});
-
-it('paginates actions like the other lists', function () {
-    $this->getJson('/api/patient/kc-stubs/actions?per_page=1&page=2', $this->headers)
-        ->assertOk()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('meta', ['current_page' => 2, 'per_page' => 1, 'total' => 3]);
 });
 
 it('accepts an appointment request only for an appointment of the patient', function () {
@@ -58,14 +44,16 @@ it('shows the timeline of a sale', function () {
 it('answers 501 on every stub endpoint while stubs are off, so no patient gets example data', function () {
     config(['patient_portal.stubs_enabled' => false]);
 
-    foreach (['sales/101/timeline', 'actions'] as $path) {
-        $this->getJson("/api/patient/kc-stubs/{$path}", $this->headers)->assertStatus(501);
-    }
+    $this->getJson('/api/patient/kc-stubs/sales/101/timeline', $this->headers)->assertStatus(501);
 
     $this->postJson('/api/patient/kc-stubs/appointments/order-1/requests', ['type' => 'change', 'reason' => 'Vakantie'], $this->headers)->assertStatus(501);
 
-    // Built in ticket 14: no stub anymore (PatientFormsTest, FormCallbackTest).
+    // Built in tickets 14 and 15: no stub anymore (PatientFormsTest, FormCallbackTest, PatientActionsTest).
     $this->getJson('/api/patient/kc-stubs/forms', $this->headers)->assertOk();
+    $this->getJson('/api/patient/kc-stubs/actions', $this->headers)->assertOk()->assertExactJson([
+        'data' => [],
+        'meta' => ['current_page' => 1, 'per_page' => 15, 'total' => 0],
+    ]);
     $this->putJson('/api/forms/5501/status', ['status' => 'submitted', 'version' => 1], $this->headers)->assertNotFound();
     $this->postJson('/api/forms/5501/alerts', ['alert_key' => 'k1', 'title' => 'Allergie'], $this->headers)->assertNotFound();
 });

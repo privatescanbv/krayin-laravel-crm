@@ -8,6 +8,7 @@ use App\Http\Requests\Api\PatientFileUploadRequest;
 use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class PatientFileUploadController extends Controller
 {
@@ -27,23 +28,30 @@ class PatientFileUploadController extends Controller
      * @response 201 scenario="Created" {"message":"File uploaded successfully","id":42,"processing_status":{"id":"received","label":"Ontvangen"}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
-     * @response 422 scenario="Validation error, or a sale of another patient" {"message":"The name field is required.","errors":{}}
+     * @response 422 scenario="Validation error, a sale of another patient, or a request_id that is not an open document request of this patient" {"message":"The name field is required.","errors":{}}
      */
     public function store(PatientFileUploadRequest $request, string $keycloakUserId): JsonResponse
     {
         $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
         $validated = $request->validated();
 
-        $this->ownUploadService->assertSaleOfPatient($validated['sale_id'] ?? null, $person);
+        $saleId = isset($validated['sale_id']) ? (int) $validated['sale_id'] : null;
+        $requestId = isset($validated['request_id']) ? (int) $validated['request_id'] : null;
 
-        $activity = $this->ownUploadService->store(
-            $person,
-            $validated['name'],
-            $validated['description'] ?? null,
-            [['name' => $validated['name'], 'file' => $request->file('file')]],
-            $validated['sale_id'] ?? null,
-            $validated['request_id'] ?? null,
-        );
+        // Check and store together: a request closed in between is not answered by this upload.
+        $activity = DB::transaction(function () use ($request, $validated, $person, $saleId, $requestId) {
+            $this->ownUploadService->assertSaleOfPatient($saleId, $person);
+            $this->ownUploadService->assertOpenRequestOfPatient($requestId, $person);
+
+            return $this->ownUploadService->store(
+                $person,
+                $validated['name'],
+                $validated['description'] ?? null,
+                [['name' => $validated['name'], 'file' => $request->file('file')]],
+                $saleId,
+                $requestId,
+            );
+        });
 
         return response()->json([
             'message'           => 'File uploaded successfully',

@@ -22,7 +22,8 @@ use Webkul\Contact\Models\Person;
  */
 class PatientSaleService
 {
-    private const RELATIONS = ['department', 'lead.department', 'orders.activeOrderItems'];
+    /** Relations the sale label and status need; eager load them wherever a sale reference is shown. */
+    public const RELATIONS = ['department', 'lead.department', 'orders.activeOrderItems'];
 
     public function __construct(
         private readonly OrderRepository $orderRepository,
@@ -158,6 +159,16 @@ class PatientSaleService
             ],
             'clinic' => $clinic ? ['id' => (string) $clinic->id, 'label' => $clinic->name] : null,
         ];
+    }
+
+    /**
+     * The sale reference `{id, label}` with the same label as GET sales/{id}. Load {@see self::RELATIONS} first.
+     *
+     * @return array{id: string, label: string}
+     */
+    public function link(SalesLead $sale): array
+    {
+        return ['id' => (string) $sale->id, 'label' => $this->title($sale)];
     }
 
     /**

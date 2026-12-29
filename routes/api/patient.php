@@ -77,11 +77,10 @@ Route::prefix('patient/{id}')
             ->middleware('patient.stub')
             ->name('api.patient.sales.timeline');
 
-        // Patient forms (ticket PatientPortaal 14); actions are still a stub with fixed data (ticket 15)
+        // Patient forms (ticket PatientPortaal 14) and open actions (ticket 15)
         Route::get('forms', [PatientFormController::class, 'index'])
             ->name('api.patient.forms.index');
         Route::get('actions', [PatientActionController::class, 'index'])
-            ->middleware('patient.stub')
             ->name('api.patient.actions.index');
 
         // Patient documents (derived from Orders -> Activities type=file)

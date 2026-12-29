@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\DocumentType;
 use App\Models\SalesLead;
+use App\Services\PatientPortal\PatientDocumentRequestService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -23,18 +25,20 @@ beforeEach(function () {
 });
 
 it('stores an upload with sale, request and status received, and lists it under source=own', function () {
+    $requestId = app(PatientDocumentRequestService::class)->request($this->sale, $this->person, DocumentType::factory()->create(), now()->addWeek()->toDateString(), null)->id;
+
     $this->post('/api/patient/kc-upload/documents', [
         'name'       => 'Verwijsbrief',
         'file'       => UploadedFile::fake()->create('brief.pdf', 10, 'application/pdf'),
         'sale_id'    => $this->sale->id,
-        'request_id' => 77,
+        'request_id' => $requestId,
     ], $this->headers)
         ->assertCreated()
         ->assertJsonPath('processing_status', ['id' => 'received', 'label' => 'Ontvangen']);
 
     $activity = Activity::query()->where('person_id', $this->person->id)->where('type', 'file')->sole();
     expect($activity->sales_lead_id)->toBe($this->sale->id)
-        ->and($activity->additional)->toMatchArray(['processing_status' => 'received', 'request_id' => 77]);
+        ->and($activity->additional)->toBe(['processing_status' => 'received', 'request_id' => $requestId]);
 
     $this->getJson('/api/patient/kc-upload/documents?source=own', $this->headers)
         ->assertOk()

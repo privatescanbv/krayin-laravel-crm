@@ -97,6 +97,11 @@
                                 :entity="$salesLead"
                                 entity-control-name="sales_lead_id"
                             />
+
+                            @if (bouncer()->hasPermission('sales-leads.view') && $salesLead->persons->isNotEmpty())
+                                <!-- Document request for the patient portal -->
+                                @include('adminc.sales_leads.view.document-request', ['salesLead' => $salesLead])
+                            @endif
                         @endif
 
                         @if ($salesLead->lead?->department?->isHernia() && ! $salesLead->hasLinkedSales())

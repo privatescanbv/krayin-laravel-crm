@@ -1,6 +1,6 @@
 # 04 — Auth: `patient/me/*` en Person in de middleware
 
-- **Status:** gebouwd (29-12-2026), klaar voor TESTER. `patient/me/*` en middleware `patient.person` staan; controllers resolven niet meer zelf. Architect-advies rate limit bearer (optie a) verwerkt.
+- **Status:** gebouwd, nog testen (2026-12-29)
 
 ## Besluiten (29-12-2026)
 

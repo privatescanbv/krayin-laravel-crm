@@ -2,7 +2,7 @@
     use App\Enums\PatientMessageSenderType;
 
     // One conversation: only the messages of this PATIENT_MESSAGE activity.
-    $messages = $activity->patientMessages()->with(['sender', 'person'])->orderBy('created_at')->orderBy('id')->get();
+    $messages = $activity->patientMessages()->with(['sender', 'person', 'delegatePerson'])->orderBy('created_at')->orderBy('id')->get();
     $conversationCategory = $activity->patientMessageCategory;
     $conversationSale = $activity->salesLead;
 @endphp
@@ -34,7 +34,7 @@
                     // Employee Left, Patient Right (as per requirements)
                     $alignment = $isEmployee ? 'justify-start' : 'justify-end';
                     $bubbleColor = $isEmployee ? 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200' : 'bg-green-100 dark:bg-green-900 text-gray-800 dark:text-gray-200';
-                    $senderName = $isEmployee ? ($message->sender->name ?? 'Medewerker') : $message->person->name;
+                    $senderName = $isEmployee ? ($message->sender->name ?? 'Medewerker') : $message->patientSenderName();
                 @endphp
 
                 <div class="flex {{ $alignment }}">

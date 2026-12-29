@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\DocumentProcessingStatus;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Support\PatientPortal\SaleLink;
 use Illuminate\Http\Request;
@@ -16,6 +17,19 @@ use Webkul\Activity\Models\File as ActivityFile;
  */
 class PatientDocumentResource extends JsonResource
 {
+    /**
+     * For the patient always the {id} route (also on patient/me/*), so both routes give the same response; it accepts
+     * the bearer and the API key. For a delegate the route within the mandate, without the account id of the patient.
+     */
+    public static function downloadUrl(Request $request, int $documentId): string
+    {
+        $mandate = AuthorizePatientMandate::mandate($request);
+
+        return $mandate !== null
+            ? route('api.patient.me.mandate-access.documents.download', ['mandateId' => $mandate->id, 'documentId' => $documentId])
+            : route('api.patient.documents.download', ['id' => (string) ResolvePatientPerson::person($request)->keycloak_user_id, 'documentId' => $documentId]);
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -34,8 +48,6 @@ class PatientDocumentResource extends JsonResource
         $description = $payload['description'];
         $patientId = (int) ($payload['patient_id'] ?? 0);
         $group = isset($payload['group']) ? (string) $payload['group'] : null;
-        // Always the {id} route (also on patient/me/*), so both routes give the same response; it accepts the bearer and the API key.
-        $keycloakUserId = (string) ResolvePatientPerson::person($request)->keycloak_user_id;
 
         $activity = $file->activity;
 
@@ -94,11 +106,8 @@ class PatientDocumentResource extends JsonResource
             'file_name'         => (string) $file->name,
             'mime_type'         => (string) $mimeType,
             'size'              => $size,
-            'download_url'      => route('api.patient.documents.download', [
-                'id'         => $keycloakUserId,
-                'documentId' => (int) $file->id,
-            ]),
-            'created_at'   => $file->created_at?->toISOString(),
+            'download_url'      => self::downloadUrl($request, (int) $file->id),
+            'created_at'        => $file->created_at?->toISOString(),
         ];
     }
 }

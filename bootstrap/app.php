@@ -3,6 +3,7 @@
 use App\Exceptions\Mail\EmailSendingBlockedException;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\ApiKeyAuth;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\BouncerPermissionMiddleware;
 use App\Http\Middleware\EncryptCookies;
@@ -95,6 +96,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'health.guard'       => HealthGuard::class,
             'patient.self'       => EnsureKeycloakPatientMatchesRoute::class,
             'patient.person'     => ResolvePatientPerson::class,
+            'patient.mandate'    => AuthorizePatientMandate::class,
             'patient.stub'       => PatientPortalStub::class,
             'patient.throttle'   => ThrottlePatientRequests::class,
             'bouncer.permission' => BouncerPermissionMiddleware::class,

@@ -12,6 +12,9 @@ final readonly class PatientSaleAccess
     /** The actor is a person on the sale (saleslead_persons). */
     public const RELATION_SELF = 'self';
 
+    /** The actor holds an active mandate of a person on the sale (ticket PatientPortaal 23). */
+    public const RELATION_DELEGATE = 'delegate';
+
     /** Everything in the dossier except documents and messages: timeline, appointments and the feature blocks. */
     public const SCOPE_DOSSIER = 'dossier';
 
@@ -21,19 +24,26 @@ final readonly class PatientSaleAccess
     /** Read and start conversations about the sale. */
     public const SCOPE_MESSAGES = 'messages';
 
-    /** All relations, in the order Scribe lists them. A delegate (authorised representative) follows with the mandate card. */
-    public const RELATIONS = [self::RELATION_SELF];
+    /** All relations, in the order Scribe lists them. */
+    public const RELATIONS = [self::RELATION_SELF, self::RELATION_DELEGATE];
 
     /** All scopes, in a fixed order. */
     public const SCOPES = [self::SCOPE_DOSSIER, self::SCOPE_DOCUMENTS, self::SCOPE_MESSAGES];
 
+    /** @var list<string> */
+    public array $scopes;
+
     /**
      * @param  list<string>  $scopes  Unknown values are dropped; the order of {@see self::SCOPES} is kept.
+     * @param  bool  $canAct  False: read only, no actions.
      */
     public function __construct(
         public string $relation,
-        public array $scopes,
-    ) {}
+        array $scopes,
+        public bool $canAct = true,
+    ) {
+        $this->scopes = array_values(array_intersect(self::SCOPES, $scopes));
+    }
 
     public static function self(): self
     {
@@ -52,7 +62,7 @@ final readonly class PatientSaleAccess
     {
         return [
             'relation' => $this->relation,
-            'scopes'   => array_values(array_intersect(self::SCOPES, $this->scopes)),
+            'scopes'   => $this->scopes,
         ];
     }
 }

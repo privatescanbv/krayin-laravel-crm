@@ -519,6 +519,18 @@ class PersonRepository extends Repository
 
         $this->transferInkoopPersonLinks($primaryPersonId, $duplicatePersonId);
 
+        foreach (['patient_mandates' => ['person_id', 'recipient_person_id'], 'patient_messages' => ['delegate_person_id']] as $table => $columns) {
+            foreach ($columns as $column) {
+                DB::table($table)->where($column, $duplicatePersonId)->update([$column => $primaryPersonId]);
+            }
+        }
+
+        // Address book: unique (person_id, email), primary wins.
+        DB::table('patient_address_book_contacts')
+            ->where('person_id', $duplicatePersonId)
+            ->whereNotIn('email', DB::table('patient_address_book_contacts')->where('person_id', $primaryPersonId)->pluck('email'))
+            ->update(['person_id' => $primaryPersonId]);
+
         // person_preferences: unique-ish on (person_id, key); primary wins on colliding keys.
         $preferenceKeysOnPrimary = DB::table('person_preferences')
             ->where('person_id', $primaryPersonId)

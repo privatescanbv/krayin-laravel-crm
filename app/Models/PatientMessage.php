@@ -19,6 +19,7 @@ class PatientMessage extends Model
 
     protected $fillable = [
         'person_id',
+        'delegate_person_id',
         'sender_type',
         'sender_id',
         'body',
@@ -36,6 +37,24 @@ class PatientMessage extends Model
     public function person(): BelongsTo
     {
         return $this->belongsTo(PersonProxy::modelClass());
+    }
+
+    /**
+     * The authorised representative who sent this message on behalf of the patient (ticket PatientPortaal 23).
+     */
+    public function delegatePerson(): BelongsTo
+    {
+        return $this->belongsTo(PersonProxy::modelClass(), 'delegate_person_id')->withTrashed();
+    }
+
+    /**
+     * Name to show for a message from the patient's side: never the patient for a message a delegate sent.
+     */
+    public function patientSenderName(): string
+    {
+        return $this->delegate_person_id === null
+            ? (string) $this->person?->name
+            : trim(($this->delegatePerson?->name ?? 'Onbekend').' (gemachtigde)');
     }
 
     public function salesLead(): BelongsTo

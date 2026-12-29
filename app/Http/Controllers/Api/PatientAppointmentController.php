@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientAppointmentRequestStoreRequest;
 use App\Http\Requests\Api\PatientAppointmentsIndexRequest;
@@ -90,9 +91,12 @@ class PatientAppointmentController extends Controller
     {
         $person = ResolvePatientPerson::person($request);
 
+        $mandate = AuthorizePatientMandate::mandate($request);
+
         [$order, $booking] = $this->appointmentDetailService->resolve(
             $appointmentId,
-            fn ($q) => $q->forPerson($person),
+            fn ($q) => $q->forPerson($person)
+                ->when($mandate !== null, fn ($sale) => $sale->where('sales_lead_id', $mandate->sales_lead_id)),
             $person,
         );
 

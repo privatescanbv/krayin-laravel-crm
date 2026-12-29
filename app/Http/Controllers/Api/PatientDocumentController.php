@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\ActivityType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientDocumentsIndexRequest;
 use App\Http\Resources\PatientDocumentResource;
 use App\Models\DocumentType;
 use App\Models\Order;
 use App\Repositories\ActivityRepository;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -174,7 +176,9 @@ class PatientDocumentController extends Controller
 
         $file = ActivityFile::query()->findOrFail($documentId);
 
-        $this->publishedDocumentActivityOrFail($documentId, $person);
+        $activity = $this->publishedDocumentActivityOrFail($documentId, $person);
+        $mandate = AuthorizePatientMandate::mandate($request);
+        abort_if($mandate !== null && ! $this->isListedForSale($activity, $mandate->sales_lead_id), 404);
 
         $disk = $file->resolveDisk();
 
@@ -203,5 +207,22 @@ class PatientDocumentController extends Controller
             ->ofType(ActivityType::FILE)
             ->publishedToPortalForPerson($person)
             ->firstOrFail();
+    }
+
+    /**
+     * A delegate only downloads what the document list of the sale shows: published in the portal or an own upload, on
+     * the sale or one of its orders.
+     */
+    private function isListedForSale(Activity $activity, int $saleId): bool
+    {
+        return Activity::query()
+            ->whereKey($activity->id)
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $visible) => $visible->visibleInPatientPortal())
+                ->orWhereHas('documentType', fn (Builder $type) => $type->where('key', DocumentType::KEY_OWN_UPLOAD)))
+            ->where(fn (Builder $query) => $query
+                ->where('sales_lead_id', $saleId)
+                ->orWhereIn('order_id', Order::query()->where('sales_lead_id', $saleId)->select('id')))
+            ->exists();
     }
 }

@@ -86,9 +86,12 @@ class PatientDocumentRequestService
         return $requests->reject(fn (Activity $request) => in_array($request->id, $answered, true))->values();
     }
 
-    public function isOpenForPerson(int $requestId, Person $person): bool
+    public function isOpenForPerson(int $requestId, Person $person, ?int $saleId = null): bool
     {
-        return $this->requestsQuery($person)->whereKey($requestId)->exists()
+        return $this->requestsQuery($person)
+            ->whereKey($requestId)
+            ->when($saleId !== null, fn (Builder $query) => $query->where('sales_lead_id', $saleId))
+            ->exists()
             && $this->answeredRequestIds($person, [$requestId]) === [];
     }
 

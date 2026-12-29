@@ -6,9 +6,11 @@ use App\Actions\Patient\StartPatientConversationAction;
 use App\Enums\ActivityType;
 use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientConversationStoreRequest;
 use App\Http\Resources\PatientConversationResource;
+use App\Models\PatientMandate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,11 +26,12 @@ class PatientConversationController extends Controller
     /**
      * @return Builder<Activity>
      */
-    public static function conversationsOf(Person $person): Builder
+    public static function conversationsOf(Person $person, ?PatientMandate $mandate = null): Builder
     {
         return Activity::query()
             ->where('type', ActivityType::PATIENT_MESSAGE->value)
-            ->where('person_id', $person->id);
+            ->where('person_id', $person->id)
+            ->when($mandate !== null, fn (Builder $query) => $query->where('sales_lead_id', $mandate->sales_lead_id));
     }
 
     /**
@@ -49,7 +52,7 @@ class PatientConversationController extends Controller
     {
         $person = ResolvePatientPerson::person($request);
 
-        $conversations = self::conversationsOf($person)
+        $conversations = self::conversationsOf($person, AuthorizePatientMandate::mandate($request))
             ->with(['patientMessageCategory', 'salesLead.department', 'salesLead.lead.department'])
             ->withMax('patientMessages as last_message_at', 'created_at')
             ->withCount(['patientMessages as unread_count' => fn (Builder $query) => $query
@@ -79,6 +82,7 @@ class PatientConversationController extends Controller
     {
         $person = ResolvePatientPerson::person($request);
         $validated = $request->validated();
+        $mandate = AuthorizePatientMandate::mandate($request);
 
         $conversation = $startConversation->handle(
             $person,
@@ -88,9 +92,10 @@ class PatientConversationController extends Controller
             $validated['body'],
             null,
             $request->file('attachments') ?? [],
+            $mandate,
         );
 
-        $conversation = self::conversationsOf($person)
+        $conversation = self::conversationsOf($person, $mandate)
             ->with(['patientMessageCategory', 'salesLead.department', 'salesLead.lead.department'])
             ->withMax('patientMessages as last_message_at', 'created_at')
             ->withCasts(['last_message_at' => 'datetime'])

@@ -1,6 +1,6 @@
 # 20 — Tijdlijn per sale
 
-- **Status:** gebouwd (29-12-2026), branch `factory/96-patient-portaal`.
+- **Status:** gebouwd, nog testen (2026-12-29)
   - `GET sales/{id}/timeline` afgeleid uit "Status gewijzigd"-activities, afspraken en gepubliceerde "Verslagen"
     (`PatientSaleTimelineService`); stub en `patient.stub` op deze route verwijderd.
   - "Verslagen" heeft nu de systeemsleutel `report` (migratie `2026_12_29_110000`); daardoor niet meer te verwijderen.

@@ -39,7 +39,8 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Request input / JSON body keys (case-insensitive, nested via dot flatten).
+    | Request input / JSON body / query keys (case-insensitive, nested via dot
+    | flatten). Also used for request data in exception logs (LogRedactor).
     |--------------------------------------------------------------------------
     */
     'redact_input_keys' => [
@@ -53,6 +54,8 @@ return [
         'secret',
         'api_key',
         'x-api-key',
+        'signature',
+        'credentials',
         // Free text of a patient appointment request (ticket PatientPortaal 19).
         'reason',
         'preference',

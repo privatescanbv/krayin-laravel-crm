@@ -1,11 +1,15 @@
 <?php
 
+use App\Exceptions\PatientPortal\PatientPortalPasswordUnavailableException;
+use App\Services\PatientPortal\PatientPortalPasswordService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 
 uses(RefreshDatabase::class);
@@ -23,7 +27,7 @@ beforeEach(function () {
         }
 
         if (preg_match('#^/admin/realms/[^/]+/users/[^/]+/reset-password$#', $path)) {
-            return Http::response(null, 204);
+            return Http::response(null, config('testing.keycloak_reset_status', 204));
         }
 
         if (preg_match('#^/admin/realms/[^/]+/users/[^/]+$#', $path)) {
@@ -72,30 +76,63 @@ it('synct het nieuwe wachtwoord naar keycloak na een forgot-password reset', fun
     });
 });
 
-it('slaat het nieuwe wachtwoord versleuteld op in de database', function () {
-    $keycloakUserId = (string) Str::uuid();
+it('zet het wachtwoord alleen in keycloak en logt de wijziging zonder waarde', function () {
     $email = 'patient@example.com';
 
     $person = Person::factory()->create([
-        'keycloak_user_id' => $keycloakUserId,
+        'keycloak_user_id' => (string) Str::uuid(),
         'is_active'        => true,
         'emails'           => [['value' => $email, 'label' => 'home', 'is_default' => true]],
     ]);
 
-    $url = URL::temporarySignedRoute(
-        'patient.reset-password',
-        now()->addHour(),
-        ['email' => $email]
-    );
+    $url = URL::temporarySignedRoute('patient.reset-password', now()->addHour(), ['email' => $email]);
 
     $this->post($url, [
         'password'              => 'NieuwWachtwoord1!',
         'password_confirmation' => 'NieuwWachtwoord1!',
+    ])->assertRedirect('https://patient-portal.test');
+
+    expect(DB::table('persons')->where('id', $person->id)->value('password'))->toBeNull();
+
+    $activities = Activity::where('type', 'system')
+        ->where('person_id', $person->id)
+        ->where('additional->attribute', 'Portaalwachtwoord')
+        ->get();
+
+    expect($activities)->toHaveCount(1)
+        ->and(json_encode($activities->first()->additional))->not->toContain('NieuwWachtwoord1!');
+});
+
+it('gaat bij een keycloak-fout terug met een melding op password zonder oude invoer in de sessie', function (int $status, string $message) {
+    runAsWebRequest();
+    $logEntries = captureLogEntries();
+    $email = 'patient@example.com';
+
+    $person = Person::factory()->create([
+        'keycloak_user_id' => (string) Str::uuid(),
+        'is_active'        => true,
+        'emails'           => [['value' => $email, 'label' => 'home', 'is_default' => true]],
     ]);
 
-    $person->refresh();
-    expect($person->getDecryptedPassword())->toBe('NieuwWachtwoord1!');
-});
+    config(['testing.keycloak_reset_status' => $status]);
+
+    $url = URL::temporarySignedRoute('patient.reset-password', now()->addHour(), ['email' => $email]);
+
+    $this->post($url, [
+        'password'              => 'NieuwWachtwoord1!',
+        'password_confirmation' => 'NieuwWachtwoord1!',
+    ])
+        ->assertRedirect(route('patient.forgot-password.create'))
+        ->assertSessionHasErrors(['password' => $message])
+        ->assertSessionMissing('_old_input');
+
+    expect(Activity::where('person_id', $person->id)->where('additional->attribute', 'Portaalwachtwoord')->count())->toBe(0)
+        ->and(json_encode(session()->all()))->not->toContain('NieuwWachtwoord1!')
+        ->and(implode("\n", $logEntries->getArrayCopy()))->not->toContain('NieuwWachtwoord1!')->not->toContain('signature=');
+})->with([
+    'wachtwoordbeleid' => [400, PatientPortalPasswordService::PASSWORD_POLICY_REJECTED],
+    'storing'          => [503, PatientPortalPasswordUnavailableException::MESSAGE],
+]);
 
 it('roept keycloak niet aan als het wachtwoord de validatie niet doorstaat', function () {
     $keycloakUserId = (string) Str::uuid();

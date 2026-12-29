@@ -19,9 +19,13 @@ use App\Models\Resource;
 use App\Models\ResourceOrderItem;
 use App\Models\Shift;
 use Carbon\Carbon;
+use Dom\HTMLDocument;
+use Dom\XPath;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\Sanctum;
 use Laravel\Socialite\Facades\Socialite;
@@ -232,8 +236,8 @@ function expectTextNotCompiledByVue(string $html, string $needle): int
     $occurrences = 0;
 
     $inspect = function (string $markup, bool $isTemplate) use (&$inspect, &$occurrences, $needle): void {
-        $document = \Dom\HTMLDocument::createFromString($markup, LIBXML_NOERROR | \Dom\HTML_NO_DEFAULT_NS);
-        $xpath = new \Dom\XPath($document);
+        $document = HTMLDocument::createFromString($markup, LIBXML_NOERROR | \Dom\HTML_NO_DEFAULT_NS);
+        $xpath = new XPath($document);
 
         foreach ($xpath->query('//script[@type="text/x-template"]') as $template) {
             $inspect($template->textContent, true);
@@ -258,4 +262,29 @@ function expectTextNotCompiledByVue(string $html, string $needle): int
     $inspect($html, false);
 
     return $occurrences;
+}
+
+/**
+ * Make the app behave as during a web request: the exception report handler in bootstrap/app.php skips
+ * logging in the console, so tests of that log need this. The app is rebuilt for every test.
+ */
+function runAsWebRequest(): void
+{
+    (fn () => $this->isRunningInConsole = false)->call(app());
+}
+
+/**
+ * Collect everything written to the log (message and context) while the test runs, as one JSON string per entry.
+ *
+ * @return ArrayObject<int, string|false>
+ */
+function captureLogEntries(): ArrayObject
+{
+    $entries = new ArrayObject;
+
+    Event::listen(MessageLogged::class, function (MessageLogged $event) use ($entries): void {
+        $entries[] = json_encode(['level' => $event->level, 'message' => $event->message, 'context' => $event->context]);
+    });
+
+    return $entries;
 }

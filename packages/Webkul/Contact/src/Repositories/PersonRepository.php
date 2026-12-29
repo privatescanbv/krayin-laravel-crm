@@ -229,10 +229,8 @@ class PersonRepository extends Repository
         // Default should be active for newly created persons unless explicitly set.
         $data['is_active'] = filter_var($data['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN);
 
-        // Drop empty password submissions to avoid overwriting existing hashes
-        if (array_key_exists('password', $data) && empty($data['password'])) {
-            unset($data['password']);
-        }
+        // The portal password lives only in Keycloak; staff never set it (ticket PatientPortaal 06).
+        unset($data['password']);
 
         if (isset($data['phones'])) {
             $data['phones'] = collect($data['phones'])->filter(fn ($number) => ! is_null($number['value']))->toArray();

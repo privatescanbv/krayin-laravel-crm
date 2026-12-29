@@ -7,7 +7,6 @@ use App\Exceptions\PatientPortal\PatientPortalPasswordSetupLinkException;
 use App\Services\Mail\CrmMailService;
 use App\Services\PatientPortal\PatientPortalPasswordSetupLinkService;
 use App\Services\PersonKeycloakService;
-use Exception;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -24,12 +23,13 @@ class CreatePortalAccountAction
 
     /**
      * Verstuurt bij succes (en sendAccountEmails true) de CRM onboardingmail
-     * met een one-time wachtwoord-instel-link vanuit het patient portaal.
+     * met een one-time wachtwoord-instel-link vanuit het patient portaal. Het tijdelijke
+     * wachtwoord van het nieuwe account staat alleen in Keycloak, niet in het CRM of de mail.
      *
      * @param  bool  $sendAccountEmails  Zet op false bij aanroep vanuit synchronisatie/import: dan worden geen patiëntportaal-accountmails verstuurd (wel Keycloak-account aanmaken).
      * @return array{success: bool, message?: string}
      */
-    public function execute(Person $person, ?string $password = null, ?Lead $lead = null, bool $sendAccountEmails = true): array
+    public function execute(Person $person, ?Lead $lead = null, bool $sendAccountEmails = true): array
     {
         if (! $this->isKeycloakConfigured()) {
             return [
@@ -47,7 +47,7 @@ class CreatePortalAccountAction
 
         $person->is_active = true;
 
-        $result = $this->personKeycloakService->create($person, $password, true);
+        $result = $this->personKeycloakService->create($person);
 
         if (! $result['success']) {
             return $result;
@@ -66,8 +66,7 @@ class CreatePortalAccountAction
 
         if ($sendAccountEmails) {
             try {
-                $generatedPassword = $result['generated_password'] ?? throw new Exception('Missing generated password with create portal account');
-                $this->sendWelcomeMail($person, $generatedPassword, $lead);
+                $this->sendWelcomeMail($person, $lead);
             } catch (PatientPortalPasswordSetupLinkException $e) {
                 Log::error('Failed to obtain patient portal password-setup link for welcome mail', [
                     'person_id'        => $person->id,
@@ -110,7 +109,7 @@ class CreatePortalAccountAction
     /**
      * Verstuur de welkomstmail en koppel deze aan lead/person in de email‑historie.
      */
-    protected function sendWelcomeMail(Person $person, string $temporaryPassword, ?Lead $lead = null): void
+    protected function sendWelcomeMail(Person $person, ?Lead $lead = null): void
     {
         $portalUrl = (string) config('services.portal.patient.web_url', '');
         $linkEmailToEntities = $lead !== null ? ['lead_id' => (string) $lead->id] : [];
@@ -126,7 +125,6 @@ class CreatePortalAccountAction
                 'portal_url'               => $portalUrl,
                 'portal_link'              => $portalUrl,
                 'person'                   => $person,
-                'temporaryPassword'        => $temporaryPassword,
                 'loginUrl'                 => config('services.portal.patient.web_url'),
                 'loginUrlWithUsernameHint' => $passwordSetupUrl,
             ],

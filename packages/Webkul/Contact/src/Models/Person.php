@@ -15,14 +15,13 @@ use App\Models\PatientMessage;
 use App\Models\SalesLead;
 use App\Traits\HasDefaultContactInfo;
 use BackedEnum;
-use Exception;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -151,7 +150,6 @@ class Person extends Model implements PersonContract
         'updated_by',
         'keycloak_user_id',
         'is_active',
-        'password',
         'national_identification_number',
         'health_insurer_id',
         'insurance_policy_number',
@@ -252,52 +250,12 @@ class Person extends Model implements PersonContract
     }
 
     /**
-     * Encrypt and store the portal password, keeping plaintext temporarily for observers.
+     * The portal password lives only in Keycloak (ticket PatientPortaal 06). The legacy column stays for now,
+     * but nothing can write a value into it: any assignment stores null.
      */
-    public function setPasswordAttribute($value): void
+    protected function password(): Attribute
     {
-        if ($value === null || $value === '') {
-            $this->attributes['password'] = null;
-            unset($this->attributes['_plaintext_password']);
-
-            return;
-        }
-
-        $this->attributes['_plaintext_password'] = $value;
-        $this->attributes['password'] = Crypt::encryptString($value);
-    }
-
-    /**
-     * Provide the plaintext password to observers when available.
-     */
-    public function getPlaintextPassword(): ?string
-    {
-        if (isset($this->attributes['_plaintext_password'])) {
-            return $this->attributes['_plaintext_password'];
-        }
-
-        return $this->getDecryptedPassword();
-    }
-
-    /**
-     * Decrypt the stored portal password (if any).
-     */
-    public function getDecryptedPassword(): ?string
-    {
-        if (empty($this->attributes['password'])) {
-            return null;
-        }
-
-        try {
-            return Crypt::decryptString($this->attributes['password']);
-        } catch (Exception $e) {
-            Log::warning('Failed to decrypt person portal password', [
-                'person_id' => $this->id,
-                'error'     => $e->getMessage(),
-            ]);
-
-            return null;
-        }
+        return Attribute::make(set: fn (): null => null);
     }
 
     /**
@@ -509,29 +467,5 @@ class Person extends Model implements PersonContract
         }
 
         return $this->date_of_birth->age;
-    }
-
-    /**
-     * Ensure temporary attributes are removed before update.
-     */
-    protected function performUpdate($query)
-    {
-        if (isset($this->attributes['_plaintext_password'])) {
-            unset($this->attributes['_plaintext_password']);
-        }
-
-        return parent::performUpdate($query);
-    }
-
-    /**
-     * Ensure temporary attributes are removed before insert.
-     */
-    protected function performInsert($query)
-    {
-        if (isset($this->attributes['_plaintext_password'])) {
-            unset($this->attributes['_plaintext_password']);
-        }
-
-        return parent::performInsert($query);
     }
 }

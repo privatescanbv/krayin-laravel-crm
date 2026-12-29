@@ -16,6 +16,7 @@ use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Services\Afb\AfbDispatchService;
+use App\Support\LogRedactor;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\LostConnectionDetector;
@@ -166,6 +167,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             }
 
             try {
+                // Request data and headers are redacted: no passwords, tokens or API keys in the log.
                 $request = request();
                 if ($e instanceof NotFoundHttpException) {
                     Log::warning('Exception not found', [
@@ -174,14 +176,14 @@ $app = Application::configure(basePath: dirname(__DIR__))
                         'file'         => $e->getFile(),
                         'line'         => $e->getLine(),
                         'trace'        => $e->getTraceAsString(),
-                        'url'          => optional($request)->fullUrl(),
+                        'url'          => $request ? LogRedactor::url($request) : null,
                         'method'       => optional($request)->method(),
                     ]);
                 } elseif ($e instanceof ClientException && $e->getResponse()?->getStatusCode() === 401) {
                     Log::warning('Exception reported - token expired (401)', [
                         'exception' => get_class($e),
                         'message'   => $e->getMessage(),
-                        'url'       => optional($request)->fullUrl(),
+                        'url'       => $request ? LogRedactor::url($request) : null,
                     ]);
                 } else {
                     Log::error('Exception reported', [
@@ -190,12 +192,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
                         'file'         => $e->getFile(),
                         'line'         => $e->getLine(),
                         'trace'        => $e->getTraceAsString(),
-                        'url'          => optional($request)->fullUrl(),
+                        'url'          => $request ? LogRedactor::url($request) : null,
                         'method'       => optional($request)->method(),
                         'ip'           => optional($request)->ip(),
                         'user_id'      => optional(optional(auth()->guard('user'))->user())->id,
-                        'request_data' => optional($request)->all(),
-                        'headers'      => optional(optional($request)->headers)->all(),
+                        'request_data' => $request ? LogRedactor::input($request->all()) : null,
+                        'headers'      => $request ? LogRedactor::headers($request->headers->all()) : null,
                         'session_id'   => rescue(fn () => session()->getId()),
                     ]);
                 }

@@ -5,16 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientPortalPasswordResetTokenVerifier;
+use App\Services\PatientPortal\PatientPortalPasswordService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rules\Password;
-use Webkul\User\Models\User;
 
 class PatientPasswordController extends Controller
 {
     public function __construct(
         private readonly KeycloakService $keycloakService,
         private readonly PatientPortalPasswordResetTokenVerifier $patientPortalPasswordResetTokenVerifier,
+        private readonly PatientPortalPasswordService $patientPortalPasswordService,
     ) {}
 
     /**
@@ -32,6 +33,7 @@ class PatientPasswordController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The given data was invalid.","errors":{"current_password":["Het huidige wachtwoord is onjuist."]}}
+     * @response 503 scenario="Keycloak unavailable, nothing changed" {"message":"Het wachtwoord kan nu niet worden gewijzigd. Probeer het later opnieuw."}
      */
     public function update(Request $request, string $keycloakUserId): Response
     {
@@ -45,26 +47,8 @@ class PatientPasswordController extends Controller
             'password_confirmation' => 'required|string',
         ]);
 
-        $currentDecrypted = $person->getDecryptedPassword();
-
-        if ($currentDecrypted !== null && $validated['current_password'] !== $currentDecrypted) {
-            abort(response()->json([
-                'message' => 'The given data was invalid.',
-                'errors'  => [
-                    'current_password' => ['Het huidige wachtwoord is onjuist.'],
-                ],
-            ], 422));
-        }
-
-        $person->password = $validated['password'];
-        $person->save();
-
-        $linkedUser = User::where('keycloak_user_id', $keycloakUserId)->first();
-
-        if ($linkedUser) {
-            $linkedUser->password = $validated['password'];
-            $linkedUser->save();
-        }
+        // The password lives only in Keycloak: the current one is checked there and the new one is set there.
+        $this->patientPortalPasswordService->change($person, $validated['current_password'], $validated['password']);
 
         return response()->noContent();
     }
@@ -85,6 +69,7 @@ class PatientPasswordController extends Controller
      * @response 204 scenario="Success"
      * @response 403 scenario="Bearer token used (must be API key)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
+     * @response 503 scenario="Keycloak unavailable, nothing changed" {"message":"Het wachtwoord kan nu niet worden gewijzigd. Probeer het later opnieuw."}
      */
     public function reset(Request $request, string $keycloakUserId): Response
     {
@@ -108,6 +93,7 @@ class PatientPasswordController extends Controller
      * @response 403 scenario="Bearer token used, or invalid reset token" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The keycloak user id field is required."}
+     * @response 503 scenario="Keycloak unavailable, nothing changed" {"message":"Het wachtwoord kan nu niet worden gewijzigd. Probeer het later opnieuw."}
      */
     public function resetByToken(Request $request): Response
     {
@@ -148,15 +134,7 @@ class PatientPasswordController extends Controller
             abort(404);
         }
 
-        $person->password = $validated['password'];
-        $person->save();
-
-        $linkedUser = User::where('keycloak_user_id', $keycloakUserId)->first();
-
-        if ($linkedUser) {
-            $linkedUser->password = $validated['password'];
-            $linkedUser->save();
-        }
+        $this->patientPortalPasswordService->reset($person, $validated['password']);
 
         return response()->noContent();
     }

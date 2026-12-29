@@ -5,6 +5,7 @@ use App\Enums\PortalRevocationReason;
 use App\Services\PersonKeycloakService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Contact\Models\Person;
 
@@ -23,8 +24,11 @@ test('deleting portal account deactivates person, clears keycloak id and passwor
         ],
         'is_active'        => true,
         'keycloak_user_id' => 'kc-user-1',
-        'password'         => 'SomeSecret123!',
     ]);
+
+    // Legacy value from before the portal password moved to Keycloak only (ticket PatientPortaal 06).
+    DB::table('persons')->where('id', $person->id)->update(['password' => 'legacy-ciphertext']);
+    $person->refresh();
 
     expect($person->password)->not->toBeNull();
 

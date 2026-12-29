@@ -259,9 +259,6 @@ Beschikbaar wanneer een User is meegegeven (bijv. wachtwoord reset, systeemnotif
 | `{{ loginUrlWithUsernameHint }}`
 | One-time wachtwoord-instel-link vanuit het patiëntportaal (voor onboarding)
 
-| `{{ temporaryPassword }}`
-| Tijdelijk wachtwoord na aanmaken account voor deze patient [welkomstmail]
-
 |===
 
 ====== Lead-context

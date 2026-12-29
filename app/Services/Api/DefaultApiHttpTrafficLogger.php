@@ -3,8 +3,8 @@
 namespace App\Services\Api;
 
 use App\Contracts\Api\ApiHttpTrafficLogger;
+use App\Support\LogRedactor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,41 +30,20 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
                 'status'           => $response->getStatusCode(),
                 'duration_ms'      => round($durationMs, 3),
                 'ip'               => $request->ip(),
-                'query'            => $this->limitArrayDepth($request->query->all(), 5),
-                'request_headers'  => $this->redactHeaders($request->headers->all()),
+                'query'            => $this->redactArray($this->limitArrayDepth($request->query->all(), 5), $request),
+                'request_headers'  => LogRedactor::headers($request->headers->all()),
                 'request_body'     => $this->snippetRequestBody($request),
                 'response_body'    => $this->snippetResponseBody($request, $response),
             ];
 
             if (config('api-http-log.log_response_headers', true)) {
-                $context['response_headers'] = $this->redactHeaders($response->headers->all());
+                $context['response_headers'] = LogRedactor::headers($response->headers->all());
             }
 
             Log::channel($channel)->info('api_http', $context);
         } catch (Throwable $exception) {
             Log::error('Could not log request and response', ['exception' => $exception]);
         }
-    }
-
-    /**
-     * @param  array<string, list<string|null>>  $headers
-     * @return array<string, list<string|null|string>>
-     */
-    private function redactHeaders(array $headers): array
-    {
-        $redact = array_map('strtolower', config('api-http-log.redact_headers', []));
-
-        $out = [];
-        foreach ($headers as $name => $values) {
-            $lower = strtolower($name);
-            if (in_array($lower, $redact, true)) {
-                $out[$name] = ['[REDACTED]'];
-            } else {
-                $out[$name] = $values;
-            }
-        }
-
-        return $out;
     }
 
     private function snippetRequestBody(Request $request): string|array
@@ -81,16 +60,9 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
             }
         }
 
-        // A form-encoded body is parsed into the input bag: log that redacted, never the raw string.
-        if ($request->request->count() > 0) {
-            return $this->truncateString(
-                json_encode($this->redactArray($request->request->all(), $request), JSON_UNESCAPED_UNICODE),
-                $max
-            );
-        }
-
         $raw = $request->getContent();
-        if ($raw === '' || $raw === '0') {
+        // Form posts are logged from the parsed (redacted) fields, never from the raw body.
+        if ($raw === '' || $raw === '0' || $request->request->all() !== []) {
             $merged = array_merge(
                 $request->request->all(),
                 $request->query->all()
@@ -155,20 +127,8 @@ class DefaultApiHttpTrafficLogger implements ApiHttpTrafficLogger
     {
         // Route names contain dots, so not via a dotted config key.
         $routeKeys = config('api-http-log.redact_input_keys_by_route', [])[$request->route()?->getName() ?? ''] ?? [];
-        $keys = array_map('strtolower', array_merge(config('api-http-log.redact_input_keys', []), $routeKeys));
 
-        $flat = Arr::dot($data);
-        foreach ($flat as $key => $_value) {
-            $segments = explode('.', $key);
-            foreach ($segments as $segment) {
-                if (in_array(strtolower((string) $segment), $keys, true)) {
-                    $flat[$key] = '[REDACTED]';
-                    break;
-                }
-            }
-        }
-
-        return Arr::undot($flat);
+        return LogRedactor::input($data, $routeKeys);
     }
 
     /**

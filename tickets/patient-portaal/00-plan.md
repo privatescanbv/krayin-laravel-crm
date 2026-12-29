@@ -49,7 +49,7 @@ Bronnen:
 | 01 | [Patiëntstatus van een sale](closed/01-patient-sale-status.md) · **gedaan (17-12-2026)** | – | S | M |
 | 02 | [Endpoint sales: lijst + detail](closed/02-sales-endpoint.md) · **gedaan (17-12-2026)** | 01 | M | M |
 | 03 | [`sale_id`-filter op afspraken en documenten](closed/03-sale-filter.md) · **gedaan (29-12-2026)** | – | S | M |
-| 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) · **open, besloten (29-12-2026)** | – | M | M |
+| 04 | [Auth: `patient/me/*` en Person in de middleware](closed/04-auth-me-routes.md) · **open, besloten (29-12-2026)** | – | M | M |
 | 05 | [Security-fixes bestaande patiënt-API](closed/05-security-fixes.md) · **gedaan (29-12-2026)** | – | S | M |
 | 06 | [Wachtwoord alleen in Keycloak](closed/06-password-keycloak-only.md) · **gedaan (29-12-2026)** | 05 | M | M |
 | – | [Documenttypes: beheerbare collectie + beheerscherm](../portaal/01-document-type.md), **gedeeld, staat in `tickets/portaal/`** | – | L | **hoog** |
@@ -82,7 +82,7 @@ Tickets die beide portalen nodig hebben staan in [`../portaal/`](../portaal/00-p
 
 ## Open vragen (uit api-voorstel §7, nodig voor deze tickets)
 
-- ~~V-P1~~: besloten 29-12-2026, zie [04](04-auth-me-routes.md): patiëntdata alleen met het patiënttoken.
+- ~~V-P1~~: besloten 29-12-2026, zie [04](closed/04-auth-me-routes.md): patiëntdata alleen met het patiënttoken.
 - V-P3: welke Privatescan-fases zijn een mijlpaal voor de patiënt? (01)
 - V-P6: welke berichtcategorieën, en naar welke groep? (11)
 - ~~V-P7~~: besloten 29-12-2026, zie [09](closed/09-patient-upload.md): geen beoordeling.

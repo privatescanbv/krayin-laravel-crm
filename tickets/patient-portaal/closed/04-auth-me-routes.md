@@ -1,6 +1,6 @@
 # 04 — Auth: `patient/me/*` en Person in de middleware
 
-- **Status:** gebouwd, nog testen (2026-12-29)
+- **Status:** gedaan (2026-12-29) — geaccepteerd door Mark Bulthuis op e5d4456, branch factory/100-patient-portaal-auth-patientme-en-person-in-de-mid (auto merge)
 
 ## Besluiten (29-12-2026)
 

@@ -1,6 +1,6 @@
 # 18 — Features per sale-type
 
-- **Status:** open (29-12-2026). Niet gebouwd: `type` is `null` en `features` is `[]` op het sale-detail.
+- **Status:** gebouwd, nog testen (2026-12-29)
 
 **Trello:** https://trello.com/c/Ixuklf60
 **Trello-label:** `NOT_READY`

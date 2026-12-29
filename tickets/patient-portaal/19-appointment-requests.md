@@ -1,8 +1,9 @@
 # 19 — Afspraakverzoek wijzigen/annuleren
 
-- **Status:** gebouwd, vraag over criterium 10 (29-12-2026). Branch `factory/96-patient-portaal`.
+- **Status:** gebouwd en getest (29-12-2026). Branch `factory/96-patient-portaal`.
   - `POST appointments/{id}/requests` maakt een open taak op de order, idempotent per afspraak; niet meer achter `patient.stub`.
-  - Open: `created_at` staat zoals in de hele `activities`-tabel in lokale tijd, niet in UTC (zie Overdracht, vraag aan Architect).
+  - Criterium 10: `created_at` volgt de bestaande conventie van `activities` (lokale tijd), op advies van de Architect;
+    PO past de eerste helft van criterium 10 aan. Platformbreed naar UTC is een apart ticket (Architecture Mode).
 
 **Trello:** https://trello.com/c/VYUlG5zO
 **Trello-label:** `NOT_READY`
@@ -23,7 +24,7 @@
 ## Overdracht — DEV → TESTER/Architect (2026-12-29)
 
 - **Oplevering / tickets:** `tickets/patient-portaal/19-appointment-requests.md`.
-- **Fase / volgende rol:** gebouwd en getest; één vraag aan de Architect over criterium 10 (UTC).
+- **Fase / volgende rol:** gebouwd en getest → TESTER. PO: tekst criterium 10 aanpassen volgens Architect-advies.
 - **Waar:** branch `factory/96-patient-portaal`.
 - **Gedaan:**
   - `POST api/patient/{id}/appointments/{appointmentId}/requests` (`PatientAppointmentController::storeRequest`) met
@@ -43,8 +44,10 @@
     (`activityCommentText`). `activitySummaryText` gebruikt nu een inerte `DOMParser` in plaats van `innerHTML` op een
     element van de pagina: daar werd `<img onerror=…>` uit een commentaar uitgevoerd.
   - Handleiding werkbakken (`docs/manual/werkbakken/chapters/02-de-werkbakken.adoc`) en projectkennis in `AGENTS.md`.
-- **Niet gedaan / afwijkend van ticket:** criterium 10, eerste helft: `created_at` staat in de database in lokale tijd
-  (`app.timezone` = Europe/Amsterdam, zoals alle activiteiten), niet in UTC. Zie vraag.
+- **Afwijkend van ticket (Architect-besluit):** criterium 10, eerste helft: `created_at` staat in de database in lokale
+  tijd (`app.timezone` = Europe/Amsterdam, zoals alle activiteiten). Advies Architect: bestaande conventie aanhouden,
+  anders toont en sorteert het CRM deze taak een of twee uur verkeerd (strijdig met criterium 3); de API geeft ISO 8601
+  met Amsterdamse offset. Platformbreed naar UTC: apart ticket, ter beslissing door de opdrachtgever.
 - **Aannames:** één open verzoek per afspraak ongeacht type (PO); de `additional`-check gebeurt in PHP over de open
   verzoektaken van één order (geen JSON-query: ongeldige JSON in andere rijen breekt MySQL niet).
 - **Zo controleer je het:** `php artisan test tests/Feature/Api/patient/PatientAppointmentRequestsTest.php`;
@@ -77,17 +80,18 @@
      SQLite. De weergave zelf (Vue-interpolatie via `activityCommentText`) is niet in een browser getest; TESTER.
   9. Transactie: rij-lock bewezen met de MySQL-test; fout: "leaves no task and answers with an error…" (exceptie na
      insert → 500, geen taak, reden niet in de log), geslaagd, SQLite.
-  10. Afspraakdatum in Europe/Amsterdam: getest (`Afspraak: 20-01-2027 10:30`), SQLite. `created_at` in UTC: **niet
-      gedaan**, zie vraag.
+  10. Afspraakdatum in Europe/Amsterdam: getest (`Afspraak: 20-01-2027 10:30`), SQLite. `created_at` in de API als
+      ISO 8601 met Amsterdamse offset: getest (goed-pad-test), SQLite. Opslag volgens bestaande conventie (lokale
+      tijd), op advies van de Architect; niet UTC.
   11. Audit niveau 1: taak met order, persoon, `additional` (source, appointment_id, request_type), `created_by` null
       (geen medewerker; actor = de patiënt via `person_id` + `source`), geen extra system-regel: getest in de goed-pad-test.
   - Regressie: `tests/Feature/Api/patient`, `CreateActivityForOrderActionTest`, `ActivityHierarchyTest`,
     `OurTasksDepartmentFilterTest`, `ApiHttpTrafficLoggingTest`, `FormCallbackTest`: 264 geslaagd; `tests/Unit`: 291 geslaagd.
     Duster en PHPStan schoon op de gewijzigde bestanden.
-- **Vraag (Architect):** criterium 10 vraagt `created_at` in UTC, maar de app draait met `app.timezone`
-  Europe/Amsterdam en alle `activities.created_at` staan in lokale tijd; `ActivityResource`, de activiteitenlijst en de
-  sortering lezen ze zo. Alleen deze taak in UTC opslaan toont hem in het CRM een of twee uur te vroeg en sorteert hem
-  verkeerd tussen de rest. Platformbreed naar UTC is een migratie van alle tijdkolommen.
+- **Hercontrole (29-12-2026, na herstart):** `PatientAppointmentRequestsTest` + `PatientPortalStubsTest` 18 geslaagd
+  (SQLite); MySQL-gelijktijdigheidstest opnieuw geslaagd op MySQL 8.0-wegwerpcontainer (36 asserties); regressie
+  `tests/Feature/Api/patient`, `CreateActivityForOrderActionTest`, `ActivityHierarchyTest`,
+  `OurTasksDepartmentFilterTest`, `ApiHttpTrafficLoggingTest`: 269 geslaagd (SQLite).
 - **Risico's:** `activitySummaryText` (alle activiteiten) parst nu met `DOMParser`; de tekstuitkomst is gelijk, maar
   even kijken bij e-mail-activiteiten in de lijst. Bestaand, buiten scope: `activities.comment` niet versleuteld;
   `message` van berichten en correctieverzoeken staat nog volledig in de API-log (EXTRA TICKETs van PO).

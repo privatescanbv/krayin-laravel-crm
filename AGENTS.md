@@ -133,7 +133,8 @@ Dit geldt niet voor de portalen (patiënt- en kliniekportaal).
   dan toont de activiteitenlijst hem letterlijk (`activityCommentText`) in plaats van als HTML.
 - MySQL-gedrag (rij-locks, gelijktijdigheid) test je in `tests/Mysql` met `MysqlTestCase` tegen een wegwerpdatabase
   (commando in `tests/Mysql/PrivatescanSalesConcurrencyTest.php`); zonder `mysql`-client volstaat een wrapper op het
-  PATH die stdin doorgeeft aan `docker exec -i <container> mysql`.
+  PATH die stdin doorgeeft aan `docker exec -i <container> mysql` en `--host`/`--port` weglaat (in de container
+  geldt de gepubliceerde poort niet).
 
 ## Local Development URLs
 

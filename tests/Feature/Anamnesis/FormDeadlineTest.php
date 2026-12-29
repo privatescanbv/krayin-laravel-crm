@@ -44,7 +44,7 @@ beforeEach(function () {
     date_default_timezone_set('Europe/Amsterdam');
 });
 
-const FD_DEFAULTS = ['privatescan' => 14, 'hernianarcose' => 14, 'herniapoli_lagerugpijn' => 7, 'herniapoli_nekpijn' => 7];
+const FD_DEFAULTS = ['privatescan' => 7, 'hernianarcose' => 7, 'herniapoli_lagerugpijn' => 7, 'herniapoli_nekpijn' => 7];
 
 /**
  * Posts the configuration page like the browser does: always all four fields.
@@ -139,7 +139,7 @@ function fdDeadlineUrl(Anamnesis $anamnesis, AnamnesisGvlForm $form): string
 
 // --- 1. Instelling ---------------------------------------------------------------------------------------
 
-test('without a saved setting the field defaults apply: GVL and Narcose 14, both diagnose forms 7', function () {
+test('without a saved setting the field defaults apply: all four forms 7 days', function () {
     expect(app(FormDeadline::class)->settings())->toBe(FD_DEFAULTS);
 
     $this->get(route('admin.configuration.index', ['slug' => 'forms', 'slug2' => 'deadline']))
@@ -152,7 +152,7 @@ test('without a saved setting the field defaults apply: GVL and Narcose 14, both
 test('a saved setting stays in effect after reloading', function () {
     fdSaveSettings(['privatescan' => '21', 'herniapoli_nekpijn' => '10'])->assertSessionHasNoErrors()->assertRedirect();
 
-    expect(app(FormDeadline::class)->settings())->toBe(['privatescan' => 21, 'hernianarcose' => 14, 'herniapoli_lagerugpijn' => 7, 'herniapoli_nekpijn' => 10]);
+    expect(app(FormDeadline::class)->settings())->toBe(['privatescan' => 21, 'hernianarcose' => 7, 'herniapoli_lagerugpijn' => 7, 'herniapoli_nekpijn' => 10]);
 });
 
 test('an explicitly empty or 0 setting switches the deadline off, unlike a missing one', function (?string $value) {
@@ -160,7 +160,7 @@ test('an explicitly empty or 0 setting switches the deadline off, unlike a missi
 
     expect(CoreConfig::where('code', 'forms.deadline.days.privatescan')->exists())->toBeTrue()
         ->and(app(FormDeadline::class)->days(FormType::PrivateScan))->toBeNull()
-        ->and(app(FormDeadline::class)->days(FormType::HerniaNarcoseForm))->toBe(14);
+        ->and(app(FormDeadline::class)->days(FormType::HerniaNarcoseForm))->toBe(7);
 })->with(['leeg' => '', 'nul' => '0']);
 
 test('invalid values give a message at the field and change nothing', function (mixed $value) {
@@ -201,11 +201,11 @@ test('changing two settings writes exactly two logboek entries without entity, w
 
     [$gvl, $back] = $log->all();
 
-    expect($gvl->title)->toBe('Deadline GVL gewijzigd: 14 → 21 dagen')
+    expect($gvl->title)->toBe('Deadline GVL gewijzigd: 7 → 21 dagen')
         ->and($gvl->user_id)->toBe($this->admin->id)
         ->and($gvl->additional['actor']['id'])->toBe($this->admin->id)
         ->and($gvl->additional['subject_id'])->toBe('privatescan')
-        ->and($gvl->additional['old']['value'])->toBe(14)
+        ->and($gvl->additional['old']['value'])->toBe(7)
         ->and($gvl->additional['new']['value'])->toBe(21)
         ->and($gvl->created_at->format('Y-m-d H:i'))->toBe('2026-12-17 10:00')
         ->and($back->title)->toBe('Deadline Diagnose lage rugpijn gewijzigd: 7 dagen → geen deadline');
@@ -249,8 +249,8 @@ test('each type gets the local creation date plus its days at 23:59 local time',
 
     expect(app(FormDeadline::class)->forCreation($type, $created)->format('Y-m-d H:i T'))->toBe($expectedLocal);
 })->with([
-    'GVL'                   => [FormType::PrivateScan, '2026-12-31 23:59 CET'],
-    'Narcose'               => [FormType::HerniaNarcoseForm, '2026-12-31 23:59 CET'],
+    'GVL'                   => [FormType::PrivateScan, '2026-12-24 23:59 CET'],
+    'Narcose'               => [FormType::HerniaNarcoseForm, '2026-12-24 23:59 CET'],
     'Diagnose lage rugpijn' => [FormType::HerniaBackPainForm, '2026-12-24 23:59 CET'],
     'Diagnose nekpijn'      => [FormType::HerniaNeckPainForm, '2026-12-24 23:59 CET'],
 ]);
@@ -259,7 +259,7 @@ test('the historic diagnose type gets no deadline', function () {
     expect(app(FormDeadline::class)->forCreation(FormType::HerniaDiagnosisForm, now()))->toBeNull();
 });
 
-test('setting up a form stores its deadline in UTC: 17-12-2026 + 14 days is 31-12-2026 23:59 Amsterdam, 22:59 UTC', function (FormType $type) {
+test('setting up a form stores its deadline in UTC: 17-12-2026 + 7 days is 24-12-2026 23:59 Amsterdam, 22:59 UTC', function (FormType $type) {
     fdFakePortal();
     $this->travelTo(CarbonImmutable::parse('2026-12-17 10:00', 'Europe/Amsterdam'));
     [$anamnesis] = fdAnamnesis();
@@ -268,8 +268,8 @@ test('setting up a form stores its deadline in UTC: 17-12-2026 + 14 days is 31-1
 
     $form = $anamnesis->gvlForms()->sole();
 
-    expect(fdRawDeadline($form))->toBe('2026-12-31 22:59:00')
-        ->and($form->deadline_at->format('d-m-Y H:i'))->toBe('31-12-2026 23:59')
+    expect(fdRawDeadline($form))->toBe('2026-12-24 22:59:00')
+        ->and($form->deadline_at->format('d-m-Y H:i'))->toBe('24-12-2026 23:59')
         ->and(fdFormLog($form, 'aangemaakt'))->toHaveCount(1)
         ->and(fdFormLog($form))->toHaveCount(0);
 })->with([FormType::PrivateScan, FormType::HerniaNarcoseForm]);
@@ -280,8 +280,8 @@ test('summer and winter time are taken into account', function (string $created,
     expect($deadline->utc()->format('Y-m-d H:i'))->toBe($expectedUtc)
         ->and($deadline->format('H:i'))->toBe('23:59');
 })->with([
-    'naar zomertijd'  => ['2027-03-20 12:00', '2027-04-03 21:59'],
-    'naar wintertijd' => ['2027-10-20 12:00', '2027-11-03 22:59'],
+    'naar zomertijd'  => ['2027-03-25 12:00', '2027-04-01 21:59'],
+    'naar wintertijd' => ['2027-10-27 12:00', '2027-11-03 22:59'],
 ]);
 
 test('creation around local midnight uses the local calendar date', function (string $createdUtc, string $expectedLocal) {
@@ -289,8 +289,8 @@ test('creation around local midnight uses the local calendar date', function (st
 
     expect($deadline->format('Y-m-d H:i'))->toBe($expectedLocal);
 })->with([
-    '23:30 lokaal, zelfde dag'     => ['2026-12-17 22:30', '2026-12-31 23:59'],
-    '00:10 lokaal, al de volgende' => ['2026-12-17 23:10', '2027-01-01 23:59'],
+    '23:30 lokaal, zelfde dag'     => ['2026-12-17 22:30', '2026-12-24 23:59'],
+    '00:10 lokaal, al de volgende' => ['2026-12-17 23:10', '2026-12-25 23:59'],
 ]);
 
 test('with 0 or empty the deadline of a new form stays empty', function (string $value) {

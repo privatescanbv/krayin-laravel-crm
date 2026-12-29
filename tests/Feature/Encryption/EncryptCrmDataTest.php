@@ -65,7 +65,7 @@ test('plaintext is encrypted once without touching updated_at', function () {
 });
 
 test('reencrypt moves every kind of value to the new key', function () {
-    $person = Person::factory()->create(['national_identification_number' => '123456782', 'password' => 'geheim']);
+    $person = Person::factory()->create(['national_identification_number' => '123456782']);
     $answer = GvlFormAnswer::factory()->create(['answers' => ['step2_rookt' => 'ja']]);
     useNewAppKey(keepPrevious: true);
 
@@ -73,7 +73,6 @@ test('reencrypt moves every kind of value to the new key', function () {
     forgetPreviousAppKeys();
 
     expect($person->fresh()->national_identification_number)->toBe('123456782')
-        ->and($person->fresh()->getDecryptedPassword())->toBe('geheim')
         ->and($answer->fresh()->answers)->toBe(['step2_rookt' => 'ja']);
 });
 
@@ -86,7 +85,6 @@ test('the report shows what still depends on a previous key', function () {
             ['Kolom', 'Was leesbaar', 'Was versleuteld', 'Alleen oude sleutel', 'Geschreven', 'Mislukt'],
             [
                 ['persons.national_identification_number', 0, 1, 1, 0, 0],
-                ['persons.password', 0, 0, 0, 0, 0],
                 ['leads.national_identification_number', 0, 0, 0, 0, 0],
                 ['ai_summary_generations.raw_response', 0, 0, 0, 0, 0],
                 ['gvl_form_answers.answers', 0, 0, 0, 0, 0],

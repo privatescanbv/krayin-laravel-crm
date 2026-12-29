@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\OrderItemStatus;
 use App\Enums\PatientSaleStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentType;
@@ -9,15 +10,19 @@ use App\Models\Department;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPayment;
+use App\Models\ProductType;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Testing\TestResponse;
 use Webkul\Contact\Models\Person;
+use Webkul\Lead\Models\Lead;
+use Webkul\Product\Models\Product;
 
 /*
- * Tickets PatientPortaal 01 (patient status of a sale), 02 (sales list + detail) and 17 (payment status).
+ * Tickets PatientPortaal 01 (patient status of a sale), 02 (sales list + detail), 17 (payment status) and 18 (features).
  */
 
 beforeEach(function () {
@@ -426,4 +431,184 @@ it('loads the payments in a fixed number of queries, whatever the number of orde
     $queriesForOne = $queriesFor($one);
 
     expect($queriesFor($three))->toBe($queriesForOne);
+});
+
+/*
+ * Ticket 18: type and features per sale type.
+ */
+
+/**
+ * An order line of a product with product type $typeName (created when missing).
+ */
+function typedOrderItem(Order $order, string $typeName, array $attributes = []): OrderItem
+{
+    $type = ProductType::firstOrCreate(['name' => $typeName]);
+    $product = Product::factory()->create(['product_type_id' => $type->id]);
+
+    return OrderItem::factory()->create($attributes + ['order_id' => $order->id, 'product_id' => $product->id, 'name' => $typeName]);
+}
+
+function saleDetail(SalesLead $sale): TestResponse
+{
+    return test()->getJson("/api/patient/kc-sales/sales/{$sale->id}", test()->headers)->assertOk();
+}
+
+it('configures the default features per department and no lists per product type', function () {
+    expect(config('patient_portal.features.privatescan.default'))->toBe(['forms', 'payments', 'results'])
+        ->and(config('patient_portal.features.herniapoli.default'))->toBe(['forms', 'payments', 'results', 'insurance', 'aftercare'])
+        ->and(config('patient_portal.features.privatescan.types'))->toBe([])
+        ->and(config('patient_portal.features.herniapoli.types'))->toBe([]);
+});
+
+it('gives a Privatescan sale with a Total Bodyscan its type and the Privatescan features', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $item = typedOrderItem(saleOrder($sale), 'Total Bodyscan');
+
+    saleDetail($sale)
+        ->assertJsonPath('data.type', ['id' => (string) $item->product->product_type_id, 'label' => 'Total Bodyscan'])
+        ->assertJsonPath('data.features', ['forms', 'payments', 'results']);
+});
+
+it('gives a Herniapoli sale with an operation the Herniapoli features', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING, ['department_id' => Department::findHerniaId()]);
+    typedOrderItem(saleOrder($sale), 'Operaties');
+
+    saleDetail($sale)
+        ->assertJsonPath('data.type.label', 'Operaties')
+        ->assertJsonPath('data.features', ['forms', 'payments', 'results', 'insurance', 'aftercare']);
+});
+
+it('uses the features configured for the product type, and the default for other types', function () {
+    config(['patient_portal.features.privatescan.types.mriscan' => ['results']]);
+    $mri = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    typedOrderItem(saleOrder($mri), 'MRI scan');
+    $ct = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    typedOrderItem(saleOrder($ct), 'CT scan');
+
+    saleDetail($mri)->assertJsonPath('data.type.label', 'MRI scan')->assertJsonPath('data.features', ['results']);
+    saleDetail($ct)->assertJsonPath('data.type.label', 'CT scan')->assertJsonPath('data.features', ['forms', 'payments', 'results']);
+});
+
+it('has no type but the department defaults without an order or without a product type', function (bool $withOrder) {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING, ['department_id' => Department::findHerniaId()]);
+    if ($withOrder) {
+        saleOrder($sale, [], ['Consult zonder product']);
+    }
+
+    saleDetail($sale)
+        ->assertJsonPath('data.type', null)
+        ->assertJsonPath('data.features', ['forms', 'payments', 'results', 'insurance', 'aftercare']);
+})->with(['without order' => false, 'order line without product type' => true]);
+
+it('has no features for a sale without a department on the sale or its lead', function () {
+    $lead = Lead::factory()->create(['department_id' => null]);
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING, ['department_id' => null, 'lead_id' => $lead->id]);
+    typedOrderItem(saleOrder($sale), 'Total Bodyscan');
+
+    saleDetail($sale)
+        ->assertJsonPath('data.department', null)
+        ->assertJsonPath('data.type.label', 'Total Bodyscan')
+        ->assertJsonPath('data.features', []);
+});
+
+it('takes the department of the lead when the sale has none', function () {
+    $lead = Lead::factory()->create(['department_id' => Department::findHerniaId()]);
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING, ['department_id' => null, 'lead_id' => $lead->id]);
+
+    saleDetail($sale)->assertJsonPath('data.features', ['forms', 'payments', 'results', 'insurance', 'aftercare']);
+});
+
+it('shows a product type outside the known types with the department defaults', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $item = typedOrderItem(saleOrder($sale), 'Echografie');
+
+    saleDetail($sale)
+        ->assertJsonPath('data.type', ['id' => (string) $item->product->product_type_id, 'label' => 'Echografie'])
+        ->assertJsonPath('data.features', ['forms', 'payments', 'results']);
+});
+
+it('sends only the known features, in config order', function () {
+    config(['patient_portal.features.privatescan.default' => ['results', 'foo', 'forms', 'results']]);
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+
+    saleDetail($sale)->assertJsonPath('data.features', ['results', 'forms']);
+});
+
+it('takes the type of the first order with an active typed line, by sort order within the order', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $first = saleOrder($sale, [], ['Consult zonder product']);
+    typedOrderItem($first, 'CT scan', ['status' => OrderItemStatus::LOST, 'sort_order' => 0]);
+    typedOrderItem($first, 'Total Bodyscan', ['sort_order' => 2]);
+    typedOrderItem($first, 'MRI scan', ['sort_order' => 1]);
+    typedOrderItem(saleOrder($sale), 'Laboratorium');
+
+    saleDetail($sale)->assertJsonPath('data.type.label', 'MRI scan');
+});
+
+it('skips a lost CT scan line for the active Total Bodyscan line', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    $order = saleOrder($sale);
+    typedOrderItem($order, 'CT scan', ['status' => OrderItemStatus::LOST]);
+    typedOrderItem($order, 'Total Bodyscan');
+
+    saleDetail($sale)->assertJsonPath('data.type.label', 'Total Bodyscan');
+});
+
+it('takes the type from a later order when the first order has no typed line', function () {
+    $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    saleOrder($sale, [], ['Consult zonder product']);
+    typedOrderItem(saleOrder($sale), 'CT scan');
+
+    saleDetail($sale)->assertJsonPath('data.type.label', 'CT scan');
+});
+
+it('keeps the sales list to id, label and description', function () {
+    typedOrderItem(saleOrder(patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING)), 'Total Bodyscan');
+
+    $response = $this->getJson('/api/patient/kc-sales/sales', $this->headers)->assertOk();
+
+    expect(array_keys($response->json('data.0')))->toBe(['id', 'label', 'description']);
+});
+
+it('determines the type in a fixed number of queries, whatever the number of order lines', function () {
+    $queriesFor = function (SalesLead $sale): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        saleDetail($sale);
+
+        return count(DB::getQueryLog());
+    };
+    $saleWithLines = function (int $count): SalesLead {
+        $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+        $order = saleOrder($sale);
+        foreach (['Total Bodyscan', 'MRI scan', 'CT scan', 'Petscan'] as $i => $type) {
+            if ($i < $count) {
+                typedOrderItem($order, $type);
+            }
+        }
+
+        return $sale;
+    };
+
+    $one = $saleWithLines(1);
+    $four = $saleWithLines(4);
+
+    expect($queriesFor($four))->toBe($queriesFor($one));
+});
+
+it('shows neither type nor features of a sale of another patient', function () {
+    $foreign = patientSale(Person::factory()->create(), PipelineStage::SALES_IN_BEHANDELING);
+    typedOrderItem(saleOrder($foreign), 'Total Bodyscan');
+    Person::factory()->create(['keycloak_user_id' => 'kc-sales-other']);
+
+    $this->getJson("/api/patient/kc-sales/sales/{$foreign->id}", $this->headers)
+        ->assertNotFound()
+        ->assertJsonMissingPath('data')
+        ->assertDontSee('Total Bodyscan');
+    $own = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
+    typedOrderItem(saleOrder($own), 'Total Bodyscan');
+    $this->getJson("/api/patient/kc-sales/sales/{$own->id}", asKeycloakPatient('kc-sales-other'))
+        ->assertForbidden()
+        ->assertDontSee('Total Bodyscan')
+        ->assertJsonMissingPath('data');
 });

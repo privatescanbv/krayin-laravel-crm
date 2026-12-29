@@ -42,7 +42,7 @@ Bronnen:
 
 ## Tickets
 
-- **Status:** deels (29-12-2026). Gedaan (in `closed/`): 01–03, 05, 06, 08, 09, 11–15, 17, 19, 20. Deels: 16, 21. Open: 04, 18. Status en afwijkingen staan per ticket.
+- **Status:** deels (29-12-2026). Gedaan (in `closed/`): 01–03, 05, 06, 08, 09, 11–21. Open: 04. Status en afwijkingen staan per ticket.
 
 | # | Ticket | Afhankelijk van | Grootte | Prio |
 |---|---|---|---|---|
@@ -61,12 +61,12 @@ Bronnen:
 | 13 | [Persoonsgegevens: whitelist, huisarts/noodcontact, correctieverzoek](closed/13-person-details.md) · **gedaan (29-12-2026)** | – | M | M/S |
 | 14 | [Formulieren per sale](closed/14-forms.md) · **gedaan (29-12-2026)** | 02 | M | M |
 | 15 | [Patiëntacties (`actions`)](closed/15-actions.md) · **gedaan (29-12-2026)** | 09, 14 | M | M |
-| 16 | [`counters` uitbreiden tot dashboard](16-dashboard.md) · **deels (29-12-2026)** | 02, 08, 11, 15 | M | M |
+| 16 | [`counters` uitbreiden tot dashboard](closed/16-dashboard.md) · **gedaan (29-12-2026)** | 02, 08, 11, 15 | M | M |
 | 17 | [Betaalstatus per sale](closed/17-payment-status.md) · **gedaan (29-12-2026)** | 02 | S | M |
-| 18 | [Features per sale-type](18-sale-features.md) · **open (29-12-2026)** | 02 | S | M |
+| 18 | [Features per sale-type](closed/18-sale-features.md) · **gedaan (29-12-2026)** | 02 | S | M |
 | 19 | [Afspraakverzoek wijzigen/annuleren](closed/19-appointment-requests.md) · **gedaan (29-12-2026)** | portaal/02 | S | S |
 | 20 | [Tijdlijn per sale](closed/20-sale-timeline.md) · **gedaan (29-12-2026)** | 01, portaal/02 | M | S |
-| 21 | [Voorkeuren per kanaal en reminder-stop](21-preferences-reminders.md) · **deels (29-12-2026)** | 15 | S | S |
+| 21 | [Voorkeuren per kanaal en reminder-stop](closed/21-preferences-reminders.md) · **gedaan (29-12-2026)** | 15 | S | S |
 
 Volgorde: portaal/01 (voorrang) → 05 (snel, risico weg) → 04 → 01–03 → portaal/02 → 08–09 → 11–13 → 14–15 → 16–18 → S-tickets.
 

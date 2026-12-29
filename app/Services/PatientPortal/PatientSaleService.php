@@ -8,9 +8,12 @@ use App\Enums\Departments;
 use App\Enums\PatientPaymentStatus;
 use App\Enums\PatientSaleStatus;
 use App\Enums\PaymentType;
+use App\Enums\ProductType as ProductTypeEnum;
+use App\Models\Department;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderPayment;
+use App\Models\ProductType;
 use App\Models\SalesLead;
 use App\Repositories\ActivityRepository;
 use App\Repositories\OrderRepository;
@@ -28,6 +31,9 @@ class PatientSaleService
 {
     /** Relations the sale label and status need; eager load them wherever a sale reference is shown. */
     public const RELATIONS = ['department', 'lead.department', 'orders.activeOrderItems'];
+
+    /** Portal blocks the sale detail may name; other values in config('patient_portal.features') are ignored. */
+    public const FEATURES = ['forms', 'payments', 'results', 'insurance', 'aftercare'];
 
     public function __construct(
         private readonly OrderRepository $orderRepository,
@@ -111,7 +117,7 @@ class PatientSaleService
     }
 
     /**
-     * Full detail of one sale. type and features follow in ticket 18.
+     * Full detail of one sale.
      *
      * @return array<string, mixed>
      */
@@ -121,10 +127,11 @@ class PatientSaleService
         $department = $sale->getDepartment();
         $appointment = $this->appointmentLink($nextAppointment, $person);
         $payment = $this->payment($sale);
+        $productType = $this->productType($sale);
 
         return $this->summary($sale, $nextAppointment) + [
             'department'         => $department ? ['id' => Departments::tryFrom($department->name)?->key() ?? (string) $department->id, 'label' => $department->name] : null,
-            'type'               => null,
+            'type'               => $productType ? ['id' => (string) $productType->id, 'label' => $productType->name] : null,
             'status'             => $this->status($sale, $nextAppointment),
             'is_closed'          => $status->isClosed(),
             'started_at'         => $sale->created_at?->toIso8601String(),
@@ -137,7 +144,7 @@ class PatientSaleService
             ],
             'payment_status'     => $payment['payment_status'],
             'outstanding_amount' => $payment['outstanding_amount'],
-            'features'           => [],
+            'features'           => $this->features($department, $productType),
         ];
     }
 
@@ -208,6 +215,42 @@ class PatientSaleService
             'payment_status'     => $status ? ['id' => $status->value, 'label' => $status->label()] : null,
             'outstanding_amount' => $status ? ['amount' => $outstandingCents, 'currency' => Currency::default()->value] : null,
         ];
+    }
+
+    /**
+     * The sale type: the product type of the first order (lowest id) with an active line that has one,
+     * within that order by sort_order then id (the same order as the title). Null without such a line.
+     */
+    private function productType(SalesLead $sale): ?ProductType
+    {
+        $sale->loadMissing('orders.activeOrderItems.product.productType');
+
+        return $sale->orders
+            ->sortBy('id')
+            ->flatMap(fn (Order $order) => $order->activeOrderItems)
+            ->map(fn (OrderItem $item) => $item->resolvedProductType())
+            ->first(fn (?ProductType $type) => $type !== null);
+    }
+
+    /**
+     * Portal blocks for the sale (ticket 18): config('patient_portal.features') per department key, overridden per
+     * product type (enum value). No department: none. Only values in {@see self::FEATURES}, in config order.
+     *
+     * @return list<string>
+     */
+    private function features(?Department $department, ?ProductType $productType): array
+    {
+        $departmentKey = $department ? Departments::tryFrom($department->name)?->key() : null;
+
+        if ($departmentKey === null) {
+            return [];
+        }
+
+        $typeKey = $productType ? ProductTypeEnum::fromLabel((string) $productType->name)?->value : null;
+        $configured = ($typeKey !== null ? config("patient_portal.features.{$departmentKey}.types.{$typeKey}") : null)
+            ?? config("patient_portal.features.{$departmentKey}.default", []);
+
+        return array_values(array_unique(array_intersect((array) $configured, self::FEATURES)));
     }
 
     /**

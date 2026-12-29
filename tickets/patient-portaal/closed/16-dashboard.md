@@ -1,9 +1,10 @@
 # 16 — `counters` uitbreiden tot dashboard
 
-- **Status:** deels (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit bfc01a9c5 en 6e9e726e1.
-  - `counters` is ongewijzigd (oude drie velden, getest). Nieuw: `GET dashboard` met `unread_messages`, `open_forms` (-1 bij Forms-fout), `unread_documents`, `next_appointment`, `sales` en `contact`. Query-aantal constant (getest).
+- **Status:** gedaan (2026-12-29). Gebouwd en getest in oplevering 99 (teamwerk), gemerged in `development`.
+  - `counters` is ongewijzigd (oude drie velden, getest). Nieuw: `GET dashboard` met `unread_messages`, `open_forms` (-1 bij Forms-fout), `unread_documents`, `next_appointment`, `open_actions` (uit `PatientActionService`, ticket 15), `sales` en `contact`. Query-aantal constant (getest).
+  - `contact` komt uit env: `PATIENT_PORTAL_CONTACT_PHONE`, `_EMAIL`, `_OPENING_HOURS` (standaard null). Beheer vult de waarden per omgeving.
+  - Tests: `tests/Feature/Api/patient/PatientDashboardTest.php` plus de bestaande counters-, actions-, sales- en kliniekroltests.
   - Afwijkend: apart endpoint `dashboard` in plaats van uitbreiding van `counters`; `unread_documents` in plaats van `new_documents`.
-  - Nog open: `open_actions` is `null` zolang ticket 15 een stub is.
 
 **Trello:** https://trello.com/c/NlqLeIr1
 **Trello-label:** `NOT_READY`
@@ -30,10 +31,10 @@ correcte veldnamen.
 
 - Nieuwe velden naast de bestaande (de oude blijven tot het oude portaal weg is):
   - `unread_messages` (= `new_messages_count`), `open_forms` (= wat nu `new_docs_count` heet);
-  - `new_documents`: ongeziene documenten ([08](closed/08-documents-seen-and-filters.md));
+  - `new_documents`: ongeziene documenten ([08](08-documents-seen-and-filters.md));
   - `next_appointment: {id, label, start_at}`, de eerstvolgende afspraak zelf in plaats van alleen het aantal;
-  - `open_actions`: `{count, items[3]}` ([15](closed/15-actions.md));
-  - `sales[]`: `{id, label, status: {id, label}}` van actieve sales ([02](closed/02-sales-endpoint.md));
+  - `open_actions`: `{count, items[3]}` ([15](15-actions.md));
+  - `sales[]`: `{id, label, status: {id, label}}` van actieve sales ([02](02-sales-endpoint.md));
   - `contact` uit `config/patient_portal.php`.
 - `new_docs_count` krijgt `deprecated` in de Scribe-docs; `new_messages_count` en `new_appointments_count`
   blijven voorlopig bestaan.

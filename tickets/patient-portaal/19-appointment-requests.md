@@ -1,6 +1,6 @@
 # 19 — Afspraakverzoek wijzigen/annuleren
 
-- **Status:** gebouwd en getest (29-12-2026). Branch `factory/96-patient-portaal`.
+- **Status:** gebouwd, nog testen (2026-12-29)
   - `POST appointments/{id}/requests` maakt een open taak op de order, idempotent per afspraak; niet meer achter `patient.stub`.
   - Criterium 10: `created_at` volgt de bestaande conventie van `activities` (lokale tijd), op advies van de Architect;
     PO past de eerste helft van criterium 10 aan. Platformbreed naar UTC is een apart ticket (Architecture Mode).

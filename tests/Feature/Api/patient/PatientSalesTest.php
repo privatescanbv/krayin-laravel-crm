@@ -347,25 +347,28 @@ it('shows the same payment status to a co-person on the sale', function () {
         ->assertJsonPath('data.outstanding_amount.amount', 99500);
 });
 
-it('refuses the token of another patient on the sale detail', function () {
+it('refuses the token of another patient on the sale detail', function (string $route, int $status) {
     $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
     orderPayment(payableOrder($sale, 1295.00), 300.00);
     Person::factory()->create(['keycloak_user_id' => 'kc-sales-other']);
 
-    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", asKeycloakPatient('kc-sales-other'))
-        ->assertForbidden()
+    $this->getJson(patientUrl($route, 'kc-sales', "sales/{$sale->id}"), asKeycloakPatient('kc-sales-other'))
+        ->assertStatus($status)
         ->assertDontSee('payment_status')
         ->assertDontSee('99500');
-});
+})->with([
+    'patient/{id} of another patient'  => ['id', 403],
+    'patient/me: not an own sale'      => ['me', 404],
+]);
 
-it('shows the own sale detail with the bearer of the patient', function () {
+it('shows the own sale detail with the bearer of the patient', function (string $route) {
     $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
     orderPayment(payableOrder($sale, 1295.00), 300.00);
 
-    $this->getJson("/api/patient/kc-sales/sales/{$sale->id}", asKeycloakPatient('kc-sales'))
+    $this->getJson(patientUrl($route, 'kc-sales', "sales/{$sale->id}"), asKeycloakPatient('kc-sales'))
         ->assertOk()
         ->assertJsonPath('data.outstanding_amount.amount', 99500);
-});
+})->with('patient routes');
 
 it('sends nothing about payments but the payment status and outstanding amount', function () {
     $sale = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
@@ -596,7 +599,7 @@ it('determines the type in a fixed number of queries, whatever the number of ord
     expect($queriesFor($four))->toBe($queriesFor($one));
 });
 
-it('shows neither type nor features of a sale of another patient', function () {
+it('shows neither type nor features of a sale of another patient', function (string $route, int $status) {
     $foreign = patientSale(Person::factory()->create(), PipelineStage::SALES_IN_BEHANDELING);
     typedOrderItem(saleOrder($foreign), 'Total Bodyscan');
     Person::factory()->create(['keycloak_user_id' => 'kc-sales-other']);
@@ -607,8 +610,11 @@ it('shows neither type nor features of a sale of another patient', function () {
         ->assertDontSee('Total Bodyscan');
     $own = patientSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
     typedOrderItem(saleOrder($own), 'Total Bodyscan');
-    $this->getJson("/api/patient/kc-sales/sales/{$own->id}", asKeycloakPatient('kc-sales-other'))
-        ->assertForbidden()
+    $this->getJson(patientUrl($route, 'kc-sales', "sales/{$own->id}"), asKeycloakPatient('kc-sales-other'))
+        ->assertStatus($status)
         ->assertDontSee('Total Bodyscan')
         ->assertJsonMissingPath('data');
-});
+})->with([
+    'patient/{id} of another patient'  => ['id', 403],
+    'patient/me: not an own sale'      => ['me', 404],
+]);

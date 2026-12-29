@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\ActivityType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientDocumentsIndexRequest;
 use App\Http\Resources\PatientDocumentResource;
 use App\Models\DocumentType;
 use App\Models\Order;
 use App\Repositories\ActivityRepository;
-use App\Services\Keycloak\KeycloakService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -23,7 +24,6 @@ use Webkul\Contact\Models\Person;
 class PatientDocumentController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly ActivityRepository $activityRepository,
     ) {}
 
@@ -51,9 +51,9 @@ class PatientDocumentController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(PatientDocumentsIndexRequest $request, string $keycloakUserId): AnonymousResourceCollection
+    public function index(PatientDocumentsIndexRequest $request): AnonymousResourceCollection
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);
@@ -119,10 +119,8 @@ class PatientDocumentController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function types(string $keycloakUserId): JsonResponse
+    public function types(Request $request): JsonResponse
     {
-        $this->keycloakService->resolvePatientOrFail($keycloakUserId);
-
         $types = DocumentType::query()
             ->where('show_in_patient_portal', true)
             ->ordered()
@@ -146,9 +144,9 @@ class PatientDocumentController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown document, or not published to this patient" {"message":"Not Found"}
      */
-    public function markAsRead(string $keycloakUserId, int $documentId): Response
+    public function markAsRead(Request $request, int $documentId): Response
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $activity = $this->publishedDocumentActivityOrFail($documentId, $person);
 
@@ -170,9 +168,9 @@ class PatientDocumentController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Not found" {"message":"Not Found"}
      */
-    public function download(string $keycloakUserId, int $documentId): StreamedResponse
+    public function download(Request $request, int $documentId): StreamedResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $file = ActivityFile::query()->findOrFail($documentId);
 

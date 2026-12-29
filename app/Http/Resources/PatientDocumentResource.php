@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\DocumentProcessingStatus;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Support\PatientPortal\SaleLink;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -33,7 +34,8 @@ class PatientDocumentResource extends JsonResource
         $description = $payload['description'];
         $patientId = (int) ($payload['patient_id'] ?? 0);
         $group = isset($payload['group']) ? (string) $payload['group'] : null;
-        $keycloakUserId = (string) ($request->route('id') ?? '');
+        // Always the {id} route (also on patient/me/*), so both routes give the same response; it accepts the bearer and the API key.
+        $keycloakUserId = (string) ResolvePatientPerson::person($request)->keycloak_user_id;
 
         $activity = $file->activity;
 

@@ -97,9 +97,9 @@ function ppPatient(array $attributes = []): Person
     ], $attributes));
 }
 
-function ppChange(string $keycloakUserId, array $payload = [], array $headers = ['X-API-KEY' => 'valid-api-key-123'])
+function ppChange(string $keycloakUserId, array $payload = [], array $headers = ['X-API-KEY' => 'valid-api-key-123'], string $route = 'id')
 {
-    return test()->putJson("/api/patient/{$keycloakUserId}/password", array_merge([
+    return test()->putJson(patientUrl($route, $keycloakUserId, 'password'), array_merge([
         'current_password'      => PP_OLD_PASSWORD,
         'password'              => PP_NEW_PASSWORD,
         'password_confirmation' => PP_NEW_PASSWORD,
@@ -263,25 +263,25 @@ it('reports a password refused by the keycloak policy on the password field', fu
     expect(ppPasswordActivities($person))->toHaveCount(0);
 });
 
-it('requires current_password also with a bearer token, without calling keycloak', function () {
+it('requires current_password also with a bearer token, without calling keycloak', function (string $route) {
     $person = ppPatient();
     ppActingAsBearer($person->keycloak_user_id);
 
-    $calls = ppKeycloakCallsDuring(fn () => ppChange($person->keycloak_user_id, ['current_password' => null], ['Authorization' => 'Bearer test-token'])
+    $calls = ppKeycloakCallsDuring(fn () => ppChange($person->keycloak_user_id, ['current_password' => null], ['Authorization' => 'Bearer test-token'], $route)
         ->assertUnprocessable()
         ->assertJsonValidationErrors('current_password'));
 
     expect($calls)->toBe(0);
-});
+})->with('patient routes');
 
-it('changes the password with the patient bearer token', function () {
+it('changes the password with the patient bearer token', function (string $route) {
     $person = ppPatient();
     ppActingAsBearer($person->keycloak_user_id);
 
-    ppChange($person->keycloak_user_id, [], ['Authorization' => 'Bearer test-token'])->assertNoContent();
+    ppChange($person->keycloak_user_id, [], ['Authorization' => 'Bearer test-token'], $route)->assertNoContent();
 
     expect(Http::recorded(fn (HttpRequest $request) => ppIsResetPassword($request)))->toHaveCount(1);
-});
+})->with('patient routes');
 
 it('keeps the password rules', function (array $payload, string $field) {
     $person = ppPatient();

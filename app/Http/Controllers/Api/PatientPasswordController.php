@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientPortalPasswordResetTokenVerifier;
 use App\Services\PatientPortal\PatientPortalPasswordService;
@@ -35,9 +36,9 @@ class PatientPasswordController extends Controller
      * @response 422 scenario="Validation error" {"message":"The given data was invalid.","errors":{"current_password":["Het huidige wachtwoord is onjuist."]}}
      * @response 503 scenario="Keycloak unavailable, nothing changed" {"message":"Het wachtwoord kan nu niet worden gewijzigd. Probeer het later opnieuw."}
      */
-    public function update(Request $request, string $keycloakUserId): Response
+    public function update(Request $request): Response
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         // current_password is always required, also with a Keycloak Bearer token (ticket PatientPortaal 05, K4):
         // a stolen token alone must not be enough to change the password.
@@ -67,13 +68,18 @@ class PatientPasswordController extends Controller
      * @bodyParam password_confirmation string required Confirmation of the new password. Example: NieuwWachtwoord1!
      *
      * @response 204 scenario="Success"
-     * @response 403 scenario="Bearer token used (must be API key)" {"message":"Forbidden"}
+     * @response 403 scenario="Bearer token used (must be API key), or caller is not a patient" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 503 scenario="Keycloak unavailable, nothing changed" {"message":"Het wachtwoord kan nu niet worden gewijzigd. Probeer het later opnieuw."}
      */
-    public function reset(Request $request, string $keycloakUserId): Response
+    public function reset(Request $request): Response
     {
-        return $this->resetWithToken($request, $keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
+        $password = $this->validatedTokenReset($request, (string) $person->keycloak_user_id);
+
+        $this->patientPortalPasswordService->reset($person, $password);
+
+        return response()->noContent();
     }
 
     /**
@@ -98,11 +104,23 @@ class PatientPasswordController extends Controller
     public function resetByToken(Request $request): Response
     {
         $keycloakUserId = (string) $request->validate(['keycloak_user_id' => ['required', 'string']])['keycloak_user_id'];
+        $password = $this->validatedTokenReset($request, $keycloakUserId);
 
-        return $this->resetWithToken($request, $keycloakUserId);
+        [$person] = $this->keycloakService->resolvePersonOrUser($keycloakUserId);
+
+        if (is_null($person)) {
+            abort(404);
+        }
+
+        $this->patientPortalPasswordService->reset($person, $password);
+
+        return response()->noContent();
     }
 
-    private function resetWithToken(Request $request, string $keycloakUserId): Response
+    /**
+     * Check a password reset with a portal reset token and return the new password.
+     */
+    private function validatedTokenReset(Request $request, string $keycloakUserId): string
     {
         // Only allow service-to-service callers (X-API-KEY). A patient Bearer token
         // should use the regular update() endpoint which also verifies current_password.
@@ -128,14 +146,6 @@ class PatientPasswordController extends Controller
             abort(403);
         }
 
-        [$person] = $this->keycloakService->resolvePersonOrUser($keycloakUserId);
-
-        if (is_null($person)) {
-            abort(404);
-        }
-
-        $this->patientPortalPasswordService->reset($person, $validated['password']);
-
-        return response()->noContent();
+        return $validated['password'];
     }
 }

@@ -226,6 +226,19 @@ function asKeycloakPatient(string $subject): array
 }
 
 /**
+ * Base URL of the logged-in patient routes: patient/{id} with the Keycloak id, or patient/me for a bearer
+ * (ticket PatientPortaal 04). Use with the dataset "patient routes".
+ */
+function patientUrl(string $route, string $keycloakUserId, string $path = ''): string
+{
+    $base = $route === 'me' ? '/api/patient/me' : "/api/patient/{$keycloakUserId}";
+
+    return $path === '' ? $base : "{$base}/{$path}";
+}
+
+dataset('patient routes', ['patient/{id}' => ['id'], 'patient/me' => ['me']]);
+
+/**
  * Assert that every occurrence of $needle in the page is shown literally: text inside the Vue-mounted #app or
  * inside a Vue x-template must sit in a v-pre element, otherwise Vue compiles "{{ ... }}" as a template.
  *

@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientActionsIndexRequest;
-use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientActionService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * "Door jou te doen": open actions of a patient (ticket PatientPortaal 15).
@@ -14,7 +15,6 @@ use Illuminate\Http\JsonResponse;
 class PatientActionController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly PatientActionService $actionService,
     ) {}
 
@@ -39,9 +39,9 @@ class PatientActionController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(PatientActionsIndexRequest $request, string $keycloakUserId): JsonResponse
+    public function index(PatientActionsIndexRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientFormsIndexRequest;
-use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientFormListService;
 use Illuminate\Http\JsonResponse;
 
@@ -14,7 +14,6 @@ use Illuminate\Http\JsonResponse;
 class PatientFormController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly PatientFormListService $formList,
     ) {}
 
@@ -40,9 +39,9 @@ class PatientFormController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(PatientFormsIndexRequest $request, string $keycloakUserId): JsonResponse
+    public function index(PatientFormsIndexRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);

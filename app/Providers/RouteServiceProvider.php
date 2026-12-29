@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\ResolvePatientPerson;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -30,6 +31,10 @@ class RouteServiceProvider extends ServiceProvider
                 return Limit::perMinute(1000)->by('api-key:'.hash('sha256', $apiKey));
             }
 
+            if ($this->isPatientBearerRequest($request)) {
+                return Limit::perMinute(1000)->by('patient-bearer-ip:'.$request->ip());
+            }
+
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
@@ -42,10 +47,23 @@ class RouteServiceProvider extends ServiceProvider
         }
 
         // Per patient: the portals call from their own server IP, so per IP would be one shared limit (ticket PatientPortaal 05, K17).
-        RateLimiter::for('patient', fn (Request $request) => Limit::perMinute(120)->by('patient:'.$request->route('id')));
+        // Counted per resolved patient by patient.throttle, after authentication, on patient/{id}/* and patient/me/* together (ticket 04).
+        RateLimiter::for('patient', fn (Request $request) => Limit::perMinute(120)->by('patient:'.ResolvePatientPerson::person($request)->id));
 
         RateLimiter::for('two-factor-code', function (Request $request) {
             return Limit::perMinute(10)->by((string) $request->input('email'));
         });
+    }
+
+    /**
+     * A bearer call on api/patient/* without a valid API key (ticket PatientPortaal 04).
+     *
+     * The patient portal calls from its own server IP, so 60/min per IP would be shared by all its patients.
+     * The limit per patient (120/min) is patient.throttle after authentication; per IP only protects Keycloak
+     * against invalid tokens (every bearer costs a userFromToken call), for which 1000/min per IP is enough.
+     */
+    private function isPatientBearerRequest(Request $request): bool
+    {
+        return $request->is('api/patient/*') && filled($request->bearerToken());
     }
 }

@@ -110,7 +110,7 @@ it('returns paginated documents for a patient', function () {
         ->toContain("/api/patient/{$keycloakUserId}/documents/{$file->id}/download");
 });
 
-it('forbids accessing another patient documents with a keycloak token', function () {
+it('never shows the documents of another patient to a keycloak token', function (string $route, int $status) {
     // Ensure the middleware uses Keycloak (not API key).
     config(['api.keys' => []]);
 
@@ -125,19 +125,25 @@ it('forbids accessing another patient documents with a keycloak token', function
     $provider->shouldReceive('userFromToken')->once()->andReturn($socialiteUser);
     Socialite::shouldReceive('driver')->with('keycloak')->once()->andReturn($provider);
 
-    // The patient in the URL is NOT the token subject.
-    Person::factory()->create([
+    // The patient in the URL is NOT the token subject; on patient/me the token subject is the patient.
+    $otherPatient = Person::factory()->create([
         'keycloak_user_id' => $otherPatientKeycloakId,
         'is_active'        => true,
     ]);
+    Person::factory()->create(['keycloak_user_id' => $tokenSubject]);
+    makeFileActivity([], [$otherPatient->id]);
 
     $response = $this->getJson(
-        "/api/patient/{$otherPatientKeycloakId}/documents",
+        patientUrl($route, $otherPatientKeycloakId, 'documents'),
         ['Authorization' => 'Bearer test-token']
     );
 
-    $response->assertForbidden();
-});
+    $response->assertStatus($status);
+    expect($response->json('data') ?? [])->toBe([]);
+})->with([
+    'patient/{id} of another patient' => ['id', 403],
+    'patient/me'                      => ['me', 200],
+]);
 
 // ─── FILE activity via person relations ───────────────────────────────────
 

@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\PatientMessageSenderType;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Models\PatientMessage;
 use App\Support\PatientPortal\SaleLink;
 use Illuminate\Http\Request;
@@ -20,7 +21,8 @@ class PatientMessageResource extends JsonResource
      */
     public static function attachmentsOf(PatientMessage $message): array
     {
-        $keycloakUserId = (string) request()->route('id');
+        // Always the {id} route (also on patient/me/*), so both routes give the same response; it accepts the bearer and the API key.
+        $keycloakUserId = (string) ResolvePatientPerson::person(request())->keycloak_user_id;
 
         return ($message->attachmentActivity?->files ?? collect())
             ->map(fn ($file) => [

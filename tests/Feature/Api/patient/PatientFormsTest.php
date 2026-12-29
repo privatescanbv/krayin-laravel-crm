@@ -164,9 +164,10 @@ it('answers 404 for an unknown patient and no 501 without stubs', function () {
     $this->getJson('/api/patient/kc-unknown/forms', $this->headers)->assertNotFound();
 });
 
-it('refuses the token of another patient', function () {
+it('refuses the token of another patient', function (string $route, int $status) {
     config(['api.keys' => []]);
     $subject = (string) Str::uuid();
+    Person::factory()->create(['keycloak_user_id' => $subject]);
 
     $socialiteUser = new SocialiteUser;
     $socialiteUser->setRaw(['sub' => $subject]);
@@ -175,5 +176,9 @@ it('refuses the token of another patient', function () {
     $provider->shouldReceive('userFromToken')->once()->andReturn($socialiteUser);
     Socialite::shouldReceive('driver')->with('keycloak')->once()->andReturn($provider);
 
-    $this->getJson('/api/patient/kc-forms/forms', ['Authorization' => 'Bearer test-token'])->assertForbidden();
-});
+    $response = $this->getJson(patientUrl($route, 'kc-forms', 'forms'), ['Authorization' => 'Bearer test-token'])->assertStatus($status);
+    expect($response->json('data') ?? [])->toBe([]);
+})->with([
+    'patient/{id} of another patient' => ['id', 403],
+    'patient/me: only the own forms'  => ['me', 200],
+]);

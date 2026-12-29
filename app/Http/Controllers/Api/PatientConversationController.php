@@ -6,11 +6,12 @@ use App\Actions\Patient\StartPatientConversationAction;
 use App\Enums\ActivityType;
 use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientConversationStoreRequest;
 use App\Http\Resources\PatientConversationResource;
-use App\Services\Keycloak\KeycloakService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 
@@ -20,8 +21,6 @@ use Webkul\Contact\Models\Person;
  */
 class PatientConversationController extends Controller
 {
-    public function __construct(private readonly KeycloakService $keycloakService) {}
-
     /**
      * @return Builder<Activity>
      */
@@ -46,9 +45,9 @@ class PatientConversationController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(string $keycloakUserId): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $conversations = self::conversationsOf($person)
             ->with(['patientMessageCategory', 'salesLead.department', 'salesLead.lead.department'])
@@ -76,9 +75,9 @@ class PatientConversationController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function store(PatientConversationStoreRequest $request, StartPatientConversationAction $startConversation, string $keycloakUserId): JsonResponse
+    public function store(PatientConversationStoreRequest $request, StartPatientConversationAction $startConversation): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
         $validated = $request->validated();
 
         $conversation = $startConversation->handle(

@@ -5,16 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Enums\PersonPreferenceKey;
 use App\Enums\PreferredLanguage;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Models\PersonPreference;
-use App\Services\Keycloak\KeycloakService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class PatientPreferenceController extends Controller
 {
-    public function __construct(private readonly KeycloakService $keycloakService) {}
-
     /**
      * Get preferences for a patient.
      *
@@ -33,9 +31,9 @@ class PatientPreferenceController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(string $keycloakUserId): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         return response()->json([
             'preferences' => array_merge(
@@ -66,9 +64,9 @@ class PatientPreferenceController extends Controller
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The given data was invalid."}
      */
-    public function update(Request $request, string $keycloakUserId): JsonResponse
+    public function update(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validate([
             'preferences'                                                          => 'required|array',

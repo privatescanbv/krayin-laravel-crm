@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientMessagesIndexRequest;
 use App\Http\Requests\Api\PatientMessageStoreRequest;
 use App\Http\Resources\PatientMessageResource;
 use App\Http\Resources\PatientMessagesCollection;
 use App\Models\PatientMessage;
 use App\Models\PatientMessageCategory;
-use App\Services\Keycloak\KeycloakService;
 use App\Services\patientmessages\PatientMessageService;
 use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +24,6 @@ use Webkul\Admin\Http\Resources\ActivityResource;
 class PersonActivityController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly PatientMessageService $patientMessageService,
         private readonly PatientOwnUploadService $ownUploadService,
     ) {}
@@ -45,9 +44,9 @@ class PersonActivityController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(PatientMessagesIndexRequest $request, string $keycloakUserId): JsonResponse
+    public function index(PatientMessagesIndexRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);
         $direction = $validated['order'] ?? 'asc';
@@ -83,10 +82,8 @@ class PersonActivityController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function categories(string $keycloakUserId): JsonResponse
+    public function categories(Request $request): JsonResponse
     {
-        $this->keycloakService->resolvePatientOrFail($keycloakUserId);
-
         $categories = PatientMessageCategory::query()->active()->get()
             ->map(fn (PatientMessageCategory $category) => ['id' => $category->id, 'label' => $category->name]);
 
@@ -106,9 +103,9 @@ class PersonActivityController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function store(PatientMessageStoreRequest $request, string $keycloakUserId): JsonResponse
+    public function store(PatientMessageStoreRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
         $validated = $request->validated();
 
         $this->ownUploadService->assertSaleOfPatient($validated['sale_id'] ?? null, $person);
@@ -159,9 +156,9 @@ class PersonActivityController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function markReadUpTo(Request $request, string $keycloakUserId): JsonResponse
+    public function markReadUpTo(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validate(['up_to_id' => ['required', 'integer', 'min:1']]);
 
@@ -181,9 +178,9 @@ class PersonActivityController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function markAsRead(string $keycloakUserId): JsonResponse
+    public function markAsRead(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $markedCount = $this->patientMessageService->markAllMessagesReadForPatient($person);
 

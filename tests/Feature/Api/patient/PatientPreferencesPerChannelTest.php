@@ -93,20 +93,23 @@ it('rejects a non-boolean push value on that field and stores nothing', function
     expect(storedChannelPreferences($this->patient))->toBe([]);
 });
 
-it('does not let a patient read or change the preferences of another patient', function () {
+it('does not let a patient read or change the preferences of another patient', function (string $route, int $status) {
     PersonPreference::setValueForPerson($this->otherPatient->id, PersonPreferenceKey::SMS_NOTIFICATIONS_ENABLED, true);
     $before = storedChannelPreferences($this->otherPatient);
 
     $ownToken = asKeycloakPatient('kc-pref-a');
 
-    $this->getJson('/api/patient/kc-pref-b/preferences', $ownToken)->assertForbidden();
-    $this->putJson('/api/patient/kc-pref-b/preferences', ['preferences' => [
+    $this->getJson(patientUrl($route, 'kc-pref-b', 'preferences'), $ownToken)->assertStatus($status);
+    $this->putJson(patientUrl($route, 'kc-pref-b', 'preferences'), ['preferences' => [
         'sms_notifications_enabled'   => false,
         'email_notifications_enabled' => false,
-    ]], $ownToken)->assertForbidden();
+    ]], $ownToken)->assertStatus($status);
 
     expect(storedChannelPreferences($this->otherPatient))->toBe($before);
-});
+})->with([
+    'patient/{id} of another patient'          => ['id', 403],
+    'patient/me: only the own preferences'     => ['me', 200],
+]);
 
 it('returns 404 for an unknown patient id and stores nothing', function () {
     $this->getJson('/api/patient/kc-pref-unknown/preferences', $this->headers)->assertNotFound();
@@ -116,7 +119,7 @@ it('returns 404 for an unknown patient id and stores nothing', function () {
     expect(PersonPreference::query()->count())->toBe(0);
 });
 
-it('forbids a clinic-portal account on GET and PUT preferences', function () {
+it('forbids a clinic-portal account on GET and PUT preferences', function (string $route) {
     $role = Role::query()->where('code', RoleCode::ARTS->value)->first()
         ?? Role::factory()->create(['code' => RoleCode::ARTS->value]);
     User::withoutEvents(fn () => User::factory()->create([
@@ -126,12 +129,12 @@ it('forbids a clinic-portal account on GET and PUT preferences', function () {
     ]));
     $clinicToken = asKeycloakPatient('kc-pref-clinic');
 
-    $this->getJson('/api/patient/kc-pref-clinic/preferences', $clinicToken)->assertForbidden();
-    $this->putJson('/api/patient/kc-pref-clinic/preferences', ['preferences' => ['sms_notifications_enabled' => true]], $clinicToken)
+    $this->getJson(patientUrl($route, 'kc-pref-clinic', 'preferences'), $clinicToken)->assertForbidden();
+    $this->putJson(patientUrl($route, 'kc-pref-clinic', 'preferences'), ['preferences' => ['sms_notifications_enabled' => true]], $clinicToken)
         ->assertForbidden();
 
     expect(PersonPreference::query()->count())->toBe(0);
-});
+})->with('patient routes');
 
 it('sends no notification e-mail when the patient turned e-mail off, even with an unread notification due', function () {
     Mail::fake();

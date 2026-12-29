@@ -249,22 +249,25 @@ it('404s on a sale of another patient, an unknown sale and an unknown patient', 
     $this->getJson("/api/patient/kc-unknown/sales/{$foreign->id}/timeline", $this->headers)->assertNotFound();
 });
 
-it('refuses the bearer token of another patient', function () {
+it('refuses the bearer token of another patient', function (string $route, int $status) {
     $sale = timelineSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
     Person::factory()->create(['keycloak_user_id' => 'kc-timeline-other']);
 
-    $this->getJson("/api/patient/kc-timeline/sales/{$sale->id}/timeline", asKeycloakPatient('kc-timeline-other'))
-        ->assertForbidden()
+    $this->getJson(patientUrl($route, 'kc-timeline', "sales/{$sale->id}/timeline"), asKeycloakPatient('kc-timeline-other'))
+        ->assertStatus($status)
         ->assertJsonMissingPath('data');
-});
+})->with([
+    'patient/{id} of another patient'  => ['id', 403],
+    'patient/me: not an own sale'      => ['me', 404],
+]);
 
-it('shows the own timeline with the bearer of the patient', function () {
+it('shows the own timeline with the bearer of the patient', function (string $route) {
     $sale = timelineSale($this->person, PipelineStage::SALES_IN_BEHANDELING);
 
-    $this->getJson("/api/patient/kc-timeline/sales/{$sale->id}/timeline", asKeycloakPatient('kc-timeline'))
+    $this->getJson(patientUrl($route, 'kc-timeline', "sales/{$sale->id}/timeline"), asKeycloakPatient('kc-timeline'))
         ->assertOk()
         ->assertJsonPath('data.0.kind', 'status');
-});
+})->with('patient routes');
 
 it('refuses a request without valid credentials', function () {
     $sale = timelineSale($this->person, PipelineStage::SALES_IN_BEHANDELING);

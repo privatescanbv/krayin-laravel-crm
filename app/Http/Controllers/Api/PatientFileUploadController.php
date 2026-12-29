@@ -4,16 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\DocumentProcessingStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientFileUploadRequest;
-use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PatientFileUploadController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly PatientOwnUploadService $ownUploadService,
     ) {}
 
@@ -30,9 +30,9 @@ class PatientFileUploadController extends Controller
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error, a sale of another patient, or a request_id that is not an open document request of this patient" {"message":"The name field is required.","errors":{}}
      */
-    public function store(PatientFileUploadRequest $request, string $keycloakUserId): JsonResponse
+    public function store(PatientFileUploadRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
         $validated = $request->validated();
 
         $saleId = isset($validated['sale_id']) ? (int) $validated['sale_id'] : null;

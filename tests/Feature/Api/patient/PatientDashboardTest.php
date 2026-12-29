@@ -201,6 +201,7 @@ it('forbids a patient token on the dashboard of another patient and allows the o
 
     $this->getJson('/api/patient/kc-dashboard-a/dashboard', $headers)->assertForbidden()->assertJsonMissingPath('data');
     $this->getJson('/api/patient/kc-dashboard-b/dashboard', $headers)->assertOk()->assertJsonPath('data.unread_messages', 0);
+    $this->getJson('/api/patient/me/dashboard', $headers)->assertOk()->assertJsonPath('data.unread_messages', 0);
 });
 
 it('returns 404 for an unknown patient with an API key', function () {

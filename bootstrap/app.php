@@ -12,6 +12,8 @@ use App\Http\Middleware\LogApiHttpTraffic;
 use App\Http\Middleware\PatientPortalStub;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\ResolvePatientPerson;
+use App\Http\Middleware\ThrottlePatientRequests;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -92,7 +94,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'api.key'            => ApiKeyAuth::class,
             'health.guard'       => HealthGuard::class,
             'patient.self'       => EnsureKeycloakPatientMatchesRoute::class,
+            'patient.person'     => ResolvePatientPerson::class,
             'patient.stub'       => PatientPortalStub::class,
+            'patient.throttle'   => ThrottlePatientRequests::class,
             'bouncer.permission' => BouncerPermissionMiddleware::class,
         ]);
     })

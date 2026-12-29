@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\ActivityType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientCorrectionRequest;
 use App\Http\Requests\Api\PatientDetailsUpdateRequest;
 use App\Models\Address;
 use App\Services\ContactValidationRules;
-use App\Services\Keycloak\KeycloakService;
 use App\Support\AddressSupport;
 use App\Support\EmailNormalizer;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +24,6 @@ class PatientNawController extends Controller
     private const EDITABLE_FIELDS = ['phones', 'emails', 'address', 'general_practitioner', 'emergency_contact'];
 
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly ActivityRepository $activityRepository,
     ) {}
 
@@ -41,9 +40,9 @@ class PatientNawController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function showDetails(string $keycloakUserId): JsonResponse
+    public function showDetails(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         return response()->json(['data' => $this->formatDetails($person)]);
     }
@@ -67,9 +66,9 @@ class PatientNawController extends Controller
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Core field sent" {"message":"The first name field is prohibited.","errors":{"first_name":["The first name field is prohibited."]}}
      */
-    public function updateDetails(PatientDetailsUpdateRequest $request, string $keycloakUserId): JsonResponse
+    public function updateDetails(PatientDetailsUpdateRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validated();
         $personData = array_merge(
@@ -105,9 +104,9 @@ class PatientNawController extends Controller
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The message field is required."}
      */
-    public function requestCorrection(PatientCorrectionRequest $request, string $keycloakUserId): JsonResponse
+    public function requestCorrection(PatientCorrectionRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validated();
 
@@ -134,9 +133,9 @@ class PatientNawController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function show(string $keycloakUserId): JsonResponse
+    public function show(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         return response()->json($this->formatResponse($person));
     }
@@ -179,9 +178,9 @@ class PatientNawController extends Controller
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The given data was invalid."}
      */
-    public function update(Request $request, string $keycloakUserId): JsonResponse
+    public function update(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $isNewAddress = is_null($person->address);
 

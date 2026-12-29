@@ -691,14 +691,23 @@
                 activitySummaryText(html) {
                     if (!html) return '';
 
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = html;
+                    // An inert document: markup in the comment never runs (no scripts, no image onerror).
+                    const body = new DOMParser().parseFromString(html, 'text/html').body;
 
-                    tempDiv.querySelectorAll('style, script, link').forEach(el => el.remove());
+                    body.querySelectorAll('style, script, link').forEach(el => el.remove());
 
-                    const textContent = (tempDiv.textContent || tempDiv.innerText || '').replace(/\s+/g, ' ').trim();
+                    return (body.textContent || '').replace(/\s+/g, ' ').trim();
+                },
 
-                    return textContent;
+                /**
+                 * Text a patient typed in the portal is plain text: show it literally (Vue escapes it), never as HTML.
+                 */
+                activityCommentText(activity) {
+                    if (activity.additional?.source === 'patient_portal') {
+                        return (activity.comment || '').replace(/\s+/g, ' ').trim();
+                    }
+
+                    return this.activitySummaryText(activity.comment);
                 },
 
                 truncate(value, maxLength = 60) {

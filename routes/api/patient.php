@@ -65,7 +65,6 @@ Route::prefix('patient/{id}')
         Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])
             ->name('api.patient.appointments.show');
         Route::post('appointments/{appointmentId}/requests', [PatientAppointmentController::class, 'storeRequest'])
-            ->middleware('patient.stub')
             ->name('api.patient.appointments.requests.store');
 
         // Patient sales (trajecten); the timeline is still a stub with fixed data (ticket PatientPortaal 20)

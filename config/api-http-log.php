@@ -53,6 +53,9 @@ return [
         'secret',
         'api_key',
         'x-api-key',
+        // Free text of a patient appointment request (ticket PatientPortaal 19).
+        'reason',
+        'preference',
     ],
 
     /*

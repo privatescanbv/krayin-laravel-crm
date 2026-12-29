@@ -4,11 +4,13 @@ use App\Enums\PipelineStage;
 use App\Models\Order;
 use App\Models\SalesLead;
 use Database\Seeders\TestSeeder;
+use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 
 /*
- * Stubs with fixed data in the final format: tickets PatientPortaal 19 (appointment requests) and 20 (sale timeline).
- * Built: forms (14, PatientFormsTest and FormCallbackTest) and actions (15, PatientActionsTest).
+ * Stubs with fixed data in the final format: ticket PatientPortaal 20 (sale timeline).
+ * Built: forms (14, PatientFormsTest and FormCallbackTest), actions (15, PatientActionsTest) and appointment
+ * requests (19, PatientAppointmentRequestsTest).
  */
 
 beforeEach(function () {
@@ -17,21 +19,6 @@ beforeEach(function () {
     config(['patient_portal.stubs_enabled' => true]);
     $this->headers = ['X-API-KEY' => 'test-api-key'];
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-stubs']);
-});
-
-it('accepts an appointment request only for an appointment of the patient', function () {
-    $sale = SalesLead::factory()->create();
-    $sale->persons()->attach($this->person->id);
-    $order = Order::factory()->create(['sales_lead_id' => $sale->id, 'pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDay()]);
-    $foreignOrder = Order::factory()->create(['sales_lead_id' => SalesLead::factory()->create()->id, 'pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id()]);
-
-    $this->postJson("/api/patient/kc-stubs/appointments/order-{$order->id}/requests", ['type' => 'change', 'reason' => 'Vakantie'], $this->headers)
-        ->assertCreated()
-        ->assertJsonPath('data.appointment_id', "order-{$order->id}")
-        ->assertJsonPath('data.status.id', 'open');
-
-    $this->postJson("/api/patient/kc-stubs/appointments/order-{$foreignOrder->id}/requests", ['type' => 'cancel', 'reason' => 'x'], $this->headers)->assertNotFound();
-    $this->postJson("/api/patient/kc-stubs/appointments/order-{$order->id}/requests", ['type' => 'move', 'reason' => 'x'], $this->headers)->assertUnprocessable();
 });
 
 it('shows the timeline of a sale', function () {
@@ -46,9 +33,16 @@ it('answers 501 on every stub endpoint while stubs are off, so no patient gets e
 
     $this->getJson('/api/patient/kc-stubs/sales/101/timeline', $this->headers)->assertStatus(501);
 
-    $this->postJson('/api/patient/kc-stubs/appointments/order-1/requests', ['type' => 'change', 'reason' => 'Vakantie'], $this->headers)->assertStatus(501);
+    // Built in tickets 14, 15 and 19: no stub anymore (PatientFormsTest, FormCallbackTest, PatientActionsTest,
+    // PatientAppointmentRequestsTest). An appointment request is real work now: 201 with a task, not 501.
+    $sale = SalesLead::factory()->create();
+    $sale->persons()->attach($this->person->id);
+    $order = Order::factory()->create(['sales_lead_id' => $sale->id, 'pipeline_stage_id' => PipelineStage::ORDER_WACHTEN_UITVOERING->id(), 'first_examination_at' => now()->addDay()]);
+    $this->postJson("/api/patient/kc-stubs/appointments/order-{$order->id}/requests", ['type' => 'change', 'reason' => 'Vakantie'], $this->headers)
+        ->assertCreated()
+        ->assertJsonPath('data.appointment_id', "order-{$order->id}");
+    expect(Activity::query()->where('order_id', $order->id)->where('title', 'Verzoek afspraak wijzigen')->count())->toBe(1);
 
-    // Built in tickets 14 and 15: no stub anymore (PatientFormsTest, FormCallbackTest, PatientActionsTest).
     $this->getJson('/api/patient/kc-stubs/forms', $this->headers)->assertOk();
     $this->getJson('/api/patient/kc-stubs/actions', $this->headers)->assertOk()->assertExactJson([
         'data' => [],

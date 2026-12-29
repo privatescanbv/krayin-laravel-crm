@@ -16,9 +16,11 @@ class CreateActivityForOrderAction extends AbstractCreateActivityAction
     }
 
     /**
+     * @param  bool  $checkDuplicate  false when the caller keeps its own uniqueness rule (e.g. one request per appointment)
+     *
      * @throws DuplicateException
      */
-    public function execute(Order $order, bool $isDone, array $activityData): Activity
+    public function execute(Order $order, bool $isDone, array $activityData, bool $checkDuplicate = true): Activity
     {
         $activityData['order_id'] = $order->id;
         // Use the order's pipeline department so that tasks are always assigned to the
@@ -27,6 +29,6 @@ class CreateActivityForOrderAction extends AbstractCreateActivityAction
         $department = $order->getPipelineDepartment();
         $groupId = Department::getGroupIdForDepartmentId($department->id);
 
-        return $this->createActivity('order_id', $order->id, $groupId, $isDone, $activityData);
+        return $this->createActivity('order_id', $order->id, $groupId, $isDone, $activityData, $checkDuplicate);
     }
 }

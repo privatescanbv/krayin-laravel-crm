@@ -1,8 +1,8 @@
 # 19 — Afspraakverzoek wijzigen/annuleren
 
-- **Status:** deels, stub (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit bfc01a9c5.
-  - `POST appointments/{id}/requests` valideert en geeft 404 voor een afspraak van een ander, maar maakt nog geen taak (vast antwoord). Achter `patient.stub`.
-  - Nog nodig: taak op de order en idempotentie per open verzoek.
+- **Status:** gebouwd, vraag over criterium 10 (29-12-2026). Branch `factory/96-patient-portaal`.
+  - `POST appointments/{id}/requests` maakt een open taak op de order, idempotent per afspraak; niet meer achter `patient.stub`.
+  - Open: `created_at` staat zoals in de hele `activities`-tabel in lokale tijd, niet in UTC (zie Overdracht, vraag aan Architect).
 
 **Trello:** https://trello.com/c/VYUlG5zO
 **Trello-label:** `NOT_READY`
@@ -19,3 +19,75 @@
 
 - Verzoek op een afspraak van een ander geeft 404.
 - Tweede verzoek maakt geen tweede taak.
+
+## Overdracht — DEV → TESTER/Architect (2026-12-29)
+
+- **Oplevering / tickets:** `tickets/patient-portaal/19-appointment-requests.md`.
+- **Fase / volgende rol:** gebouwd en getest; één vraag aan de Architect over criterium 10 (UTC).
+- **Waar:** branch `factory/96-patient-portaal`.
+- **Gedaan:**
+  - `POST api/patient/{id}/appointments/{appointmentId}/requests` (`PatientAppointmentController::storeRequest`) met
+    Form Request `PatientAppointmentRequestStoreRequest` en service `PatientPortal\AppointmentChangeRequestService`.
+    Afspraak oplossen via `AppointmentDetailService::resolve` (404 bij een ander); sleutel `AppointmentReference::encode`,
+    dus boekings-id en legacy `order-{id}` geven dezelfde afspraak.
+  - In één transactie: rij-lock op de order, open verzoek zoeken (taak, niet afgerond, `additional.source = patient_portal`
+    en `additional.appointment_id`), anders taak aanmaken via `CreateActivityForOrderAction` (afdelingsgroep van de order).
+    Die action kreeg `checkDuplicate: false`: de dubbelcheck per order+titel zou een tweede afspraak op dezelfde order
+    (bijv. partner) blokkeren. Bestaand open verzoek → 200 met hetzelfde id, type en `created_at`.
+  - Taak: titel `Verzoek afspraak wijzigen`/`Verzoek afspraak annuleren`, persoon, tekst `Afspraak: dd-mm-jjjj uu:mm`
+    (app-tijdzone Europe/Amsterdam), `Reden:`, `Voorkeur:` (of `geen`); `additional` = source, appointment_id, request_type.
+  - Fout bij opslaan → rollback, 500 met "Je verzoek kon niet worden opgeslagen. Probeer het later opnieuw."; in de log
+    alleen order-id en exceptieklasse (een query-exceptie bevat anders de reden).
+  - `reason` en `preference` in `api-http-log.redact_input_keys`.
+  - Activiteitenlijst: commentaar met `additional.source = patient_portal` wordt als platte tekst getoond
+    (`activityCommentText`). `activitySummaryText` gebruikt nu een inerte `DOMParser` in plaats van `innerHTML` op een
+    element van de pagina: daar werd `<img onerror=…>` uit een commentaar uitgevoerd.
+  - Handleiding werkbakken (`docs/manual/werkbakken/chapters/02-de-werkbakken.adoc`) en projectkennis in `AGENTS.md`.
+- **Niet gedaan / afwijkend van ticket:** criterium 10, eerste helft: `created_at` staat in de database in lokale tijd
+  (`app.timezone` = Europe/Amsterdam, zoals alle activiteiten), niet in UTC. Zie vraag.
+- **Aannames:** één open verzoek per afspraak ongeacht type (PO); de `additional`-check gebeurt in PHP over de open
+  verzoektaken van één order (geen JSON-query: ongeldige JSON in andere rijen breekt MySQL niet).
+- **Zo controleer je het:** `php artisan test tests/Feature/Api/patient/PatientAppointmentRequestsTest.php`;
+  MySQL: zie kop van `tests/Mysql/PatientAppointmentRequestConcurrencyTest.php`. Handmatig: `POST` met `X-API-KEY` op
+  een afspraak-id uit `GET api/patient/{id}/appointments`, daarna `/admin/orders/view/{orderId}` en
+  `/admin/operational-dashboard` → Onze openstaande taken.
+- **Bewijs:**
+  1. 404 ander/onbekend, geen taak: "answers 404 for an appointment of another patient…" (boekings-id, `order-{id}`,
+     onzin-id, onbekende patiënt), geslaagd, SQLite. 403 kliniekaccount: `PatientApiClinicRoleAccessTest`, geslaagd, SQLite.
+  2. Idempotent: "returns the open request for a second request…" (eerst boekings-id/change, daarna `order-{id}`/cancel
+     met andere tekst → 200, exact dezelfde data, 1 taak), geslaagd, SQLite. Gelijktijdig:
+     `tests/Mysql/PatientAppointmentRequestConcurrencyTest.php`, 6 rondes × 2 processen (boekings-id en `order-{id}`)
+     → telkens 1 taak, beide antwoorden hetzelfde id, één `created`; geslaagd op MySQL 8.0-wegwerpcontainer.
+     Zonder de rij-lock faalt dezelfde test (2 taken).
+  3. Goed pad: "creates an open task on the order for a change request" (exacte JSON, `created_at`
+     `2027-01-12T09:15:00+01:00`, id = lijst-id, titel, persoon, groep Privatescan, tekst) en "titles a cancel request…";
+     zichtbaar: "shows the task on the order and in the queue of open tasks" (activiteiten-endpoint van de orderpagina en
+     werkbak `our-tasks`), geslaagd, SQLite. De orderpagina zelf niet in de test: lokaal ontbreekt het Vite-manifest
+     (bestaande orderpagina-tests falen hier om dezelfde reden); TESTER bevestigt met screenshot.
+  4. Na afronden nieuw verzoek → 201 nieuw id: "accepts a new request once the task is done", geslaagd, SQLite.
+  5. Validatie: dataset "rejects invalid input on the right field…" (zonder type, `move`, lege reason, 2001 reason,
+     2001 preference → 422 alleen dat veld, tekst niet in antwoord, geen taak) en "accepts exactly 2000 characters…",
+     geslaagd, SQLite.
+  6. Stubs uit → 201: `PatientPortalStubsTest` aangepast (201 + taak in plaats van 501; de oude stub-test is vervangen
+     door `PatientAppointmentRequestsTest`), geslaagd, SQLite.
+  7. Log: "keeps reason and preference out of the api log and the application log" (`"reason":"[REDACTED]"`,
+     `"preference":"[REDACTED]"`, `Testreden-XYZ` nergens in een logregel), geslaagd, SQLite. Meldingen: het antwoord
+     bevat de tekst niet (criterium 5-test).
+  8. Escaping: "stores markup in the reason as literal text…" (commentaar letterlijk, `additional.source`), geslaagd,
+     SQLite. De weergave zelf (Vue-interpolatie via `activityCommentText`) is niet in een browser getest; TESTER.
+  9. Transactie: rij-lock bewezen met de MySQL-test; fout: "leaves no task and answers with an error…" (exceptie na
+     insert → 500, geen taak, reden niet in de log), geslaagd, SQLite.
+  10. Afspraakdatum in Europe/Amsterdam: getest (`Afspraak: 20-01-2027 10:30`), SQLite. `created_at` in UTC: **niet
+      gedaan**, zie vraag.
+  11. Audit niveau 1: taak met order, persoon, `additional` (source, appointment_id, request_type), `created_by` null
+      (geen medewerker; actor = de patiënt via `person_id` + `source`), geen extra system-regel: getest in de goed-pad-test.
+  - Regressie: `tests/Feature/Api/patient`, `CreateActivityForOrderActionTest`, `ActivityHierarchyTest`,
+    `OurTasksDepartmentFilterTest`, `ApiHttpTrafficLoggingTest`, `FormCallbackTest`: 264 geslaagd; `tests/Unit`: 291 geslaagd.
+    Duster en PHPStan schoon op de gewijzigde bestanden.
+- **Vraag (Architect):** criterium 10 vraagt `created_at` in UTC, maar de app draait met `app.timezone`
+  Europe/Amsterdam en alle `activities.created_at` staan in lokale tijd; `ActivityResource`, de activiteitenlijst en de
+  sortering lezen ze zo. Alleen deze taak in UTC opslaan toont hem in het CRM een of twee uur te vroeg en sorteert hem
+  verkeerd tussen de rest. Platformbreed naar UTC is een migratie van alle tijdkolommen.
+- **Risico's:** `activitySummaryText` (alle activiteiten) parst nu met `DOMParser`; de tekstuitkomst is gelijk, maar
+  even kijken bij e-mail-activiteiten in de lijst. Bestaand, buiten scope: `activities.comment` niet versleuteld;
+  `message` van berichten en correctieverzoeken staat nog volledig in de API-log (EXTRA TICKETs van PO).

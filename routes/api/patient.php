@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\PatientAccessController;
 use App\Http\Controllers\Api\PatientActionController;
 use App\Http\Controllers\Api\PatientAddressBookController;
 use App\Http\Controllers\Api\PatientAppointmentController;
@@ -166,6 +167,10 @@ Route::prefix('patient/me')
         Route::post('mandate-invitations/show', [PatientMandateInvitationController::class, 'show'])->name('mandate-invitations.show');
         Route::post('mandate-invitations/accept', [PatientMandateInvitationController::class, 'accept'])->name('mandate-invitations.accept');
         Route::post('mandate-invitations/decline', [PatientMandateInvitationController::class, 'decline'])->name('mandate-invitations.decline');
+
+        // Current access and access history (ticket PatientPortaal 25): the patient only, never for a delegate.
+        Route::get('access', [PatientAccessController::class, 'index'])->name('access.index');
+        Route::get('access-history', [PatientAccessController::class, 'history'])->name('access-history.index');
 
         Route::get('address-book', [PatientAddressBookController::class, 'index'])->name('address-book.index');
         Route::post('address-book', [PatientAddressBookController::class, 'store'])->name('address-book.store');

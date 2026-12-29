@@ -30,7 +30,8 @@ class PatientAddressBookContactRequest extends FormRequest
             'email' => [
                 $presence, 'required', 'string', 'email', 'max:255',
                 Rule::unique('patient_address_book_contacts', 'email')
-                    ->where('person_id', ResolvePatientPerson::person($this)->id)
+                    // A closure, so the patient is read when validating, not when Scribe reads the rules.
+                    ->where(fn ($query) => $query->where('person_id', ResolvePatientPerson::person($this)->id))
                     ->ignore($this->route('contactId')),
             ],
         ];

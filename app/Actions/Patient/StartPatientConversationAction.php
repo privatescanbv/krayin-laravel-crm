@@ -72,7 +72,7 @@ class StartPatientConversationAction
                 : null;
 
             if ($mandate !== null) {
-                $this->mandateService->logDelegateAction($mandate, "gesprek {$conversation->id} gestart namens de patiënt");
+                $this->mandateService->logDelegateAction($mandate, "gesprek {$conversation->id} gestart namens de patiënt", PatientMandateService::OBJECT_CONVERSATION, $conversation->id);
             }
 
             PatientMessage::create([

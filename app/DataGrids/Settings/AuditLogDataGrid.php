@@ -59,6 +59,7 @@ class AuditLogDataGrid extends DataGrid
             self::CHANGE_LOG                 => 'Wijzigingslogboek',
             Activity::AUDIT_INSURANCE        => 'Verzekering',
             Activity::AUDIT_LOST_REASON      => 'Verliesreden',
+            Activity::AUDIT_MANDATE_ACCESS   => 'Inzage door gemachtigde',
         ];
     }
 

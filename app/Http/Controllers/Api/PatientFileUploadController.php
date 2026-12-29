@@ -58,7 +58,7 @@ class PatientFileUploadController extends Controller
             );
 
             if ($mandate !== null) {
-                $this->mandateService->logDelegateAction($mandate, "document {$activity->id} geüpload namens de patiënt");
+                $this->mandateService->logDelegateAction($mandate, "document {$activity->id} geüpload namens de patiënt", PatientMandateService::OBJECT_DOCUMENT, $activity->id);
             }
 
             return $activity;

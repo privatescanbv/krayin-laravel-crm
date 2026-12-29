@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Kind of event in the access history of the patient portal (ticket PatientPortaal 25). Stored as `additional.event`
+ * on new mandate log records and delegate access audits; older records are recognised by their title.
+ */
+enum PatientAccessEvent: string
+{
+    case Invitation = 'invitation';
+    case MandateGranted = 'mandate_granted';
+    case MandateRevoked = 'mandate_revoked';
+    case Viewed = 'viewed';
+    case Downloaded = 'downloaded';
+    case Changed = 'changed';
+    case Impersonation = 'impersonation';
+
+    /**
+     * @return list<string>
+     */
+    public static function values(): array
+    {
+        return array_column(self::cases(), 'value');
+    }
+}

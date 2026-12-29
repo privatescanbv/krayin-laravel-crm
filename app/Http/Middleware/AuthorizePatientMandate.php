@@ -2,10 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PatientAccessEvent;
+use App\Enums\PatientAccessOutcome;
 use App\Models\PatientMandate;
 use App\Services\PatientPortal\PatientMandateService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,10 +21,35 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * No active mandate, or another sale: the same 404 as an unknown sale. Outside the scopes of the mandate: 403.
  * Usage: `patient.mandate`, `patient.mandate:documents`, `patient.mandate:documents,act`.
+ *
+ * Access history (ticket PatientPortaal 25): every successful GET is a `viewed` record (a document download a
+ * `downloaded` record) and every 403 on the scopes or the act right a `denied` record, through
+ * {@see PatientMandateService::recordDelegateAccess()}. A 404, also of a missing file, records nothing. Changes are
+ * logged by the controllers ({@see PatientMandateService::logDelegateAction()}).
  */
 class AuthorizePatientMandate
 {
     private const ATTRIBUTE = 'patient_mandate';
+
+    /**
+     * Route name (after `api.patient.me.mandate-access.`) => object category and the route parameter with its id.
+     */
+    private const OBJECTS = [
+        'sales.context'       => [PatientMandateService::OBJECT_DOSSIER, 'saleId'],
+        'sales.show'          => [PatientMandateService::OBJECT_DOSSIER, 'saleId'],
+        'sales.timeline'      => [PatientMandateService::OBJECT_DOSSIER, 'saleId'],
+        'appointments.index'  => [PatientMandateService::OBJECT_APPOINTMENT, null],
+        'appointments.show'   => [PatientMandateService::OBJECT_APPOINTMENT, 'appointmentId'],
+        'forms.index'         => [PatientMandateService::OBJECT_FORM, null],
+        'actions.index'       => [PatientMandateService::OBJECT_ACTION, null],
+        'documents.index'     => [PatientMandateService::OBJECT_DOCUMENT, null],
+        'documents.download'  => [PatientMandateService::OBJECT_DOCUMENT, 'documentId'],
+        'documents.store'     => [PatientMandateService::OBJECT_DOCUMENT, null],
+        'conversations.index' => [PatientMandateService::OBJECT_CONVERSATION, null],
+        'conversations.store' => [PatientMandateService::OBJECT_CONVERSATION, null],
+        'messages.index'      => [PatientMandateService::OBJECT_MESSAGE, null],
+        'messages.store'      => [PatientMandateService::OBJECT_MESSAGE, null],
+    ];
 
     public function __construct(private readonly PatientMandateService $mandates) {}
 
@@ -43,8 +71,18 @@ class AuthorizePatientMandate
         abort_if($saleId !== null && $saleId !== (string) $mandate->sales_lead_id, 404);
 
         $access = $mandate->access();
-        abort_if($scope !== null && ! $access->allows($scope), 403);
-        abort_if($act !== null && ! $access->canAct, 403);
+        $object = $this->object($route);
+        $download = str_ends_with((string) $route->getName(), '.documents.download');
+        $event = match (true) {
+            ! $request->isMethodSafe() => PatientAccessEvent::Changed,
+            $download                  => PatientAccessEvent::Downloaded,
+            default                    => PatientAccessEvent::Viewed,
+        };
+
+        if (($scope !== null && ! $access->allows($scope)) || ($act !== null && ! $access->canAct)) {
+            $this->mandates->recordDelegateAccess($mandate, $event, PatientAccessOutcome::Denied, $object);
+            abort(403);
+        }
 
         $request->attributes->set(self::ATTRIBUTE, $mandate);
         $request->attributes->set(ResolvePatientPerson::ATTRIBUTE, $mandate->person);
@@ -52,6 +90,24 @@ class AuthorizePatientMandate
         $request->query->set('sale_id', (string) $mandate->sales_lead_id);
         $route->forgetParameter('mandateId');
 
-        return $next($request);
+        $response = $next($request);
+
+        if ($event !== PatientAccessEvent::Changed && $response->isSuccessful()) {
+            $this->mandates->recordDelegateAccess($mandate, $event, PatientAccessOutcome::Success, $object);
+        }
+
+        return $response;
+    }
+
+    /**
+     * @return array{category: string, id: int|null}
+     */
+    private function object(Route $route): array
+    {
+        $name = str_replace('api.patient.me.mandate-access.', '', (string) $route->getName());
+        [$category, $parameter] = self::OBJECTS[$name] ?? [PatientMandateService::OBJECT_DOSSIER, null];
+        $id = $parameter !== null ? $route->parameter($parameter) : null;
+
+        return ['category' => $category, 'id' => is_numeric($id) ? (int) $id : null];
     }
 }

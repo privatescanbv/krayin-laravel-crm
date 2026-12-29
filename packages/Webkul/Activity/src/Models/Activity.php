@@ -50,15 +50,21 @@ class Activity extends Model implements ActivityContract
     public const AUDIT_INSURANCE = 'insurance';
 
     /**
+     * Views and downloads by a delegate of the patient portal, and calls refused on the rights of the mandate
+     * (ticket PatientPortaal 25). Written by {@see \App\Services\PatientPortal\PatientMandateService::recordDelegateAccess()}.
+     */
+    public const AUDIT_MANDATE_ACCESS = 'mandate_access';
+
+    /**
      * Audit kinds that can only be written through {@see recordAudit()} and never be changed.
      * Every restricted audit is protected as well.
      */
-    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE, self::AUDIT_INSURANCE];
+    public const PROTECTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_SALES_AUTO_STAGE, self::AUDIT_INSURANCE, self::AUDIT_MANDATE_ACCESS];
 
     /**
      * Audit records that are only visible to global admins and can only be created through recordAudit().
      */
-    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE];
+    public const RESTRICTED_AUDITS = [self::AUDIT_LOST_REASON, self::AUDIT_INSURANCE, self::AUDIT_MANDATE_ACCESS];
 
     /**
      * Define table name of property

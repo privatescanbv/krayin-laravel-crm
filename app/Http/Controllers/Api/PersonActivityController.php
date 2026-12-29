@@ -128,7 +128,7 @@ class PersonActivityController extends Controller
                 : null;
 
             if ($mandate !== null) {
-                $this->mandateService->logDelegateAction($mandate, "bericht verstuurd in gesprek {$conversation->id} namens de patiënt");
+                $this->mandateService->logDelegateAction($mandate, "bericht verstuurd in gesprek {$conversation->id} namens de patiënt", PatientMandateService::OBJECT_CONVERSATION, $conversation->id);
             }
 
             return PatientMessage::create([

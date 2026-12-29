@@ -8,7 +8,7 @@
 **Trello:** https://trello.com/c/VYUlG5zO
 **Trello-label:** `NOT_READY`
 
-**Afhankelijk van:** [portaal/02](../portaal/02-appointment-detail.md)  ·  **Grootte:** S  ·  **Prio:** S  ·  **Bron:** APPT-004
+**Afhankelijk van:** [portaal/02](../../portaal/02-appointment-detail.md)  ·  **Grootte:** S  ·  **Prio:** S  ·  **Bron:** APPT-004
 
 ## Scope
 
@@ -23,7 +23,7 @@
 
 ## Overdracht — DEV → TESTER/Architect (2026-12-29)
 
-- **Oplevering / tickets:** `tickets/patient-portaal/19-appointment-requests.md`.
+- **Oplevering / tickets:** `tickets/patient-portaal/closed/19-appointment-requests.md`.
 - **Fase / volgende rol:** gebouwd en getest → TESTER. PO: tekst criterium 10 aanpassen volgens Architect-advies.
 - **Waar:** branch `factory/96-patient-portaal`.
 - **Gedaan:**

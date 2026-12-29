@@ -36,7 +36,7 @@
 
 ## Overdracht — DEV → TESTER (2026-12-29)
 
-- **Oplevering / tickets:** `tickets/patient-portaal/15-actions.md` (beperkte scope van de PO: alleen `document_request`).
+- **Oplevering / tickets:** `tickets/patient-portaal/closed/15-actions.md` (beperkte scope van de PO: alleen `document_request`).
 - **Waar:** branch `factory/96-patient-portaal`.
 - **Gedaan:**
   - `GET api/patient/{id}/actions?sale_id=&page=&per_page=`: open documentverzoeken (taak, `additional.requested_document_type`,

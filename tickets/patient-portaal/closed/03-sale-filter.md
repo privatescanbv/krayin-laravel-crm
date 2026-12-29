@@ -12,7 +12,7 @@
 ## Doel
 
 Het sale-detail haalt zijn afspraken en documenten op via de bestaande endpoints, in plaats van
-geneste kopieën in de sale-response (afspraak 2 in [00-plan](00-plan.md)).
+geneste kopieën in de sale-response (afspraak 2 in [00-plan](../00-plan.md)).
 
 ## Scope
 

@@ -6,8 +6,8 @@
 **Afhankelijk van:** –  ·  **Grootte:** L  ·  **Prio:** hoog  ·  **Bron:** api-voorstel §5, gap-analyse G-6
 
 Gedeeld door beide portalen: één tabel, één beheerscherm. Voorrang boven de andere tickets, want
-[patient-portaal/08](../patient-portaal/08-documents-seen-and-filters.md),
-[09](../patient-portaal/09-patient-upload.md) en de documenttickets van het kliniekportaal (G-6, G-6a in de
+[patient-portaal/08](../patient-portaal/closed/08-documents-seen-and-filters.md),
+[09](../patient-portaal/closed/09-patient-upload.md) en de documenttickets van het kliniekportaal (G-6, G-6a in de
 [gap-analyse](../kliniekportaal-api-gap-analyse.md)) hangen eraan.
 
 ## Doel
@@ -59,7 +59,7 @@ Tabel `document_types` (model `App\Models\DocumentType`):
 | Vragenlijsten | | aan | aan | |
 | Informatie | | aan | aan | bijv. voorbereiding, folders |
 | Financieel | `financial` | uit | aan | orderbevestigingen; de code die ze aanmaakt zoekt dit type op via de `key` |
-| Extern aangeleverd | `own_upload` | aan | aan | type voor patiënt-uploads ([patient-portaal/09](../patient-portaal/09-patient-upload.md)) |
+| Extern aangeleverd | `own_upload` | aan | aan | type voor patiënt-uploads ([patient-portaal/09](../patient-portaal/closed/09-patient-upload.md)) |
 
 De vier typen met een `key` zijn systeemtypen: niet te verwijderen, `key` niet te wijzigen. Beginwaarden van
 de schakelaars zijn akkoord; daarna is alles zelf te beheren.

@@ -18,7 +18,7 @@
   met een patiëntvriendelijke `rejection_reason`.
 - CRM-admin: status zetten op een patiënt-upload (alleen nodig als V-P7 "goedkeuren" wordt).
 - Een patiënt-upload krijgt altijd het systeemtype "Extern aangeleverd" (`key = own_upload`,
-  [portaal/01](../portaal/01-document-type.md)); `document_type_id` uit de request is dus niet nodig. De
+  [portaal/01](../../portaal/01-document-type.md)); `document_type_id` uit de request is dus niet nodig. De
   medewerker kan het type later omzetten in de CRM-admin.
 - `GET patient/{id}/documents?source=own`: eigen uploads met `processing_status`, ook zonder publicatie.
 

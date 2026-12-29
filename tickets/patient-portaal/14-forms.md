@@ -1,6 +1,6 @@
 # 14 — Formulieren per sale
 
-- **Status:** gebouwd, te testen (29-12-2026). Branch `factory/96-patient-portaal`.
+- **Status:** gebouwd, nog testen (2026-12-29)
   - `GET patient/{id}/forms` leest uit het CRM (`PatientFormListService`), zonder Forms-aanroep. `patient.stub` is eraf op de drie routes.
   - `PUT api/forms/{id}/status` loopt via dezelfde ingang als de webhook en de uurlijkse sync (`FormStatusReceiver`); een voltooid formulier gaat niet meer terug naar een eerdere stap.
   - `POST api/forms/{id}/alerts` maakt een taak op de sale (anders de lead), idempotent via de unieke kolom `activities.idempotency_key`.

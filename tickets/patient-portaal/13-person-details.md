@@ -1,5 +1,10 @@
 # 13 — Persoonsgegevens: whitelist, huisarts/noodcontact, correctieverzoek
 
+- **Status:** gedaan (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit 4324df3b6.
+  - `GET/PATCH details` met `editable_fields`, huisarts en noodcontact; kerngegevens geven 422; wijziging staat als system activity in het logboek (getest); correctieverzoek maakt precies één taak (getest).
+  - Afwijkend: `PUT naw` accepteert nog kerngegevens (naam e.d.), omdat het oude portaal die stuurt. De whitelist geldt alleen voor `details`.
+  - Gecontroleerd op 29-12-2026: `tests/Feature/Api/patient` groen (169 tests).
+
 **Trello:** https://trello.com/c/p5wS2icO
 **Trello-label:** `NOT_READY`
 

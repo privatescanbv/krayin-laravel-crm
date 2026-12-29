@@ -1,5 +1,9 @@
 # 15 — Patiëntacties (`actions`)
 
+- **Status:** deels, stub (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit bfc01a9c5.
+  - `GET actions` geeft vaste voorbeelddata (`PatientActionController::staticActions()`), achter `patient.stub`.
+  - Nog nodig: samenvoegen van de echte bronnen (14, 09, 17, `OrderPersonConfirmation`) en de CRM-admin om een document op te vragen.
+
 **Trello:** https://trello.com/c/Kb8zGR49
 **Trello-label:** `NOT_READY`
 

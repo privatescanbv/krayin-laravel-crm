@@ -1,5 +1,7 @@
 # 06 — Wachtwoord alleen in Keycloak
 
+- **Status:** open (29-12-2026). Niet gebouwd: `Person::getDecryptedPassword()` wordt nog gelezen in `PatientPasswordController` en `PersonKeycloakService` (regels 42 en 183); het CRM bewaart dus nog een terug te ontsleutelen wachtwoord.
+
 **Trello:** https://trello.com/c/U9cv1QGn
 **Trello-label:** `NOT_READY`
 

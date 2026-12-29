@@ -1,5 +1,8 @@
 # 04 — Auth: `patient/me/*` en Person in de middleware
 
+- **Status:** open (29-12-2026). Niet gebouwd: geen `patient/me/*`-routes en geen `patient.person`-middleware; controllers resolven de persoon nog zelf (`KeycloakService::resolvePatientOrFail()`).
+  - Nog nodig: eerst bespreken (Architecture Mode) en besluit V-P1 (K3).
+
 **Trello:** https://trello.com/c/VXYr9V4D
 **Trello-label:** `NOT_READY`
 

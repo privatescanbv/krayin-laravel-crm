@@ -1,5 +1,9 @@
 # 21 — Voorkeuren per kanaal en reminder-stop
 
+- **Status:** deels (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit 3a44d2cbe.
+  - Voorkeuren per kanaal (`email`, `sms`, `push`) in `PersonPreferenceKey`; e-mail aan, sms uit, push uit (besluit 17-12).
+  - Nog open: NOT-004 reminder-stop; wacht op ticket 15.
+
 **Trello:** https://trello.com/c/BiTHnTQc
 **Trello-label:** `NOT_READY`
 

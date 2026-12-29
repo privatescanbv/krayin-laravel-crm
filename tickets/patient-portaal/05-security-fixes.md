@@ -1,5 +1,10 @@
 # 05 — Security-fixes bestaande patiënt-API
 
+- **Status:** gedaan (29-12-2026). Repo krayin-laravel-crm, branch `development`, o.a. commit 3a44d2cbe "password hardening".
+  - K12: geen `print_r` meer in `app/Http/Controllers/Api`. K4: `current_password` altijd verplicht, ook met bearer (getest). K6: `POST patient/password/reset` met reset-token. K17: `throttle:patient` (120/min per patiënt) op de hele groep, 429 getest.
+  - Afwijkend: de oude route `patient/{id}/password/reset` blijft als alias voor het huidige portaal.
+  - Gecontroleerd op 29-12-2026: `tests/Feature/Api/patient` groen (169 tests).
+
 **Trello:** https://trello.com/c/f3hnvVP5
 **Trello-label:** `NOT_READY`
 

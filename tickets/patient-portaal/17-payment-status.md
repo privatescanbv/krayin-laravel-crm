@@ -1,5 +1,7 @@
 # 17 — Betaalstatus per sale
 
+- **Status:** open (29-12-2026). Niet gebouwd: `payment_status` en `outstanding_amount` op het sale-detail zijn altijd `null`.
+
 **Trello:** https://trello.com/c/hcqJgphl
 **Trello-label:** `NOT_READY`
 

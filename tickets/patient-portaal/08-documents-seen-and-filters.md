@@ -1,5 +1,10 @@
 # 08 — Documenten: gezien-status en filters
 
+- **Status:** gedaan (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit 2d6af28b4 (migratie `add_seen_at_to_activity_portal_persons_table`).
+  - `seen`, filter `?type=` (een of meer ids, komma-gescheiden) en `?sale_id=`; download zet `seen` niet (getest). Ongepubliceerde documenten: niet in de lijst, 404 (getest).
+  - Afwijkend: de route heet `POST documents/{documentId}/read` in plaats van `/seen`; `type` filtert op `document_types`-id's.
+  - Gecontroleerd op 29-12-2026: `tests/Feature/Api/patient` groen (169 tests).
+
 **Trello:** https://trello.com/c/KKALHSEz
 **Trello-label:** `NOT_READY`
 

@@ -1,5 +1,10 @@
 # 16 — `counters` uitbreiden tot dashboard
 
+- **Status:** deels (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit bfc01a9c5 en 6e9e726e1.
+  - `counters` is ongewijzigd (oude drie velden, getest). Nieuw: `GET dashboard` met `unread_messages`, `open_forms` (-1 bij Forms-fout), `unread_documents`, `next_appointment`, `sales` en `contact`. Query-aantal constant (getest).
+  - Afwijkend: apart endpoint `dashboard` in plaats van uitbreiding van `counters`; `unread_documents` in plaats van `new_documents`.
+  - Nog open: `open_actions` is `null` zolang ticket 15 een stub is.
+
 **Trello:** https://trello.com/c/NlqLeIr1
 **Trello-label:** `NOT_READY`
 

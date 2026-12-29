@@ -1,5 +1,9 @@
 # 20 — Tijdlijn per sale
 
+- **Status:** deels, stub (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit bfc01a9c5.
+  - `GET sales/{id}/timeline` geeft vaste data voor vaste sale-id's (`PatientSalesController::timeline()`), achter `patient.stub`.
+  - Nog nodig: afleiden uit statuswissels, afspraken en gepubliceerde uitslagen.
+
 **Trello:** https://trello.com/c/BUXtvUcx
 **Trello-label:** `NOT_READY`
 

@@ -1,5 +1,9 @@
 # 09 — Patiënt-upload: soort, sale en verwerkingsstatus
 
+- **Status:** deels (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit 3a44d2cbe "upload status".
+  - API gebouwd: `PatientFileUploadRequest` met `sale_id` (andere persoon geeft 422, getest) en `request_id`; `processing_status` start op `received`; type is altijd "Extern aangeleverd" (`DocumentType::KEY_OWN_UPLOAD`); `?source=own` (getest). Upload zonder sale/request van het huidige portaal werkt nog.
+  - Nog open: status zetten op een patiënt-upload in de CRM-admin. Alleen nodig als V-P7 "goedkeuren" wordt; besluit ontbreekt.
+
 **Trello:** https://trello.com/c/IcTxdf8D
 **Trello-label:** `NOT_READY`
 

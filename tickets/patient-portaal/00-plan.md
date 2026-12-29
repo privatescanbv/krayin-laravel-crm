@@ -42,29 +42,31 @@ Bronnen:
 
 ## Tickets
 
+- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 11–13. Deels: 09, 16, 21. Stub (vaste data, 501 zonder `PATIENT_PORTAL_STUBS`): 14, 15, 19, 20. Open: 04, 06, 17, 18. Status en afwijkingen staan per ticket.
+
 | # | Ticket | Afhankelijk van | Grootte | Prio |
 |---|---|---|---|---|
 | 01 | [Patiëntstatus van een sale](01-patient-sale-status.md) · **gedaan (17-12-2026)** | – | S | M |
 | 02 | [Endpoint sales: lijst + detail](02-sales-endpoint.md) · **gedaan (17-12-2026)** | 01 | M | M |
-| 03 | [`sale_id`-filter op afspraken en documenten](03-sale-filter.md) | – | S | M |
-| 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) | – | M | M |
-| 05 | [Security-fixes bestaande patiënt-API](05-security-fixes.md) | – | S | M |
-| 06 | [Wachtwoord alleen in Keycloak](06-password-keycloak-only.md) | 05 | M | M |
+| 03 | [`sale_id`-filter op afspraken en documenten](03-sale-filter.md) · **gedaan (29-12-2026)** | – | S | M |
+| 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) · **open (29-12-2026)** | – | M | M |
+| 05 | [Security-fixes bestaande patiënt-API](05-security-fixes.md) · **gedaan (29-12-2026)** | – | S | M |
+| 06 | [Wachtwoord alleen in Keycloak](06-password-keycloak-only.md) · **open (29-12-2026)** | 05 | M | M |
 | – | [Documenttypes: beheerbare collectie + beheerscherm](../portaal/01-document-type.md), **gedeeld, staat in `tickets/portaal/`** | – | L | **hoog** |
-| 08 | [Documenten: gezien-status en filters](08-documents-seen-and-filters.md) | portaal/01 | S | M |
-| 09 | [Patiënt-upload: soort, sale en verwerkingsstatus](09-patient-upload.md) | portaal/01 | M | M |
+| 08 | [Documenten: gezien-status en filters](08-documents-seen-and-filters.md) · **gedaan (29-12-2026)** | portaal/01 | S | M |
+| 09 | [Patiënt-upload: soort, sale en verwerkingsstatus](09-patient-upload.md) · **deels (29-12-2026)** | portaal/01 | M | M |
 | – | [Afspraak-detail en stabiele afspraak-id's](../portaal/02-appointment-detail.md), **gedeeld, staat in `tickets/portaal/`** | portaal/01 | M | **hoog** |
-| 11 | [Berichten: categorie, sale, bijlagen, cursor](11-messages.md) | – | M | M |
-| 12 | [Meldingen: lezen zonder zijwerking, read/dismiss](12-notifications.md) | – | S | M |
-| 13 | [Persoonsgegevens: whitelist, huisarts/noodcontact, correctieverzoek](13-person-details.md) | – | M | M/S |
-| 14 | [Formulieren per sale](14-forms.md) | 02 | M | M |
-| 15 | [Patiëntacties (`actions`)](15-actions.md) | 09, 14 | M | M |
-| 16 | [`counters` uitbreiden tot dashboard](16-dashboard.md) | 02, 08, 11, 15 | M | M |
-| 17 | [Betaalstatus per sale](17-payment-status.md) | 02 | S | M |
-| 18 | [Features per sale-type](18-sale-features.md) | 02 | S | M |
-| 19 | [Afspraakverzoek wijzigen/annuleren](19-appointment-requests.md) | portaal/02 | S | S |
-| 20 | [Tijdlijn per sale](20-sale-timeline.md) | 01, portaal/02 | M | S |
-| 21 | [Voorkeuren per kanaal en reminder-stop](21-preferences-reminders.md) | 15 | S | S |
+| 11 | [Berichten: categorie, sale, bijlagen, cursor](11-messages.md) · **gedaan (29-12-2026)** | – | M | M |
+| 12 | [Meldingen: lezen zonder zijwerking, read/dismiss](12-notifications.md) · **gedaan (29-12-2026)** | – | S | M |
+| 13 | [Persoonsgegevens: whitelist, huisarts/noodcontact, correctieverzoek](13-person-details.md) · **gedaan (29-12-2026)** | – | M | M/S |
+| 14 | [Formulieren per sale](14-forms.md) · **deels, stub (29-12-2026)** | 02 | M | M |
+| 15 | [Patiëntacties (`actions`)](15-actions.md) · **deels, stub (29-12-2026)** | 09, 14 | M | M |
+| 16 | [`counters` uitbreiden tot dashboard](16-dashboard.md) · **deels (29-12-2026)** | 02, 08, 11, 15 | M | M |
+| 17 | [Betaalstatus per sale](17-payment-status.md) · **open (29-12-2026)** | 02 | S | M |
+| 18 | [Features per sale-type](18-sale-features.md) · **open (29-12-2026)** | 02 | S | M |
+| 19 | [Afspraakverzoek wijzigen/annuleren](19-appointment-requests.md) · **deels, stub (29-12-2026)** | portaal/02 | S | S |
+| 20 | [Tijdlijn per sale](20-sale-timeline.md) · **deels, stub (29-12-2026)** | 01, portaal/02 | M | S |
+| 21 | [Voorkeuren per kanaal en reminder-stop](21-preferences-reminders.md) · **deels (29-12-2026)** | 15 | S | S |
 
 Volgorde: portaal/01 (voorrang) → 05 (snel, risico weg) → 04 → 01–03 → portaal/02 → 08–09 → 11–13 → 14–15 → 16–18 → S-tickets.
 

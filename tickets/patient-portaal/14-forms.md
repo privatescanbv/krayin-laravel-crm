@@ -1,5 +1,9 @@
 # 14 — Formulieren per sale
 
+- **Status:** deels, stub (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit bfc01a9c5.
+  - `GET forms` en de Forms-callbacks `PUT api/forms/{id}/status` en `POST api/forms/{id}/alerts` bestaan in het definitieve formaat, maar geven vaste voorbeelddata en slaan niets op. Achter `patient.stub`: zonder `PATIENT_PORTAL_STUBS` geven ze 501.
+  - Nog nodig: echte bron (Anamnesis/GVL + `FormService`, filter per sale), status `submitted` opslaan, alert-taak idempotent op `alert_key`.
+
 **Trello:** https://trello.com/c/BV59ul2C
 **Trello-label:** `NOT_READY`
 

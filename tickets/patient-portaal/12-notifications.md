@@ -1,5 +1,10 @@
 # 12 — Meldingen: lezen zonder zijwerking, read/dismiss
 
+- **Status:** gedaan (29-12-2026). Repo krayin-laravel-crm, branch `development`, commit 4324df3b6.
+  - GET markeert niets (getest), `POST notifications/read` (`ids[]` of `all`), `POST notifications/{id}/dismiss` (422 bij niet-dismissable, getest). De oude `notifications/{id}/read` blijft voor het huidige portaal en dismisst.
+  - Niet nagelopen in deze controle: NOT-002 (neutrale payload van alle meldingtypen).
+  - Gecontroleerd op 29-12-2026: `tests/Feature/Api/patient` groen (169 tests).
+
 **Trello:** https://trello.com/c/vqKx0ibn
 **Trello-label:** `NOT_READY`
 

@@ -74,9 +74,8 @@ class PatientCounterController extends Controller
      * @responseField next_appointment object|null Next appointment `{id, label, start_at}`; id matches the appointments API.
      * @responseField open_actions object `{count, items}`: number of open actions and the first 3, identical to the first 3 items of GET actions.
      * @responseField sales object[] Active sales `{id, label, status: {id, label}}`, newest first.
-     * @responseField contact object Contact block `{phone, email, opening_hours}`.
      *
-     * @response 200 scenario="Success" {"data":{"unread_messages":3,"open_forms":1,"unread_documents":2,"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"open_actions":{"count":1,"items":[{"id":"document_request-77","type":"document_request","label":"Lever Verwijsbrief huisarts aan","sale":{"id":"101","label":"Total Bodyscan Royal+"},"due_at":"2027-01-15T23:59:00+01:00","target":{"id":"77","label":"Verwijsbrief huisarts"}}]},"sales":[{"id":"101","label":"Total Bodyscan Royal+","status":{"id":"scheduled","label":"Ingepland"}}],"contact":{"phone":"+31 20 000 0000","email":"info@example.com","opening_hours":"Ma-vr 8:30-17:00"}}}
+     * @response 200 scenario="Success" {"data":{"unread_messages":3,"open_forms":1,"unread_documents":2,"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"open_actions":{"count":1,"items":[{"id":"document_request-77","type":"document_request","label":"Lever Verwijsbrief huisarts aan","sale":{"id":"101","label":"Total Bodyscan Royal+"},"due_at":"2027-01-15T23:59:00+01:00","target":{"id":"77","label":"Verwijsbrief huisarts"}}]},"sales":[{"id":"101","label":"Total Bodyscan Royal+","status":{"id":"scheduled","label":"Ingepland"}}]}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Not found" {"message":"Not Found"}
      */
@@ -92,7 +91,6 @@ class PatientCounterController extends Controller
             'next_appointment' => $this->patientSaleService->appointmentLink($this->futureAppointments($person)->first(), $person)['appointment'] ?? null,
             'open_actions'     => ['count' => $actions->count(), 'items' => $actions->take(3)->values()],
             'sales'            => $this->patientSaleService->activeForDashboard($person),
-            'contact'          => config('patient_portal.contact'),
         ]]);
     }
 

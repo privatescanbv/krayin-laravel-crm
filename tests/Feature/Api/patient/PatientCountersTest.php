@@ -226,7 +226,6 @@ test('dashboard returns the new fields, with real (empty) open actions while stu
             'next_appointment' => null,
             'open_actions'     => ['count' => 0, 'items' => []],
             'sales'            => [],
-            'contact'          => config('patient_portal.contact'),
         ]]);
 });
 

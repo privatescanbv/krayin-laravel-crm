@@ -1,8 +1,8 @@
 # 16 — `counters` uitbreiden tot dashboard
 
 - **Status:** gedaan (2026-12-29). Gebouwd en getest in oplevering 99 (teamwerk), gemerged in `development`.
-  - `counters` is ongewijzigd (oude drie velden, getest). Nieuw: `GET dashboard` met `unread_messages`, `open_forms` (-1 bij Forms-fout), `unread_documents`, `next_appointment`, `open_actions` (uit `PatientActionService`, ticket 15), `sales` en `contact`. Query-aantal constant (getest).
-  - `contact` komt uit env: `PATIENT_PORTAL_CONTACT_PHONE`, `_EMAIL`, `_OPENING_HOURS` (standaard null). Beheer vult de waarden per omgeving.
+  - `counters` is ongewijzigd (oude drie velden, getest). Nieuw: `GET dashboard` met `unread_messages`, `open_forms` (-1 bij Forms-fout), `unread_documents`, `next_appointment`, `open_actions` (uit `PatientActionService`, ticket 15) en `sales`. Query-aantal constant (getest).
+  - `contact` vervallen (29-12-2026): contactgegevens zijn statische tekst in het patiëntportaal, niet uit het CRM.
   - Tests: `tests/Feature/Api/patient/PatientDashboardTest.php` plus de bestaande counters-, actions-, sales- en kliniekroltests.
   - Afwijkend: apart endpoint `dashboard` in plaats van uitbreiding van `counters`; `unread_documents` in plaats van `new_documents`.
 

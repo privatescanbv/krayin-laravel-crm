@@ -144,32 +144,6 @@ it('has no next appointment when the patient only has past appointments', functi
     $this->getJson('/api/patient/kc-dashboard-a/dashboard', $this->headers)->assertOk()->assertJsonPath('data.next_appointment', null);
 });
 
-it('shows the contact block from the configuration', function () {
-    config(['patient_portal.contact' => ['phone' => '+31 20 000 0000', 'email' => 'info@example.com', 'opening_hours' => 'Ma-vr 8:30-17:00']]);
-
-    $this->getJson('/api/patient/kc-dashboard-a/dashboard', $this->headers)
-        ->assertOk()
-        ->assertJsonPath('data.contact', ['phone' => '+31 20 000 0000', 'email' => 'info@example.com', 'opening_hours' => 'Ma-vr 8:30-17:00']);
-});
-
-it('reads the contact block from env, null when the variable is empty', function () {
-    $variables = ['PATIENT_PORTAL_CONTACT_PHONE' => '+31 20 000 0000', 'PATIENT_PORTAL_CONTACT_EMAIL' => 'info@example.com', 'PATIENT_PORTAL_CONTACT_OPENING_HOURS' => ''];
-    foreach ($variables as $name => $value) {
-        $_ENV[$name] = $_SERVER[$name] = $value;
-    }
-
-    try {
-        expect((require config_path('patient_portal.php'))['contact'])
-            ->toBe(['phone' => '+31 20 000 0000', 'email' => 'info@example.com', 'opening_hours' => null]);
-    } finally {
-        foreach (array_keys($variables) as $name) {
-            unset($_ENV[$name], $_SERVER[$name]);
-        }
-    }
-
-    expect((require config_path('patient_portal.php'))['contact'])->toBe(['phone' => null, 'email' => null, 'opening_hours' => null]);
-});
-
 it('runs the same number of queries for 1 and for 4 active sales with an order and a document request each', function () {
     $type = DocumentType::factory()->create(['name' => 'Verwijsbrief huisarts']);
     $addSale = function () use ($type): void {

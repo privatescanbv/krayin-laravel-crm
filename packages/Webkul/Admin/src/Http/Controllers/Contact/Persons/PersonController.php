@@ -704,36 +704,6 @@ class PersonController extends Controller
     }
 
     /**
-     * Return match score breakdown between a lead and a person for UI tooltips.
-     */
-    public function matchScoreBreakdown(int $personId, int $leadId): JsonResponse
-    {
-        try {
-            $lead = Lead::findOrFail($leadId);
-            $person = Person::findOrFail($personId);
-
-            $result = $this->buildLeadToPersonMatchBreakdown($lead, $person);
-
-            // Compute legacy breakdown data for UI (weights and matched flags)
-            $legacyBreakdown = $this->buildLegacyBreakdown($lead, $person, $result['percentage']);
-
-            return response()->json([
-                'lead_id' => $lead->id,
-                'person_id' => $person->id,
-                'percentage' => $result['percentage'],
-                'total_fields' => $result['total_fields'],
-                'matching_fields' => $result['matching_fields'],
-                'field_differences' => $result['field_differences'],
-                'breakdown' => $legacyBreakdown,
-            ]);
-        } catch (Throwable $e) {
-            return response()->json([
-                'message' => __('messages.person.match_score_error'),
-            ], 400);
-        }
-    }
-
-    /**
      * Simplified single-person scoring API: /admin/contacts/persons/searchByLead?lead_id=..&person_id=..
      * Returns score percentage and breakdown for reuse in UI components.
      */

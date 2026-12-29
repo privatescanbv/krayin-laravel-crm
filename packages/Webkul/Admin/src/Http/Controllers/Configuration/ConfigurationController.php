@@ -3,12 +3,9 @@
 namespace Webkul\Admin\Http\Controllers\Configuration;
 
 use App\Services\Anamnesis\FormDeadline;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\ConfigurationForm;
@@ -67,34 +64,4 @@ class ConfigurationController extends Controller
         return redirect()->back();
     }
 
-    /**
-     * download the file for the specified resource.
-     *
-     * @return Response
-     */
-    public function download()
-    {
-        $path = request()->route()->parameters()['path'];
-
-        $fileName = 'configuration/'.$path;
-
-        $config = $this->configurationRepository->findOneByField('value', $fileName);
-
-        return Storage::download($config['value']);
-    }
-
-    /**
-     * Display a listing of the resource.
-     */
-    public function search(): JsonResponse
-    {
-        $results = $this->configurationRepository->search(
-            system_config()->getItems(),
-            request()->query('query')
-        );
-
-        return new JsonResponse([
-            'data' => $results,
-        ]);
-    }
 }

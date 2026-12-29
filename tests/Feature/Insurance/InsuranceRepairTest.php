@@ -34,7 +34,7 @@ function repairInsurer(string $name = 'Fictieve Verzekeraar', bool $active = tru
 
 function syncUrl(Lead $lead, Person $person): string
 {
-    return route('admin.contacts.persons.sync_lead_to_person_update', [$lead->id, $person->id]);
+    return route('admin.leads.sync-lead-to-person-update', [$lead->id, $person->id]);
 }
 
 // --- Criterium 1: lead-to-person sync screen ---------------------------------------------------------------
@@ -43,7 +43,7 @@ test('the lead sync screen shows the insurance fields and does not log a normal 
     $person = Person::factory()->create();
     $lead = Lead::factory()->create();
 
-    $this->get(route('admin.contacts.persons.sync_lead_to_person', [$lead->id, $person->id]))
+    $this->get(route('admin.leads.sync-lead-to-person', [$lead->id, $person->id]))
         ->assertOk()
         ->assertSee('name="health_insurer_id"', false)
         ->assertSee('name="insurance_policy_number"', false);
@@ -118,7 +118,7 @@ test('without the person edit right the lead sync neither shows nor accepts insu
     $this->actingAs(makeUser(['role_id' => $role->id, 'view_permission' => 'global']), 'user');
     $viewsBefore = insuranceAudit()->count();
 
-    $this->get(route('admin.contacts.persons.sync_lead_to_person', [$lead->id, $person->id]))->assertDontSee('name="insurance_policy_number"', false);
+    $this->get(route('admin.leads.sync-lead-to-person', [$lead->id, $person->id]))->assertDontSee('name="insurance_policy_number"', false);
     $this->postJson(syncUrl($lead, $person), ['insurance_submitted' => 1, 'insurance_policy_number' => 'HACK-1'])->assertForbidden();
 
     expect($person->fresh()->insurance_policy_number)->toBe('KEEP-3')->and(insuranceAudit()->count())->toBe($viewsBefore);

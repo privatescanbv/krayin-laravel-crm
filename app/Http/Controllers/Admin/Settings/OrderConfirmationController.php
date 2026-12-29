@@ -19,7 +19,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Throwable;
@@ -105,34 +104,6 @@ class OrderConfirmationController extends Controller
         return response()->json([
             'message' => 'Orderstatus gezet op verstuurd.',
         ], 200);
-    }
-
-    /**
-     * Get list of available order confirmation templates.
-     */
-    public function getConfirmationTemplates(): JsonResponse
-    {
-        $templatesPath = resource_path('views/adminc/email_templates/order');
-        $templates = [];
-
-        if (File::exists($templatesPath)) {
-            $files = File::files($templatesPath);
-
-            foreach ($files as $file) {
-                $filename = $file->getFilename();
-                if (str_ends_with($filename, '.blade.php')) {
-                    $name = str_replace('.blade.php', '', $filename);
-                    $templates[] = [
-                        'name'  => $name,
-                        'label' => ucfirst(str_replace('_', ' ', $name)),
-                    ];
-                }
-            }
-        }
-
-        return response()->json([
-            'data' => $templates,
-        ]);
     }
 
     /**

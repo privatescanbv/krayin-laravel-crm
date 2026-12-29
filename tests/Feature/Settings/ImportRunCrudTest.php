@@ -34,10 +34,6 @@ test('no route, breadcrumb or configuration item refers to the removed screens',
         ->and(Breadcrumbs::exists('settings.import-logs.view'))->toBeFalse()
         ->and(system_config()->getItems()->flatMap(fn ($item) => $item->getChildren()->map->getKey())->all())
         ->not->toContain('report.import');
-
-    $this->getJson(route('admin.configuration.search', ['query' => 'Import Runs']))
-        ->assertOk()
-        ->assertDontSee('Import Runs');
 });
 
 test('the old report import url gives a 404 and no server error', function () {

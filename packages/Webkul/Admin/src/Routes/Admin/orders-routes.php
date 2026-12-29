@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\Planning\OrderItemPlanningController;
 use App\Http\Controllers\Admin\Planning\ResourcePlanningMonitorController;
 use App\Http\Controllers\Admin\Settings\OrderAfbController;
 use App\Http\Controllers\Admin\Settings\OrderConfirmationController;
@@ -67,7 +66,6 @@ Route::controller(OrderConfirmationController::class)->prefix('orders')->group(f
     Route::post('{orderId}/status/sent', 'markAsSent')->name('admin.orders.status.sent');
 
     // Order confirmation letter routes
-    Route::get('confirmation/templates', 'getConfirmationTemplates')->name('admin.orders.confirmation.templates');
     Route::get('{orderId}/confirmation/template-content', 'getConfirmationTemplateContent')->name('admin.orders.confirmation.template-content');
     Route::post('{orderId}/confirmation/save', 'saveConfirmationLetter')->name('admin.orders.confirmation.save');
     Route::post('{orderId}/confirmation/preview-pdf', 'previewConfirmationLetterPdf')->name('admin.orders.confirmation.preview-pdf');
@@ -99,7 +97,6 @@ Route::controller(OrderPaymentController::class)
  */
 Route::controller(OrderItemController::class)->prefix('order-items')->group(function () {
     Route::get('', 'index')->name('admin.order_items.index');
-    Route::get('create', 'create')->name('admin.order_items.create');
     Route::post('create', 'store')->name('admin.order_items.store');
     Route::get('edit/{id}', 'edit')->name('admin.order_items.edit');
     Route::put('edit/{id}', 'update')->name('admin.order_items.update');
@@ -107,14 +104,6 @@ Route::controller(OrderItemController::class)->prefix('order-items')->group(func
     Route::patch('{id}/force-received', 'forceReceived')->name('admin.order_items.force_received');
     Route::delete('', 'destroy')->name('admin.order_items.bulk_delete');
     Route::delete('{id}', 'destroy')->name('admin.order_items.delete');
-});
-
-/**
- * Planning routes.
- */
-Route::middleware(['user'])->controller(OrderItemPlanningController::class)->prefix('planning')->group(function () {
-    Route::get('order-item/{orderItemId}/availability', 'availability')->name('admin.planning.order_item.availability');
-    Route::post('order-item/{orderItemId}/book', 'book')->name('admin.planning.order_item.book');
 });
 
 /**

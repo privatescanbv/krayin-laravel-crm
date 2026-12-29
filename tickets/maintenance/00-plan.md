@@ -23,7 +23,7 @@ opgebouwde URL's, dynamisch samengestelde namen)? Twijfelgevallen zijn met de ha
 
 | # | Ticket | Hangt af van | Status |
 |---|---|---|---|
-| 01 | [Ongebruikte routes en views verwijderen](01-ongebruikte-routes-en-views.md) | – | open (29-12-2026) |
+| 01 | [Ongebruikte routes en views verwijderen](test/01-ongebruikte-routes-en-views.md) | – | gebouwd, nog testen (29-12-2026) |
 | 02 | [Twijfelgevallen en niet-onderzochte delen](02-onderzoek-dode-code.md) | – | open (29-12-2026) |
 
 ## Buiten scope

@@ -3,7 +3,7 @@
 - **Status:** open (29-12-2026)
 
 **Epic:** [Onderhoud — dode code opruimen](00-plan.md)
-**Hangt af van:** [01](01-ongebruikte-routes-en-views.md)
+**Hangt af van:** [01](test/01-ongebruikte-routes-en-views.md)
 
 **Als** ontwikkelaar
 **wil ik** weten welke code nog meer ongebruikt is
@@ -12,7 +12,7 @@
 ## Nu
 
 Het onderzoek van 29-12-2026 keek naar klassen in `app/`, Blade-views en `admin/*`/`patient/*`-routes.
-Hieronder wat niet zeker genoeg was voor [01](01-ongebruikte-routes-en-views.md), en wat niet onderzocht is.
+Hieronder wat niet zeker genoeg was voor [01](test/01-ongebruikte-routes-en-views.md), en wat niet onderzocht is.
 
 ### Twijfelgevallen
 
@@ -26,6 +26,13 @@ Hieronder wat niet zeker genoeg was voor [01](01-ongebruikte-routes-en-views.md)
   tabel/kanban-wissel nog bestaat.
 - **`admin.keycloak.logout`**: alleen in tests. Nagaan of Keycloak (front-channel logout) of de
   Keycloak-config deze URL gebruikt.
+- **Na 01 zonder aanroep** (gevonden bij de bouw van 01, 29-12-2026):
+  `OrderItemPlanningController::show` en view `planning/order_item` (show heeft geen route);
+  `order_items/create.blade.php` en `OrderItemController::getCreateViewData` (route `admin.order_items.create` is weg);
+  `CoreConfigRepository::search` (alleen gebruikt door de verwijderde configuratie-zoekroute).
+- **Dubbele boeking in de monitor**: de verwijderde `OrderItemPlanningController::book()` weigerde een overlappende
+  boeking op dezelfde resource (409, `lockForUpdate`); `admin.planning.monitor.order_item.book` doet dat niet. Geen
+  zichtbare wijziging (de schermen gebruikten alleen de monitor), maar nagaan of de monitor dit moet krijgen.
 
 ### Niet onderzocht
 

@@ -104,7 +104,6 @@ Route::prefix('settings')->group(function () {
         Route::post('create', 'store')->name('admin.clinic_departments.store');
         Route::get('edit/{id}', 'edit')->name('admin.clinic_departments.edit');
         Route::put('edit/{id}', 'update')->name('admin.clinic_departments.update');
-        Route::delete('', 'destroy')->name('admin.clinic_departments.bulk_delete');
         Route::delete('{id}', 'destroy')->name('admin.clinic_departments.delete');
     });
 
@@ -125,7 +124,6 @@ Route::prefix('settings')->group(function () {
         Route::get('edit/{id}', 'edit')->name('admin.settings.product_types.edit');
         Route::put('edit/{id}', 'update')->name('admin.settings.product_types.update');
         Route::get('search', 'search')->name('admin.settings.product_types.search');
-        Route::delete('', 'destroy')->name('admin.settings.product_types.bulk_delete');
         Route::delete('{id}', 'destroy')->name('admin.settings.product_types.delete');
     });
 
@@ -138,9 +136,7 @@ Route::prefix('settings')->group(function () {
         Route::post('create', 'store')->name('admin.settings.document_types.store');
         Route::get('edit/{id}', 'edit')->name('admin.settings.document_types.edit');
         Route::put('edit/{id}', 'update')->name('admin.settings.document_types.update');
-        Route::get('search', 'search')->name('admin.settings.document_types.search');
-        Route::delete('', 'destroy')->name('admin.settings.document_types.bulk_delete');
-        Route::delete('{id}', 'destroy')->name('admin.settings.document_types.delete');
+        Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.settings.document_types.delete');
     });
 
     /**
@@ -206,7 +202,6 @@ Route::prefix('settings')->group(function () {
         Route::get('edit/{id}', 'edit')->name('admin.settings.resource_types.edit');
         Route::put('edit/{id}', 'update')->name('admin.settings.resource_types.update');
         Route::get('search', 'search')->name('admin.settings.resource_types.search');
-        Route::delete('', 'destroy')->name('admin.settings.resource_types.bulk_delete');
         Route::delete('{id}', 'destroy')->name('admin.settings.resource_types.delete');
     });
 

@@ -233,7 +233,7 @@ test('the lead sync never copies insurance data', function () {
     $person = Person::factory()->create(['health_insurer_id' => $insurer->id, 'insurance_policy_number' => 'KEEP-1']);
     $lead = Lead::factory()->create();
 
-    $this->post(route('admin.contacts.persons.sync_lead_to_person_update', [$lead->id, $person->id]), [
+    $this->post(route('admin.leads.sync-lead-to-person-update', [$lead->id, $person->id]), [
         'choice' => ['health_insurer_id' => 'lead', 'insurance_policy_number' => 'lead'],
     ]);
 

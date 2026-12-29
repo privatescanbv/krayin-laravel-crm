@@ -20,13 +20,14 @@ beforeEach(function () {
     $this->actingAs($user, 'user');
 });
 
-test('order item book returns 422 when no active partner product for resource clinic', function () {
+test('monitor book returns 422 when no active partner product for resource clinic', function () {
     $date = Carbon::tomorrow()->setTime(10, 0);
     $orderItem = OrderItem::factory()->create();
     $resource = resourceWithShiftCovering($date);
+    matchOrderItemAndResourceType($orderItem, $resource);
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),
@@ -59,10 +60,11 @@ test('soft deleted partner product is not bookable even when active flag is true
         ->not->toContain($product->id);
 });
 
-test('order item book returns 422 when only soft deleted partner product exists for clinic', function () {
+test('monitor book returns 422 when only soft deleted partner product exists for clinic', function () {
     $date = Carbon::tomorrow()->setTime(10, 0);
     $orderItem = OrderItem::factory()->create();
     $resource = resourceWithShiftCovering($date);
+    matchOrderItemAndResourceType($orderItem, $resource);
 
     $partnerProduct = PartnerProduct::factory()->create([
         'product_id' => $orderItem->product_id,
@@ -72,7 +74,7 @@ test('order item book returns 422 when only soft deleted partner product exists 
     $partnerProduct->delete();
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),
@@ -84,14 +86,15 @@ test('order item book returns 422 when only soft deleted partner product exists 
     expect($response->json('message'))->toContain('geen actief partnerproduct');
 });
 
-test('order item book succeeds when active partner product matches resource clinic', function () {
+test('monitor book succeeds when active partner product matches resource clinic', function () {
     $date = Carbon::tomorrow()->setTime(10, 0);
     $orderItem = OrderItem::factory()->create();
     $resource = resourceWithShiftCovering($date);
+    matchOrderItemAndResourceType($orderItem, $resource);
     attachPartnerProductForOrderItemAndResource($orderItem, $resource);
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),

@@ -44,8 +44,8 @@ test('weekday map blocks expand to availability', function (): void {
     $this->withoutMiddleware();
 
     $order = Order::factory()->create(['sales_lead_id' => $this->salesLead->id]);
-    $orderItem = OrderItem::factory()->create(['order_id' => $order->id]);
-    $resource = Resource::factory()->create();
+    OrderItem::factory()->create(['order_id' => $order->id]);
+    $resource = resourceWithActiveClinic();
 
     $start = now()->startOfWeek();
 
@@ -62,12 +62,11 @@ test('weekday map blocks expand to availability', function (): void {
     ]);
     $end = (clone $start)->addDays(6)->endOfDay();
 
-    $resp = $this->getJson(route('admin.planning.order_item.availability', [
-        'orderItemId'      => $orderItem->id,
-        'start'            => $start->toIso8601String(),
-        'end'              => $end->toIso8601String(),
-        'resource_type_id' => $resource->resource_type_id,
-        'clinic_id'        => $resource->clinic_id,
+    $resp = $this->getJson(route('admin.planning.monitor.order.availability', [
+        'orderId'      => $order->id,
+        'start'        => $start->toIso8601String(),
+        'end'          => $end->toIso8601String(),
+        'resource_ids' => (string) $resource->id,
     ]));
 
     $resp->assertOk();
@@ -95,7 +94,7 @@ test('availability with occupancy subtracts booked times', function (): void {
 
     $order = Order::factory()->create(['sales_lead_id' => $this->salesLead->id]);
     $orderItem = OrderItem::factory()->create(['order_id' => $order->id]);
-    $resource = Resource::factory()->create();
+    $resource = resourceWithActiveClinic();
 
     $start = now()->startOfWeek();
     $end = (clone $start)->addDays(6)->endOfDay();
@@ -120,12 +119,11 @@ test('availability with occupancy subtracts booked times', function (): void {
         'to'           => $monday->copy()->setTime(12, 0),
     ]);
 
-    $resp = $this->getJson(route('admin.planning.order_item.availability', [
-        'orderItemId'      => $orderItem->id,
-        'start'            => $start->toIso8601String(),
-        'end'              => $end->toIso8601String(),
-        'resource_type_id' => $resource->resource_type_id,
-        'clinic_id'        => $resource->clinic_id,
+    $resp = $this->getJson(route('admin.planning.monitor.order.availability', [
+        'orderId'      => $order->id,
+        'start'        => $start->toIso8601String(),
+        'end'          => $end->toIso8601String(),
+        'resource_ids' => (string) $resource->id,
     ]));
 
     $resp->assertOk();
@@ -218,10 +216,10 @@ test('multiple resources with different shifts', function (): void {
     $this->withoutMiddleware();
 
     $order = Order::factory()->create(['sales_lead_id' => $this->salesLead->id]);
-    $orderItem = OrderItem::factory()->create(['order_id' => $order->id]);
+    OrderItem::factory()->create(['order_id' => $order->id]);
 
     $resourceType = ResourceType::where('name', ResourceTypeEnum::MRI_SCANNER->label())->firstOrFail();
-    $clinic = Clinic::factory()->create();
+    $clinic = Clinic::query()->where('is_active', true)->firstOrFail();
 
     $resource1 = Resource::factory()->create([
         'resource_type_id' => $resourceType->id,
@@ -257,12 +255,12 @@ test('multiple resources with different shifts', function (): void {
         ],
     ]);
 
-    $resp = $this->getJson(route('admin.planning.order_item.availability', [
-        'orderItemId'      => $orderItem->id,
-        'start'            => $start->toIso8601String(),
-        'end'              => $end->toIso8601String(),
-        'resource_type_id' => $resource1->resource_type_id,
-        'clinic_id'        => $resource1->clinic_id,
+    $resp = $this->getJson(route('admin.planning.monitor.order.availability', [
+        'orderId'           => $order->id,
+        'start'             => $start->toIso8601String(),
+        'end'               => $end->toIso8601String(),
+        'resource_type_ids' => (string) $resource1->resource_type_id,
+        'resource_ids'      => $resource1->id.','.$resource2->id,
     ]));
 
     $resp->assertOk();

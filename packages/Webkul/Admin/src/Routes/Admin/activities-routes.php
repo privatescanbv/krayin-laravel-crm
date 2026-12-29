@@ -14,8 +14,6 @@ Route::middleware(ProtectAuditActivities::class.':id,activityId,activity_id,indi
 
         Route::get('get', 'get')->name('admin.activities.get');
 
-        Route::get('views', 'getViews')->name('admin.activities.views');
-
         Route::get('view/{id}', 'view')->name('admin.activities.view');
 
         Route::post('create', 'store')->name('admin.activities.store');
@@ -37,7 +35,7 @@ Route::middleware(ProtectAuditActivities::class.':id,activityId,activity_id,indi
             ->name('admin.activities.file_download')
             ->withoutMiddleware(ProtectAuditActivities::class);
 
-        Route::delete('{id}', 'destroy')->name('admin.activities.delete');
+        Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.activities.delete');
 
         Route::post('mass-update', 'massUpdate')->name('admin.activities.mass_update');
 

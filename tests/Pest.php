@@ -12,11 +12,13 @@
  */
 
 use App\Enums\PurchasePriceType;
+use App\Enums\ResourceType as ResourceTypeEnum;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PartnerProduct;
 use App\Models\Resource;
 use App\Models\ResourceOrderItem;
+use App\Models\ResourceType;
 use App\Models\Shift;
 use Carbon\Carbon;
 use Dom\HTMLDocument;
@@ -122,6 +124,21 @@ function attachPartnerProductForOrderItemAndResource(OrderItem $orderItem, Resou
     $partnerProduct->clinics()->sync([$clinicId]);
 
     return $partnerProduct;
+}
+
+/**
+ * Give the order item and the resource the same plannable resource type (MRI scanner),
+ * so the monitor booking passes its resource type check and reaches the checks under test.
+ */
+function matchOrderItemAndResourceType(OrderItem $orderItem, Resource $resource): void
+{
+    $resourceType = ResourceType::firstOrCreate(
+        ['name' => ResourceTypeEnum::MRI_SCANNER->label()],
+        ['description' => null]
+    );
+
+    $orderItem->update(['resource_type_id' => $resourceType->id]);
+    $resource->update(['resource_type_id' => $resourceType->id]);
 }
 
 /**

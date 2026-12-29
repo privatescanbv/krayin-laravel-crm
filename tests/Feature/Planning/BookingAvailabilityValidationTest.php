@@ -15,17 +15,18 @@ beforeEach(function () {
 });
 
 // ===========================================================================
-// OrderItemPlanningController::book()  — route: admin.planning.order_item.book
+// ResourcePlanningMonitorController::bookOrderItem() — route: admin.planning.monitor.order_item.book
 // ===========================================================================
 
 test('booking inside shift hours is allowed when allow_outside_availability is false', function () {
     $date = Carbon::tomorrow()->setTime(10, 0);
     $orderItem = OrderItem::factory()->create();
     $resource = resourceWithShiftCovering($date);
+    matchOrderItemAndResourceType($orderItem, $resource);
     attachPartnerProductForOrderItemAndResource($orderItem, $resource);
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),
@@ -41,9 +42,10 @@ test('booking outside shift hours is blocked when allow_outside_availability is 
     $date = Carbon::tomorrow()->setTime(18, 0); // 18:00 — buiten 09-17 window
     $resource = resourceWithShiftCovering($date);
     $orderItem = OrderItem::factory()->create();
+    matchOrderItemAndResourceType($orderItem, $resource);
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),
@@ -61,10 +63,11 @@ test('booking outside shift hours is allowed when allow_outside_availability is 
     $date = Carbon::tomorrow()->setTime(18, 0);
     $orderItem = OrderItem::factory()->create();
     $resource = resourceWithShiftCovering($date, allowOutside: true);
+    matchOrderItemAndResourceType($orderItem, $resource);
     attachPartnerProductForOrderItemAndResource($orderItem, $resource);
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),
@@ -104,9 +107,10 @@ test('booking on a day with no shift windows is blocked when allow_outside_avail
     $date->setTime(10, 0);
 
     $orderItem = OrderItem::factory()->create();
+    matchOrderItemAndResourceType($orderItem, $resource);
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),
@@ -121,12 +125,13 @@ test('booking on a day with no shift windows is blocked when allow_outside_avail
 test('booking is allowed when resource has no shifts configured', function () {
     $orderItem = OrderItem::factory()->create();
     $resource = Resource::factory()->create(['allow_outside_availability' => false]);
+    matchOrderItemAndResourceType($orderItem, $resource);
     attachPartnerProductForOrderItemAndResource($orderItem, $resource);
 
     $date = Carbon::tomorrow()->setTime(18, 0);
 
     $response = $this->postJson(
-        route('admin.planning.order_item.book', ['orderItemId' => $orderItem->id]),
+        route('admin.planning.monitor.order_item.book', ['orderItemId' => $orderItem->id]),
         [
             'resource_id' => $resource->id,
             'from'        => $date->toIso8601String(),

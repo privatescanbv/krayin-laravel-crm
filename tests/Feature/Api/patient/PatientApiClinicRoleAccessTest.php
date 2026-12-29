@@ -2,6 +2,7 @@
 
 use App\Enums\RoleCode;
 use App\Models\PatientMessageCategory;
+use App\Services\PatientPortal\PatientPortalPasswordResetTokenVerifier;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -42,53 +43,89 @@ function asClinicPortalBearer(string $keycloakUserId): void
     Socialite::shouldReceive('driver')->with('keycloak')->andReturn($provider);
 }
 
-it('forbids a clinic-portal user from every patient API call, using their own bearer token', function (RoleCode $roleCode) {
+it('forbids a clinic-portal user from every patient API call, using their own bearer token', function (RoleCode $roleCode, string $route) {
     $keycloakUserId = (string) Str::uuid();
     clinicPortalUser($keycloakUserId, $roleCode);
     asClinicPortalBearer($keycloakUserId);
 
     $headers = ['Authorization' => 'Bearer test-token'];
-
-    $this->getJson("/api/patient/{$keycloakUserId}/counters", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/dashboard", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/message-categories", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/messages/read", ['up_to_id' => 1], $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/appointments", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/appointments/999", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/sales", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/sales/101", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/sales/101/timeline", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/forms", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/actions", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/appointments/order-999/requests", ['type' => 'change', 'reason' => 'x'], $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/documents", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/documents/999/download", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/documents/999/read", [], $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/document-types", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/notifications", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/notifications/999/read", [], $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/notifications/read", ['all' => true], $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/notifications/999/dismiss", [], $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/naw", $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/details", $headers)->assertForbidden();
-    $this->patchJson("/api/patient/{$keycloakUserId}/details", [], $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/details/correction-requests", ['fields' => ['last_name'], 'message' => 'x'], $headers)->assertForbidden();
-    $this->putJson("/api/patient/{$keycloakUserId}/naw", [], $headers)->assertForbidden();
-    $this->putJson("/api/patient/{$keycloakUserId}/password", [], $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/preferences", $headers)->assertForbidden();
-    $this->putJson("/api/patient/{$keycloakUserId}/preferences", [], $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/messages", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/messages", ['body' => 'hoi', 'conversation_id' => 1], $headers)->assertForbidden();
-    $this->getJson("/api/patient/{$keycloakUserId}/conversations", $headers)->assertForbidden();
-    $this->postJson("/api/patient/{$keycloakUserId}/conversations", ['subject' => 'x', 'category' => PatientMessageCategory::query()->value('id'), 'body' => 'hoi'], $headers)->assertForbidden();
-    $this->putJson("/api/patient/{$keycloakUserId}/messages/mark_as_read", [], $headers)->assertForbidden();
-
-    $this->post(
-        "/api/patient/{$keycloakUserId}/documents",
-        ['name' => 'Bloeduitslag', 'file' => UploadedFile::fake()->create('uitslag.pdf', 10, 'application/pdf')],
-        $headers
-    )->assertForbidden();
+    expectClinicUserForbiddenEverywhere(patientUrl($route, $keycloakUserId), $headers);
 })->with([
     'arts'               => [RoleCode::ARTS],
     'kliniek medewerker' => [RoleCode::KLINIEK_MEDEWERKER],
-]);
+])->with('patient routes');
+
+/**
+ * Every logged-in patient endpoint under $base answers 403 (ticket PatientPortaal 04: one answer for a CRM user without person).
+ *
+ * @param  array<string, string>  $headers
+ */
+function expectClinicUserForbiddenEverywhere(string $base, array $headers): void
+{
+    $test = test();
+
+    $test->getJson("{$base}/counters", $headers)->assertForbidden();
+    $test->getJson("{$base}/dashboard", $headers)->assertForbidden();
+    $test->getJson("{$base}/message-categories", $headers)->assertForbidden();
+    $test->postJson("{$base}/messages/read", ['up_to_id' => 1], $headers)->assertForbidden();
+    $test->getJson("{$base}/appointments", $headers)->assertForbidden();
+    $test->getJson("{$base}/appointments/999", $headers)->assertForbidden();
+    $test->getJson("{$base}/sales", $headers)->assertForbidden();
+    $test->getJson("{$base}/sales/101", $headers)->assertForbidden();
+    $test->getJson("{$base}/sales/101/timeline", $headers)->assertForbidden();
+    $test->getJson("{$base}/forms", $headers)->assertForbidden();
+    $test->getJson("{$base}/actions", $headers)->assertForbidden();
+    $test->postJson("{$base}/appointments/order-999/requests", ['type' => 'change', 'reason' => 'x'], $headers)->assertForbidden();
+    $test->getJson("{$base}/documents", $headers)->assertForbidden();
+    $test->getJson("{$base}/documents/999/download", $headers)->assertForbidden();
+    $test->postJson("{$base}/documents/999/read", [], $headers)->assertForbidden();
+    $test->getJson("{$base}/document-types", $headers)->assertForbidden();
+    $test->getJson("{$base}/notifications", $headers)->assertForbidden();
+    $test->postJson("{$base}/notifications/999/read", [], $headers)->assertForbidden();
+    $test->postJson("{$base}/notifications/read", ['all' => true], $headers)->assertForbidden();
+    $test->postJson("{$base}/notifications/999/dismiss", [], $headers)->assertForbidden();
+    $test->getJson("{$base}/naw", $headers)->assertForbidden();
+    $test->getJson("{$base}/details", $headers)->assertForbidden();
+    $test->patchJson("{$base}/details", [], $headers)->assertForbidden();
+    $test->postJson("{$base}/details/correction-requests", ['fields' => ['last_name'], 'message' => 'x'], $headers)->assertForbidden();
+    $test->putJson("{$base}/naw", [], $headers)->assertForbidden();
+    $test->putJson("{$base}/password", [], $headers)->assertForbidden();
+    $test->getJson("{$base}/preferences", $headers)->assertForbidden();
+    $test->putJson("{$base}/preferences", [], $headers)->assertForbidden();
+    $test->getJson("{$base}/messages", $headers)->assertForbidden();
+    $test->postJson("{$base}/messages", ['body' => 'hoi', 'conversation_id' => 1], $headers)->assertForbidden();
+    $test->getJson("{$base}/conversations", $headers)->assertForbidden();
+    $test->postJson("{$base}/conversations", ['subject' => 'x', 'category' => PatientMessageCategory::query()->value('id'), 'body' => 'hoi'], $headers)->assertForbidden();
+    $test->putJson("{$base}/messages/mark_as_read", [], $headers)->assertForbidden();
+
+    $test->post(
+        "{$base}/documents",
+        ['name' => 'Bloeduitslag', 'file' => UploadedFile::fake()->create('uitslag.pdf', 10, 'application/pdf')],
+        $headers
+    )->assertForbidden();
+}
+
+it('forbids a clinic-portal user on patient/{id} with the API key, also the password reset', function () {
+    $keycloakUserId = (string) Str::uuid();
+    clinicPortalUser($keycloakUserId, RoleCode::ARTS);
+    config(['api.keys' => ['test-api-key'], 'patient_portal.stubs_enabled' => true]);
+    $headers = ['X-API-KEY' => 'test-api-key'];
+    // A valid reset token: before ticket 04 this reset answered 404 for a CRM user, now 403 like every other endpoint.
+    $this->mock(PatientPortalPasswordResetTokenVerifier::class)->shouldReceive('verify')->andReturnTrue();
+
+    expectClinicUserForbiddenEverywhere("/api/patient/{$keycloakUserId}", $headers);
+    $this->postJson("/api/patient/{$keycloakUserId}/password/reset", [
+        'email'                 => 'kliniek@example.com',
+        'reset_token'           => 'fictief-token',
+        'password'              => 'NieuwWachtwoord1!',
+        'password_confirmation' => 'NieuwWachtwoord1!',
+    ], $headers)->assertForbidden();
+});
+
+it('forbids a clinic-portal user on the password reset of patient/{id} with their own bearer token', function () {
+    $keycloakUserId = (string) Str::uuid();
+    clinicPortalUser($keycloakUserId, RoleCode::ARTS);
+    asClinicPortalBearer($keycloakUserId);
+
+    $this->postJson("/api/patient/{$keycloakUserId}/password/reset", [], ['Authorization' => 'Bearer test-token'])->assertForbidden();
+});

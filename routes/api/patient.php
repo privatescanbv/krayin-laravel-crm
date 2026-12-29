@@ -36,97 +36,121 @@ Route::post('patient/password/reset', [PatientPasswordController::class, 'resetB
     ->middleware('throttle:patient-forgot-password')
     ->name('api.patient.password.reset-by-token');
 
-// Patient routes (Keycloak Bearer token must match {id}; API key callers are service-to-service)
+/*
+| Logged-in patient routes, registered twice with the same controllers (ticket PatientPortaal 04):
+| - patient/me/*  : Keycloak Bearer token only; the patient is the token subject. An API key gets 401.
+| - patient/{id}/*: Bearer token that must match {id} (patient.self), or X-API-KEY (service-to-service,
+|                   e.g. the document download of the current portal). Stays until the current portal is gone.
+| `patient.person` puts the Person on the request (CRM user without person: 403, unknown: 404);
+| `patient.throttle` limits per resolved patient.
+| The me group comes first, otherwise {id} would match "me".
+*/
+$patientRoutes = function (): void {
+    // Person patient messages, by keycloak user id
+    Route::get('messages', [PersonActivityController::class, 'index'])
+        ->name('messages.index');
+    Route::post('messages', [PersonActivityController::class, 'store'])
+        ->name('messages.store');
+    Route::put('messages/mark_as_read', [PersonActivityController::class, 'markAsRead'])
+        ->name('messages.mark-as-read');
+    Route::post('messages/read', [PersonActivityController::class, 'markReadUpTo'])
+        ->name('messages.read');
+    Route::get('message-categories', [PersonActivityController::class, 'categories'])
+        ->name('message-categories.index');
+    Route::get('conversations', [PatientConversationController::class, 'index'])
+        ->name('conversations.index');
+    Route::post('conversations', [PatientConversationController::class, 'store'])
+        ->name('conversations.store');
+
+    // Patient counters (menu badges): unread messages + future appointments
+    Route::get('counters', PatientCounterController::class)
+        ->name('counters');
+    // Dashboard of the new portal (ticket PatientPortaal 16); counters stays unchanged for the current portal
+    Route::get('dashboard', [PatientCounterController::class, 'dashboard'])
+        ->name('dashboard');
+
+    // Patient appointments (derived from Orders), by keycloak user id
+    Route::get('appointments', [PatientAppointmentController::class, 'index'])
+        ->name('appointments.index');
+    Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])
+        ->name('appointments.show');
+    Route::post('appointments/{appointmentId}/requests', [PatientAppointmentController::class, 'storeRequest'])
+        ->name('appointments.requests.store');
+
+    // Patient sales (trajecten) and the sale timeline (ticket PatientPortaal 20)
+    Route::get('sales', [PatientSalesController::class, 'index'])
+        ->name('sales.index');
+    Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])
+        ->name('sales.show');
+    Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])
+        ->name('sales.timeline');
+
+    // Patient forms (ticket PatientPortaal 14) and open actions (ticket 15)
+    Route::get('forms', [PatientFormController::class, 'index'])
+        ->name('forms.index');
+    Route::get('actions', [PatientActionController::class, 'index'])
+        ->name('actions.index');
+
+    // Patient documents (derived from Orders -> Activities type=file)
+    Route::get('documents', [PatientDocumentController::class, 'index'])
+        ->name('documents.index');
+    Route::post('documents', [PatientFileUploadController::class, 'store'])
+        ->name('documents.store');
+    Route::post('documents/{documentId}/read', [PatientDocumentController::class, 'markAsRead'])
+        ->name('documents.read');
+    Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])
+        ->name('documents.download');
+    Route::get('document-types', [PatientDocumentController::class, 'types'])
+        ->name('document-types.index');
+
+    // Patient notifications
+    Route::get('notifications', [PatientNotificationController::class, 'index'])
+        ->name('notifications.index');
+    Route::post('notifications/read', [PatientNotificationController::class, 'markManyAsRead'])
+        ->name('notifications.read-many');
+    Route::post('notifications/{notificationId}/dismiss', [PatientNotificationController::class, 'dismiss'])
+        ->whereNumber('notificationId')
+        ->name('notifications.dismiss');
+    Route::post('notifications/{notificationId}/read', [PatientNotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+
+    // Patient NAW (personal details + address)
+    Route::get('naw', [PatientNawController::class, 'show'])
+        ->name('naw.show');
+    Route::put('naw', [PatientNawController::class, 'update'])
+        ->name('naw.update');
+
+    // Patient details (successor of naw, ticket PatientPortaal 13)
+    Route::get('details', [PatientNawController::class, 'showDetails'])
+        ->name('details.show');
+    Route::patch('details', [PatientNawController::class, 'updateDetails'])
+        ->name('details.update');
+    Route::post('details/correction-requests', [PatientNawController::class, 'requestCorrection'])
+        ->name('details.correction-requests.store');
+
+    // Patient password
+    Route::put('password', [PatientPasswordController::class, 'update'])
+        ->name('password.update');
+
+    // Patient preferences
+    Route::get('preferences', [PatientPreferenceController::class, 'index'])
+        ->name('preferences.index');
+    Route::put('preferences', [PatientPreferenceController::class, 'update'])
+        ->name('preferences.update');
+};
+
+Route::prefix('patient/me')
+    ->name('api.patient.me.')
+    ->middleware(['patient.person', 'patient.throttle'])
+    ->group($patientRoutes);
+
 Route::prefix('patient/{id}')
-    ->middleware(['patient.self:id', 'throttle:patient'])
-    ->group(function () {
-        // Person patient messages, by keycloak user id
-        Route::get('messages', [PersonActivityController::class, 'index']);
-        Route::post('messages', [PersonActivityController::class, 'store']);
-        Route::put('messages/mark_as_read', [PersonActivityController::class, 'markAsRead']);
-        Route::post('messages/read', [PersonActivityController::class, 'markReadUpTo'])
-            ->name('api.patient.messages.read');
-        Route::get('message-categories', [PersonActivityController::class, 'categories'])
-            ->name('api.patient.message-categories.index');
-        Route::get('conversations', [PatientConversationController::class, 'index'])
-            ->name('api.patient.conversations.index');
-        Route::post('conversations', [PatientConversationController::class, 'store'])
-            ->name('api.patient.conversations.store');
+    ->name('api.patient.')
+    ->middleware(['patient.self:id', 'patient.person', 'patient.throttle'])
+    ->group(function () use ($patientRoutes) {
+        $patientRoutes();
 
-        // Patient counters (menu badges): unread messages + future appointments
-        Route::get('counters', PatientCounterController::class)
-            ->name('api.patient.counters');
-        // Dashboard of the new portal (ticket PatientPortaal 16); counters stays unchanged for the current portal
-        Route::get('dashboard', [PatientCounterController::class, 'dashboard'])
-            ->name('api.patient.dashboard');
-
-        // Patient appointments (derived from Orders), by keycloak user id
-        Route::get('appointments', [PatientAppointmentController::class, 'index']);
-        Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])
-            ->name('api.patient.appointments.show');
-        Route::post('appointments/{appointmentId}/requests', [PatientAppointmentController::class, 'storeRequest'])
-            ->name('api.patient.appointments.requests.store');
-
-        // Patient sales (trajecten) and the sale timeline (ticket PatientPortaal 20)
-        Route::get('sales', [PatientSalesController::class, 'index'])
-            ->name('api.patient.sales.index');
-        Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])
-            ->name('api.patient.sales.show');
-        Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])
-            ->name('api.patient.sales.timeline');
-
-        // Patient forms (ticket PatientPortaal 14) and open actions (ticket 15)
-        Route::get('forms', [PatientFormController::class, 'index'])
-            ->name('api.patient.forms.index');
-        Route::get('actions', [PatientActionController::class, 'index'])
-            ->name('api.patient.actions.index');
-
-        // Patient documents (derived from Orders -> Activities type=file)
-        Route::get('documents', [PatientDocumentController::class, 'index'])
-            ->name('api.patient.documents.index');
-        Route::post('documents', [PatientFileUploadController::class, 'store'])
-            ->name('api.patient.documents.store');
-        Route::post('documents/{documentId}/read', [PatientDocumentController::class, 'markAsRead'])
-            ->name('api.patient.documents.read');
-        Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])
-            ->name('api.patient.documents.download');
-        Route::get('document-types', [PatientDocumentController::class, 'types'])
-            ->name('api.patient.document-types.index');
-
-        // Patient notifications
-        Route::get('notifications', [PatientNotificationController::class, 'index'])
-            ->name('api.patient.notifications.index');
-        Route::post('notifications/read', [PatientNotificationController::class, 'markManyAsRead'])
-            ->name('api.patient.notifications.read-many');
-        Route::post('notifications/{notificationId}/dismiss', [PatientNotificationController::class, 'dismiss'])
-            ->whereNumber('notificationId')
-            ->name('api.patient.notifications.dismiss');
-        Route::post('notifications/{notificationId}/read', [PatientNotificationController::class, 'markAsRead'])
-            ->name('api.patient.notifications.read');
-
-        // Patient NAW (personal details + address)
-        Route::get('naw', [PatientNawController::class, 'show'])
-            ->name('api.patient.naw.show');
-        Route::put('naw', [PatientNawController::class, 'update'])
-            ->name('api.patient.naw.update');
-
-        // Patient details (successor of naw, ticket PatientPortaal 13)
-        Route::get('details', [PatientNawController::class, 'showDetails'])
-            ->name('api.patient.details.show');
-        Route::patch('details', [PatientNawController::class, 'updateDetails'])
-            ->name('api.patient.details.update');
-        Route::post('details/correction-requests', [PatientNawController::class, 'requestCorrection'])
-            ->name('api.patient.details.correction-requests.store');
-
-        // Patient password
-        Route::put('password', [PatientPasswordController::class, 'update'])
-            ->name('api.patient.password.update');
+        // Reset with a portal reset token (API key only); successor is patient/password/reset, so not under patient/me.
         Route::post('password/reset', [PatientPasswordController::class, 'reset'])
-            ->name('api.patient.password.reset');
-
-        // Patient preferences
-        Route::get('preferences', [PatientPreferenceController::class, 'index'])
-            ->name('api.patient.preferences.index');
-        Route::put('preferences', [PatientPreferenceController::class, 'update'])
-            ->name('api.patient.preferences.update');
+            ->name('password.reset');
     });

@@ -1,6 +1,6 @@
 # 04 — Auth: `patient/me/*` en Person in de middleware
 
-- **Status:** open, klaar om te bouwen (29-12-2026). Niet gebouwd: geen `patient/me/*`-routes en geen `patient.person`-middleware; controllers resolven de persoon nog zelf (`KeycloakService::resolvePatientOrFail()`). Architectuur besproken, besluiten hieronder.
+- **Status:** gebouwd (29-12-2026), vraag aan Architect open over `throttle:api` voor bearer (zie Overdracht). `patient/me/*` en middleware `patient.person` staan; controllers resolven niet meer zelf.
 
 ## Besluiten (29-12-2026)
 
@@ -40,3 +40,62 @@ in plaats van zelf te resolven.
   `PatientDocumentsTest`).
 - Bearer van patiënt A kan nooit bij data van B, ook niet via `{id}`.
 - CRM-user zonder person krijgt overal hetzelfde antwoord.
+
+## Overdracht — DEV → Architect / TESTER (2026-12-29)
+
+- **Oplevering / tickets:** `tickets/patient-portaal/04-auth-me-routes.md`
+- **Fase / volgende rol:** gebouwd; open vraag voor Architect (rate limit `api`-groep), daarna TESTER.
+- **Waar:** branch `factory/100-patient-portaal-auth-patientme-en-person-in-de-mid`, commit met "patient/me" in het onderwerp.
+- **Gedaan:**
+  - `routes/api/patient.php`: één routedefinitie, twee keer geregistreerd: `patient/me/*` (`api.patient.me.*`, middleware
+    `patient.person`, `patient.throttle`) vóór `patient/{id}/*` (`api.patient.*`, plus `patient.self:id`). `password/reset`
+    alleen onder `{id}`. Vier routes zonder naam kregen er een (`messages.index`, `messages.store`, `messages.mark-as-read`,
+    `appointments.index`); bestaande namen ongewijzigd.
+  - `ResolvePatientPerson` (`patient.person`): bearer → `keycloak_token_sub`, anders `{id}`; geen van beide (API-key op
+    `me/*`, of bearer naast API-key op `me/*`) → 401 JSON. CRM-user zonder person 403, onbekend 404
+    (`resolvePatientOrFail`). Haalt `{id}` uit de routeparameters zodat controllers op beide routes dezelfde parameters krijgen.
+  - Alle `Patient*`-controllers en `PersonActivityController`: `ResolvePatientPerson::person($request)`; alleen
+    `resetByToken` zoekt nog zelf op. `{id}/password/reset` geeft nu 403 voor een CRM-user (was 404).
+  - `ThrottlePatientRequests` (`patient.throttle`): `throttle:patient` per opgezochte patiënt, ná de authenticatie.
+    Een gewone `throttle:patient` zette Laravel (middleware-prioriteit) vóór `api.key`: hij telde op het ongecontroleerde
+    `{id}` en kende op `me/*` de patiënt niet.
+  - Download-URL's (documenten, bijlagen van berichten) komen uit de Person, altijd via `patient/{id}`: `me/*` en `{id}/*`
+    geven dezelfde body.
+  - `config/api-http-log.php`: `api.patient.me.sales.show` ook in `redact_input_keys_by_route` (bedragen niet in de log).
+  - Projectkennis in `AGENTS.md` (API Authentication).
+- **Niet gedaan / afwijkend van ticket:** zie vraag. Rate-limitsleutel is de opgezochte patiënt (person id) in plaats van
+  `keycloak_token_sub`/`{id}` uit de PO-aanname: zelfde emmer per patiënt, maar pas na authenticatie.
+- **Aannames:** audit niveau 0 (geen dataverandering, geen inzage-logging buiten impersonation); handleiding verandert niet.
+- **Vraag (Architect):** `throttle:api` (groep `api`) geeft zonder API-key 60/min per IP en gaat vóór alles. Een bearer krijgt
+  daardoor al na 60 verzoeken 429, en zonder doorgestuurd client-IP (`X-Forwarded-For`, `TrustProxies` = `*`) delen alle
+  patiënten van het portaal die 60. Criterium 10 (A 429 na 120, B 200) haalt alleen API-key-verkeer. Bestond al voor bearer op `{id}/*`.
+- **Zo controleer je het:** `vendor/bin/pest tests/Feature/Api/patient` (SQLite); `php artisan route:list --path=api/patient/me`.
+- **Bewijs (alle tests SQLite in-memory, lokaal, Pest):**
+  1. Bearer-tests ook tegen `me/*` via dataset `patient routes` / `patientUrl()`: ClinicRoleAccess, Documents, Forms,
+     Password (2), PreferencesPerChannel (2), Sales (3), SaleTimeline (2), Actions (2), Dashboard; API-key-tests op `{id}`.
+     `tests/Feature/Api/patient`: groen. Niet op `me`: PatientPasswordResetTest (bearer+API-key op `{id}/password/reset`; geen `me`-variant).
+  2. PatientMeRoutesTest "never lets the bearer of patient A reach the sales of B": groen.
+  3. PatientApiClinicRoleAccessTest: bearer op elk `{id}/*` en `me/*` (2 rollen), API-key op elk `{id}/*` plus
+     `{id}/password/reset` (geldig resettoken), bearer op `{id}/password/reset`: 403, groen.
+  4. "answers 401 JSON to a valid API key on patient/me" (ook met een Person met keycloak id `me`): groen.
+  5. "counts a bearer next to an API key as bearer": groen.
+  6. "answers 404 for a token subject without a patient or user": groen.
+  7. "answers 401 without a token or with an invalid token": groen.
+  8. "keeps the document download with only the API key on patient/{id}" (200; ander dossier 404): groen.
+  9. "gives the same responses on patient/me as on patient/{id}" voor 10 endpoints (API-key `{id}`, bearer `{id}`, bearer
+     `me`); alleen paginatielinks wijzen naar de aangeroepen route. PatientPortalContractTest en fixtures ongewijzigd, groen.
+  10. "limits per patient" (API-key: A 429 na 120, B 200) en "counts patient/me per patient, in the same bucket": groen;
+      PatientPasswordTest 120/min: groen. Bearer zelf: zie vraag.
+  11. `rg resolvePatientOrFail|resolvePersonOrUser` in de patiënt-controllers: alleen `resetByToken`.
+  12. "caches the routes" en "registers every patient/{id} route under patient/me except the password reset"; handmatig
+      `route:cache` geslaagd, `route:list`: 34 `me`-routes, 35 `{id}`-routes.
+  13. `tests/Feature/Api/clinic` en `tests/Feature/Keycloak/KeycloakPersonApiTest.php`: groen, behalve
+      ClinicSalesLeadsTest "downloads a do…" (faalt ook op de uitgangscommit: HTML-404 geeft lokaal 500 zonder Vite-build).
+  14. "writes no token or API key to the log": groen.
+  - Regressie: tests/Feature/Api, Patients, PersonActivityController, ActivityPatientMessage, OrderPersonConfirmation
+    groen; tests/Unit 291 groen; larastan op gewijzigde bestanden geen fouten. Al bestaand lokaal rood (ook zonder deze
+    wijziging): DiagnosisFormForSalesTest (3), SessionControllerKeycloakTest (1), ClinicSalesLeadsTest (1).
+- **Risico's:** volgorde `me` vóór `{id}` is nodig; `ResolvePatientPerson::person()` gooit een LogicException op een route
+  zonder `patient.person`. Bestaande gaten (niet aangepakt): `ApiKeyAuth.php:45` logt een ongeldige API-key volledig;
+  getrackte restbestanden `tests/Feature/Api/patient/*.php-E`.
+

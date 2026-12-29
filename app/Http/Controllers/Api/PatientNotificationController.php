@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientNotificationsIndexRequest;
 use App\Http\Resources\PatientNotificationResource;
 use App\Models\PatientNotification;
-use App\Services\Keycloak\KeycloakService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -14,8 +14,6 @@ use Illuminate\Support\Carbon;
 
 class PatientNotificationController extends Controller
 {
-    public function __construct(private readonly KeycloakService $keycloakService) {}
-
     /**
      * Get notifications for a patient.
      *
@@ -45,9 +43,9 @@ class PatientNotificationController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(PatientNotificationsIndexRequest $request, string $keycloakUserId): AnonymousResourceCollection
+    public function index(PatientNotificationsIndexRequest $request): AnonymousResourceCollection
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $locale = $person->preferred_language?->value ?? 'nl';
         app('request')->attributes->set('patient_locale', $locale);
@@ -86,9 +84,9 @@ class PatientNotificationController extends Controller
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Neither ids nor all" {"message":"The ids field is required when all is not present."}
      */
-    public function markManyAsRead(Request $request, string $keycloakUserId): JsonResponse
+    public function markManyAsRead(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validate([
             'all'   => ['sometimes', 'boolean'],
@@ -117,9 +115,9 @@ class PatientNotificationController extends Controller
      * @response 404 scenario="Patient or notification not found" {"message":"Not Found"}
      * @response 422 scenario="Not dismissable" {"message":"Only dismissable notifications can be dismissed."}
      */
-    public function dismiss(string $keycloakUserId, int $notificationId): JsonResponse
+    public function dismiss(Request $request, int $notificationId): JsonResponse
     {
-        return $this->dismissNotification($keycloakUserId, $notificationId, 'Only dismissable notifications can be dismissed.');
+        return $this->dismissNotification($request, $notificationId, 'Only dismissable notifications can be dismissed.');
     }
 
     /**
@@ -137,14 +135,14 @@ class PatientNotificationController extends Controller
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Not dismissable" {"message":"Only dismissable notifications can be marked as read."}
      */
-    public function markAsRead(string $keycloakUserId, int $notificationId): JsonResponse
+    public function markAsRead(Request $request, int $notificationId): JsonResponse
     {
-        return $this->dismissNotification($keycloakUserId, $notificationId, 'Only dismissable notifications can be marked as read.');
+        return $this->dismissNotification($request, $notificationId, 'Only dismissable notifications can be marked as read.');
     }
 
-    private function dismissNotification(string $keycloakUserId, int $notificationId, string $notDismissableMessage): JsonResponse
+    private function dismissNotification(Request $request, int $notificationId, string $notDismissableMessage): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         /** @var PatientNotification $notification */
         $notification = PatientNotification::query()

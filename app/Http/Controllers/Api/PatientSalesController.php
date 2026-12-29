@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientSalesIndexRequest;
 use App\Models\SalesLead;
-use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientSaleService;
 use App\Services\PatientPortal\PatientSaleTimelineService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * Patient sales (tickets PatientPortaal 01, 02, 17, 18) and the sale timeline (20).
@@ -16,7 +17,6 @@ use Illuminate\Http\JsonResponse;
 class PatientSalesController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly PatientSaleService $patientSaleService,
         private readonly PatientSaleTimelineService $patientSaleTimelineService,
     ) {}
@@ -36,9 +36,9 @@ class PatientSalesController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(PatientSalesIndexRequest $request, string $keycloakUserId): JsonResponse
+    public function index(PatientSalesIndexRequest $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validated();
         $closed = isset($validated['status']) ? $validated['status'] === 'closed' : null;
@@ -82,9 +82,9 @@ class PatientSalesController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */
-    public function show(string $keycloakUserId, string $saleId): JsonResponse
+    public function show(Request $request, string $saleId): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
         $sale = $this->patientSaleService->findForPerson($person, $saleId) ?? abort(404);
 
         return response()->json(['data' => $this->patientSaleService->detail(
@@ -114,9 +114,9 @@ class PatientSalesController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */
-    public function timeline(string $keycloakUserId, string $saleId): JsonResponse
+    public function timeline(Request $request, string $saleId): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
         $sale = $this->patientSaleService->findForPerson($person, $saleId) ?? abort(404);
 
         return response()->json(['data' => $this->patientSaleTimelineService->forSale($sale, $person)]);

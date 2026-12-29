@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientAppointmentRequestStoreRequest;
 use App\Http\Requests\Api\PatientAppointmentsIndexRequest;
 use App\Http\Resources\AppointmentDetailResource;
@@ -10,10 +11,10 @@ use App\Http\Resources\PatientPortalAppointmentResource;
 use App\Models\Order;
 use App\Repositories\OrderRepository;
 use App\Services\AppointmentDetailService;
-use App\Services\Keycloak\KeycloakService;
 use App\Services\OrderCheckService;
 use App\Services\PatientPortal\AppointmentChangeRequestService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Webkul\Contact\Models\Person;
@@ -21,7 +22,6 @@ use Webkul\Contact\Models\Person;
 class PatientAppointmentController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly OrderRepository $orderRepository,
         private readonly OrderCheckService $orderCheckService,
         private readonly AppointmentDetailService $appointmentDetailService,
@@ -47,9 +47,9 @@ class PatientAppointmentController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
-    public function index(PatientAppointmentsIndexRequest $request, string $keycloakUserId): AnonymousResourceCollection
+    public function index(PatientAppointmentsIndexRequest $request): AnonymousResourceCollection
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         $validated = $request->validated();
         $perPage = (int) ($validated['per_page'] ?? 15);
@@ -86,9 +86,9 @@ class PatientAppointmentController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or appointment of another patient"
      */
-    public function show(string $keycloakUserId, string $appointmentId): AppointmentDetailResource
+    public function show(Request $request, string $appointmentId): AppointmentDetailResource
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         [$order, $booking] = $this->appointmentDetailService->resolve(
             $appointmentId,
@@ -116,9 +116,9 @@ class PatientAppointmentController extends Controller
      * @response 422 scenario="Validation error" {"message":"The type field is required.","errors":{"type":["The type field is required."]}}
      * @response 500 scenario="Request could not be saved" {"message":"Je verzoek kon niet worden opgeslagen. Probeer het later opnieuw."}
      */
-    public function storeRequest(PatientAppointmentRequestStoreRequest $request, string $keycloakUserId, string $appointmentId): JsonResponse
+    public function storeRequest(PatientAppointmentRequestStoreRequest $request, string $appointmentId): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         ['task' => $task, 'created' => $created] = $this->appointmentChangeRequestService->request($person, $appointmentId, $request->validated());
 

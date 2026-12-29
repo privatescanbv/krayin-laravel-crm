@@ -6,14 +6,15 @@ use App\Enums\ActivityType;
 use App\Enums\AppointmentTimeFilter;
 use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ResolvePatientPerson;
 use App\Models\Order;
 use App\Models\PatientMessage;
 use App\Repositories\OrderRepository;
 use App\Services\FormService;
-use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientActionService;
 use App\Services\PatientPortal\PatientSaleService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -23,7 +24,6 @@ use Webkul\Contact\Models\Person;
 class PatientCounterController extends Controller
 {
     public function __construct(
-        private readonly KeycloakService $keycloakService,
         private readonly OrderRepository $orderRepository,
         private readonly FormService $formService,
         private readonly PatientSaleService $patientSaleService,
@@ -48,9 +48,9 @@ class PatientCounterController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Not found" {"message":"Not Found"}
      */
-    public function __invoke(string $keycloakUserId): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
 
         return response()->json([
             'new_messages_count'     => $this->unreadMessagesCount($person),
@@ -80,9 +80,9 @@ class PatientCounterController extends Controller
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Not found" {"message":"Not Found"}
      */
-    public function dashboard(string $keycloakUserId): JsonResponse
+    public function dashboard(Request $request): JsonResponse
     {
-        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = ResolvePatientPerson::person($request);
         $actions = $this->actionService->forPerson($person);
 
         return response()->json(['data' => [

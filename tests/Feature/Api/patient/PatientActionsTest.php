@@ -68,11 +68,11 @@ function uploadForRequest(object $test, string $keycloakId, ?int $requestId): Te
     ]), $test->headers + ['Accept' => 'application/json']);
 }
 
-it('lists a published document request for the patient with their own token, in the final format', function () {
+it('lists a published document request for the patient with their own token, in the final format', function (string $route) {
     $task = documentRequestFor($this->sale, $this->personA, $this->referral);
     $saleLabel = $this->getJson("/api/patient/kc-actions-a/sales/{$this->sale->id}", $this->headers)->json('data.label');
 
-    $this->getJson('/api/patient/kc-actions-a/actions', asKeycloakPatient('kc-actions-a'))
+    $this->getJson(patientUrl($route, 'kc-actions-a', 'actions'), asKeycloakPatient('kc-actions-a'))
         ->assertOk()
         ->assertExactJson([
             'data' => [[
@@ -87,7 +87,7 @@ it('lists a published document request for the patient with their own token, in 
         ]);
 
     expect($saleLabel)->toBe('Total Bodyscan Royal+');
-});
+})->with('patient routes');
 
 it('stores the deadline as the end of the local day in UTC and returns it with the local offset, winter and summer', function () {
     $winter = documentRequestFor($this->sale, $this->personA, $this->referral, '2027-01-15');
@@ -146,11 +146,16 @@ it('drops a request that staff mark as done, and a GET changes nothing', functio
     $this->getJson('/api/patient/kc-actions-a/actions', $this->headers)->assertJsonCount(0, 'data');
 });
 
-it('refuses the token of another patient', function () {
+it('refuses the token of another patient', function (string $route, int $status) {
     documentRequestFor($this->sale, $this->personA, $this->referral);
 
-    $this->getJson('/api/patient/kc-actions-a/actions', asKeycloakPatient('kc-actions-b'))->assertForbidden();
-});
+    $this->getJson(patientUrl($route, 'kc-actions-a', 'actions'), asKeycloakPatient('kc-actions-b'))
+        ->assertStatus($status)
+        ->assertDontSee('document_request');
+})->with([
+    'patient/{id} of another patient'  => ['id', 403],
+    'patient/me: only the own actions' => ['me', 200],
+]);
 
 it('never shows a request published to another person on the same sale', function () {
     documentRequestFor($this->sale, $this->personB, $this->referral);

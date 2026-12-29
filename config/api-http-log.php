@@ -69,7 +69,8 @@ return [
     | Patient sale detail: payment status and outstanding amount are financial (also redacted in the response body).
     */
     'redact_input_keys_by_route' => [
-        'api.forms.alerts.store'  => ['alert_key', 'title', 'message'],
-        'api.patient.sales.show'  => ['payment_status', 'outstanding_amount'],
+        'api.forms.alerts.store'    => ['alert_key', 'title', 'message'],
+        'api.patient.sales.show'    => ['payment_status', 'outstanding_amount'],
+        'api.patient.me.sales.show' => ['payment_status', 'outstanding_amount'],
     ],
 ];

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\ResolvePatientPerson;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -42,7 +43,8 @@ class RouteServiceProvider extends ServiceProvider
         }
 
         // Per patient: the portals call from their own server IP, so per IP would be one shared limit (ticket PatientPortaal 05, K17).
-        RateLimiter::for('patient', fn (Request $request) => Limit::perMinute(120)->by('patient:'.$request->route('id')));
+        // Counted per resolved patient by patient.throttle, after authentication, on patient/{id}/* and patient/me/* together (ticket 04).
+        RateLimiter::for('patient', fn (Request $request) => Limit::perMinute(120)->by('patient:'.ResolvePatientPerson::person($request)->id));
 
         RateLimiter::for('two-factor-code', function (Request $request) {
             return Limit::perMinute(10)->by((string) $request->input('email'));

@@ -84,6 +84,9 @@ $patientRoutes = function (): void {
         ->name('sales.show');
     Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])
         ->name('sales.timeline');
+    // Context of one sale (dossier): access, modules and actions (ticket PatientPortaal 22). No dossiers route: a dossier is a sale.
+    Route::get('sales/{saleId}/context', [PatientSalesController::class, 'context'])
+        ->name('sales.context');
 
     // Patient forms (ticket PatientPortaal 14) and open actions (ticket 15)
     Route::get('forms', [PatientFormController::class, 'index'])

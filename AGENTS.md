@@ -174,6 +174,10 @@ Per order, per patiënt en per formuliertype (GVL, Narcose) is altijd precies **
 
 Eén instelling voor beide: `config('anamnesis.max_age_months')`, standaard 6. Oudere gegevens geven alleen een waarschuwing, geen blokkade; de medewerker beslist of ze nog bruikbaar zijn. De regel staat in `App\Services\Anamnesis\AnamnesisAge`.
 
+### Patiëntenportaal: dossier en effectieve toegang
+
+Een dossier is een sale (`SalesLead`); er is geen aparte dossieradministratie en geen `dossiers`-route. De context van één dossier komt uit `GET patient/{me|id}/sales/{saleId}/context`. Effectieve toegang van een actor tot een sale (relatie, scopes, modules, acties) staat op één plek: `PatientSaleContextService` met `PatientSaleAccess`. Een aangezette feature (`config('patient_portal.features')`) is geen recht; nieuwe toegangsvormen (bijv. gemachtigde) komen daar bij, niet in losse endpoints.
+
 ===
 
 <laravel-boost-guidelines>

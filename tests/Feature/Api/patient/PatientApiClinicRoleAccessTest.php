@@ -73,6 +73,7 @@ function expectClinicUserForbiddenEverywhere(string $base, array $headers): void
     $test->getJson("{$base}/sales", $headers)->assertForbidden();
     $test->getJson("{$base}/sales/101", $headers)->assertForbidden();
     $test->getJson("{$base}/sales/101/timeline", $headers)->assertForbidden();
+    $test->getJson("{$base}/sales/101/context", $headers)->assertForbidden();
     $test->getJson("{$base}/forms", $headers)->assertForbidden();
     $test->getJson("{$base}/actions", $headers)->assertForbidden();
     $test->postJson("{$base}/appointments/order-999/requests", ['type' => 'change', 'reason' => 'x'], $headers)->assertForbidden();

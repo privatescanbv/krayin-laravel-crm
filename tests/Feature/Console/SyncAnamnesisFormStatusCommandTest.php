@@ -136,3 +136,25 @@ test('a failing forms API call for one form does not block the others', function
     expect($ok->fresh()->gvl_form_status)->toBe(FormStatus::Step1_completed)
         ->and($broken->fresh()->gvl_form_status)->toBe(FormStatus::New);
 });
+
+test('it withdraws forms in the forms app that were withdrawn in the CRM, except a form still in use', function () {
+    Http::fake(['http://forms/api/forms/*/withdraw' => Http::response(['message' => 'Form withdrawn'], 200)]);
+    makeGvlForm('201', FormStatus::Step1_completed)->forceFill(['withdrawn_at' => now()])->save();
+    makeGvlForm('202', FormStatus::Completed)->forceFill(['withdrawn_at' => now()])->save();
+    makeGvlForm('202', FormStatus::Completed);
+
+    $this->artisan('forms:sync-anamnesis-status')->assertSuccessful();
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request->url() === 'http://forms/api/forms/201/withdraw');
+});
+
+test('a failing withdraw in the forms app is logged and retried next run', function () {
+    Http::fake(['http://forms/api/forms/*/withdraw' => Http::response([], 500)]);
+    makeGvlForm('201', FormStatus::Step1_completed)->forceFill(['withdrawn_at' => now()])->save();
+    Log::spy();
+
+    $this->artisan('forms:sync-anamnesis-status')->assertSuccessful();
+
+    Log::shouldHaveReceived('warning')->with('forms:sync-anamnesis-status: intrekken in de Forms-app mislukt', \Mockery::any());
+});

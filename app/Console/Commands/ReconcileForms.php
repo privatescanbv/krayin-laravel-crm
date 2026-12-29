@@ -35,7 +35,12 @@ class ReconcileForms extends Command
             'status verschilt'           => $portal->filter(fn (array $form, int $id) => $links->has($id)
                 && $links[$id]->contains(fn (AnamnesisGvlForm $link) => ($link->gvl_form_status ?? FormStatus::New) !== FormStatus::mapFrom($form['status'])))
                 ->keys()->all(),
+            'ingetrokken, patient ziet het nog' => $portal->filter(fn (array $form, int $id) => $links->has($id)
+                && $links[$id]->every(fn (AnamnesisGvlForm $link) => $link->isWithdrawn())
+                && ! ($form['withdrawn'] ?? false))
+                ->keys()->all(),
             'twee open per patient'      => $portal->where('status', '!=', FormStatus::Completed->value)
+                ->reject(fn (array $form) => $form['withdrawn'] ?? false)
                 ->groupBy(fn (array $form) => $form['user_crm_id'].':'.$form['form_type'])
                 ->filter(fn ($forms) => $forms->count() > 1)
                 ->flatMap(fn ($forms) => $forms->pluck('id'))

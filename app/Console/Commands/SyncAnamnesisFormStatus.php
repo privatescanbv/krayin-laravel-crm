@@ -6,6 +6,7 @@ use App\Enums\FormStatus;
 use App\Enums\FormType;
 use App\Models\AnamnesisGvlForm;
 use App\Services\Anamnesis\FormStatusReceiver;
+use App\Services\Anamnesis\GvlFormService;
 use App\Services\FormService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -17,6 +18,9 @@ use Throwable;
  * CRM achter op de forms-app. Deze command pullt de status elk uur op uit
  * GET /api/forms/{id}/status en draait exact dezelfde business-logica als de webhook
  * via dezelfde ingang (FormStatusReceiver).
+ *
+ * Daarnaast trekt hij formulieren die in de CRM zijn ingetrokken ook in de Forms-app in, zodat de patient ze niet
+ * meer ziet. Nodig voor formulieren die werden ingetrokken voordat de CRM dat zelf doorgaf (vanaf 17-12-2026).
  */
 class SyncAnamnesisFormStatus extends Command
 {
@@ -26,7 +30,7 @@ class SyncAnamnesisFormStatus extends Command
 
     protected $description = 'Haal de anamnese/GVL-formulierstatus op uit de forms-app en werk hem bij (vangnet voor de webhook)';
 
-    public function handle(FormService $formService, FormStatusReceiver $receiver): int
+    public function handle(FormService $formService, FormStatusReceiver $receiver, GvlFormService $gvlForms): int
     {
         if (! $formService->isConfigured()) {
             // Without this guard, every pending form in the chunk below hits getApiToken()
@@ -84,8 +88,41 @@ class SyncAnamnesisFormStatus extends Command
                 }
             });
 
-        $this->info("Anamnese form-status sync klaar: {$checked} gecontroleerd, {$changed} bijgewerkt, {$completed} afgerond, {$errors} fout(en).");
+        $withdrawn = $this->withdrawInPortal($gvlForms);
+
+        $this->info("Anamnese form-status sync klaar: {$checked} gecontroleerd, {$changed} bijgewerkt, {$completed} afgerond, {$withdrawn} ingetrokken in het portaal, {$errors} fout(en).");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Nogmaals intrekken verandert in de Forms-app niets.
+     *
+     * ponytail: stuurt elk uur alle ingetrokken formulieren opnieuw; intrekken is zeldzaam. Groeit dat, sla dan op
+     * wanneer de Forms-app het intrekken bevestigde en sla die over.
+     */
+    private function withdrawInPortal(GvlFormService $gvlForms): int
+    {
+        $withdrawn = 0;
+
+        AnamnesisGvlForm::query()
+            ->whereNotNull('withdrawn_at')
+            ->whereNotNull('gvl_form_id')
+            ->orderBy('id')
+            ->chunkById(self::CHUNK_SIZE, function ($forms) use ($gvlForms, &$withdrawn) {
+                foreach ($forms as $form) {
+                    try {
+                        $withdrawn += (int) $gvlForms->withdrawInPortal($form);
+                    } catch (Throwable $e) {
+                        Log::warning('forms:sync-anamnesis-status: intrekken in de Forms-app mislukt', [
+                            'anamnesis_gvl_form_id' => $form->id,
+                            'gvl_form_id'           => $form->gvl_form_id,
+                            'error'                 => $e->getMessage(),
+                        ]);
+                    }
+                }
+            });
+
+        return $withdrawn;
     }
 }

@@ -282,15 +282,7 @@ class GvlFormService
                 throw new GvlFormNotAllowedException('Dit formulier is nog leeg. Verwijder het in plaats van intrekken.');
             }
 
-            $stillInUse = AnamnesisGvlForm::query()
-                ->where('gvl_form_id', $current->gvl_form_id)
-                ->where('id', '!=', $current->id)
-                ->whereNull('withdrawn_at')
-                ->exists();
-
-            if ($current->gvl_form_id && ! $stillInUse) {
-                $this->formService->withdrawForm((int) $current->gvl_form_id);
-            }
+            $this->withdrawInPortal($current);
 
             DB::transaction(function () use ($current, $anamnesis, $note) {
                 if (! $this->hasOtherReferences($current)) {
@@ -304,6 +296,30 @@ class GvlFormService
                 $current->save();
             });
         });
+    }
+
+    /**
+     * Verbergt het formulier voor de patient in de Forms-app, tenzij een andere actieve anamnese het nog gebruikt.
+     *
+     * @return bool false als er niets naar de Forms-app ging
+     *
+     * @throws Exception als de Forms-app niet meewerkt
+     */
+    public function withdrawInPortal(AnamnesisGvlForm $form): bool
+    {
+        $stillInUse = AnamnesisGvlForm::query()
+            ->where('gvl_form_id', $form->gvl_form_id)
+            ->where('id', '!=', $form->id)
+            ->whereNull('withdrawn_at')
+            ->exists();
+
+        if (! $form->gvl_form_id || $stillInUse) {
+            return false;
+        }
+
+        $this->formService->withdrawForm((int) $form->gvl_form_id);
+
+        return true;
     }
 
     /**

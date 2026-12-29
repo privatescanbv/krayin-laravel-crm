@@ -154,12 +154,14 @@ import VueCal from "./plugins/vue-cal";
 import Debounce from "./directives/debounce";
 import DOMPurify from "./directives/dompurify";
 import ToolTip from "./directives/tooltip";
+import SelectableLink from "./directives/selectable-link";
 import CallStatusIcon from "./components/CallStatusIcon.vue";
 import ReadMore from "./components/ReadMore.vue";
 
 app.directive("debounce", Debounce);
 app.directive("safe-html", DOMPurify);
 app.directive("tooltip", ToolTip);
+app.directive("selectable-link", SelectableLink);
 
 app.component("CallStatusIcon", CallStatusIcon);
 app.component("read-more", ReadMore);

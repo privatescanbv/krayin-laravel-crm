@@ -17,8 +17,14 @@ function fictivePerson(): Person
     return Person::factory()->create([
         'first_name' => 'Testa',
         'last_name'  => 'Voorbeeld',
-        'emails'     => [['value' => 'testa@example.test', 'label' => 'eigen', 'is_default' => true]],
-        'phones'     => [['value' => '+31612345678', 'label' => 'mobiel', 'is_default' => true]],
+        'emails'     => [
+            ['value' => 'testa@example.test', 'label' => 'eigen', 'is_default' => true],
+            ['value' => 'werk@example.test', 'label' => 'werk', 'is_default' => false],
+        ],
+        'phones'     => [
+            ['value' => '+31612345678', 'label' => 'mobiel', 'is_default' => true],
+            ['value' => '+31201234567', 'label' => 'werk', 'is_default' => false],
+        ],
     ]);
 }
 
@@ -36,15 +42,21 @@ test('editable fields and readonly selects are not marked selectable', function 
         ->and($select)->not->toContain('readonly-value');
 });
 
-test('view person shows readonly values as selectable and phone/e-mail links stay clickable without dragging', function () {
+test('view person shows readonly values as selectable and every phone/e-mail link keeps a selection instead of following', function () {
     $this->actingAs(User::factory()->create(['status' => 1]), 'user');
     $person = fictivePerson();
 
-    $this->get(route('admin.contacts.persons.view', $person->id))
+    $html = $this->get(route('admin.contacts.persons.view', $person->id))
         ->assertOk()
         ->assertSee('readonly-value', false)
-        ->assertSee('<a draggable="false" href="tel:+31612345678" class="contact-link">', false)
-        ->assertSee('<a draggable="false" href="mailto:testa@example.test" class="contact-link">', false);
+        ->assertSee('<a v-selectable-link draggable="false" href="tel:+31612345678" class="contact-link">', false)
+        ->assertSee('<a v-selectable-link draggable="false" href="mailto:testa@example.test" class="contact-link">', false)
+        ->getContent();
+
+    preg_match_all('/<a\b[^>]*href="(?:tel|mailto):(?:\+31201234567|werk@example\.test)"[^>]*>/', $html, $otherLinks);
+
+    expect($otherLinks[0])->toHaveCount(2)
+        ->each->toContain('v-selectable-link draggable="false"');
 });
 
 test('only a user with contacts.persons.view can open view person', function () {

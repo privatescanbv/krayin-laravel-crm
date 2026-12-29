@@ -1,11 +1,14 @@
 // View Person: readonly weergavewaarden en telefoon/e-mail in de kaart moeten met de muis te
 // selecteren en te kopiëren zijn (ticket #793). Laadt de echte gebouwde admin-CSS (./build.sh),
-// geen Laravel nodig. De markup volgt x-adminc::components.field en adminc/components/entity-card.
+// geen Laravel nodig. Readonly velden volgen x-adminc::components.field (de class zelf toetst
+// PersonViewTextSelectionTest); de telefoon/e-mail-links komen uit de echte entity-card-Blade en
+// draaien met de echte v-selectable-link-directive in Vue.
 // Run: cd packages/Webkul/Admin && npm run build && npm test
 import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const buildDir = fileURLToPath(new URL('../../../../../public/admin/build/', import.meta.url));
 
 function builtCss() {
@@ -30,12 +33,30 @@ function field(name, label, value, extraClass = 'readonly-value') {
 }
 
 // Via http://localhost (secure context), zodat navigator.clipboard het echte klembord leest.
-async function mount(page, body) {
+// withVue: monteert #app met Vue en de echte v-selectable-link-directive (zoals app.js).
+async function mount(page, body, { withVue = false, withDirective = true } = {}) {
+    const vue = withVue ? `<script src="/vue.js"></script>
+        <script type="module">
+            import SelectableLink from '/selectable-link.js';
+            const app = Vue.createApp({});
+            ${withDirective ? "app.directive('selectable-link', SelectableLink);" : "app.directive('selectable-link', {});"}
+            app.mount('#app');
+            window.vueMounted = true;
+        </script>` : '';
     const html = `<!doctype html><html><head><style>${builtCss()}</style></head>
-        <body><div id="app" style="width: 1024px; padding: 24px">${body}</div></body></html>`;
+        <body><div id="app" style="width: 1024px; padding: 24px">${body}</div>${vue}</body></html>`;
 
     await page.route('http://localhost/', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+    await page.route('http://localhost/vue.js', (route) => route.fulfill({ path: `${root}node_modules/vue/dist/vue.global.js` }));
+    await page.route('http://localhost/selectable-link.js', (route) => route.fulfill({
+        contentType: 'text/javascript',
+        path: `${root}src/Resources/assets/js/directives/selectable-link.js`,
+    }));
     await page.goto('http://localhost/');
+
+    if (withVue) {
+        await page.waitForFunction(() => window.vueMounted === true);
+    }
 }
 
 // Begint net binnen de linkerrand; endMargin > 0 eindigt net voorbij de tekst.
@@ -111,15 +132,68 @@ test('oude situatie: readonly invoer zonder readonly-value (bijv. inline lookup)
     }
 });
 
+// De echte <a>-links (telefoon/e-mail, ook "Overige contactgegevens") uit entity-card.blade.php,
+// met de Blade-expressies vervangen door fictieve waarden.
+const entityCard = readFileSync(fileURLToPath(new URL('../../../../../resources/views/adminc/components/entity-card.blade.php', import.meta.url)), 'utf8');
+const cardLinks = entityCard.match(/<a v-selectable-link[\s\S]*?<\/a>/g);
+
+function cardLink(index, value, label = 'mobiel') {
+    return cardLinks[index]
+        .replace(/\{\{\s*\$\w+\['value'\][^}]*\}\}/g, value)
+        .replace(/\{\{\s*\$\w+\['label'\][^}]*\}\}/g, label)
+        .replace(/^\s*@\w+.*$/gm, '');
+}
+
 const card = `<div class="contact-panel flex flex-col gap-2" id="card">
     <h3 class="text-md font-bold">Testa Voorbeeld</h3>
     <div class="contact-row"><span class="contact-icon"></span><span>01-02-1980</span></div>
-    <a draggable="false" href="tel:+31612345678" class="contact-link"><span class="contact-icon"></span><span class="contact-value">+31612345678</span></a>
-    <a draggable="false" href="mailto:testa@example.test" class="contact-link"><span class="contact-icon"></span><span class="contact-value">testa@example.test</span></a>
+    ${cardLink(0, '+31612345678')}
+    ${cardLink(1, 'testa@example.test')}
+    <div class="contact-extra">
+        ${cardLink(2, '+31201234567', 'werk')}
+        ${cardLink(3, 'werk@example.test', 'werk')}
+    </div>
 </div>`;
 
-test('slepen over de kaart selecteert naam t/m e-mail', async ({ page, context }) => {
-    await mount(page, card);
+const cardValues = [
+    ['+31612345678', 'tel:+31612345678'],
+    ['testa@example.test', 'mailto:testa@example.test'],
+    ['+31201234567', 'tel:+31201234567'],
+    ['werk@example.test', 'mailto:werk@example.test'],
+];
+
+// Houdt elke navigatie tegen en noteert welke clicks de link zouden volgen.
+async function recordFollowedLinks(page) {
+    await page.evaluate(() => {
+        window.followed = [];
+        document.addEventListener('click', (event) => {
+            const link = event.target.closest('a');
+
+            if (link) {
+                if (! event.defaultPrevented) {
+                    window.followed.push(link.getAttribute('href'));
+                }
+
+                event.preventDefault();
+            }
+        });
+    });
+}
+
+const followedLinks = (page) => page.evaluate(() => window.followed);
+
+test('kaart: alle telefoon- en e-maillinks in de Blade hebben v-selectable-link en draggable=false', () => {
+    expect(entityCard.match(/href="(tel|mailto):/g)).toHaveLength(4);
+    expect(cardLinks).toHaveLength(4);
+
+    for (const link of cardLinks) {
+        expect(link).toMatch(/^<a v-selectable-link draggable="false" href="(tel|mailto):/);
+    }
+});
+
+test('slepen over de kaart selecteert naam t/m e-mail en volgt geen link', async ({ page, context }) => {
+    await mount(page, card, { withVue: true });
+    await recordFollowedLinks(page);
     const name = await page.getByText('Testa Voorbeeld').boundingBox();
     const email = await page.getByText('testa@example.test').boundingBox();
 
@@ -133,43 +207,79 @@ test('slepen over de kaart selecteert naam t/m e-mail', async ({ page, context }
     for (const part of ['Testa Voorbeeld', '01-02-1980', '+31612345678', 'testa@example.test']) {
         expect(copied).toContain(part);
     }
+    expect(await followedLinks(page)).toEqual([]);
 });
 
-for (const value of ['+31612345678', 'testa@example.test']) {
-    test(`${value} in de kaart is apart te selecteren`, async ({ page, context }) => {
-        await mount(page, card);
+for (const [value] of cardValues) {
+    test(`${value} in de kaart is apart te selecteren zonder de link te volgen`, async ({ page, context }) => {
+        await mount(page, card, { withVue: true });
+        await recordFollowedLinks(page);
 
-        await dragAcross(page, page.locator('.contact-value', { hasText: value }), 3);
+        await dragAcross(page, page.locator('a', { hasText: value }).locator('span', { hasText: value }).first(), 3);
 
         expect((await copiedText(page, context)).trim()).toBe(value);
+        expect(await followedLinks(page)).toEqual([]);
+    });
+
+    test(`deel van ${value} selecteren volgt de link niet`, async ({ page }) => {
+        await mount(page, card, { withVue: true });
+        await recordFollowedLinks(page);
+        const box = await page.locator('a', { hasText: value }).locator('span', { hasText: value }).first().boundingBox();
+        const y = box.y + box.height / 2;
+
+        await page.mouse.move(box.x + box.width * 0.35, y);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * 0.7, y, { steps: 5 });
+        await page.mouse.up();
+
+        expect((await page.evaluate(() => window.getSelection().toString())).length).toBeGreaterThan(0);
+        expect(await followedLinks(page)).toEqual([]);
     });
 }
 
+test('dubbel- en driemaal klikken op e-mail: alleen de eerste (enkele) klik volgt de link', async ({ page }) => {
+    await mount(page, card, { withVue: true });
+    await recordFollowedLinks(page);
+    const email = page.getByText('testa@example.test');
+
+    await email.dblclick();
+    expect(await page.evaluate(() => window.getSelection().toString())).not.toBe('');
+    expect(await followedLinks(page)).toEqual(['mailto:testa@example.test']);
+
+    await page.mouse.click(0, 0);
+    await email.click({ clickCount: 3 });
+    expect(await followedLinks(page)).toEqual(['mailto:testa@example.test', 'mailto:testa@example.test']);
+});
+
+test('enkele klik op telefoon en e-mail volgt nog de link, ook na een selectie elders', async ({ page, context }) => {
+    await mount(page, card, { withVue: true });
+    await recordFollowedLinks(page);
+
+    await dragAcross(page, page.getByText('Testa Voorbeeld'));
+    expect(await copiedText(page, context)).toContain('Testa');
+
+    for (const [value] of cardValues) {
+        await page.locator('a', { hasText: value }).locator('span', { hasText: value }).first().click();
+    }
+
+    expect(await followedLinks(page)).toEqual(cardValues.map(([, href]) => href));
+});
+
+test('oude situatie: zonder de directive volgt slepen over het telefoonnummer de link', async ({ page }) => {
+    await mount(page, card, { withVue: true, withDirective: false });
+    await recordFollowedLinks(page);
+
+    await dragAcross(page, page.locator('.contact-value', { hasText: '+31612345678' }), 3);
+
+    expect(await page.evaluate(() => window.getSelection().toString())).toContain('+31612345678');
+    expect(await followedLinks(page)).toEqual(['tel:+31612345678']);
+});
+
 test('oude situatie: zonder de contact-link-regel start slepen over een link geen selectie', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'Linksleep in plaats van selectie is Chromium/Edge-gedrag.');
-    await mount(page, card + '<style>.contact-link { -webkit-user-drag: auto; user-select: auto; }</style>');
+    await mount(page, card.replaceAll('draggable="false"', '') + '<style>.contact-link { -webkit-user-drag: auto; user-select: auto; }</style>');
 
     await dragAcross(page, page.locator('.contact-value', { hasText: '+31612345678' }), 3);
 
     expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
-});
-
-test('enkele klik op telefoon en e-mail volgt nog de link', async ({ page }) => {
-    await mount(page, card);
-    await page.evaluate(() => {
-        window.followed = [];
-        document.addEventListener('click', (event) => {
-            const link = event.target.closest('a');
-
-            if (link) {
-                window.followed.push(link.getAttribute('href'));
-                event.preventDefault();
-            }
-        });
-    });
-
-    await page.getByText('+31612345678').click();
-    await page.getByText('testa@example.test').click();
-
-    expect(await page.evaluate(() => window.followed)).toEqual(['tel:+31612345678', 'mailto:testa@example.test']);
 });

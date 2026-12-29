@@ -29,6 +29,9 @@ class DocumentType extends Model
 
     public const KEY_OWN_UPLOAD = 'own_upload';
 
+    /** "Verslagen": a published report is a result on the sale timeline (ticket PatientPortaal 20). */
+    public const KEY_REPORT = 'report';
+
     /** Fallback for file activities saved without a type; found by name, so renaming that type breaks the fallback. */
     public const FALLBACK_NAME = 'Te migreren';
 

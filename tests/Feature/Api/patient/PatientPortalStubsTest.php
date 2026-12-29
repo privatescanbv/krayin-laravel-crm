@@ -8,9 +8,9 @@ use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 
 /*
- * Stubs with fixed data in the final format: ticket PatientPortaal 20 (sale timeline).
- * Built: forms (14, PatientFormsTest and FormCallbackTest), actions (15, PatientActionsTest) and appointment
- * requests (19, PatientAppointmentRequestsTest).
+ * No patient endpoint is a stub anymore. Built: forms (14, PatientFormsTest and FormCallbackTest), actions (15,
+ * PatientActionsTest), appointment requests (19, PatientAppointmentRequestsTest) and the sale timeline (20,
+ * PatientSaleTimelineTest). This file guards that they answer with real data, also while stubs are off.
  */
 
 beforeEach(function () {
@@ -21,17 +21,20 @@ beforeEach(function () {
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-stubs']);
 });
 
-it('shows the timeline of a sale', function () {
-    $this->getJson('/api/patient/kc-stubs/sales/101/timeline', $this->headers)
-        ->assertOk()
-        ->assertJsonStructure(['data' => [['at', 'label', 'kind', 'target']]]);
-    $this->getJson('/api/patient/kc-stubs/sales/999/timeline', $this->headers)->assertNotFound();
+it('no longer answers the former example sale ids of the timeline stub', function () {
+    $this->getJson('/api/patient/kc-stubs/sales/101/timeline', $this->headers)->assertNotFound();
+    $this->getJson('/api/patient/kc-stubs/sales/87/timeline', $this->headers)->assertNotFound();
 });
 
-it('answers 501 on every stub endpoint while stubs are off, so no patient gets example data', function () {
+it('answers with real data on the former stub endpoints while stubs are off', function () {
     config(['patient_portal.stubs_enabled' => false]);
 
-    $this->getJson('/api/patient/kc-stubs/sales/101/timeline', $this->headers)->assertStatus(501);
+    $ownSale = SalesLead::factory()->create(['pipeline_stage_id' => PipelineStage::SALES_IN_BEHANDELING->id()]);
+    $ownSale->persons()->attach($this->person->id);
+    $this->getJson("/api/patient/kc-stubs/sales/{$ownSale->id}/timeline", $this->headers)
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.kind', 'status');
 
     // Built in tickets 14, 15 and 19: no stub anymore (PatientFormsTest, FormCallbackTest, PatientActionsTest,
     // PatientAppointmentRequestsTest). An appointment request is real work now: 201 with a task, not 501.

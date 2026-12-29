@@ -7,19 +7,18 @@ use App\Http\Requests\Api\PatientSalesIndexRequest;
 use App\Models\SalesLead;
 use App\Services\Keycloak\KeycloakService;
 use App\Services\PatientPortal\PatientSaleService;
+use App\Services\PatientPortal\PatientSaleTimelineService;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Patient sales (tickets PatientPortaal 01, 02, 17). Features (18) and the timeline (20) follow.
+ * Patient sales (tickets PatientPortaal 01, 02, 17) and the sale timeline (20). Features (18) follow.
  */
 class PatientSalesController extends Controller
 {
-    /** ponytail: STUB — the timeline (ticket 20) still answers for these example sale ids only. */
-    private const TIMELINE_STUB_SALE_IDS = ['101', '87'];
-
     public function __construct(
         private readonly KeycloakService $keycloakService,
         private readonly PatientSaleService $patientSaleService,
+        private readonly PatientSaleTimelineService $patientSaleTimelineService,
     ) {}
 
     /**
@@ -96,34 +95,29 @@ class PatientSalesController extends Controller
 
     /**
      * Milestones of one sale, oldest first: patient status changes, appointments and published results.
-     * Never internal stages.
-     *
-     * Stub (ticket PatientPortaal 20): returns fixed example data; the format is final.
+     * Never internal stages: a status item only appears when the patient status changes (ticket PatientPortaal 20).
+     * Appointments are past and future appointments with a date; results are published reports ("Verslagen").
+     * On the same moment: status before appointment before result.
      *
      * @group Patient sales
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      * @urlParam saleId string required The sale id. Example: 101
      *
-     * @responseField data[].at string ISO 8601 moment.
+     * @responseField data[].at string ISO 8601 moment in the app timezone: status change, appointment start or publication of the report.
      * @responseField data[].label string Patient-facing text.
      * @responseField data[].kind string Kind: status, appointment, result.
-     * @responseField data[].target object|null Where to go `{id, label}`: appointment id, document id or null for a status.
+     * @responseField data[].target object|null Where to go `{id, label}`: appointment id (as in GET appointments), document id (as in GET documents) or null for a status.
      *
-     * @response 200 scenario="Success" {"data":[{"at":"2026-11-02T10:00:00+01:00","label":"Aanvraag ontvangen","kind":"status","target":null},{"at":"2027-01-12T09:00:00+01:00","label":"Afspraak bij Evidia Essen","kind":"appointment","target":{"id":"order-77","label":"12 jan 2027, Evidia Essen"}}]}
+     * @response 200 scenario="Success" {"data":[{"at":"2026-11-02T10:00:00+01:00","label":"In behandeling bij Herniapoli","kind":"status","target":null},{"at":"2026-11-20T15:30:00+01:00","label":"Besluit over behandeling","kind":"status","target":null},{"at":"2027-01-12T09:00:00+01:00","label":"Afspraak bij Evidia Essen","kind":"appointment","target":{"id":"order-77","label":"12 jan 2027, Evidia Essen"}},{"at":"2027-01-15T11:00:00+01:00","label":"Uitslag beschikbaar","kind":"result","target":{"id":"456","label":"MRI uitslag knie"}}]}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */
     public function timeline(string $keycloakUserId, string $saleId): JsonResponse
     {
-        $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $person = $this->keycloakService->resolvePatientOrFail($keycloakUserId);
+        $sale = $this->patientSaleService->findForPerson($person, $saleId) ?? abort(404);
 
-        in_array($saleId, self::TIMELINE_STUB_SALE_IDS, true) || abort(404);
-
-        return response()->json(['data' => [
-            ['at' => '2026-11-02T10:00:00+01:00', 'label' => 'Aanvraag ontvangen', 'kind' => 'status', 'target' => null],
-            ['at' => '2026-11-20T15:30:00+01:00', 'label' => 'Ingepland', 'kind' => 'status', 'target' => null],
-            ['at' => '2027-01-12T09:00:00+01:00', 'label' => 'Afspraak bij Evidia Essen', 'kind' => 'appointment', 'target' => ['id' => 'order-77', 'label' => '12 jan 2027, Evidia Essen']],
-        ]]);
+        return response()->json(['data' => $this->patientSaleTimelineService->forSale($sale, $person)]);
     }
 }

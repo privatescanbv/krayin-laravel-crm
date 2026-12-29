@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientSalesIndexRequest;
 use App\Models\SalesLead;
+use App\Services\PatientPortal\PatientSaleAccess;
 use App\Services\PatientPortal\PatientSaleContextService;
 use App\Services\PatientPortal\PatientSaleService;
 use App\Services\PatientPortal\PatientSaleTimelineService;
@@ -89,11 +91,17 @@ class PatientSalesController extends Controller
         $person = ResolvePatientPerson::person($request);
         $sale = $this->patientSaleService->findForPerson($person, $saleId) ?? abort(404);
 
-        return response()->json(['data' => $this->patientSaleService->detail(
+        $detail = $this->patientSaleService->detail(
             $sale,
             $person,
             $this->patientSaleService->nextAppointmentsBySale($person)->get($sale->id),
-        )]);
+        );
+
+        if (! $this->mayReadDocuments($request)) {
+            $detail['counts']['documents'] = null;
+        }
+
+        return response()->json(['data' => $detail]);
     }
 
     /**
@@ -107,7 +115,7 @@ class PatientSalesController extends Controller
      * effects. Links are paths in the route group of the request (patient/me or patient/{id}).
      *
      * Values:
-     * - `access.relation`: `self` (the caller is a person on the sale).
+     * - `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).
      * - `access.scopes`: `dossier` (timeline, appointments, forms, payments, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation).
      * - `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.
      * - `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint.
@@ -124,7 +132,7 @@ class PatientSalesController extends Controller
      * @responseField data.is_closed boolean True for completed or closed sales, as in GET sales/{saleId}.
      * @responseField data.started_at string ISO 8601 start of the sale in the app timezone.
      * @responseField data.closed_at string|null ISO 8601 end of the sale in the app timezone, null while active.
-     * @responseField data.access object Effective access `{relation, scopes}`. relation: self. scopes: subset of dossier, documents, messages, in that order.
+     * @responseField data.access object Effective access `{relation, scopes}`. relation: self, delegate. scopes: subset of dossier, documents, messages, in that order.
      * @responseField data.modules object[] Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.
      * @responseField data.actions object[] Actions allowed `{id, method, endpoint, params}`. ids: upload_document, start_conversation. params: body fields to send as given (`sale_id`).
      * @responseField data.source object Source reference `{system, type, id}`: system crm, type sale, id the sale id.
@@ -138,14 +146,19 @@ class PatientSalesController extends Controller
     public function context(Request $request, string $saleId): JsonResponse
     {
         $person = ResolvePatientPerson::person($request);
-        $access = $this->patientSaleContextService->accessFor($person, $saleId) ?? abort(404);
+        $mandate = AuthorizePatientMandate::mandate($request);
+        $access = $this->patientSaleContextService->accessFor($person, $saleId, $mandate) ?? abort(404);
         $route = $request->route();
 
         return response()->json(['data' => $this->patientSaleContextService->context(
             $person,
             $access['sale'],
             $access['access'],
-            str_starts_with((string) $route->getName(), 'api.patient.me.') ? 'api.patient.me.' : 'api.patient.',
+            match (true) {
+                $mandate !== null                                               => 'api.patient.me.mandate-access.',
+                str_starts_with((string) $route->getName(), 'api.patient.me.')  => 'api.patient.me.',
+                default                                                         => 'api.patient.',
+            },
             array_diff_key($route->originalParameters(), ['saleId' => true]),
         )]);
     }
@@ -175,6 +188,21 @@ class PatientSalesController extends Controller
         $person = ResolvePatientPerson::person($request);
         $sale = $this->patientSaleService->findForPerson($person, $saleId) ?? abort(404);
 
-        return response()->json(['data' => $this->patientSaleTimelineService->forSale($sale, $person)]);
+        $items = $this->patientSaleTimelineService->forSale($sale, $person);
+
+        // A result names a document, so a delegate needs the documents scope for it.
+        if (! $this->mayReadDocuments($request)) {
+            $items = array_values(array_filter($items, fn (array $item) => $item['kind'] !== PatientSaleTimelineService::KIND_RESULT));
+        }
+
+        return response()->json(['data' => $items]);
+    }
+
+    /**
+     * The patient always, a delegate only with the documents scope.
+     */
+    private function mayReadDocuments(Request $request): bool
+    {
+        return AuthorizePatientMandate::mandate($request)?->access()->allows(PatientSaleAccess::SCOPE_DOCUMENTS) ?? true;
     }
 }

@@ -35,13 +35,13 @@ class PatientOwnUploadService
 
     /**
      * A request id must be an open document request published to this patient, so an upload is never linked to a
-     * request of someone else, a closed request or an unrelated id.
+     * request of someone else, a closed request or an unrelated id. With $saleId (a delegate) the request must also be on that sale.
      *
      * @throws ValidationException
      */
-    public function assertOpenRequestOfPatient(?int $requestId, Person $person): void
+    public function assertOpenRequestOfPatient(?int $requestId, Person $person, ?int $saleId = null): void
     {
-        if ($requestId !== null && ! $this->documentRequests->isOpenForPerson($requestId, $person)) {
+        if ($requestId !== null && ! $this->documentRequests->isOpenForPerson($requestId, $person, $saleId)) {
             throw ValidationException::withMessages(['request_id' => __('validation.exists', ['attribute' => 'request id'])]);
         }
     }

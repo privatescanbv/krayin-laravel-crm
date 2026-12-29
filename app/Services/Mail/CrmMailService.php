@@ -4,13 +4,16 @@ namespace App\Services\Mail;
 
 use App\Enums\EmailTemplateCode;
 use App\Enums\PersonPreferenceKey;
+use App\Mail\PatientMandateInvitationMail;
 use App\Mail\TwoFactorCodeMail;
+use App\Models\PatientMandate;
 use App\Models\PersonPreference;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
+use SensitiveParameter;
 use Throwable;
 use Webkul\Contact\Models\Person;
 use Webkul\Email\Enums\EmailFolderEnum;
@@ -182,6 +185,22 @@ class CrmMailService
             $rendered['html'],
             $linkEmailToEntities
         );
+    }
+
+    /**
+     * Invitation for a mandate (ticket PatientPortaal 23), without a copy in the CRM: the link holds the token.
+     */
+    public function sendMandateInvitation(PatientMandate $mandate, string $holderName, #[SensitiveParameter] string $acceptUrl): void
+    {
+        // The template renderer does not escape.
+        $rendered = $this->renderTemplate(EmailTemplateCode::PATIENT_MANDATE_INVITATION, [
+            'recipient_name'  => e($mandate->recipient_name),
+            'holder_name'     => e($holderName),
+            'accept_url'      => e($acceptUrl),
+            'link_valid_days' => (int) config('patient_portal.mandates.invitation_valid_days'),
+        ]);
+
+        Mail::to($mandate->recipient_email)->send(new PatientMandateInvitationMail($rendered['subject'], $rendered['html']));
     }
 
     /**

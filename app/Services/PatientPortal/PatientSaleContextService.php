@@ -2,6 +2,7 @@
 
 namespace App\Services\PatientPortal;
 
+use App\Models\PatientMandate;
 use App\Models\SalesLead;
 use Webkul\Contact\Models\Person;
 
@@ -44,15 +45,16 @@ class PatientSaleContextService
 
     /**
      * The sale with the access of $actor, or null when the actor may not reach it: unknown id, not a number, or a sale
-     * of someone else all give null, so the caller answers one and the same 404.
+     * of someone else all give null, so the caller answers one and the same 404. For a delegate $actor is the patient
+     * who gave the mandate and $mandate the active mandate of the request (AuthorizePatientMandate).
      *
      * @return array{sale: SalesLead, access: PatientSaleAccess}|null
      */
-    public function accessFor(Person $actor, string $saleId): ?array
+    public function accessFor(Person $actor, string $saleId, ?PatientMandate $mandate = null): ?array
     {
         $sale = $this->patientSaleService->findForPerson($actor, $saleId);
 
-        return $sale ? ['sale' => $sale, 'access' => PatientSaleAccess::self()] : null;
+        return $sale ? ['sale' => $sale, 'access' => $mandate?->access() ?? PatientSaleAccess::self()] : null;
     }
 
     /**
@@ -113,6 +115,10 @@ class PatientSaleContextService
     public function actions(SalesLead $sale, PatientSaleAccess $access, callable $link): array
     {
         $actions = [];
+
+        if (! $access->canAct) {
+            return $actions;
+        }
 
         if ($access->allows(PatientSaleAccess::SCOPE_DOCUMENTS)) {
             $actions[] = ['id' => 'upload_document', 'method' => 'POST', 'endpoint' => $link('documents.store'), 'params' => ['sale_id' => $sale->id]];

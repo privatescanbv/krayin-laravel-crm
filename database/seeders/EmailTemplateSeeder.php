@@ -211,6 +211,24 @@ HTML,
 HTML,
             ],
 
+            // ── Patiënt: uitnodiging voor een machtiging ───────────────────────────
+            // Variables: recipient_name, holder_name, accept_url, link_valid_days
+            [
+                'name'        => 'Patiënt uitnodiging machtiging',
+                'code'        => EmailTemplateCode::PATIENT_MANDATE_INVITATION->value,
+                'type'        => $patient,
+                'language'    => $nl,
+                'departments' => $allDepartments,
+                'subject'     => 'Uitnodiging voor het patiëntportaal',
+                'content'     => <<<'HTML'
+<p>Beste {{ recipient_name }},</p>
+<p>{{ holder_name }} nodigt u uit om mee te kijken in het patiëntportaal.</p>
+<p><a href="{{ accept_url }}">Bekijk de uitnodiging</a></p>
+<p>U logt in met uw eigen account en kiest daarna of u de uitnodiging accepteert. De link is <strong>{{ link_valid_days }} dagen</strong> geldig en alleen voor u bedoeld. Kent u de afzender niet? Dan kunt u deze e-mail negeren.</p>
+<p>Met vriendelijke groet,<br>Privatescan / Herniapoli</p>
+HTML,
+            ],
+
             // ── CRM-medewerker: wachtwoord vergeten ────────────────────────────────
             // Variables: user.first_name, reset_url
             [

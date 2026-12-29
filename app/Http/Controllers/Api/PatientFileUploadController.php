@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\DocumentProcessingStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientFileUploadRequest;
+use App\Services\PatientPortal\PatientMandateService;
 use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +17,7 @@ class PatientFileUploadController extends Controller
 {
     public function __construct(
         private readonly PatientOwnUploadService $ownUploadService,
+        private readonly PatientMandateService $mandateService,
     ) {}
 
     /**
@@ -38,12 +41,14 @@ class PatientFileUploadController extends Controller
         $saleId = isset($validated['sale_id']) ? (int) $validated['sale_id'] : null;
         $requestId = isset($validated['request_id']) ? (int) $validated['request_id'] : null;
 
-        // Check and store together: a request closed in between is not answered by this upload.
-        $activity = DB::transaction(function () use ($request, $validated, $person, $saleId, $requestId) {
-            $this->ownUploadService->assertSaleOfPatient($saleId, $person);
-            $this->ownUploadService->assertOpenRequestOfPatient($requestId, $person);
+        $mandate = AuthorizePatientMandate::mandate($request);
 
-            return $this->ownUploadService->store(
+        // Check and store together: a request closed in between is not answered by this upload.
+        $activity = DB::transaction(function () use ($request, $validated, $person, $saleId, $requestId, $mandate) {
+            $this->ownUploadService->assertSaleOfPatient($saleId, $person);
+            $this->ownUploadService->assertOpenRequestOfPatient($requestId, $person, $mandate?->sales_lead_id);
+
+            $activity = $this->ownUploadService->store(
                 $person,
                 $validated['name'],
                 $validated['description'] ?? null,
@@ -51,6 +56,12 @@ class PatientFileUploadController extends Controller
                 $saleId,
                 $requestId,
             );
+
+            if ($mandate !== null) {
+                $this->mandateService->logDelegateAction($mandate, "document {$activity->id} geüpload namens de patiënt");
+            }
+
+            return $activity;
         });
 
         return response()->json([

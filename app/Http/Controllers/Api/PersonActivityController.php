@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientMessagesIndexRequest;
 use App\Http\Requests\Api\PatientMessageStoreRequest;
@@ -12,6 +13,7 @@ use App\Http\Resources\PatientMessagesCollection;
 use App\Models\PatientMessage;
 use App\Models\PatientMessageCategory;
 use App\Services\patientmessages\PatientMessageService;
+use App\Services\PatientPortal\PatientMandateService;
 use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +28,7 @@ class PersonActivityController extends Controller
     public function __construct(
         private readonly PatientMessageService $patientMessageService,
         private readonly PatientOwnUploadService $ownUploadService,
+        private readonly PatientMandateService $mandateService,
     ) {}
 
     /**
@@ -52,12 +55,12 @@ class PersonActivityController extends Controller
         $direction = $validated['order'] ?? 'asc';
 
         if (isset($validated['conversation_id'])) {
-            PatientConversationController::conversationsOf($person)->findOrFail($validated['conversation_id']);
+            PatientConversationController::conversationsOf($person, AuthorizePatientMandate::mandate($request))->findOrFail($validated['conversation_id']);
         }
 
         $paginator = PatientMessage::query()
             ->where('person_id', $person->id)
-            ->with(['sender', 'person', 'activity.patientMessageCategory', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files'])
+            ->with(['sender', 'person', 'delegatePerson', 'activity.patientMessageCategory', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files'])
             ->when(isset($validated['sale_id']), fn ($q) => $q->where('sales_lead_id', $validated['sale_id']))
             ->when(isset($validated['conversation_id']), fn ($q) => $q->where('activity_id', $validated['conversation_id']))
             ->when(isset($validated['before']), fn ($q) => $q->where('id', '<', $validated['before']))
@@ -110,9 +113,10 @@ class PersonActivityController extends Controller
 
         $this->ownUploadService->assertSaleOfPatient($validated['sale_id'] ?? null, $person);
 
-        $conversation = PatientConversationController::conversationsOf($person)->findOrFail($validated['conversation_id']);
+        $mandate = AuthorizePatientMandate::mandate($request);
+        $conversation = PatientConversationController::conversationsOf($person, $mandate)->findOrFail($validated['conversation_id']);
 
-        $patientMessage = DB::transaction(function () use ($request, $validated, $person, $conversation) {
+        $patientMessage = DB::transaction(function () use ($request, $validated, $person, $conversation, $mandate) {
             $attachmentActivity = $request->hasFile('attachments')
                 ? $this->ownUploadService->store(
                     $person,
@@ -123,10 +127,15 @@ class PersonActivityController extends Controller
                 )
                 : null;
 
+            if ($mandate !== null) {
+                $this->mandateService->logDelegateAction($mandate, "bericht verstuurd in gesprek {$conversation->id} namens de patiënt");
+            }
+
             return PatientMessage::create([
                 'sender_type'                 => PatientMessageSenderType::PATIENT->value,
                 'body'                        => $validated['body'],
                 'person_id'                   => $person->id,
+                'delegate_person_id'          => $mandate?->recipient_person_id,
                 'activity_id'                 => $conversation->id,
                 'sales_lead_id'               => $validated['sale_id'] ?? $conversation->sales_lead_id,
                 'attachment_activity_id'      => $attachmentActivity?->id,
@@ -138,7 +147,10 @@ class PersonActivityController extends Controller
 
         return response()->json([
             'message'     => 'Message created successfully.',
-            'data'        => new ActivityResource($patientMessage->activity->load('user', 'person')),
+            // The activity holds the full person record of the patient; a delegate gets only the message.
+            'data' => $mandate !== null
+                ? new PatientMessageResource($patientMessage)
+                : new ActivityResource($patientMessage->activity->load('user', 'person')),
             'attachments' => PatientMessageResource::attachmentsOf($patientMessage->load('attachmentActivity.files')),
         ], 201);
     }

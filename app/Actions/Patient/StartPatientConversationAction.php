@@ -4,7 +4,9 @@ namespace App\Actions\Patient;
 
 use App\Enums\ActivityType;
 use App\Enums\PatientMessageSenderType;
+use App\Models\PatientMandate;
 use App\Models\PatientMessage;
+use App\Services\PatientPortal\PatientMandateService;
 use App\Services\PatientPortal\PatientOwnUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +23,7 @@ class StartPatientConversationAction
     public function __construct(
         private readonly ActivityRepository $activityRepository,
         private readonly PatientOwnUploadService $ownUploadService,
+        private readonly PatientMandateService $mandateService,
     ) {}
 
     /**
@@ -35,10 +38,11 @@ class StartPatientConversationAction
         ?string $body,
         ?int $staffUserId = null,
         array $attachments = [],
+        ?PatientMandate $mandate = null,
     ): Activity {
         $this->ownUploadService->assertSaleOfPatient($saleId, $person);
 
-        return DB::transaction(function () use ($person, $subject, $categoryId, $saleId, $body, $staffUserId, $attachments) {
+        return DB::transaction(function () use ($person, $subject, $categoryId, $saleId, $body, $staffUserId, $attachments, $mandate) {
             $conversation = $this->activityRepository->create([
                 'type'                        => ActivityType::PATIENT_MESSAGE->value,
                 'title'                       => $subject,
@@ -67,8 +71,13 @@ class StartPatientConversationAction
                 )
                 : null;
 
+            if ($mandate !== null) {
+                $this->mandateService->logDelegateAction($mandate, "gesprek {$conversation->id} gestart namens de patiënt");
+            }
+
             PatientMessage::create([
                 'person_id'              => $person->id,
+                'delegate_person_id'     => $mandate?->recipient_person_id,
                 'sender_type'            => $staffUserId ? PatientMessageSenderType::STAFF->value : PatientMessageSenderType::PATIENT->value,
                 'sender_id'              => $staffUserId,
                 'body'                   => $body,

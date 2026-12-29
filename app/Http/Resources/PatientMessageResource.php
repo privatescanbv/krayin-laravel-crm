@@ -3,8 +3,9 @@
 namespace App\Http\Resources;
 
 use App\Enums\PatientMessageSenderType;
-use App\Http\Middleware\ResolvePatientPerson;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Models\PatientMessage;
+use App\Services\PatientPortal\PatientSaleAccess;
 use App\Support\PatientPortal\SaleLink;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -21,14 +22,15 @@ class PatientMessageResource extends JsonResource
      */
     public static function attachmentsOf(PatientMessage $message): array
     {
-        // Always the {id} route (also on patient/me/*), so both routes give the same response; it accepts the bearer and the API key.
-        $keycloakUserId = (string) ResolvePatientPerson::person(request())->keycloak_user_id;
+        if (AuthorizePatientMandate::mandate(request())?->access()->allows(PatientSaleAccess::SCOPE_DOCUMENTS) === false) {
+            return [];
+        }
 
         return ($message->attachmentActivity?->files ?? collect())
             ->map(fn ($file) => [
                 'id'           => $file->id,
                 'file_name'    => (string) $file->name,
-                'download_url' => route('api.patient.documents.download', ['id' => $keycloakUserId, 'documentId' => $file->id]),
+                'download_url' => PatientDocumentResource::downloadUrl(request(), (int) $file->id),
             ])
             ->values()
             ->all();
@@ -46,7 +48,7 @@ class PatientMessageResource extends JsonResource
         } elseif ($this->sender_type == PatientMessageSenderType::SYSTEM) {
             $sendName = 'Systeem';
         } else {
-            $sendName = $this->person->name;
+            $sendName = $this->patientSenderName();
         }
 
         return [
@@ -62,7 +64,8 @@ class PatientMessageResource extends JsonResource
             'sale'            => SaleLink::of($this->salesLead),
             'created_at'      => $this->created_at,
             'updated_at'      => $this->updated_at,
-            'sender'          => $this->whenLoaded('sender'),
+            // The full CRM user; not for a delegate, who only needs the name.
+            'sender'          => $this->when(AuthorizePatientMandate::mandate($request) === null, fn () => $this->whenLoaded('sender')),
             'sender_name'     => $sendName,
         ];
     }

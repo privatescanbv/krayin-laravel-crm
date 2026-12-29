@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientFormsIndexRequest;
 use App\Services\PatientPortal\PatientFormListService;
@@ -52,6 +53,11 @@ class PatientFormController extends Controller
             isset($validated['sale_id']) ? (int) $validated['sale_id'] : null,
             $validated['status'] ?? null,
         );
+
+        // Filling in a form is personal: a delegate sees the form and its status, not the link to it.
+        if (AuthorizePatientMandate::mandate($request) !== null) {
+            $forms = $forms->map(fn (array $form) => ['open_url' => null] + $form);
+        }
 
         return response()->json([
             'data' => $forms->forPage($page, $perPage)->values(),

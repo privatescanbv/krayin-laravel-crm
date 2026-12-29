@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\PatientActionController;
+use App\Http\Controllers\Api\PatientAddressBookController;
 use App\Http\Controllers\Api\PatientAppointmentController;
 use App\Http\Controllers\Api\PatientConversationController;
 use App\Http\Controllers\Api\PatientCounterController;
@@ -8,6 +9,8 @@ use App\Http\Controllers\Api\PatientDocumentController;
 use App\Http\Controllers\Api\PatientFileUploadController;
 use App\Http\Controllers\Api\PatientForgotPasswordController;
 use App\Http\Controllers\Api\PatientFormController;
+use App\Http\Controllers\Api\PatientMandateController;
+use App\Http\Controllers\Api\PatientMandateInvitationController;
 use App\Http\Controllers\Api\PatientNawController;
 use App\Http\Controllers\Api\PatientNotificationController;
 use App\Http\Controllers\Api\PatientPasswordController;
@@ -141,6 +144,56 @@ $patientRoutes = function (): void {
     Route::put('preferences', [PatientPreferenceController::class, 'update'])
         ->name('preferences.update');
 };
+
+/*
+| Mandates (ticket PatientPortaal 23) and address book (ticket 24): Bearer token only, never with the API key, because
+| only the patient gives, accepts or ends access. `mandate-access` is what a delegate may call for the patient: only
+| these routes, each within its scope and the one sale of the mandate. A new patient route is closed to delegates
+| until it is added here.
+*/
+Route::prefix('patient/me')
+    ->name('api.patient.me.')
+    ->middleware(['patient.person', 'patient.throttle'])
+    ->group(function (): void {
+        Route::get('mandates', [PatientMandateController::class, 'index'])->name('mandates.index');
+        Route::post('mandates/invitations', [PatientMandateController::class, 'store'])->name('mandates.invitations.store');
+        Route::post('mandates/invitations/{mandateId}/resend', [PatientMandateController::class, 'resend'])->name('mandates.invitations.resend');
+        Route::post('mandates/invitations/{mandateId}/cancel', [PatientMandateController::class, 'cancel'])->name('mandates.invitations.cancel');
+        Route::get('mandates/{mandateId}', [PatientMandateController::class, 'show'])->name('mandates.show');
+        Route::post('mandates/{mandateId}/revoke', [PatientMandateController::class, 'revoke'])->name('mandates.revoke');
+
+        // POST, also to view: the token stays out of URLs and logs.
+        Route::post('mandate-invitations/show', [PatientMandateInvitationController::class, 'show'])->name('mandate-invitations.show');
+        Route::post('mandate-invitations/accept', [PatientMandateInvitationController::class, 'accept'])->name('mandate-invitations.accept');
+        Route::post('mandate-invitations/decline', [PatientMandateInvitationController::class, 'decline'])->name('mandate-invitations.decline');
+
+        Route::get('address-book', [PatientAddressBookController::class, 'index'])->name('address-book.index');
+        Route::post('address-book', [PatientAddressBookController::class, 'store'])->name('address-book.store');
+        Route::patch('address-book/{contactId}', [PatientAddressBookController::class, 'update'])->name('address-book.update');
+        Route::delete('address-book/{contactId}', [PatientAddressBookController::class, 'destroy'])->name('address-book.destroy');
+
+        Route::prefix('mandates/{mandateId}')->name('mandate-access.')->group(function (): void {
+            Route::get('sales/{saleId}/context', [PatientSalesController::class, 'context'])->middleware('patient.mandate')->name('sales.context');
+
+            Route::middleware('patient.mandate:dossier')->group(function (): void {
+                Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])->name('sales.show');
+                Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])->name('sales.timeline');
+                Route::get('appointments', [PatientAppointmentController::class, 'index'])->name('appointments.index');
+                Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])->name('appointments.show');
+                Route::get('forms', [PatientFormController::class, 'index'])->name('forms.index');
+                Route::get('actions', [PatientActionController::class, 'index'])->name('actions.index');
+            });
+
+            Route::get('documents', [PatientDocumentController::class, 'index'])->middleware('patient.mandate:documents')->name('documents.index');
+            Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])->middleware('patient.mandate:documents')->name('documents.download');
+            Route::post('documents', [PatientFileUploadController::class, 'store'])->middleware('patient.mandate:documents,act')->name('documents.store');
+
+            Route::get('conversations', [PatientConversationController::class, 'index'])->middleware('patient.mandate:messages')->name('conversations.index');
+            Route::post('conversations', [PatientConversationController::class, 'store'])->middleware('patient.mandate:messages,act')->name('conversations.store');
+            Route::get('messages', [PersonActivityController::class, 'index'])->middleware('patient.mandate:messages')->name('messages.index');
+            Route::post('messages', [PersonActivityController::class, 'store'])->middleware('patient.mandate:messages,act')->name('messages.store');
+        });
+    });
 
 Route::prefix('patient/me')
     ->name('api.patient.me.')

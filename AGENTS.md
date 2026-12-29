@@ -178,6 +178,10 @@ Eén instelling voor beide: `config('anamnesis.max_age_months')`, standaard 6. O
 
 Een dossier is een sale (`SalesLead`); er is geen aparte dossieradministratie en geen `dossiers`-route. De context van één dossier komt uit `GET patient/{me|id}/sales/{saleId}/context`. Effectieve toegang van een actor tot een sale (relatie, scopes, modules, acties) staat op één plek: `PatientSaleContextService` met `PatientSaleAccess`. Een aangezette feature (`config('patient_portal.features')`) is geen recht; nieuwe toegangsvormen (bijv. gemachtigde) komen daar bij, niet in losse endpoints.
 
+### Patiëntenportaal: machtigingen
+
+Vier begrippen, niet door elkaar gebruiken: een **uitnodiging** is de fase vóór acceptatie van een **machtiging** (`PatientMandate`: één ontvanger, één sale, beperkte rechten, einddatum); **toestemming** gaat over gegevensuitwisseling en geeft geen portaaltoegang; **delen** gaat over losse documenten. Regels staan in `PatientMandateService`. Een gemachtigde komt alleen binnen via de routegroep `patient/me/mandates/{mandateId}/…` met middleware `patient.mandate` (`AuthorizePatientMandate`), die per aanroep de machtiging, sale en rechten controleert. Een nieuwe patiëntroute is dus dicht voor gemachtigden tot hij daar bewust bij komt; zoekt die route iets op een ander id dan de sale, beperk dan ook die query tot de sale van de machtiging. Een adresboekcontact geeft nooit toegang.
+
 ===
 
 <laravel-boost-guidelines>

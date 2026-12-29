@@ -1,7 +1,9 @@
 # 06 — Wachtwoord alleen in Keycloak
 
-- **Status:** open, klaar om te bouwen (29-12-2026). Niet gebouwd: `Person::getDecryptedPassword()` wordt nog gelezen in `PatientPasswordController` (regel 48) en `PersonKeycloakService` (regels 42 en 183); het CRM bewaart dus nog een terug te ontsleutelen wachtwoord.
-  - Gat: `PatientPasswordController:50` controleert `current_password` alleen als er een opgeslagen wachtwoord is. Zonder opgeslagen wachtwoord kan een bearer het wachtwoord wijzigen zonder het huidige te kennen. Dit ticket dicht dat.
+- **Status:** gebouwd, nog te testen (29-12-2026). Repo krayin-laravel-crm, branch `factory/97-patient-portaal-wachtwoord-alleen-in-keycloak`.
+  - `PatientPortalPasswordService`: `current_password` via password grant op `patient-app` (Keycloak-username), nieuw wachtwoord via admin-API `reset-password` (temporary=false). Storing 503, wachtwoordbeleid 422 op `password`. Logboek "Portaalwachtwoord" zonder waarde.
+  - `Person` heeft geen lees- of schrijfmethoden meer voor het wachtwoord; toekennen slaat `null` op. Medewerkers kunnen geen wachtwoord meer meesturen. Nieuw account: tijdelijk wachtwoord alleen in Keycloak, welkomstmail zonder wachtwoord.
+  - Migraties: `persons.password` leeg (onomkeerbaar, kolom blijft), tijdelijk-wachtwoordblok uit de welkomstmail.
 
 ## Besluiten (29-12-2026)
 

@@ -96,3 +96,23 @@ test('api http log redacts sensitive headers and input keys', function () {
     expect($body)->not->toContain('must-not-appear-raw');
     expect($body)->toContain('[REDACTED]');
 });
+
+test('api http log redacts secrets in the query string and in form posts', function () {
+    config(['api-http-log.enabled' => true, 'api-http-log.channel' => 'single']);
+    $logEntries = captureLogEntries();
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123', 'Accept' => 'application/json'])
+        ->post('/api/leads?token=geheim-query-token&page=2', [
+            'password'              => 'NieuwWachtwoord1!',
+            'password_confirmation' => 'NieuwWachtwoord1!',
+            'title'                 => 'Formulierlead',
+        ]);
+
+    $logged = collect($logEntries->getArrayCopy())->first(fn (string $entry) => str_contains($entry, '"api_http"'));
+
+    expect($logged)->not->toBeNull()
+        ->not->toContain('geheim-query-token')
+        ->not->toContain('NieuwWachtwoord1!')
+        ->toContain('Formulierlead')
+        ->toContain('[REDACTED]');
+});

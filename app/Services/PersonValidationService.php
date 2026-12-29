@@ -50,7 +50,6 @@ class PersonValidationService
 
                 // Portal/account management
                 'is_active' => 'sometimes|boolean',
-                'password'  => 'nullable|string|min:8|max:255',
 
                 // System fields
                 'entity_type' => 'nullable|string',

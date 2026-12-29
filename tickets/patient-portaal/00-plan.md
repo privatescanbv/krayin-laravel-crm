@@ -42,7 +42,7 @@ Bronnen:
 
 ## Tickets
 
-- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 09, 11–13. Deels: 16, 21. Stub (vaste data, 501 zonder `PATIENT_PORTAL_STUBS`): 14, 15, 19, 20. Open: 04, 06, 17, 18. Status en afwijkingen staan per ticket.
+- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 09, 11–13. Deels: 16, 21. Stub (vaste data, 501 zonder `PATIENT_PORTAL_STUBS`): 14, 15, 19, 20. Gebouwd, nog te testen: 06. Open: 04, 17, 18. Status en afwijkingen staan per ticket.
 
 | # | Ticket | Afhankelijk van | Grootte | Prio |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ Bronnen:
 | 03 | [`sale_id`-filter op afspraken en documenten](03-sale-filter.md) · **gedaan (29-12-2026)** | – | S | M |
 | 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) · **open, besloten (29-12-2026)** | – | M | M |
 | 05 | [Security-fixes bestaande patiënt-API](05-security-fixes.md) · **gedaan (29-12-2026)** | – | S | M |
-| 06 | [Wachtwoord alleen in Keycloak](06-password-keycloak-only.md) · **open, besloten (29-12-2026)** | 05 | M | M |
+| 06 | [Wachtwoord alleen in Keycloak](06-password-keycloak-only.md) · **gebouwd, nog te testen (29-12-2026)** | 05 | M | M |
 | – | [Documenttypes: beheerbare collectie + beheerscherm](../portaal/01-document-type.md), **gedeeld, staat in `tickets/portaal/`** | – | L | **hoog** |
 | 08 | [Documenten: gezien-status en filters](08-documents-seen-and-filters.md) · **gedaan (29-12-2026)** | portaal/01 | S | M |
 | 09 | [Patiënt-upload: soort, sale en verwerkingsstatus](09-patient-upload.md) · **gedaan (29-12-2026)** | portaal/01 | M | M |

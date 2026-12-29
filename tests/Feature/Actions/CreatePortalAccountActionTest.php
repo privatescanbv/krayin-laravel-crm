@@ -7,8 +7,11 @@ use App\Services\PatientPortal\PatientPortalPasswordSetupLinkService;
 use App\Services\PersonKeycloakService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 use Webkul\Email\Mails\Email as EmailMailable;
 use Webkul\Email\Models\Email;
@@ -58,7 +61,6 @@ test('sends welcome mail and links email to person when portal account is create
         ->andReturn([
             'success'           => true,
             'keycloak_user_id'  => 'kc-user-1',
-            'generated_password'=> 'TempPass123!',
         ]);
 
     $action = makeCreatePortalAccountAction($personKeycloakService, app(CrmMailService::class));
@@ -102,7 +104,6 @@ test('welcome mail fills loginUrlWithUsernameHint with portal password-setup lin
         ->andReturn([
             'success'            => true,
             'keycloak_user_id'   => 'kc-user-setup',
-            'generated_password' => 'TempPass123!',
         ]);
 
     $action = makeCreatePortalAccountAction($personKeycloakService, app(CrmMailService::class));
@@ -147,7 +148,6 @@ test('returns technical error when portal password-setup link cannot be obtained
         ->andReturn([
             'success'            => true,
             'keycloak_user_id'   => 'kc-user-fail',
-            'generated_password' => 'TempPass123!',
         ]);
 
     $action = makeCreatePortalAccountAction($personKeycloakService, app(CrmMailService::class));
@@ -160,41 +160,7 @@ test('returns technical error when portal password-setup link cannot be obtained
     expect(Email::where('person_id', $person->id)->count())->toBe(0);
 });
 
-test('temporary password remains consistent between generated credentials and welcome email', function () {
-    /** @var Person $person */
-    $person = Person::factory()->create([
-        'emails' => [
-            ['value' => 'password-check@example.com', 'label' => 'eigen', 'is_default' => true],
-        ],
-        'is_active'        => false,
-        'keycloak_user_id' => null,
-        'password'         => null,
-    ]);
-
-    $expectedPassword = 'TempPass123!';
-
-    $personKeycloakService = Mockery::mock(PersonKeycloakService::class);
-    $personKeycloakService->shouldReceive('create')
-        ->once()
-        ->andReturn([
-            'success'            => true,
-            'keycloak_user_id'   => 'kc-user-pw-check',
-            'generated_password' => $expectedPassword,
-        ]);
-
-    $action = makeCreatePortalAccountAction($personKeycloakService, app(CrmMailService::class));
-    $result = $action->execute($person);
-
-    expect($result['success'])->toBeTrue();
-
-    $email = Email::where('person_id', $person->id)
-        ->where('subject', 'Welkom bij het Privatescan patiëntportaal')
-        ->firstOrFail();
-
-    expect(html_entity_decode($email->reply, ENT_QUOTES | ENT_HTML5, 'UTF-8'))->toContain($expectedPassword);
-});
-
-test('generated password sent to keycloak matches password in welcome email when using real keycloak service', function () {
+test('the generated temporary password goes only to keycloak, not to the person or the welcome mail', function () {
     /** @var Person $person */
     $person = Person::factory()->create([
         'emails' => [
@@ -205,11 +171,14 @@ test('generated password sent to keycloak matches password in welcome email when
         'password'         => null,
     ]);
 
+    $sent = (object) ['password' => null, 'temporary' => null];
+
     $addKeycloakUserAction = Mockery::mock(AddKeycloakUserAction::class);
     $addKeycloakUserAction->shouldReceive('execute')
         ->once()
-        ->andReturnUsing(function (array $userData, string $password, bool $temporary, ?string $role) {
-            app()->instance('test_keycloak_password', $password);
+        ->andReturnUsing(function (array $userData, string $password, bool $temporary, ?string $role) use ($sent) {
+            $sent->password = $password;
+            $sent->temporary = $temporary;
 
             return [
                 'success'          => true,
@@ -219,18 +188,34 @@ test('generated password sent to keycloak matches password in welcome email when
 
     $this->app->instance(AddKeycloakUserAction::class, $addKeycloakUserAction);
 
+    Log::spy();
+
     $action = makeCreatePortalAccountAction(app(PersonKeycloakService::class), app(CrmMailService::class));
     $result = $action->execute($person);
 
-    expect($result['success'])->toBeTrue();
-
-    $keycloakPassword = app('test_keycloak_password');
+    expect($result['success'])->toBeTrue()
+        ->and($result)->not->toHaveKey('generated_password')
+        ->and($sent->password)->toBeString()->not->toBeEmpty()
+        ->and($sent->temporary)->toBeTrue()
+        ->and(DB::table('persons')->where('id', $person->id)->value('password'))->toBeNull();
 
     $email = Email::where('person_id', $person->id)
         ->where('subject', 'Welkom bij het Privatescan patiëntportaal')
         ->firstOrFail();
 
-    expect(html_entity_decode($email->reply, ENT_QUOTES | ENT_HTML5, 'UTF-8'))->toContain($keycloakPassword);
+    $reply = html_entity_decode($email->reply, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+    expect($reply)->not->toContain($sent->password)
+        ->not->toContain('Tijdelijk wachtwoord')
+        ->toContain('https://patient.test/patient/reset-password?email=patient%40example.com&token=default-token');
+
+    Mail::assertQueued(EmailMailable::class, fn (EmailMailable $mail) => ! str_contains((string) $mail->email->reply, $sent->password));
+
+    foreach (['debug', 'info', 'notice', 'warning', 'error'] as $level) {
+        Log::shouldNotHaveReceived($level, fn (...$arguments) => str_contains(json_encode($arguments), $sent->password));
+    }
+
+    expect(Activity::pluck('additional')->toJson())->not->toContain($sent->password);
 });
 
 test('does not queue mail when sendAccountEmails is false (sync path)', function () {
@@ -249,11 +234,10 @@ test('does not queue mail when sendAccountEmails is false (sync path)', function
         ->andReturn([
             'success'            => true,
             'keycloak_user_id'   => 'kc-sync-no-mail',
-            'generated_password' => 'SyncPass123!',
         ]);
 
     $action = makeCreatePortalAccountAction($personKeycloakService, app(CrmMailService::class));
-    $result = $action->execute($person, null, null, false);
+    $result = $action->execute($person, null, false);
 
     expect($result['success'])->toBeTrue();
 
@@ -280,11 +264,10 @@ test('links welcome mail to lead when lead is provided', function () {
         ->andReturn([
             'success'           => true,
             'keycloak_user_id'  => 'kc-user-2',
-            'generated_password'=> 'AnotherTemp123!',
         ]);
 
     $action = makeCreatePortalAccountAction($personKeycloakService, app(CrmMailService::class));
-    $result = $action->execute($person, null, $lead);
+    $result = $action->execute($person, $lead);
 
     expect($result['success'])->toBeTrue();
 

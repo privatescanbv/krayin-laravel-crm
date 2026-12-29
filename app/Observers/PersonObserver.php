@@ -133,7 +133,6 @@ class PersonObserver
             'lastname_prefix',
             'married_name',
             'married_name_prefix',
-            'password',
         ];
 
         $portalFields = array_values(array_intersect($relevantFields, $dirtyFields));

@@ -181,11 +181,7 @@ HTML,
         <li>Log in met uw gegevens.</li>
         <li>Logt u voor de eerste keer in? Dan wordt u gevraagd het contract met uw zorgverlener digitaal te ondertekenen.</li>
     </ol>
-    <p>
-        De eerste keer kunt u inloggen met dit tijdelijke wachtwoord, die u daarna aanpast naar een eigen wachtwoord.
-        <strong>Tijdelijk wachtwoord</strong>:<br>
-        <strong>{{ $temporaryPassword }}</strong>
-    </p>
+    <p>De eerste keer stelt u via de link in deze e-mail zelf een wachtwoord in.</p>
     <p>Dankzij deze akkoordverklaring bent u ervan verzekerd dat de uitwisseling van uw gegevens met Privatescan/Herniapoli zorgvuldig en betrouwbaar is geregeld.</p>
     <p><strong>Heeft u vragen?</strong><br>
         U kunt op de ondersteuningspagina veelgestelde vragen en instructievideo’s raadplegen via

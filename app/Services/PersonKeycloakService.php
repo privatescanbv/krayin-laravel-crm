@@ -24,11 +24,13 @@ class PersonKeycloakService
     ) {}
 
     /**
-     * Create a Keycloak account for the given person.
+     * Create a Keycloak account for the given person with a generated temporary password. The password goes
+     * only to Keycloak; the CRM does not store, return or mail it (the patient sets their own via the
+     * password-setup link).
      *
      * @return array{success: bool, keycloak_user_id?: string, message?: string}
      */
-    public function create(Person $person, ?string $password = null, bool $temporary = false): array
+    public function create(Person $person): array
     {
         $email = $this->getPrimaryEmail($person);
 
@@ -39,30 +41,12 @@ class PersonKeycloakService
             ];
         }
 
-        $passwordToUse = $password ?? $person->getPlaintextPassword() ?? $person->getDecryptedPassword();
-
-        if (! $passwordToUse) {
-            $passwordToUse = PasswordGenerator::generate();
-
-            Person::withoutEvents(function () use ($person, $passwordToUse) {
-                $person->forceFill(['password' => $passwordToUse])->save();
-            });
-        }
-
-        $userData = $this->buildUserPayload($person, $email);
-
-        $result = $this->addKeycloakUserAction->execute(
-            $userData,
-            $passwordToUse,
-            $temporary,
+        return $this->addKeycloakUserAction->execute(
+            $this->buildUserPayload($person, $email),
+            PasswordGenerator::generate(),
+            true,
             KeycloakRoles::Patient->value
         );
-
-        if ($result['success']) {
-            $result['generated_password'] = $passwordToUse;
-        }
-
-        return $result;
     }
 
     /**
@@ -138,12 +122,12 @@ class PersonKeycloakService
     }
 
     /**
-     * Update the Keycloak account for the given person.
+     * Update the Keycloak account for the given person. Never sets a password: patients change it themselves.
      *
      * @param  array<int, string>  $changedFields
      * @return array{success: bool, message?: string}
      */
-    public function update(Person $person, array $changedFields, ?string $password = null, bool $temporary = false): array
+    public function update(Person $person, array $changedFields): array
     {
         if (empty($person->keycloak_user_id)) {
             return [
@@ -178,23 +162,13 @@ class PersonKeycloakService
             $userData['enabled'] = (bool) $person->is_active;
         }
 
-        $password = $password ?? $person->getPlaintextPassword();
-        if ($password === null && in_array('password', $changedFields, true)) {
-            $password = $person->getDecryptedPassword();
-        }
-
-        if (empty($userData) && $password === null) {
+        if (empty($userData)) {
             return ['success' => true];
         }
 
         Log::info('Updating keycloak account for person', ['person_id' => $person->id, 'keycloak_user_id' => $person->keycloak_user_id]);
 
-        return $this->updateKeycloakUserAction->execute(
-            $person->keycloak_user_id,
-            $userData,
-            $password,
-            $temporary
-        );
+        return $this->updateKeycloakUserAction->execute($person->keycloak_user_id, $userData);
     }
 
     /**

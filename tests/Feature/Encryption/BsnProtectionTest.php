@@ -73,15 +73,15 @@ test('the log tells empty, unreadable and short values apart without leaking the
         ->and($latest()['new']['label'])->toBe('******345');
 });
 
-test('a changed portal password is logged without any value', function () {
+test('the person model stores no portal password, so there is nothing to log (ticket PatientPortaal 06)', function () {
     $person = Person::factory()->create(['password' => 'eerste-wachtwoord']);
 
-    $person->update(['password' => 'tweede-wachtwoord']);
+    $person->password = 'tweede-wachtwoord';
+    $person->save();
 
-    $activity = Activity::where('additional->attribute', 'Portaalwachtwoord')->latest('id')->firstOrFail();
-
-    expect(json_encode($activity->additional))->not->toContain('eyJpdiI6')->not->toContain('tweede-wachtwoord')
-        ->and($activity->additional['old'])->toBe(['value' => null, 'label' => 'verborgen']);
+    expect(DB::table('persons')->where('id', $person->id)->value('password'))->toBeNull()
+        ->and(Activity::where('additional->attribute', 'Portaalwachtwoord')->count())->toBe(0)
+        ->and(Activity::pluck('additional')->toJson())->not->toContain('wachtwoord');
 });
 
 test('an unreadable bsn reads as empty and survives saving an empty form field', function () {

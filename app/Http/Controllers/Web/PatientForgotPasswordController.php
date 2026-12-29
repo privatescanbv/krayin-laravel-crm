@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Web;
 
 use App\Actions\Patient\SendForgotPasswordMailAction;
+use App\Exceptions\PatientPortal\PatientPortalPasswordUnavailableException;
 use App\Http\Controllers\Controller;
+use App\Services\PatientPortal\PatientPortalPasswordService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Webkul\Contact\Models\Person;
 
 /**
@@ -23,7 +26,7 @@ use Webkul\Contact\Models\Person;
  *  3. CRM calls portal API for signed URL, sends mail via {@see SendForgotPasswordMailAction}
  *  4. Patient clicks portal link           → portal verifies its own token, shows reset form
  *  5. Portal submits to CRM API            → POST /api/patient/{id}/password/reset
- *  6. CRM resets password on Person model; PersonObserver propagates to Keycloak.
+ *  6. CRM sets the password in Keycloak only ({@see PatientPortalPasswordService}); the CRM stores none.
  *
  * The web store() and reset() methods below remain registered (signed middleware still
  * guards reset()) to handle any in-flight links from before the portal migration.
@@ -32,6 +35,7 @@ class PatientForgotPasswordController extends Controller
 {
     public function __construct(
         private readonly SendForgotPasswordMailAction $sendForgotPasswordMail,
+        private readonly PatientPortalPasswordService $patientPortalPasswordService,
     ) {}
 
     public function create(): RedirectResponse
@@ -89,10 +93,17 @@ class PatientForgotPasswordController extends Controller
                 ->withErrors(['password' => 'Er kon geen account worden gevonden voor dit e-mailadres.']);
         }
 
-        // Setting `password` triggers PersonObserver → PersonKeycloakService::update(),
-        // which propagates the password change to Keycloak via the Admin API.
-        $person->password = $validated['password'];
-        $person->save();
+        try {
+            $this->patientPortalPasswordService->reset($person, $validated['password']);
+        } catch (ValidationException $e) {
+            return redirect()
+                ->route('patient.forgot-password.create')
+                ->withErrors(['password' => $e->validator->errors()->first()]);
+        } catch (PatientPortalPasswordUnavailableException $e) {
+            return redirect()
+                ->route('patient.forgot-password.create')
+                ->withErrors(['password' => $e->getMessage()]);
+        }
 
         Log::info('Patient password reset via forgot-password flow', [
             'person_id' => $person->id,

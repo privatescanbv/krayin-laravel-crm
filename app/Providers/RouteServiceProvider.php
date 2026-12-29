@@ -31,6 +31,10 @@ class RouteServiceProvider extends ServiceProvider
                 return Limit::perMinute(1000)->by('api-key:'.hash('sha256', $apiKey));
             }
 
+            if ($this->isPatientBearerRequest($request)) {
+                return Limit::perMinute(1000)->by('patient-bearer-ip:'.$request->ip());
+            }
+
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
@@ -49,5 +53,17 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor-code', function (Request $request) {
             return Limit::perMinute(10)->by((string) $request->input('email'));
         });
+    }
+
+    /**
+     * A bearer call on api/patient/* without a valid API key (ticket PatientPortaal 04).
+     *
+     * The patient portal calls from its own server IP, so 60/min per IP would be shared by all its patients.
+     * The limit per patient (120/min) is patient.throttle after authentication; per IP only protects Keycloak
+     * against invalid tokens (every bearer costs a userFromToken call), for which 1000/min per IP is enough.
+     */
+    private function isPatientBearerRequest(Request $request): bool
+    {
+        return $request->is('api/patient/*') && filled($request->bearerToken());
     }
 }

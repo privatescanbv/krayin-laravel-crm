@@ -157,6 +157,35 @@ it('counts patient/me per patient, in the same bucket as patient/{id}', function
     $this->getJson('/api/patient/me/message-categories', bearer('token-b'))->assertOk();
 });
 
+it('limits a bearer per patient, not per IP: A gets 429 from patient.throttle after 120 calls, B from the same IP still 200', function () {
+    foreach (range(1, 60) as $i) {
+        $this->getJson('/api/patient/me/message-categories', bearer('token-a'))->assertOk();
+        $this->getJson('/api/patient/kc-me-a/message-categories', bearer('token-a'))->assertOk();
+    }
+
+    $this->getJson('/api/patient/me/message-categories', bearer('token-a'))->assertTooManyRequests();
+    $this->getJson('/api/patient/kc-me-a/message-categories', bearer('token-a'))->assertTooManyRequests();
+    $this->getJson('/api/patient/me/message-categories', bearer('token-b'))->assertOk();
+    $this->getJson('/api/patient/kc-me-b/message-categories', bearer('token-b'))->assertOk();
+});
+
+it('keeps 60 per IP for a bearer outside api/patient', function () {
+    foreach (range(1, 60) as $i) {
+        $this->getJson('/api/keycloak/persons/kc-me-a', bearer('token-invalid'))->assertUnauthorized();
+    }
+
+    $this->getJson('/api/keycloak/persons/kc-me-a', bearer('token-invalid'))->assertTooManyRequests();
+});
+
+it('keeps 60 per IP for a call on api/patient without authentication', function () {
+    foreach (range(1, 60) as $i) {
+        $this->getJson('/api/patient/me/sales')->assertUnauthorized();
+    }
+
+    $this->getJson('/api/patient/me/sales')->assertTooManyRequests();
+    $this->getJson('/api/patient/me/sales', bearer('token-a'))->assertOk();
+});
+
 it('registers every patient/{id} route under patient/me except the password reset, with its own name', function () {
     $routes = collect(Route::getRoutes()->getRoutes());
     $signature = fn ($route, string $prefix) => implode('|', $route->methods()).' '.substr($route->uri(), strlen($prefix));

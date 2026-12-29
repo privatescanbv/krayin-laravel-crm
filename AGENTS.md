@@ -133,7 +133,9 @@ Dit geldt niet voor de portalen (patiënt- en kliniekportaal).
   `patient/{id}/*` met bearer (sub moet {id} zijn) of API-key. Beide groepen delen één routedefinitie en dezelfde
   controllers; die halen de patiënt met `ResolvePatientPerson::person($request)` (middleware `patient.person`:
   CRM-user zonder person 403, onbekend 404) en zoeken nooit zelf op. Rate limit per opgezochte patiënt via
-  `patient.throttle`; gebruik geen `throttle:` op deze routes, Laravel zet die vóór `api.key`. Een routenaam in
+  `patient.throttle`; gebruik geen `throttle:` op deze routes, Laravel zet die vóór `api.key`. De groepslimiet
+  `throttle:api` (`RouteServiceProvider`) geeft een bearer op `api/patient/*` 1000/min per IP (alleen bescherming
+  van Keycloak; de portalen bellen vanaf één server-IP), al het andere zonder API-key 60/min per IP. Een routenaam in
   `redact_input_keys_by_route` geldt ook voor de `api.patient.me.`-variant: zet beide erin.
 - Tekst die een patiënt typt en in `activities.comment` komt is platte tekst: zet `additional.source = patient_portal`,
   dan toont de activiteitenlijst hem letterlijk (`activityCommentText`) in plaats van als HTML.

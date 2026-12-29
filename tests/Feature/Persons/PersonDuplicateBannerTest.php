@@ -3,7 +3,6 @@
 use App\Enums\ContactLabel;
 use App\Services\PersonDuplicateCacheService;
 use Database\Seeders\TestSeeder;
-use Illuminate\Support\Facades\DB;
 use Webkul\Contact\Models\Person;
 use Webkul\Installer\Http\Middleware\CanInstall;
 use Webkul\User\Models\Role;
@@ -73,10 +72,6 @@ test('persons index shows the duplicates banner', function () {
 });
 
 test('persons datagrid can filter to duplicate persons', function () {
-    if (DB::connection()->getDriverName() === 'sqlite') {
-        $this->markTestSkipped('Requires MySQL: PersonDataGrid uses CONCAT_WS');
-    }
-
     $duplicate = Person::factory()->create([
         'emails' => [['value' => 'grid.dup@example.com', 'label' => ContactLabel::Eigen->value]],
     ]);
@@ -101,10 +96,6 @@ test('persons datagrid can filter to duplicate persons', function () {
 });
 
 test('opening the persons list does not change the duplicate flags', function () {
-    if (DB::connection()->getDriverName() === 'sqlite') {
-        $this->markTestSkipped('Requires MySQL: PersonDataGrid uses CONCAT_WS');
-    }
-
     $a = Person::factory()->create([
         'emails' => [['value' => 'list.readonly@example.com', 'label' => ContactLabel::Eigen->value]],
     ]);

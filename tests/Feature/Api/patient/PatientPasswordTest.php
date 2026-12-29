@@ -355,3 +355,27 @@ it('never logs or records the passwords', function () {
         ->not->toContain(PP_NEW_PASSWORD)
         ->not->toContain('FoutWachtwoord1!');
 });
+
+it('logs no passwords or api key when keycloak is unavailable during a web request', function (string $failure) {
+    runAsWebRequest();
+    $logEntries = captureLogEntries();
+    $person = ppPatient();
+
+    match ($failure) {
+        'unreachable'        => $this->keycloak->reachable = false,
+        'password grant 5xx' => $this->keycloak->grantStatus = 500,
+        'invalid client'     => [$this->keycloak->grantStatus, $this->keycloak->grantError] = [401, 'invalid_client'],
+        'reset 5xx'          => $this->keycloak->resetStatus = 500,
+    };
+
+    ppChange($person->keycloak_user_id)->assertStatus(503);
+
+    $log = implode("\n", $logEntries->getArrayCopy());
+
+    // The outage is logged once as a warning with the person id; the exception itself is not reported.
+    expect($log)->toContain('Patient portal password: Keycloak unavailable')
+        ->not->toContain('Exception reported')
+        ->not->toContain(PP_OLD_PASSWORD)
+        ->not->toContain(PP_NEW_PASSWORD)
+        ->not->toContain('valid-api-key-123');
+})->with(['unreachable', 'password grant 5xx', 'invalid client', 'reset 5xx']);

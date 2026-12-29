@@ -21,7 +21,9 @@ use App\Models\Shift;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -199,4 +201,29 @@ function createMainPurchasePrice(OrderItem $item, float $amount): void
 function insuranceAudit(): Builder
 {
     return Activity::query()->where('type', 'system')->where('additional->audit', Activity::AUDIT_INSURANCE);
+}
+
+/**
+ * Make the app behave as during a web request: the exception report handler in bootstrap/app.php skips
+ * logging in the console, so tests of that log need this. The app is rebuilt for every test.
+ */
+function runAsWebRequest(): void
+{
+    (fn () => $this->isRunningInConsole = false)->call(app());
+}
+
+/**
+ * Collect everything written to the log (message and context) while the test runs, as one JSON string per entry.
+ *
+ * @return ArrayObject<int, string|false>
+ */
+function captureLogEntries(): ArrayObject
+{
+    $entries = new ArrayObject;
+
+    Event::listen(MessageLogged::class, function (MessageLogged $event) use ($entries): void {
+        $entries[] = json_encode(['level' => $event->level, 'message' => $event->message, 'context' => $event->context]);
+    });
+
+    return $entries;
 }

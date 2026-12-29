@@ -104,6 +104,8 @@ it('zet het wachtwoord alleen in keycloak en logt de wijziging zonder waarde', f
 });
 
 it('gaat bij een keycloak-fout terug met een melding op password zonder oude invoer in de sessie', function (int $status, string $message) {
+    runAsWebRequest();
+    $logEntries = captureLogEntries();
     $email = 'patient@example.com';
 
     $person = Person::factory()->create([
@@ -125,7 +127,8 @@ it('gaat bij een keycloak-fout terug met een melding op password zonder oude inv
         ->assertSessionMissing('_old_input');
 
     expect(Activity::where('person_id', $person->id)->where('additional->attribute', 'Portaalwachtwoord')->count())->toBe(0)
-        ->and(json_encode(session()->all()))->not->toContain('NieuwWachtwoord1!');
+        ->and(json_encode(session()->all()))->not->toContain('NieuwWachtwoord1!')
+        ->and(implode("\n", $logEntries->getArrayCopy()))->not->toContain('NieuwWachtwoord1!')->not->toContain('signature=');
 })->with([
     'wachtwoordbeleid' => [400, PatientPortalPasswordService::PASSWORD_POLICY_REJECTED],
     'storing'          => [503, PatientPortalPasswordUnavailableException::MESSAGE],

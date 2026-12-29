@@ -9,6 +9,7 @@ use App\Models\Resource;
 use App\Models\ResourceOrderItem;
 use App\Models\Shift;
 use App\Services\Planning\PartnerProductBookingValidator;
+use App\Support\LogRedactor;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Exception;
@@ -138,7 +139,7 @@ class OrderItemPlanningController extends Controller
             Log::error('Error creating ResourceOrderItem', [
                 'error'        => $e->getMessage(),
                 'trace'        => $e->getTraceAsString(),
-                'request_data' => $request->all(),
+                'request_data' => LogRedactor::input($request->all()),
             ]);
 
             return response()->json([

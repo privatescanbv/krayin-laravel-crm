@@ -15,6 +15,7 @@ use App\Models\Shift;
 use App\Repositories\ClinicRepository;
 use App\Repositories\ResourceRepository;
 use App\Services\Planning\PartnerProductBookingValidator;
+use App\Support\LogRedactor;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Exception;
@@ -218,7 +219,7 @@ class ResourcePlanningMonitorController extends Controller
             Log::error('Error creating ResourceOrderItem from monitor', [
                 'error'        => $e->getMessage(),
                 'trace'        => $e->getTraceAsString(),
-                'request_data' => $request->all(),
+                'request_data' => LogRedactor::input($request->all()),
             ]);
 
             return response()->json([
@@ -287,7 +288,7 @@ class ResourcePlanningMonitorController extends Controller
             Log::error('Error updating ResourceOrderItem from monitor', [
                 'error'        => $e->getMessage(),
                 'trace'        => $e->getTraceAsString(),
-                'request_data' => $request->all(),
+                'request_data' => LogRedactor::input($request->all()),
             ]);
 
             return response()->json([

@@ -226,3 +226,28 @@ it('answers 503 and logs nothing when keycloak fails during a reset', function (
     expect(resetPasswordCalls())->toHaveCount(0)
         ->and(portalPasswordActivityCount())->toBe(0);
 });
+
+it('logs no password, reset token or api key when keycloak fails during a reset in a web request', function (string $route) {
+    runAsWebRequest();
+    $logEntries = captureLogEntries();
+    $keycloakUserId = (string) Str::uuid();
+    Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+
+    config(['testing.keycloak_down' => true]);
+
+    $this->withHeaders(['X-API-KEY' => 'valid-api-key-123'])
+        ->postJson(str_replace('{id}', $keycloakUserId, $route), [
+            'keycloak_user_id'      => $keycloakUserId,
+            'email'                 => 'patient@example.com',
+            'reset_token'           => 'geheim-reset-token',
+            'password'              => 'NieuwWachtwoord1!',
+            'password_confirmation' => 'NieuwWachtwoord1!',
+        ])
+        ->assertStatus(503);
+
+    expect(implode("\n", $logEntries->getArrayCopy()))
+        ->not->toContain('Exception reported')
+        ->not->toContain('NieuwWachtwoord1!')
+        ->not->toContain('geheim-reset-token')
+        ->not->toContain('valid-api-key-123');
+})->with(['/api/patient/password/reset', '/api/patient/{id}/password/reset']);

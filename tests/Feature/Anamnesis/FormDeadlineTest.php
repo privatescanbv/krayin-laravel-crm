@@ -392,6 +392,7 @@ test('a completed or withdrawn form cannot be changed, also not by a direct requ
     $form = fdForm($anamnesis, $withdrawn ? FormStatus::Step2_completed : FormStatus::Completed, CarbonImmutable::parse('2026-12-31 23:59', 'Europe/Amsterdam'));
 
     if ($withdrawn) {
+        Http::fake();
         app(GvlFormService::class)->withdraw($form);
     }
 

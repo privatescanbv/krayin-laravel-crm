@@ -351,6 +351,13 @@ class AnamnesisController extends Controller
             $this->gvlForms->withdraw($gvlForm);
         } catch (GvlFormNotAllowedException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
+        } catch (Exception $e) {
+            Log::error('AnamnesisController@withdrawGvlForm failed', [
+                'gvl_form_record_id' => $gvlForm->id,
+                'error'              => $e->getMessage(),
+            ]);
+
+            return response()->json(['message' => $e->getMessage()], 502);
         }
 
         return response()->json(['message' => 'Formulier is ingetrokken.']);

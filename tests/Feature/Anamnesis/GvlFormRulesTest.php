@@ -140,10 +140,21 @@ test('a (partly) filled form can be withdrawn and keeps its data', function (For
         ->and($form->gvl_form_status)->toBe($status)
         ->and($form->open_slot)->toBeNull()
         ->and(gvlAudit('ingetrokken'))->not->toBeNull();
-    Http::assertNothingSent();
+    Http::assertSent(fn ($request) => $request->method() === 'POST' && $request->url() === 'http://forms/api/forms/1/withdraw');
 })->with([FormStatus::Step1_completed, FormStatus::Completed]);
 
+test('a form stays active when Forms refuses to withdraw it', function () {
+    Http::fake(['http://forms/api/forms/*' => Http::response(['message' => 'Server Error'], 500)]);
+    [$anamnesis] = gvlAnamnesis();
+    $form = gvlForm($anamnesis, '1', FormStatus::Step1_completed);
+
+    $this->postJson(route('admin.anamnesis.gvl-form.withdraw', [$anamnesis->id, $form->id]))->assertStatus(502);
+
+    expect($form->fresh()->isWithdrawn())->toBeFalse();
+});
+
 test('an empty or already withdrawn form cannot be withdrawn', function () {
+    Http::fake();
     [$anamnesis] = gvlAnamnesis();
     $empty = gvlForm($anamnesis, '1');
     $url = fn (AnamnesisGvlForm $form) => route('admin.anamnesis.gvl-form.withdraw', [$anamnesis->id, $form->id]);

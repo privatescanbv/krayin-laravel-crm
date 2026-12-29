@@ -261,9 +261,11 @@ class GvlFormService
 
     /**
      * Trekt een (deels) ingevuld formulier in. De antwoorden blijven bewaard; het formulier is niet meer
-     * actief, gaat niet naar de kliniek en houdt een nieuw formulier niet tegen. De Forms-app houdt het formulier.
+     * actief, gaat niet naar de kliniek en houdt een nieuw formulier niet tegen. De Forms-app houdt het formulier, maar
+     * toont het de patient niet meer, tenzij een andere actieve anamnese hetzelfde formulier gebruikt.
      *
      * @throws GvlFormNotAllowedException als het formulier leeg of al ingetrokken is
+     * @throws Exception als de Forms-app niet meewerkt
      */
     public function withdraw(AnamnesisGvlForm $form, ?string $note = null): void
     {
@@ -278,6 +280,16 @@ class GvlFormService
 
             if ($this->isNew($current)) {
                 throw new GvlFormNotAllowedException('Dit formulier is nog leeg. Verwijder het in plaats van intrekken.');
+            }
+
+            $stillInUse = AnamnesisGvlForm::query()
+                ->where('gvl_form_id', $current->gvl_form_id)
+                ->where('id', '!=', $current->id)
+                ->whereNull('withdrawn_at')
+                ->exists();
+
+            if ($current->gvl_form_id && ! $stillInUse) {
+                $this->formService->withdrawForm((int) $current->gvl_form_id);
             }
 
             DB::transaction(function () use ($current, $anamnesis, $note) {

@@ -36,6 +36,28 @@ RUN if [ "$APP_ENV" = "local" ]; then \
       pecl install xdebug && docker-php-ext-enable xdebug; \
     fi
 
+# --- Newer SQLite for the test suite (local only): bookworm ships 3.40.1, the tests need CONCAT_WS (3.44+).
+# PHP links libsqlite3 dynamically; /usr/local/lib/<multiarch> comes before the system library in the loader path,
+# so pdo_sqlite picks this one up (plain /usr/local/lib comes after it).
+ARG SQLITE_VERSION=3550000
+ARG SQLITE_YEAR=2026
+ARG SQLITE_SHA3_256=21ba795069fe2197759d1622c281c299e1953c6640c327bc5604e2b0a8367a27
+RUN if [ "$APP_ENV" = "local" ]; then \
+      set -eux; \
+      cd /tmp; \
+      curl -fsSLo sqlite.tar.gz "https://www.sqlite.org/${SQLITE_YEAR}/sqlite-autoconf-${SQLITE_VERSION}.tar.gz"; \
+      echo "SHA3-256(sqlite.tar.gz)= ${SQLITE_SHA3_256}" > sqlite.sha3; \
+      [ "$(openssl dgst -sha3-256 sqlite.tar.gz)" = "$(cat sqlite.sha3)" ]; \
+      tar xzf sqlite.tar.gz; \
+      cd "sqlite-autoconf-${SQLITE_VERSION}"; \
+      ./configure --prefix=/usr/local --libdir="/usr/local/lib/$(gcc -print-multiarch)"; \
+      make -j"$(nproc)"; \
+      make install; \
+      ldconfig; \
+      cd /tmp && rm -rf sqlite*; \
+      php -r 'exit(version_compare((new PDO("sqlite::memory:"))->query("select sqlite_version()")->fetchColumn(), "3.44.0", ">=") ? 0 : 1);'; \
+    fi
+
 # Kopieer alleen het nodige uit de Node build stage
 COPY --from=vite /build/artisan ./
 COPY --from=vite /build/*.lock ./

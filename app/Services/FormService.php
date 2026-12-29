@@ -110,6 +110,24 @@ class FormService
     }
 
     /**
+     * Trekt een formulier in de Forms-app in: de patient ziet het niet meer. Een formulier dat Forms niet kent,
+     * hoeft niet meer verborgen te worden.
+     *
+     * @throws Exception als de Forms-app niet meewerkt
+     */
+    public function withdrawForm(int $formId): void
+    {
+        $url = $this->buildApiUrl("/api/forms/$formId/withdraw");
+        $response = $this->makeRequest('post', $url, ['form_id' => $formId, 'url' => $url], []);
+
+        $formIsGone = $response->status() === 404 && $response->json('message') === 'Form request not found';
+
+        if (! $response->successful() && ! $formIsGone) {
+            throw new Exception("Formulier intrekken in de Forms-app mislukt (HTTP {$response->status()}).", $response->status());
+        }
+    }
+
+    /**
      * All patient forms known to the forms app.
      *
      * @return list<array{id: int, user_crm_id: string, form_type: string, status: string}>

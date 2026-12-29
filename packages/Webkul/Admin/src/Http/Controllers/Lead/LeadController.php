@@ -1274,55 +1274,6 @@ class LeadController extends Controller
         }
     }
 
-
-    /**
-     * Kanban lookup.
-     */
-    public function kanbanLookup()
-    {
-        $params = $this->validate(request(), [
-            'column' => ['required'],
-            'search' => ['required', 'min:2'],
-        ]);
-
-        /**
-         * Finding the first column from the collection.
-         */
-        $column = collect($this->getKanbanColumns())->where('index', $params['column'])->firstOrFail();
-
-        /**
-         * Fetching on the basis of column options.
-         */
-        return app($column['filterable_options']['repository'])
-            ->select([$column['filterable_options']['column']['label'] . ' as label', $column['filterable_options']['column']['value'] . ' as value'])
-            ->where($column['filterable_options']['column']['label'], 'LIKE', '%' . $params['search'] . '%')
-            ->get()
-            ->map
-            ->only('label', 'value');
-    }
-
-    /**
-     * Get columns for the kanban view.
-     */
-    private function getKanbanColumns(): array
-    {
-        return [
-            [
-                'index' => 'id',
-                'label' => trans('admin::app.leads.index.kanban.columns.id'),
-                'type' => 'integer',
-                'searchable' => false,
-                'search_field' => 'in',
-                'filterable' => true,
-                'filterable_type' => null,
-                'filterable_options' => [],
-                'allow_multiple_values' => true,
-                'sortable' => true,
-                'visibility' => true,
-            ]
-        ];
-    }
-
     /**
      * Create lead with specified AI.
      */

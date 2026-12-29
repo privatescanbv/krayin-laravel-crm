@@ -52,8 +52,6 @@ Route::controller(LeadController::class)->prefix('leads')->group(function () {
     Route::get('sync-anamnesis/{personId}', [AnamnesisController::class, 'syncLatestWithOlder'])->name('admin.leads.sync-anamnesis-to-older-update');
     Route::post('sync-anamnesis/{personId}', [AnamnesisController::class, 'storeSyncLatestWithOlder'])->name('admin.leads.sync-anamnesis-update');
 
-    Route::get('kanban/look-up', [LeadController::class, 'kanbanLookup'])->name('admin.leads.kanban.look_up');
-
     Route::get('{id}/default-group', [ActivityController::class, 'getDefaultGroup'])->name('admin.leads.default-group');
 
     Route::get('{id}/diagnosis-form/download', 'downloadDiagnosisForm')->name('admin.leads.diagnosis-form.download');
@@ -107,5 +105,4 @@ Route::prefix('anamnesis')->group(function () {
     Route::delete('{id}/gvl-form/{gvlFormRecordId}', [AnamnesisController::class, 'detachGvlForm'])->name('admin.anamnesis.gvl-form.detach');
     Route::post('{id}/gvl-form/{gvlFormRecordId}/withdraw', [AnamnesisController::class, 'withdrawGvlForm'])->name('admin.anamnesis.gvl-form.withdraw');
     Route::post('{id}/gvl-form/{gvlFormRecordId}/deadline', [AnamnesisController::class, 'updateGvlFormDeadline'])->name('admin.anamnesis.gvl-form.deadline');
-    Route::get('{id}/gvl-form/{gvlFormRecordId}/status', [AnamnesisController::class, 'getGvlFormStatus'])->name('admin.anamnesis.gvl-form.status');
 });

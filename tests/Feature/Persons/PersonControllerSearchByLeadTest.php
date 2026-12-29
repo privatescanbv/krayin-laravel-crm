@@ -803,13 +803,10 @@ test('person created from fully populated lead yields perfect sync match', funct
     $score = $this->controller->calculateMatchScore($lead, $person);
     expect(round($score, 1))->toBe(100.0);
 
-    $response = $this->getJson(route('admin.contacts.persons.match_breakdown', ['personId' => $person->id, 'leadId' => $lead->id]));
+    $response = $this->getJson(route('admin.contacts.persons.searchbylead_single', ['lead_id' => $lead->id, 'person_id' => $person->id]));
     $response->assertOk();
-    $data = $response->json();
 
-    expect((float) $data['percentage'])->toBe(100.0)
-        ->and($data['field_differences'])->toBeArray()
-        ->and($data['field_differences'])->toBeEmpty();
+    expect((float) $response->json('person.match_score_percentage'))->toBe(100.0);
 });
 
 test('searchByLead finds person with null first_name when lead has null first_name', function () {

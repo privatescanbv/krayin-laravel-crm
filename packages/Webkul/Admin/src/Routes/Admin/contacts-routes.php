@@ -35,15 +35,8 @@ Route::prefix('contacts')->group(function () {
         // Single-person variant, query params lead_id & person_id
         Route::get('searchByLead', 'searchByLeadSingle')->name('admin.contacts.persons.searchbylead_single');
 
-        Route::get('sync-lead-to-person/{leadId}/{personId}', 'syncLeadToPerson')->name('admin.contacts.persons.sync_lead_to_person');
-
-        Route::post('sync-lead-to-person/{leadId}/{personId}', 'syncLeadToPersonUpdate')->name('admin.contacts.persons.sync_lead_to_person_update');
-
         Route::post('portal/{id}', 'createPortalAccount')->name('admin.contacts.persons.portal.create');
         Route::delete('portal/{id}', 'deletePortalAccount')->name('admin.contacts.persons.portal.delete');
-
-        // Match score breakdown endpoint for UI tooltips
-        Route::get('match-breakdown/{personId}/{leadId}', 'matchScoreBreakdown')->name('admin.contacts.persons.match_breakdown');
 
         Route::middleware(['throttle:100,60'])->delete('{id}', 'destroy')->name('admin.contacts.persons.delete');
 

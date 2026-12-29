@@ -1,8 +1,18 @@
 # 01 — Ongebruikte routes en views verwijderen
 
-- **Status:** open (29-12-2026)
+- **Status:** gebouwd, nog testen (29-12-2026)
 
-**Epic:** [Onderhoud — dode code opruimen](00-plan.md)
+Branch `factory/104-maintenance-ongebruikte-routes-en-views-verwijdere`. 18 routes, 32 views (31 + de demo-view) en
+de bijbehorende controller-methodes zijn weg. Afwijkend van "Nu": `syncLeadToPerson(Update)` en de geërfde
+`SimpleEntityController::create/search/destroy` blijven (gebruikt door andere routes). Oude URL's: 404, behalve
+DELETE op de vier bulk-delete-paden en GET `/admin/order-items/create` (405, zelfde pad met een andere methode) en
+GET `/admin/configuration/search` (302 naar Instellingen via de generieke configuratieroute). Om `/admin/activities/views`
+en `/admin/settings/document-types/search` een 404 te geven in plaats van 405, accepteren `DELETE activities/{id}` en
+`DELETE settings/document-types/{id}` alleen nog een numeriek id. Bewijs: `tests/Feature/RemovedAdminRoutesTest.php`.
+Tests verplaatst naar de routes van de schermen (monitor-boeking, monitor-orderbeschikbaarheid, `admin.leads.sync-lead-to-person*`).
+Vervolgpunten staan in [02](../02-onderzoek-dode-code.md).
+
+**Epic:** [Onderhoud — dode code opruimen](../00-plan.md)
 **Hangt af van:** —
 
 **Als** ontwikkelaar
@@ -11,7 +21,7 @@
 
 ## Nu
 
-Onderzocht op 29-12-2026 (zie [00-plan](00-plan.md), "Hoe gezocht"). Van alles hieronder is vastgesteld dat
+Onderzocht op 29-12-2026 (zie [00-plan](../00-plan.md), "Hoe gezocht"). Van alles hieronder is vastgesteld dat
 het nergens in de applicatie wordt aangeroepen; alleen soms nog in een test.
 
 ### Routes (18)
@@ -92,4 +102,4 @@ Onder `resources/views/adminc/`:
 ## Buiten scope
 
 - `patient.reset-password` en `patient.reset-password.store` (blijven staan).
-- Alles uit [02](02-onderzoek-dode-code.md).
+- Alles uit [02](../02-onderzoek-dode-code.md).

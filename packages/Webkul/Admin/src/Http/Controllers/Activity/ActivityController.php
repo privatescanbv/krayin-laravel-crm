@@ -126,18 +126,6 @@ class ActivityController extends Controller
     }
 
     /**
-     * Get available views.
-     */
-    public function getViews(): JsonResponse
-    {
-        $views = $this->viewService->getAvailableViews();
-
-        return response()->json([
-            'views' => $views,
-        ]);
-    }
-
-    /**
      * Display the specified activity — redirects to the combined edit screen.
      */
     public function view(int $id): \Illuminate\Http\RedirectResponse

@@ -407,21 +407,6 @@ class AnamnesisController extends Controller
         }
     }
 
-    public function getGvlFormStatus(string $anamnesisId, int $gvlFormRecordId): JsonResponse
-    {
-        $gvlForm = AnamnesisGvlForm::findOrFail($gvlFormRecordId);
-
-        if ($gvlForm->anamnesis_id !== $anamnesisId) {
-            return response()->json(['message' => 'Formulier behoort niet tot deze anamnesis.'], 403);
-        }
-
-        return response()->json([
-            'data' => [
-                'status' => $gvlForm->gvl_form_status?->value,
-            ],
-        ]);
-    }
-
     public function syncLatestWithOlder(string $personId)
     {
         $lastAnamnesis = $this->lastAnamnesisByPersonId($personId);

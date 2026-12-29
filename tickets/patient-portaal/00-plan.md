@@ -42,19 +42,19 @@ Bronnen:
 
 ## Tickets
 
-- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 11–13. Deels: 09, 16, 21. Stub (vaste data, 501 zonder `PATIENT_PORTAL_STUBS`): 14, 15, 19, 20. Open: 04, 06, 17, 18. Status en afwijkingen staan per ticket.
+- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 09, 11–13. Deels: 16, 21. Stub (vaste data, 501 zonder `PATIENT_PORTAL_STUBS`): 14, 15, 19, 20. Open: 04, 06, 17, 18. Status en afwijkingen staan per ticket.
 
 | # | Ticket | Afhankelijk van | Grootte | Prio |
 |---|---|---|---|---|
 | 01 | [Patiëntstatus van een sale](01-patient-sale-status.md) · **gedaan (17-12-2026)** | – | S | M |
 | 02 | [Endpoint sales: lijst + detail](02-sales-endpoint.md) · **gedaan (17-12-2026)** | 01 | M | M |
 | 03 | [`sale_id`-filter op afspraken en documenten](03-sale-filter.md) · **gedaan (29-12-2026)** | – | S | M |
-| 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) · **open (29-12-2026)** | – | M | M |
+| 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) · **open, besloten (29-12-2026)** | – | M | M |
 | 05 | [Security-fixes bestaande patiënt-API](05-security-fixes.md) · **gedaan (29-12-2026)** | – | S | M |
-| 06 | [Wachtwoord alleen in Keycloak](06-password-keycloak-only.md) · **open (29-12-2026)** | 05 | M | M |
+| 06 | [Wachtwoord alleen in Keycloak](06-password-keycloak-only.md) · **open, besloten (29-12-2026)** | 05 | M | M |
 | – | [Documenttypes: beheerbare collectie + beheerscherm](../portaal/01-document-type.md), **gedeeld, staat in `tickets/portaal/`** | – | L | **hoog** |
 | 08 | [Documenten: gezien-status en filters](08-documents-seen-and-filters.md) · **gedaan (29-12-2026)** | portaal/01 | S | M |
-| 09 | [Patiënt-upload: soort, sale en verwerkingsstatus](09-patient-upload.md) · **deels (29-12-2026)** | portaal/01 | M | M |
+| 09 | [Patiënt-upload: soort, sale en verwerkingsstatus](09-patient-upload.md) · **gedaan (29-12-2026)** | portaal/01 | M | M |
 | – | [Afspraak-detail en stabiele afspraak-id's](../portaal/02-appointment-detail.md), **gedeeld, staat in `tickets/portaal/`** | portaal/01 | M | **hoog** |
 | 11 | [Berichten: categorie, sale, bijlagen, cursor](11-messages.md) · **gedaan (29-12-2026)** | – | M | M |
 | 12 | [Meldingen: lezen zonder zijwerking, read/dismiss](12-notifications.md) · **gedaan (29-12-2026)** | – | S | M |
@@ -82,8 +82,8 @@ Tickets die beide portalen nodig hebben staan in [`../portaal/`](../portaal/00-p
 
 ## Open vragen (uit api-voorstel §7, nodig voor deze tickets)
 
-- V-P1: roept een backend de patiënt-routes aan met de API-key, of alleen de browser met het patiënttoken? (04)
+- ~~V-P1~~: besloten 29-12-2026, zie [04](04-auth-me-routes.md): patiëntdata alleen met het patiënttoken.
 - V-P3: welke Privatescan-fases zijn een mijlpaal voor de patiënt? (01)
 - V-P6: welke berichtcategorieën, en naar welke groep? (11)
-- V-P7: moeten patiënt-uploads goedgekeurd worden? (09)
+- ~~V-P7~~: besloten 29-12-2026, zie [09](09-patient-upload.md): geen beoordeling.
 - V5 (gap-analyse): één operatie per order of meer? (10)

@@ -28,6 +28,9 @@
 
     $resolvedFocus = $type != 'hidden' && !$readonly && $focus;
     $resolvedAutoComplete = $autocomplete && $type != 'hidden' && !$readonly;
+
+    // Readonly tekstwaarden moeten te selecteren en te kopiëren zijn (zie .readonly-value in app.css).
+    $isSelectableValue = $readonly && in_array($type, ['text', 'email', 'tel', 'number', 'textarea'], true);
 @endphp
 
 <x-admin::form.control-group class="{{ $class }}">
@@ -42,6 +45,7 @@
         value="{{ html_entity_decode($value ?? '', ENT_QUOTES, 'UTF-8') }}"
         label="{{ $labelText }}"
         :readonly="$readonly"
+        :class="$isSelectableValue ? 'readonly-value' : null"
         :rules="$rules"
         :autofocus="$resolvedFocus"
         :autocomplete="$resolvedAutoComplete ? 'on' : 'off'"

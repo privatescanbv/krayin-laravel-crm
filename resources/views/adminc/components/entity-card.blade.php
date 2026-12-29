@@ -108,7 +108,7 @@
                 </div>
                 @endif
                 @if ($defaultPhone)
-                    <a href="tel:{{ $defaultPhone['value'] ?? '' }}" class="contact-link">
+                    <a v-selectable-link draggable="false" href="tel:{{ $defaultPhone['value'] ?? '' }}" class="contact-link">
                <span class="contact-icon">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -120,7 +120,7 @@
                 @endif
 
                 @if ($defaultEmail)
-                    <a href="mailto:{{ $defaultEmail['value'] ?? '' }}" class="contact-link">
+                    <a v-selectable-link draggable="false" href="mailto:{{ $defaultEmail['value'] ?? '' }}" class="contact-link">
                 <span class="contact-icon">
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -150,7 +150,7 @@
                         @if ($otherPhones && $otherPhones->count() > 0)
                             <div class="pl-5 space-y-1">
                                 @foreach ($otherPhones as $phone)
-                                    <a href="tel:{{ $phone['value'] ?? '' }}"
+                                    <a v-selectable-link draggable="false" href="tel:{{ $phone['value'] ?? '' }}"
                                        class="contact-subrow">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -170,7 +170,7 @@
                         @if ($otherEmails && $otherEmails->count() > 0)
                             <div class="pl-5 space-y-1">
                                 @foreach ($otherEmails as $email)
-                                    <a href="mailto:{{ $email['value'] ?? '' }}"
+                                    <a v-selectable-link draggable="false" href="mailto:{{ $email['value'] ?? '' }}"
                                        class="contact-subrow">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

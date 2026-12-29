@@ -102,6 +102,12 @@
     select[readonly] {
         @apply bg-none bg-white border-neutral-border text-neutral-text shadow-none pointer-events-none;
     }
+
+    /* Readonly weergavewaarde (x-adminc::components.field): wel met de muis te selecteren en te kopiëren. */
+    input[readonly].readonly-value,
+    textarea[readonly].readonly-value {
+        @apply pointer-events-auto cursor-text select-text focus:ring-0 focus:border-neutral-border;
+    }
     input[readonly] + label,
     textarea[readonly] + label,
     select[readonly] + label {
@@ -860,6 +866,13 @@
 /* Klikbare rij (telefoon / mail) */
 .contact-link {
     @apply flex items-center gap-2 text-sm text-gray-700 transition-colors;
+}
+
+/* Slepen over telefoon/e-mail selecteert tekst in plaats van de link te verslepen (Edge/Chromium). */
+.contact-link,
+.contact-subrow {
+    -webkit-user-drag: none;
+    user-select: text;
 }
 
 .contact-link:hover {

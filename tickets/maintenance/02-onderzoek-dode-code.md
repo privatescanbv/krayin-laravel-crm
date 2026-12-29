@@ -3,7 +3,7 @@
 - **Status:** open (29-12-2026)
 
 **Epic:** [Onderhoud — dode code opruimen](00-plan.md)
-**Hangt af van:** [01](test/01-ongebruikte-routes-en-views.md)
+**Hangt af van:** [01](closed/01-ongebruikte-routes-en-views.md)
 
 **Als** ontwikkelaar
 **wil ik** weten welke code nog meer ongebruikt is
@@ -12,7 +12,7 @@
 ## Nu
 
 Het onderzoek van 29-12-2026 keek naar klassen in `app/`, Blade-views en `admin/*`/`patient/*`-routes.
-Hieronder wat niet zeker genoeg was voor [01](test/01-ongebruikte-routes-en-views.md), en wat niet onderzocht is.
+Hieronder wat niet zeker genoeg was voor [01](closed/01-ongebruikte-routes-en-views.md), en wat niet onderzocht is.
 
 ### Twijfelgevallen
 

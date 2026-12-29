@@ -1,6 +1,6 @@
 # 01 — Ongebruikte routes en views verwijderen
 
-- **Status:** gebouwd, nog testen (29-12-2026)
+- **Status:** gedaan (2026-12-29) — geaccepteerd door Mark Bulthuis op 1c59a55, branch factory/104-maintenance-ongebruikte-routes-en-views-verwijdere (auto merge)
 
 Branch `factory/104-maintenance-ongebruikte-routes-en-views-verwijdere`. 18 routes, 32 views (31 + de demo-view) en
 de bijbehorende controller-methodes zijn weg. Afwijkend van "Nu": `syncLeadToPerson(Update)` en de geërfde

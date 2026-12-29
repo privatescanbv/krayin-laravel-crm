@@ -42,7 +42,7 @@ Bronnen:
 
 ## Tickets
 
-- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 09, 11–13. Gebouwd en getest: 14, 15, 17, 19, 20 (oplevering 96). Deels: 16, 21. Gebouwd, nog te testen: 06. Open: 04, 18. Status en afwijkingen staan per ticket.
+- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 09, 11–13. Gebouwd en getest: 14, 15, 17, 19, 20 (oplevering 96). Deels: 21. Gebouwd, nog te testen: 06, 16. Open: 04, 18. Status en afwijkingen staan per ticket.
 
 | # | Ticket | Afhankelijk van | Grootte | Prio |
 |---|---|---|---|---|
@@ -61,7 +61,7 @@ Bronnen:
 | 13 | [Persoonsgegevens: whitelist, huisarts/noodcontact, correctieverzoek](13-person-details.md) · **gedaan (29-12-2026)** | – | M | M/S |
 | 14 | [Formulieren per sale](14-forms.md) · **gebouwd, te testen (29-12-2026)** | 02 | M | M |
 | 15 | [Patiëntacties (`actions`)](15-actions.md) · **deels, stub (29-12-2026)** | 09, 14 | M | M |
-| 16 | [`counters` uitbreiden tot dashboard](16-dashboard.md) · **deels (29-12-2026)** | 02, 08, 11, 15 | M | M |
+| 16 | [`counters` uitbreiden tot dashboard](16-dashboard.md) · **gebouwd, te testen (29-12-2026)** | 02, 08, 11, 15 | M | M |
 | 17 | [Betaalstatus per sale](17-payment-status.md) · **open (29-12-2026)** | 02 | S | M |
 | 18 | [Features per sale-type](18-sale-features.md) · **open (29-12-2026)** | 02 | S | M |
 | 19 | [Afspraakverzoek wijzigen/annuleren](19-appointment-requests.md) · **deels, stub (29-12-2026)** | portaal/02 | S | S |

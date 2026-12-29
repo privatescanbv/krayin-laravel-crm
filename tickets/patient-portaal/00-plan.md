@@ -51,7 +51,7 @@ Bronnen:
 | 03 | [`sale_id`-filter op afspraken en documenten](03-sale-filter.md) · **gedaan (29-12-2026)** | – | S | M |
 | 04 | [Auth: `patient/me/*` en Person in de middleware](04-auth-me-routes.md) · **open, besloten (29-12-2026)** | – | M | M |
 | 05 | [Security-fixes bestaande patiënt-API](05-security-fixes.md) · **gedaan (29-12-2026)** | – | S | M |
-| 06 | [Wachtwoord alleen in Keycloak](06-password-keycloak-only.md) · **gebouwd, nog te testen (29-12-2026)** | 05 | M | M |
+| 06 | [Wachtwoord alleen in Keycloak](closed/06-password-keycloak-only.md) · **gebouwd, nog te testen (29-12-2026)** | 05 | M | M |
 | – | [Documenttypes: beheerbare collectie + beheerscherm](../portaal/01-document-type.md), **gedeeld, staat in `tickets/portaal/`** | – | L | **hoog** |
 | 08 | [Documenten: gezien-status en filters](08-documents-seen-and-filters.md) · **gedaan (29-12-2026)** | portaal/01 | S | M |
 | 09 | [Patiënt-upload: soort, sale en verwerkingsstatus](09-patient-upload.md) · **gedaan (29-12-2026)** | portaal/01 | M | M |

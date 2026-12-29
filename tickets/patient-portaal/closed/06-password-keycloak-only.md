@@ -1,6 +1,6 @@
 # 06 — Wachtwoord alleen in Keycloak
 
-- **Status:** gebouwd, nog te testen (29-12-2026). Repo krayin-laravel-crm, branch `factory/97-patient-portaal-wachtwoord-alleen-in-keycloak`.
+- **Status:** gedaan (2026-12-29) — geaccepteerd door Mark Bulthuis op e5f6f28, branch factory/97-patient-portaal-wachtwoord-alleen-in-keycloak (auto merge)
   - `PatientPortalPasswordService`: `current_password` via password grant op `patient-app` (Keycloak-username), nieuw wachtwoord via admin-API `reset-password` (temporary=false). Storing 503, wachtwoordbeleid 422 op `password`. Logboek "Portaalwachtwoord" zonder waarde.
   - `Person` heeft geen lees- of schrijfmethoden meer voor het wachtwoord; toekennen slaat `null` op. Medewerkers kunnen geen wachtwoord meer meesturen. Nieuw account: tijdelijk wachtwoord alleen in Keycloak, welkomstmail zonder wachtwoord.
   - Migraties: `persons.password` leeg (onomkeerbaar, kolom blijft), tijdelijk-wachtwoordblok uit de welkomstmail.

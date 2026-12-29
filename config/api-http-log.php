@@ -86,5 +86,14 @@ return [
         'api.patient.me.address-book.index'                  => ['name', 'email'],
         'api.patient.me.address-book.store'                  => ['name', 'email'],
         'api.patient.me.address-book.update'                 => ['name', 'email'],
+        // Login address change (ticket 30): the new address; token and password are redacted everywhere.
+        'api.patient.me.email-change-requests.store'         => ['new_email'],
+        'api.patient.me.email-change-requests.current'       => ['new_email'],
+        'api.patient.me.email-change-requests.verify'        => ['new_email'],
+        'api.patient.me.email-change-requests.cancel'        => ['new_email'],
+        'api.patient.email-change-requests.store'            => ['new_email'],
+        'api.patient.email-change-requests.current'          => ['new_email'],
+        'api.patient.email-change-requests.verify'           => ['new_email'],
+        'api.patient.email-change-requests.cancel'           => ['new_email'],
     ],
 ];

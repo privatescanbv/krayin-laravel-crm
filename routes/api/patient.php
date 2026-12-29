@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\PatientAccessController;
 use App\Http\Controllers\Api\PatientActionController;
 use App\Http\Controllers\Api\PatientAddressBookController;
 use App\Http\Controllers\Api\PatientAppointmentController;
 use App\Http\Controllers\Api\PatientConversationController;
 use App\Http\Controllers\Api\PatientCounterController;
 use App\Http\Controllers\Api\PatientDocumentController;
+use App\Http\Controllers\Api\PatientEmailChangeController;
 use App\Http\Controllers\Api\PatientFileUploadController;
 use App\Http\Controllers\Api\PatientForgotPasswordController;
 use App\Http\Controllers\Api\PatientFormController;
@@ -138,6 +140,19 @@ $patientRoutes = function (): void {
     Route::put('password', [PatientPasswordController::class, 'update'])
         ->name('password.update');
 
+    // Login address of the portal account (ticket PatientPortaal 30): Bearer of the patient only, never the API key and
+    // not in the delegate group. POST, also for verify: the token stays out of URLs and logs.
+    Route::middleware('patient.bearer')->group(function (): void {
+        Route::post('email-change-requests', [PatientEmailChangeController::class, 'store'])
+            ->name('email-change-requests.store');
+        Route::get('email-change-requests/current', [PatientEmailChangeController::class, 'current'])
+            ->name('email-change-requests.current');
+        Route::post('email-change-requests/verify', [PatientEmailChangeController::class, 'verify'])
+            ->name('email-change-requests.verify');
+        Route::post('email-change-requests/{requestId}/cancel', [PatientEmailChangeController::class, 'cancel'])
+            ->name('email-change-requests.cancel');
+    });
+
     // Patient preferences
     Route::get('preferences', [PatientPreferenceController::class, 'index'])
         ->name('preferences.index');
@@ -166,6 +181,10 @@ Route::prefix('patient/me')
         Route::post('mandate-invitations/show', [PatientMandateInvitationController::class, 'show'])->name('mandate-invitations.show');
         Route::post('mandate-invitations/accept', [PatientMandateInvitationController::class, 'accept'])->name('mandate-invitations.accept');
         Route::post('mandate-invitations/decline', [PatientMandateInvitationController::class, 'decline'])->name('mandate-invitations.decline');
+
+        // Current access and access history (ticket PatientPortaal 25): the patient only, never for a delegate.
+        Route::get('access', [PatientAccessController::class, 'index'])->name('access.index');
+        Route::get('access-history', [PatientAccessController::class, 'history'])->name('access-history.index');
 
         Route::get('address-book', [PatientAddressBookController::class, 'index'])->name('address-book.index');
         Route::post('address-book', [PatientAddressBookController::class, 'store'])->name('address-book.store');

@@ -192,14 +192,15 @@ it('registers every patient/{id} route under patient/me except the password rese
 
     $idRoutes = $routes->filter(fn ($route) => str_starts_with($route->uri(), 'api/patient/{id}/'))
         ->map(fn ($route) => $signature($route, 'api/patient/{id}/'))->sort()->values()->all();
-    // Mandates and the address book exist only on patient/me: never with the API key (tickets PatientPortaal 23 and 24).
+    // Mandates, the address book and access (history) exist only on patient/me: never with the API key (tickets PatientPortaal 23, 24 and 25).
     $meRoutes = $routes->filter(fn ($route) => str_starts_with($route->uri(), 'api/patient/me/')
-        && ! preg_match('#^api/patient/me/(mandates|mandate-invitations|address-book)(/|$)#', $route->uri()));
+        && ! preg_match('#^api/patient/me/(mandates|mandate-invitations|address-book|access|access-history)(/|$)#', $route->uri()));
 
     expect($meRoutes->map(fn ($route) => $signature($route, 'api/patient/me/'))->sort()->values()->all())
         ->toBe(array_values(array_diff($idRoutes, ['POST password/reset'])))
         ->and($meRoutes->every(fn ($route) => str_starts_with((string) $route->getName(), 'api.patient.me.')))->toBeTrue()
-        ->and($meRoutes->every(fn ($route) => array_slice($route->gatherMiddleware(), -2) === ['patient.person', 'patient.throttle']))->toBeTrue();
+        // patient.bearer (login address, ticket PatientPortaal 30) may follow: those routes refuse the API key.
+        ->and($meRoutes->every(fn ($route) => array_slice(array_values(array_diff($route->gatherMiddleware(), ['patient.bearer'])), -2) === ['patient.person', 'patient.throttle']))->toBeTrue();
 });
 
 it('caches the routes', function () {

@@ -13,6 +13,7 @@ use App\Http\Middleware\LogApiHttpTraffic;
 use App\Http\Middleware\PatientPortalStub;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RequirePatientBearer;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Middleware\ThrottlePatientRequests;
 use App\Http\Middleware\TrimStrings;
@@ -97,6 +98,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'patient.self'       => EnsureKeycloakPatientMatchesRoute::class,
             'patient.person'     => ResolvePatientPerson::class,
             'patient.mandate'    => AuthorizePatientMandate::class,
+            'patient.bearer'     => RequirePatientBearer::class,
             'patient.stub'       => PatientPortalStub::class,
             'patient.throttle'   => ThrottlePatientRequests::class,
             'bouncer.permission' => BouncerPermissionMiddleware::class,
@@ -111,6 +113,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $schedule->command('emails:sync-graph')->everyTwoMinutes()->withoutOverlapping();
         $schedule->command('activities:release-overdue')->hourly();
         $schedule->command('activities:sync-statuses')->hourly();
+        $schedule->command('patient-portal:email-change-requests')->hourly()->withoutOverlapping();
         // The index is what the duplicate counters and the persons list read, so it is rebuilt
         // hourly now that a rebuild is one pass instead of a detection per person.
         $schedule->command('duplicates:refresh-cache --index')->hourly()->withoutOverlapping()->runInBackground();
@@ -202,7 +205,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
                         'method'       => optional($request)->method(),
                         'ip'           => optional($request)->ip(),
                         'user_id'      => optional(optional(auth()->guard('user'))->user())->id,
-                        'request_data' => $request ? LogRedactor::input($request->all()) : null,
+                        // Also the keys that are only sensitive on this route (api-http-log.redact_input_keys_by_route).
+                        'request_data' => $request ? LogRedactor::input(
+                            $request->all(),
+                            config('api-http-log.redact_input_keys_by_route', [])[$request->route()?->getName() ?? ''] ?? [],
+                        ) : null,
                         'headers'      => $request ? LogRedactor::headers($request->headers->all()) : null,
                         'session_id'   => rescue(fn () => session()->getId()),
                     ]);

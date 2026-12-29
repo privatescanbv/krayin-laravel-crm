@@ -13,6 +13,8 @@ enum EmailTemplateCode: string
     case CREATE_USER = 'create-user';
     case PATIENT_FORGOT_PASSWORD = 'patient-forgot-password';
     case PATIENT_MANDATE_INVITATION = 'patient-mandate-invitation';
+    case PATIENT_EMAIL_CHANGE_CONFIRMATION = 'patient-email-change-confirmation';
+    case PATIENT_EMAIL_CHANGED_NOTICE = 'patient-email-changed-notice';
     case CRM_FORGOT_PASSWORD = 'crm-forgot-password';
     case CLINIC_FORGOT_PASSWORD = 'clinic-forgot-password';
     case TWO_FACTOR_CODE = 'two-factor-code';

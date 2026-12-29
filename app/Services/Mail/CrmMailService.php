@@ -4,6 +4,8 @@ namespace App\Services\Mail;
 
 use App\Enums\EmailTemplateCode;
 use App\Enums\PersonPreferenceKey;
+use App\Mail\PatientEmailChangeConfirmationMail;
+use App\Mail\PatientEmailChangedNoticeMail;
 use App\Mail\PatientMandateInvitationMail;
 use App\Mail\TwoFactorCodeMail;
 use App\Models\PatientMandate;
@@ -201,6 +203,30 @@ class CrmMailService
         ]);
 
         Mail::to($mandate->recipient_email)->send(new PatientMandateInvitationMail($rendered['subject'], $rendered['html']));
+    }
+
+    /**
+     * Confirmation link for a new login address of the patient portal (ticket PatientPortaal 30), only to that address.
+     */
+    public function sendEmailChangeConfirmation(string $newEmail, string $personName, #[SensitiveParameter] string $verifyUrl): void
+    {
+        $rendered = $this->renderTemplate(EmailTemplateCode::PATIENT_EMAIL_CHANGE_CONFIRMATION, [
+            'person_name'      => e($personName),
+            'verify_url'       => e($verifyUrl),
+            'link_valid_hours' => (int) config('patient_portal.email_change.token_valid_hours'),
+        ]);
+
+        Mail::to($newEmail)->send(new PatientEmailChangeConfirmationMail($rendered['subject'], $rendered['html']));
+    }
+
+    /**
+     * Neutral notice to the old login address after the change: no new address, no link.
+     */
+    public function sendEmailChangedNotice(string $oldEmail, string $personName): void
+    {
+        $rendered = $this->renderTemplate(EmailTemplateCode::PATIENT_EMAIL_CHANGED_NOTICE, ['person_name' => e($personName)]);
+
+        Mail::to($oldEmail)->send(new PatientEmailChangedNoticeMail($rendered['subject'], $rendered['html']));
     }
 
     /**

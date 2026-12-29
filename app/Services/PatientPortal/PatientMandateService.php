@@ -2,10 +2,14 @@
 
 namespace App\Services\PatientPortal;
 
+use App\Enums\PatientAccessEvent;
+use App\Enums\PatientAccessOutcome;
 use App\Enums\PatientMandateStatus;
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Models\PatientAddressBookContact;
 use App\Models\PatientMandate;
 use App\Models\SalesLead;
+use App\Services\Insurance\InsuranceAuditLogger;
 use App\Services\Mail\CrmMailService;
 use App\Support\EmailNormalizer;
 use Carbon\CarbonImmutable;
@@ -16,6 +20,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
+use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Contact\Models\Person;
 
@@ -30,6 +35,44 @@ use Webkul\Contact\Models\Person;
  */
 class PatientMandateService
 {
+    public const OBJECT_MANDATE = 'mandate';
+
+    public const OBJECT_DOSSIER = 'dossier';
+
+    public const OBJECT_APPOINTMENT = 'appointment';
+
+    public const OBJECT_FORM = 'form';
+
+    public const OBJECT_ACTION = 'action';
+
+    public const OBJECT_DOCUMENT = 'document';
+
+    public const OBJECT_CONVERSATION = 'conversation';
+
+    public const OBJECT_MESSAGE = 'message';
+
+    public const OBJECT_PORTAL_SESSION = 'portal_session';
+
+    /**
+     * What an event in the access history is about (`object.category`); with an id only, never a name.
+     */
+    public const OBJECT_LABELS = [
+        self::OBJECT_MANDATE        => 'machtiging',
+        self::OBJECT_DOSSIER        => 'dossier',
+        self::OBJECT_APPOINTMENT    => 'afspraken',
+        self::OBJECT_FORM           => 'formulieren',
+        self::OBJECT_ACTION         => 'open acties',
+        self::OBJECT_DOCUMENT       => 'documenten',
+        self::OBJECT_CONVERSATION   => 'gesprekken',
+        self::OBJECT_MESSAGE        => 'berichten',
+        self::OBJECT_PORTAL_SESSION => 'portaalsessie',
+    ];
+
+    public const OBJECT_CATEGORIES = [
+        self::OBJECT_MANDATE, self::OBJECT_DOSSIER, self::OBJECT_APPOINTMENT, self::OBJECT_FORM, self::OBJECT_ACTION,
+        self::OBJECT_DOCUMENT, self::OBJECT_CONVERSATION, self::OBJECT_MESSAGE, self::OBJECT_PORTAL_SESSION,
+    ];
+
     private const MINIMUM_AGE = 18;
 
     public function __construct(
@@ -125,7 +168,7 @@ class PatientMandateService
                 'valid_until'             => $validUntil,
                 ...$this->tokenColumns($token),
             ]);
-            $this->log($mandate, 'uitnodiging verstuurd', $holder);
+            $this->log($mandate, 'uitnodiging verstuurd', $holder, PatientAccessEvent::Invitation, PatientAccessOutcome::Sent);
             // ponytail: SMTP inside the transaction holds the lock; a failed mail then leaves no invitation without a link.
             $this->mail($mandate, $holder, $token);
 
@@ -150,7 +193,7 @@ class PatientMandateService
 
             $this->countInvitation($holder);
             $mandate->update($this->tokenColumns($token));
-            $this->log($mandate, 'uitnodiging opnieuw verstuurd', $holder);
+            $this->log($mandate, 'uitnodiging opnieuw verstuurd', $holder, PatientAccessEvent::Invitation, PatientAccessOutcome::Resent);
             $this->mail($mandate, $holder, $token);
         });
     }
@@ -164,7 +207,7 @@ class PatientMandateService
 
             abort_if($mandate->accepted_at !== null || $mandate->declined_at !== null, 409, 'Deze uitnodiging staat niet meer open.');
             $mandate->update(['cancelled_at' => now()]);
-            $this->log($mandate, 'uitnodiging geannuleerd', $holder);
+            $this->log($mandate, 'uitnodiging geannuleerd', $holder, PatientAccessEvent::Invitation, PatientAccessOutcome::Cancelled);
         });
     }
 
@@ -182,7 +225,7 @@ class PatientMandateService
 
             abort_if($mandate->accepted_at === null, 409, 'Deze uitnodiging is nog niet geaccepteerd. Annuleer de uitnodiging.');
             $mandate->update(['revoked_at' => now()]);
-            $this->log($mandate, 'ingetrokken', $actor);
+            $this->log($mandate, 'ingetrokken', $actor, PatientAccessEvent::MandateRevoked, PatientAccessOutcome::Success);
         });
     }
 
@@ -210,7 +253,7 @@ class PatientMandateService
 
             $this->assertAdult($recipient);
             $mandate->update(['accepted_at' => now(), 'recipient_person_id' => $recipient->id]);
-            $this->log($mandate, 'geaccepteerd', $recipient);
+            $this->log($mandate, 'geaccepteerd', $recipient, PatientAccessEvent::MandateGranted, PatientAccessOutcome::Success);
         });
     }
 
@@ -220,7 +263,7 @@ class PatientMandateService
             $this->assertInvited($mandate, $recipient, $accountEmail);
             abort_if($mandate->accepted_at !== null, 409, 'Deze uitnodiging is al geaccepteerd.');
             $mandate->update(['declined_at' => now()]);
-            $this->log($mandate, 'uitnodiging afgewezen', $recipient);
+            $this->log($mandate, 'uitnodiging afgewezen', $recipient, PatientAccessEvent::Invitation, PatientAccessOutcome::Declined);
         });
     }
 
@@ -243,10 +286,60 @@ class PatientMandateService
 
     /**
      * Who did something on behalf of the patient; without it the CRM would show the patient as the actor.
+     *
+     * @param  string  $objectCategory  one of {@see self::OBJECT_CATEGORIES}
      */
-    public function logDelegateAction(PatientMandate $mandate, string $what): void
+    public function logDelegateAction(PatientMandate $mandate, string $what, string $objectCategory, int $objectId): void
     {
-        $this->log($mandate, $what, $mandate->recipient);
+        $this->log($mandate, $what, $mandate->recipient, PatientAccessEvent::Changed, PatientAccessOutcome::Success, [
+            'category' => $objectCategory,
+            'id'       => $objectId,
+        ]);
+    }
+
+    /**
+     * Records a view or download by a delegate, or a delegate call refused on the rights of the mandate, as a restricted
+     * audit (level 3, NEN 7513: a third party sees the dossier). The one place that decides this; called by
+     * {@see AuthorizePatientMandate} for every delegate call. Views by the patient and normal views by staff are
+     * not recorded (CLAUDE.md, Audit en logboek).
+     *
+     * No foreign key to the person: the views would flood the logbook of the patient. The subject is the patient in
+     * `additional.subject_type` / `subject_id`. Ids only, never a document name, message text, purpose or IP in the
+     * patient-facing history.
+     *
+     * @param  array{category: string, id: int|null}  $object
+     */
+    public function recordDelegateAccess(PatientMandate $mandate, PatientAccessEvent $event, PatientAccessOutcome $outcome, array $object): Activity
+    {
+        $what = match (true) {
+            $outcome === PatientAccessOutcome::Denied => 'geweigerd',
+            $event === PatientAccessEvent::Downloaded => 'gedownload',
+            default                                   => 'ingezien',
+        };
+        $subject = self::OBJECT_LABELS[$object['category']] ?? $object['category'];
+
+        return Activity::recordAudit(fn () => $this->activityRepository->createSystem([
+            'title'      => "Machtiging {$mandate->recipient_name}: {$subject}".($object['id'] !== null ? " {$object['id']}" : '')." {$what}",
+            'additional' => [
+                'audit'          => Activity::AUDIT_MANDATE_ACCESS,
+                'category'       => 'Machtiging',
+                'subject_type'   => InsuranceAuditLogger::SUBJECT_PERSON,
+                'subject_id'     => $mandate->person_id,
+                'event'          => $event->value,
+                'outcome'        => $outcome->value,
+                'object'         => $object,
+                'mandate_id'     => $mandate->id,
+                'sales_lead_id'  => $mandate->sales_lead_id,
+                'recipient_name' => $mandate->recipient_name,
+                'permissions'    => $mandate->permissions,
+                'can_act'        => $mandate->can_act,
+                'valid_until'    => $mandate->valid_until->toIso8601String(),
+                'actor'          => ['type' => 'patient_portal', 'person_id' => $mandate->recipient_person_id],
+                'channel'        => 'api',
+                'ip'             => request()->ip(),
+                'occurred_at'    => now('UTC')->toIso8601String(),
+            ],
+        ]));
     }
 
     /**
@@ -327,18 +420,25 @@ class PatientMandateService
             .config('patient_portal.mandates.accept_path').'?token='.$token);
     }
 
-    private function log(PatientMandate $mandate, string $what, Person $actor): void
+    /**
+     * @param  array{category: string, id: int}|null  $object
+     */
+    private function log(PatientMandate $mandate, string $what, Person $actor, PatientAccessEvent $event, PatientAccessOutcome $outcome, ?array $object = null): void
     {
         $this->activityRepository->createSystem([
             'title'      => "Machtiging {$mandate->recipient_name}: {$what}",
             'person_id'  => $mandate->person_id,
             'additional' => [
-                'mandate_id'    => $mandate->id,
-                'sales_lead_id' => $mandate->sales_lead_id,
-                'permissions'   => $mandate->permissions,
-                'can_act'       => $mandate->can_act,
-                'valid_until'   => $mandate->valid_until->toIso8601String(),
-                'actor'         => ['type' => 'patient_portal', 'person_id' => $actor->id, 'name' => $actor->name],
+                'event'          => $event->value,
+                'outcome'        => $outcome->value,
+                'object'         => $object ?? ['category' => self::OBJECT_MANDATE, 'id' => $mandate->id],
+                'recipient_name' => $mandate->recipient_name,
+                'mandate_id'     => $mandate->id,
+                'sales_lead_id'  => $mandate->sales_lead_id,
+                'permissions'    => $mandate->permissions,
+                'can_act'        => $mandate->can_act,
+                'valid_until'    => $mandate->valid_until->toIso8601String(),
+                'actor'          => ['type' => 'patient_portal', 'person_id' => $actor->id, 'name' => $actor->name],
             ],
         ]);
     }

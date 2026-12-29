@@ -50,3 +50,15 @@ test('the exception log redacts passwords, tokens and secret headers but keeps o
         ->and($context['headers']['x-api-key'])->toBe(['[REDACTED]'])
         ->and($context['url'])->toContain('page=2');
 });
+
+test('the exception log also redacts the keys that are only sensitive on that route', function () {
+    Route::post('/_test/report-boom-route', fn () => throw new RuntimeException('boom'))->name('_test.report-boom-route');
+    config(['api-http-log.redact_input_keys_by_route' => ['_test.report-boom-route' => ['new_email']]]);
+    $logEntries = captureLogEntries();
+
+    $this->postJson('/_test/report-boom-route', ['new_email' => 'nieuw-adres@example.com', 'page' => 2])->assertStatus(500);
+
+    $reported = collect($logEntries->getArrayCopy())->first(fn (string $entry) => str_contains($entry, 'Exception reported'));
+    expect($reported)->not->toContain('nieuw-adres@example.com')
+        ->and(json_decode($reported, true)['context']['request_data'])->toBe(['new_email' => '[REDACTED]', 'page' => 2]);
+});

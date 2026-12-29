@@ -80,6 +80,14 @@ class PersonKeycloakService
     }
 
     /**
+     * Drop the cached login address, e.g. right after it changed in Keycloak.
+     */
+    public function forgetAccountEmail(Person $person): void
+    {
+        Cache::forget("person_keycloak_email:$person->keycloak_user_id");
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>|null  $original
      * @param  array<int, array<string, mixed>>|null  $incoming
      */
@@ -92,8 +100,10 @@ class PersonKeycloakService
      * Keep the Keycloak login email on the person. Do not invent or restore it when it is missing.
      *
      * @param  array<int, array<string, mixed>>|null  $incomingEmails
+     * @param  string|null  $lockedMessage  message when the login address is left out or replaced (default: the admin text)
+     * @param  string|null  $unverifiedMessage  message when Keycloak cannot be asked and an address is removed (default: the admin text)
      */
-    public function assertPortalEmailPreserved(Person $person, ?array $incomingEmails): void
+    public function assertPortalEmailPreserved(Person $person, ?array $incomingEmails, ?string $lockedMessage = null, ?string $unverifiedMessage = null): void
     {
         $portalEmail = $this->getAccountEmail($person);
 
@@ -105,7 +115,7 @@ class PersonKeycloakService
 
             if ($missing !== []) {
                 throw ValidationException::withMessages([
-                    'emails' => __('messages.person.portal_email_locked_unverified'),
+                    'emails' => $unverifiedMessage ?? __('messages.person.portal_email_locked_unverified'),
                 ]);
             }
 
@@ -116,7 +126,7 @@ class PersonKeycloakService
 
         if ($originalHasPortalEmail && ! $this->listContainsEmail($incomingEmails, $portalEmail)) {
             throw ValidationException::withMessages([
-                'emails' => __('messages.person.portal_email_locked'),
+                'emails' => $lockedMessage ?? __('messages.person.portal_email_locked'),
             ]);
         }
     }

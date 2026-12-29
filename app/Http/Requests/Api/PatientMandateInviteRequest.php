@@ -27,7 +27,8 @@ class PatientMandateInviteRequest extends FormRequest
             'sale_id'       => ['required', 'integer', 'min:1'],
             'contact_id'    => [
                 'nullable', 'integer', 'prohibits:name,email',
-                Rule::exists('patient_address_book_contacts', 'id')->where('person_id', ResolvePatientPerson::person($this)->id),
+                // A closure, so the patient is read when validating, not when Scribe reads the rules.
+                Rule::exists('patient_address_book_contacts', 'id')->where(fn ($query) => $query->where('person_id', ResolvePatientPerson::person($this)->id)),
             ],
             'name'          => ['required_without:contact_id', 'string', 'max:255'],
             'email'         => ['required_without:contact_id', 'string', 'email', 'max:255'],

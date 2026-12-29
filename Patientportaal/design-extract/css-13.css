@@ -1,0 +1,15 @@
+:root{
+--ps-shadow-usp:0 2px 12px rgba(36,55,99,.035);
+--ps-shadow-card:0 2px 16px rgba(36,55,99,.04);
+--ps-shadow-card-hover:0 8px 30px -4px rgba(36,55,99,.06);
+--ps-shadow-nav:0 2px 4px rgba(36,55,99,.02);
+--ps-shadow-btn:0 4px 14px rgba(238,140,90,.25);
+--ps-shadow-navy:0 10px 30px -5px rgba(36,55,99,.5);
+--ps-shadow-overlay:0 12px 36px rgba(20,30,55,.12);
+--ps-shadow-hero:0 20px 50px -12px rgba(36,55,99,.15);
+--ps-shadow-image:0 25px 60px -15px rgba(20,30,55,.28);
+--ps-shadow-play:0 12px 40px rgba(36,55,99,.25);
+--ps-shadow-tooltip:0 10px 20px rgba(36,55,99,.15);
+--ps-shadow-faq-active:0 12px 30px rgba(238,140,90,.03);
+}
+

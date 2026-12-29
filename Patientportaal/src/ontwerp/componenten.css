@@ -1,0 +1,1367 @@
+/**
+ * Gedeelde UI-primitieven — exacte maten uit patient_desktop.
+ */
+
+/* —— Rij-lijst (Nu te doen / nieuws / inbox) —— */
+.rij-lijst {
+  background: #fff;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.rij-lijst__rij {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--border-hairline);
+  background: #fff;
+  padding: 20px 28px;
+  transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  font: inherit;
+}
+
+.rij-lijst__rij:last-of-type {
+  border-bottom: 0;
+}
+
+.rij-lijst:has(.rij-lijst__voet) .rij-lijst__rij:last-of-type {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.rij-lijst__rij:hover {
+  background: var(--ps-hover-row, #fcfbf9);
+  color: inherit;
+}
+
+.rij-lijst__rij.is-ongelezen .rij-lijst__titel {
+  font-weight: 600;
+}
+
+.icoon-tegel {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Letterlijk patient_desktop — niet thema-mint. */
+  background: #cedbee;
+  color: #22376c;
+}
+
+.icoon-cirkel {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-icoon, #cedbee);
+  color: var(--surface-deep);
+}
+
+.icoon-cirkel--apricot {
+  background: var(--ps-apricot-100, #fbefe5);
+  color: var(--ps-apricot-ink, #be5d25);
+}
+
+.rij-lijst__tekst {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rij-lijst__titel {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-heading);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.rij-lijst__titel--sm {
+  font-size: 15px;
+}
+
+.rij-lijst__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 13.5px;
+  color: var(--text-body);
+}
+
+.rij-lijst__chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--ps-page);
+  color: var(--ps-body);
+  white-space: nowrap;
+}
+
+/* Verlopen — terracotta */
+.rij-lijst__chip--urgent {
+  background: var(--ps-terracotta);
+  color: #fff;
+}
+
+/* Morgen / vandaag — apricot */
+.rij-lijst__chip--morgen {
+  background: var(--ps-apricot);
+  color: #fff;
+}
+
+/* Nog X dagen — peach wash */
+.rij-lijst__chip--dagen {
+  background: var(--ps-apricot-wash);
+  color: var(--ps-apricot-ink);
+}
+
+/* Latere deadline — soft page */
+.rij-lijst__chip--deadline {
+  background: var(--ps-page);
+  color: var(--ps-body);
+}
+
+.rij-lijst__chip--neutraal {
+  background: var(--ps-page);
+  color: var(--ps-body);
+}
+
+.rij-lijst__merk {
+  display: inline-flex;
+  align-items: center;
+  height: 14px;
+}
+
+.rij-lijst__cta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--ps-field);
+  background: #fff;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ps-heading);
+  white-space: nowrap;
+}
+
+.rij-lijst__cta svg {
+  color: var(--ps-apricot);
+}
+
+.rij-lijst__chevron {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  display: flex;
+}
+
+.rij-lijst__voet {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 14px 28px;
+  font-size: 14.5px;
+  color: #465068;
+  background: var(--ps-cool-100);
+}
+
+.rij-lijst__voet a {
+  font-weight: 500;
+  color: var(--ps-heading);
+  text-decoration: none;
+}
+
+.rij-lijst__voet a:hover {
+  color: var(--ps-apricot);
+}
+
+/* —— Chip-nav (Accountonderdelen) —— */
+.chip-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chip-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--ps-page, #f3f3f0);
+  border: 1px solid var(--border-hairline);
+  text-decoration: none;
+  color: var(--text-heading);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.chip-nav__item:hover {
+  background: #fff;
+  color: var(--text-heading);
+  border-color: var(--border-strong);
+}
+
+.chip-nav__item > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip-nav__item .rij-lijst__chevron {
+  flex: 0 0 auto;
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+/* —— Account split layout —— */
+.account-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.account-layout__hoofd {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: 1.5rem;
+  }
+}
+
+.account-layout__aside .sectie-titel--panel {
+  margin-bottom: 1rem;
+}
+
+.account-readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.account-readonly__naam {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-heading);
+}
+
+.account-readonly__meta {
+  font-size: 14px;
+  color: var(--text-body);
+}
+
+.adres-suggesties {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.adres-suggesties__item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-heading);
+  text-align: left;
+  cursor: pointer;
+}
+
+.adres-suggesties__item:hover,
+.adres-suggesties__item:focus-visible {
+  background: var(--ps-sage-wash, #e5ebe3);
+}
+
+.ww-eisen {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--text-body);
+  font-size: 13.5px;
+}
+
+.melding-ok {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--ps-sage-wash, #e5ebe3);
+  color: var(--ps-sage-ink, #5e7a56);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+/* —— Filterchips —— */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+}
+
+.filter-chips__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: #fff;
+  color: var(--text-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.filter-chips__chip:hover {
+  color: var(--text-heading);
+  background: var(--ps-hover-row, #fcfbf9);
+}
+
+.filter-chips__chip.is-actief {
+  background: var(--surface-deep);
+  border-color: var(--surface-deep);
+  color: #fff;
+}
+
+/* —— Leegstaat —— */
+.leegstaat {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.leegstaat--links {
+  text-align: left;
+  padding: 1.25rem 0;
+}
+
+/* —— Progress traject (patient_desktop: navy / apricot / grijs) —— */
+.progress-balken {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 0.85rem 0 0.35rem;
+}
+
+.progress-balken__seg {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e2dd; /* toekomstig */
+  opacity: 1;
+}
+
+.progress-balken__seg.is-aan {
+  background: #22376c; /* afgerond */
+  opacity: 1;
+}
+
+.progress-balken__seg.is-nu {
+  background: #e9824e; /* huidige stap */
+  opacity: 1;
+}
+
+[data-merk='herniapoli'] .progress-balken__seg.is-aan {
+  background: #033b4a;
+}
+
+[data-merk='herniapoli'] .progress-balken__seg.is-nu {
+  background: #45ccc5;
+}
+
+[data-a11y-contrast='hoog'] .progress-balken__seg {
+  background: #ddd;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+[data-a11y-contrast='hoog'] .progress-balken__seg.is-aan,
+[data-a11y-contrast='hoog'] .progress-balken__seg.is-nu {
+  background: #000;
+}
+
+/* —— Chat —— */
+.chat-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: min(70vh, 640px);
+  background: #fff;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.chat-layout__kop {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.chat-layout__kop h1,
+.chat-layout__kop h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-heading);
+}
+
+.chat-layout__meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.chat-layout__thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--ps-page, #f3f3f0);
+}
+
+.chat-bubble {
+  max-width: min(72%, 520px);
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text-heading);
+}
+
+.chat-bubble--zorg {
+  align-self: flex-start;
+  background: #fff;
+  border-bottom-left-radius: 6px;
+}
+
+.chat-bubble--patient {
+  align-self: flex-end;
+  background: var(--surface-deep);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+
+.chat-bubble__tijd {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  opacity: 0.7;
+}
+
+.chat-layout__composer {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-hairline);
+  background: #fff;
+}
+
+.chat-layout__composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 140px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-field);
+  border-radius: 14px;
+  resize: vertical;
+  background: var(--ps-page, #f3f3f0);
+}
+
+/* —— Auth branded —— */
+.auth-scherm {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 4.25rem 1.25rem 2rem;
+  background: var(--surface-page);
+}
+
+.auth-kaart {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 22px;
+  padding: 2rem 1.75rem 1.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.auth-kaart--login {
+  max-width: 440px;
+  padding: 2.25rem 2rem 1.85rem;
+}
+
+.auth-kaart--2fa .auth-form {
+  margin-top: 0.25rem;
+}
+
+.otp-rij {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-form .veld input.otp-vak {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid #d6d6d0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text-heading);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.auth-form .veld input.otp-vak:focus {
+  outline: none;
+  border-color: var(--ps-apricot, #e39a62);
+  box-shadow: 0 0 0 3px rgba(227, 154, 98, 0.22);
+}
+
+.auth-kaart--2fa .veld.is-ongeldig input.otp-vak,
+.auth-kaart--2fa .veld.is-ongeldig input.otp-vak:focus {
+  border-color: #d92d20;
+  background: #fffbfa;
+  box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.12);
+}
+
+.auth-kaart__2fa-adres {
+  margin: -0.85rem 0 1.15rem !important;
+  font-size: 13.5px !important;
+}
+
+.auth-kaart__2fa-ok {
+  margin: 0.15rem 0 1rem !important;
+  color: var(--text-heading) !important;
+  font-size: 13.5px !important;
+  text-align: center !important;
+}
+
+.auth-kaart__2fa-acties {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  margin-top: 1.15rem;
+}
+
+.auth-kaart__2fa-acties .btn--link:disabled {
+  opacity: 0.55;
+  cursor: default;
+  text-decoration: none;
+}
+
+.auth-kaart__2fa-acties .btn--link {
+  color: var(--text-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-form__submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .otp-rij {
+    gap: 6px;
+  }
+
+  .auth-form .veld input.otp-vak {
+    height: 46px;
+    min-height: 46px;
+    font-size: 20px;
+    border-radius: 10px;
+  }
+
+  .auth-kaart--2fa {
+    padding: 1.75rem 1.15rem 1.5rem;
+  }
+}
+
+.auth-kaart--voorwaarden {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 2.15rem 1.85rem 1.75rem;
+}
+
+.auth-kaart--voorwaarden h1 {
+  margin: 0;
+}
+
+.auth-kaart--voorwaarden .pagina-lead {
+  margin: 0;
+  text-align: center;
+}
+
+.voorwaarden-uitleg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.15rem 1.2rem 1.05rem;
+  border-radius: 16px;
+  background: var(--ps-page, #f3f3f0);
+  border: 1px solid var(--border-hairline, #e2e2dd);
+}
+
+.voorwaarden-uitleg p {
+  margin: 0 !important;
+  text-align: left !important;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-body);
+}
+
+.voorwaarden-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+}
+
+.voorwaarden-links button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.voorwaarden-links button:hover {
+  color: var(--ps-apricot-ink, #be5d25);
+}
+
+.juridisch-modal-overlay {
+  z-index: 90;
+  padding: 1rem;
+}
+
+.juridisch-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: min(88vh, 820px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+}
+
+.juridisch-modal__kop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 1.25rem 1.35rem 0.85rem;
+}
+
+.juridisch-modal__kop-tekst {
+  min-width: 0;
+}
+
+.juridisch-modal__kop h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--text-heading);
+}
+
+.juridisch-modal__lead {
+  margin: 0.4rem 0 0 !important;
+  text-align: left !important;
+  font-size: 13.5px !important;
+  line-height: 1.5 !important;
+  color: var(--text-body) !important;
+}
+
+.juridisch-modal__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 1.35rem 0.95rem;
+}
+
+.juridisch-modal__tab {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #d6d6d0;
+  background: #fff;
+  color: #17213f;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.juridisch-modal__tab:hover {
+  background: #f3f3f0;
+}
+
+.juridisch-modal__tab.is-actief {
+  background: var(--ps-navy, #22376c);
+  border-color: var(--ps-navy, #22376c);
+  color: #fff;
+}
+
+.juridisch-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.25rem 1.35rem 1rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.juridisch-modal__body .juridisch-blok h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-heading);
+}
+
+.juridisch-modal__voet {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.9rem 1.35rem 1.15rem;
+  border-top: 1px solid var(--border-hairline);
+  background: #fff;
+}
+
+.voorwaarden-akkoord {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0;
+  cursor: pointer;
+  color: var(--text-heading);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.voorwaarden-akkoord input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0.15rem 0 0;
+  accent-color: var(--ps-navy, #22376c);
+}
+
+.voorwaarden-doorgaan {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.voorwaarden-doorgaan:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.auth-form .veld input,
+.auth-form .veld select {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #d6d6d0;
+}
+
+.auth-kaart__logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 1.5rem;
+  opacity: 0.85;
+}
+
+.auth-kaart__logos img {
+  height: 18px;
+  width: auto;
+}
+
+.auth-kaart__logos span {
+  width: 1px;
+  height: 18px;
+  background: var(--border-hairline);
+}
+
+.auth-kaart h1 {
+  margin: 0 0 0.35rem;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--text-heading);
+  text-align: center;
+}
+
+.auth-kaart p {
+  margin: 0 0 1.5rem;
+  text-align: center;
+  color: var(--text-body);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.auth-kaart__sub {
+  margin: 0 0 1.5rem !important;
+  font-size: 14.5px !important;
+}
+
+.auth-kaart__demo-melding {
+  margin: -0.5rem 0 1.25rem !important;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid #f0d2b8;
+  background: #fff6ee;
+  color: var(--text-heading);
+  font-size: 13.5px !important;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.auth-kaart__voet {
+  margin: 1.25rem 0 0 !important;
+  font-size: 13.5px !important;
+}
+
+.auth-kaart__voet a {
+  font-weight: 600;
+  color: var(--text-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-kaart__acties {
+  display: flex;
+  justify-content: center;
+}
+
+.auth-form {
+  text-align: left;
+}
+
+.auth-form .veld {
+  margin-bottom: 1rem;
+}
+
+.auth-form .veld label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-body);
+}
+
+.auth-form__wachtwoord {
+  position: relative;
+}
+
+.auth-form__wachtwoord input {
+  width: 100%;
+  padding-right: 2.75rem;
+}
+
+.auth-form__oog {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.auth-form__oog:hover {
+  color: var(--text-ink);
+  background: var(--nav-hover-bg);
+}
+
+/* —— Wachtwoordsterkte —— */
+.ww-sterkte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ww-sterkte__balken {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ww-sterkte__balk {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ps-line, #e2e2dd);
+  transition: background 0.2s ease;
+}
+
+.ww-sterkte__balk.is-aan {
+  background: var(--ww-sterkte-kleur, #b42318);
+}
+
+.ww-sterkte__label {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ww-sterkte-kleur, var(--text-muted));
+  min-width: 4.5rem;
+  text-align: right;
+}
+
+.ww-sterkte--n1 {
+  --ww-sterkte-kleur: #b42318;
+}
+
+.ww-sterkte--n2 {
+  --ww-sterkte-kleur: var(--ps-apricot-ink, #be5d25);
+}
+
+.ww-sterkte--n3 {
+  --ww-sterkte-kleur: #1f6f78;
+}
+
+.ww-sterkte--n4 {
+  --ww-sterkte-kleur: var(--ps-sage-ink, #5e7a56);
+}
+
+.auth-form__rij {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0.25rem 0 1.15rem;
+}
+
+.auth-form__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-heading);
+  cursor: pointer;
+}
+
+.auth-form__check .toggle-track {
+  width: 40px;
+  height: 24px;
+}
+
+.auth-form__check .toggle-knob {
+  width: 18px;
+  height: 18px;
+}
+
+.auth-form__check .toggle-track.is-aan .toggle-knob {
+  transform: translateX(16px);
+}
+
+.auth-form__vergeten {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-form__vergeten:hover {
+  color: var(--ps-apricot-deep, #df7f4c);
+}
+
+.auth-form__submit {
+  width: 100%;
+  height: 48px;
+  font-size: 15px;
+}
+
+/* —— Vragenlijst stappen —— */
+.stap-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.stap-nav__stap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.stap-nav__stap.is-actief {
+  background: var(--surface-deep);
+  border-color: var(--surface-deep);
+  color: #fff;
+}
+
+.stap-nav__stap.is-klaar {
+  color: var(--text-heading);
+}
+
+.stap-nav__nr {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 11px;
+}
+
+.stap-nav__stap.is-actief .stap-nav__nr {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* —— Link met apricot pijl —— */
+.link-pijl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link-pijl:hover {
+  color: var(--ps-apricot-deep, #df7f4c);
+}
+
+/* —— Bevestigingsmodal (uitloggen e.d.) —— */
+.bevestig-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 42, 55, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.sessie-verlopen-overlay {
+  z-index: 9300;
+}
+
+.bevestig-dialog {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  box-shadow: var(--shadow-overlay);
+  padding: 24px 28px 22px;
+}
+
+.bevestig-dialog__kop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bevestig-dialog__icoon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--surface-icoon, #cedbee);
+  color: var(--surface-deep);
+  display: grid;
+  place-items: center;
+}
+
+.bevestig-dialog h2 {
+  margin: 16px 0 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--text-heading);
+}
+
+.bevestig-dialog p {
+  margin: 9px 0 0;
+  font-size: 14.5px;
+  color: var(--text-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.bevestig-dialog__acties {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+[data-a11y-contrast='hoog'] .bevestig-dialog {
+  border: 2px solid #000;
+  box-shadow: none;
+}
+
+[data-a11y-contrast='hoog'] .bevestig-overlay {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.notificatie-instellingen-knop {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+  color: var(--surface-deep, #17213f);
+}
+
+.notificatie-instellingen-dialog {
+  max-width: 520px;
+}
+
+.notificatie-instellingen-form {
+  margin-top: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.notificatie-instellingen-form .bevestig-dialog__acties {
+  margin-top: 18px;
+}
+
+.notificatie-lijst {
+  margin-top: 8px;
+}
+
+/* —— Onboarding dialog —— */
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(6, 42, 55, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.onboarding-dialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  box-shadow: var(--shadow-overlay);
+  padding: 26px 30px 22px;
+}
+
+.onboarding-dialog__kop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.onboarding-dialog__icoon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--surface-icoon);
+  color: var(--surface-deep);
+  display: grid;
+  place-items: center;
+}
+
+.onboarding-dialog__stap {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.onboarding-dialog h2 {
+  margin: 16px 0 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--text-heading);
+}
+
+.onboarding-dialog p {
+  margin: 9px 0 0;
+  font-size: 14.5px;
+  color: var(--text-body);
+  line-height: 1.6;
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+.onboarding-dialog__acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+@media (max-width: 1199px) {
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__rij {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 14px 12px;
+  }
+
+  .rij-lijst:not(.rij-lijst--nieuws) .icoon-tegel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__tekst {
+    grid-column: 2;
+    grid-row: 1;
+    flex: none;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__titel,
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__meta {
+    width: 100%;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__titel {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__meta {
+    margin: 0;
+  }
+
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__chip {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .rij-lijst:not(.rij-lijst--nieuws) .rij-lijst__cta {
+    grid-column: 3;
+    grid-row: 1;
+    margin-left: 0;
+    height: 36px;
+    padding: 0 11px;
+    font-size: 14px;
+    gap: 6px;
+  }
+
+  .rij-lijst__voet {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .rij-lijst--nieuws .rij-lijst__rij,
+  .rij-lijst__rij--nieuws {
+    padding: 16px 18px;
+  }
+
+  .panel {
+    padding: 18px 16px;
+  }
+}

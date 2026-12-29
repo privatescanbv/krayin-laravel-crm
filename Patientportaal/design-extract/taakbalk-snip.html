@@ -1,0 +1,23 @@
+﻿
+
+
+    <div style="padding:{{ a11yPad }};width:100%;max-width:1240px;margin:0 auto;zoom:{{ a11yZoom }}">
+
+      <sc-if value="{{ toonTaakBalk }}">
+        <button data-m="taak" type="button" aria-label="{{ taakBalk.title }}" sc-camel-on-click="{{ taakBalk.open }}" style="display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;width:100%;text-align:left;font:inherit;cursor:pointer;background:#F8D6C0;border:0;border-radius:22px;padding:12px 12px 12px 16px;margin-bottom:28px;transition:box-shadow .2s cubic-bezier(.4,0,.2,1)" style-hover="box-shadow:0 18px 40px -22px rgba(34,55,108,.35)">
+          
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size: 12px; font-weight: 500; padding: 4px 11px; border-radius: 999px; color: #FFFFFF; white-space: nowrap; background-color: {{ taakBalk.chipFill }}"><sc-if value="{{ taakBalk.verlopen }}"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="circle-alert" size="13" hint-size="13px,13px"></x-import></sc-if>{{ taakBalk.chip }}</span>
+          <span style="flex:1 1 200px;min-width:0;font-size:15px;font-weight:500;color:#17213F;text-wrap:pretty">{{ taakBalk.title }}</span>
+          <span style="flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px;border-radius:999px;background:#22376C;color:#fff;font-size:15px;font-weight:500;white-space:nowrap">
+            {{ taakBalk.cta }}
+            <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="arrow-right" size="16" hint-size="16px,16px"></x-import>
+          </span>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{ isOverzicht }}" hint-placeholder-val="{{ true }}">
+        <div data-m="ovgap" style="display:flex;flex-direction:column;gap:48px">
+
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap">
+            <div style="min-width:0;display:flex;flex-direction:column;gap:12px">
+              

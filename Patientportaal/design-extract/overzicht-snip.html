@@ -1,0 +1,28 @@
+﻿er;gap:10px;height:42px;padding:0 18px;border-radius:999px;background:#22376C;color:#fff;font-size:15px;font-weight:500;white-space:nowrap">
+            {{ taakBalk.cta }}
+            <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="arrow-right" size="16" hint-size="16px,16px"></x-import>
+          </span>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{ isOverzicht }}" hint-placeholder-val="{{ true }}">
+        <div data-m="ovgap" style="display:flex;flex-direction:column;gap:48px">
+
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap">
+            <div style="min-width:0;display:flex;flex-direction:column;gap:12px">
+              
+              <h1 data-m="h1" style="font-size:40px;line-height:1.06;font-weight:400;letter-spacing:-.04em;color:#17213F;text-wrap:balance">Goedemiddag, {{ firstName }}</h1>
+              <p style="font-size:17px;line-height:1.65;color:#5F6573;max-width:60ch;text-wrap:pretty">{{ overviewLead }}</p>
+            </div>
+            <span data-m="hide-s" style="font-size:13.5px;color:#8E92A0;white-space:nowrap">Vorige aanmelding: 10 september, 19:24</span>
+          </div>
+
+          <sc-if value="{{ heeftReeksMelding }}">
+            <div style="display:flex;align-items:center;gap:10px;margin-top:-24px;background:#fff;border-radius:16px;padding:14px 18px;font-size:15px;font-weight:500;color:#5E7A56">
+              <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="circle-check" size="17" hint-size="17px,17px"></x-import>
+              <span>{{ reeksMelding }}</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ heeftVolgende }}">
+            <section data-tour="afspraak" style="position:relative">

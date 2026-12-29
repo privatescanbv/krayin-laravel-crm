@@ -1,0 +1,167 @@
+/* Privatescan Design System — global entry. Imports only. */
+/* Geist is loaded from Google Fonts — the source site does the same (no self-hosted binaries were provided). */
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("eaae4693-8bd2-458c-8832-9dd98a483116") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("b17edde7-2283-4e5b-ab91-bdf9ec161bd7") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("19f9b6b8-be45-4980-b9e3-1ee722219656") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("95b5aacc-597a-4023-83aa-a9a6e9807d6b") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("d57de16c-1a4f-4818-ba26-f204db258791") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+:root{
+/* Brand — navy */
+--ps-navy-900:#162445;--ps-navy-800:#1e3158;--ps-navy:#243763;--ps-navy-700:#2e4172;--ps-navy-600:#3a4d7a;--ps-navy-500:#536b9c;--ps-navy-400:#8ba2d4;
+/* Brand — apricot */
+--ps-apricot:#ee8c5a;--ps-apricot-deep:#df7f4c;--ps-apricot-ink:#be5d25;--ps-apricot-100:#fbefe5;--ps-apricot-150:#fbe9df;--ps-apricot-200:#f5ebe4;
+/* Warm neutrals (surfaces) */
+--ps-porcelain:#faf9f5;--ps-paper:#fbfaf6;--ps-linen:#f6f4ee;--ps-shell:#fdfcfa;--ps-white:#fff;
+--ps-line:#eceae5;--ps-line-strong:#e5e3de;--ps-line-warm:#e8e6df;--ps-pill-bg:#f1f0ea;--ps-hover-warm:#f1eff1;
+/* Cool neutrals (text + cool tints) */
+--ps-ink:#243763;--ps-body:#526085;--ps-muted:#64748b;--ps-slate:#4a5a70;--ps-steel:#8694a8;
+--ps-cool-100:#eef4f9;--ps-cool-150:#edf0f4;--ps-cool-200:#dbe2ea;--ps-cool-300:#e4dfd6;
+/* Sage / success */
+--ps-sage:#8fa188;--ps-sage-dot:#93a78d;--ps-sage-700:#75856f;--ps-sage-800:#5d6b58;--ps-sage-100:#e5ebe3;--ps-sage-50:#f4f6f3;
+/* Accent */
+--ps-star:#f2b016;--ps-black:#000;
+}
+
+:root{
+--ps-font-sans:"Geist","Geist Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
+--ps-font-heading:var(--ps-font-sans);
+--ps-font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+/* Sizes — literal values used across the site */
+--ps-text-10:10px;--ps-text-11:11px;--ps-text-12:12px;--ps-text-13:13.5px;--ps-text-14:14px;--ps-text-15:15px;--ps-text-16:1rem;--ps-text-18:1.125rem;--ps-text-20:1.25rem;--ps-text-24:1.5rem;--ps-text-30:1.875rem;--ps-text-34:34px;--ps-text-38:38px;
+--ps-h1:clamp(2.125rem,4.4vw,3.375rem); /* @kind font */--ps-h2:clamp(1.75rem,3.1vw,2.5rem); /* @kind font */--ps-h3:clamp(1.25rem,1.8vw,1.5rem); /* @kind font */
+--ps-weight-light:300;--ps-weight-normal:400;--ps-weight-medium:500;--ps-weight-semibold:600;--ps-weight-bold:700;
+--ps-tracking-tight:-.025em;--ps-tracking-tighter:-.04em;--ps-tracking-micro:-.01em;--ps-tracking-eyebrow:.2em;--ps-tracking-eyebrow-sm:.16em;--ps-tracking-caps:.12em;
+--ps-leading-none:1;--ps-leading-tight:1.15;--ps-leading-snug:1.375;--ps-leading-normal:1.4;--ps-leading-relaxed:1.625;
+}
+
+:root{
+--ps-space-1:4px;--ps-space-2:8px;--ps-space-3:12px;--ps-space-4:16px;--ps-space-5:20px;--ps-space-6:24px;--ps-space-7:28px;--ps-space-8:32px;--ps-space-10:40px;--ps-space-12:48px;--ps-space-16:64px;--ps-space-20:80px;--ps-space-24:96px;
+/* Layout */
+--ps-container:1176px;--ps-container-wide:1300px;--ps-container-prose:860px;
+--ps-gutter:16px;--ps-gutter-lg:24px;
+--ps-section-y:48px;--ps-section-y-md:64px;--ps-section-y-lg:96px;
+--ps-card-pad:24px;--ps-card-pad-lg:32px;
+--ps-control-h:44px;--ps-control-h-sm:38px;
+}
+
+:root{
+--ps-radius-sm:8px;--ps-radius:12px;--ps-radius-card:16px;--ps-radius-lg:1rem;--ps-radius-xl:18px;--ps-radius-2xl:22px;--ps-radius-3xl:1.5rem;--ps-radius-hero:24px;--ps-radius-pill:999px;
+}
+
+:root{
+--ps-shadow-usp:0 2px 12px rgba(36,55,99,.035);
+--ps-shadow-card:0 2px 16px rgba(36,55,99,.04);
+--ps-shadow-card-hover:0 8px 30px -4px rgba(36,55,99,.06);
+--ps-shadow-nav:0 2px 4px rgba(36,55,99,.02);
+--ps-shadow-btn:0 4px 14px rgba(238,140,90,.25);
+--ps-shadow-navy:0 10px 30px -5px rgba(36,55,99,.5);
+--ps-shadow-overlay:0 12px 36px rgba(20,30,55,.12);
+--ps-shadow-hero:0 20px 50px -12px rgba(36,55,99,.15);
+--ps-shadow-image:0 25px 60px -15px rgba(20,30,55,.28);
+--ps-shadow-play:0 12px 40px rgba(36,55,99,.25);
+--ps-shadow-tooltip:0 10px 20px rgba(36,55,99,.15);
+--ps-shadow-faq-active:0 12px 30px rgba(238,140,90,.03);
+}
+
+:root{
+--ps-dur-fast:150ms; /* @kind other */--ps-dur:200ms; /* @kind other */--ps-dur-med:300ms; /* @kind other */--ps-dur-slow:500ms; /* @kind other */--ps-dur-image:700ms; /* @kind other */
+--ps-ease-out:cubic-bezier(0,0,.2,1); /* @kind other */--ps-ease-in-out:cubic-bezier(.4,0,.2,1); /* @kind other */
+--ps-lift:-2px; /* @kind other */--ps-lift-lg:-4px; /* @kind other */--ps-press:.98; /* @kind other */
+}
+@keyframes ps-fade-in{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes ps-ping{75%,100%{transform:scale(2);opacity:0}}
+@keyframes ps-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes ps-spin{to{transform:rotate(360deg)}}
+
+:root{
+/* Surfaces */
+--ps-surface-page:var(--ps-paper);--ps-surface-alt:var(--ps-linen);--ps-surface-card:var(--ps-white);--ps-surface-bar:var(--ps-shell);
+--ps-surface-inverse:var(--ps-navy);--ps-surface-tint-cool:var(--ps-cool-100);--ps-surface-tint-warm:var(--ps-apricot-100);--ps-surface-tint-sage:var(--ps-sage-50);
+/* Text */
+--ps-text-heading:var(--ps-navy);--ps-text-body:var(--ps-body);--ps-text-muted:var(--ps-muted);--ps-text-on-inverse:var(--ps-white);--ps-text-on-inverse-muted:var(--ps-cool-200);--ps-text-accent:var(--ps-apricot);
+/* Borders */
+--ps-border:var(--ps-line);--ps-border-strong:var(--ps-line-strong);--ps-border-inverse:rgba(255,255,255,.1);--ps-border-accent:rgba(238,140,90,.3);
+/* Interactive */
+--ps-action:var(--ps-apricot);--ps-action-hover:var(--ps-apricot-deep);--ps-action-ink:var(--ps-white);
+--ps-action-alt:var(--ps-navy);--ps-action-alt-hover:var(--ps-navy-800);
+--ps-focus-ring:var(--ps-apricot);
+/* Status */
+--ps-success:var(--ps-sage);--ps-success-ink:var(--ps-sage-800);--ps-rating:var(--ps-star);
+}
+
+html,body{margin:0;padding:0;background-color:var(--ps-porcelain);font-family:var(--ps-font-sans);color:var(--ps-ink);-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+body{font-size:var(--ps-text-16);line-height:var(--ps-leading-relaxed)}
+a{color:var(--ps-navy);text-decoration:none;transition:color var(--ps-dur-fast) var(--ps-ease-out)}
+a:hover{color:var(--ps-apricot)}
+:focus-visible{outline:2px solid var(--ps-focus-ring);outline-offset:2px}
+img{display:block;max-width:100%}
+
+/* Class API used verbatim in the Privatescan front-end.
+   NOTE: the compiled site stylesheet was not included in the upload, so the exact
+   padding/size values of .btn-* and .heading-* are reconstructed from rendered markup. */
+.heading-h1{font-family:var(--ps-font-heading);font-size:var(--ps-h1);font-weight:var(--ps-weight-semibold);letter-spacing:var(--ps-tracking-tighter);line-height:1.06;color:var(--ps-navy);margin:0;text-wrap:balance}
+.heading-h2{font-family:var(--ps-font-heading);font-size:var(--ps-h2);font-weight:var(--ps-weight-semibold);letter-spacing:var(--ps-tracking-tight);line-height:1.12;color:var(--ps-navy);margin:0;text-wrap:balance}
+.heading-h3{font-family:var(--ps-font-heading);font-size:var(--ps-h3);font-weight:var(--ps-weight-bold);letter-spacing:var(--ps-tracking-tight);line-height:1.25;color:var(--ps-navy);margin:0}
+.text-body{color:var(--ps-body);font-size:var(--ps-text-16);line-height:var(--ps-leading-relaxed)}
+.eyebrow{font-size:var(--ps-text-14);font-weight:var(--ps-weight-semibold);text-transform:uppercase;letter-spacing:var(--ps-tracking-eyebrow);color:var(--ps-navy);line-height:1}
+
+.btn-apricot,.btn-secondary,.btn-navy,.btn-ghost-light{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--ps-font-sans);font-size:var(--ps-text-15);font-weight:var(--ps-weight-semibold);line-height:1;height:var(--ps-control-h);padding:0 22px;border-radius:var(--ps-radius);border:1.5px solid transparent;cursor:pointer;white-space:nowrap;transition:background-color var(--ps-dur-med) var(--ps-ease-out),color var(--ps-dur-med) var(--ps-ease-out),box-shadow var(--ps-dur-med) var(--ps-ease-out),transform var(--ps-dur-fast) var(--ps-ease-out),border-color var(--ps-dur-med) var(--ps-ease-out)}
+.btn-apricot{background:var(--ps-apricot);color:#fff;box-shadow:var(--ps-shadow-btn)}
+.btn-apricot:hover{background:var(--ps-apricot-deep);transform:translateY(-1px)}
+.btn-apricot:active{transform:scale(var(--ps-press))}
+.btn-secondary{background:transparent;color:var(--ps-navy);border-color:var(--ps-navy)}
+.btn-secondary:hover{background:var(--ps-navy);color:#fff}
+.btn-secondary:active{transform:scale(var(--ps-press))}
+.btn-navy{background:var(--ps-navy);color:#fff}
+.btn-navy:hover{background:var(--ps-navy-800)}
+.btn-navy:active{transform:scale(var(--ps-press))}
+.btn-ghost-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.btn-ghost-light:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+.badge-popular{display:inline-flex;align-items:center;background:var(--ps-apricot);color:#fff;font-size:var(--ps-text-12);font-weight:var(--ps-weight-bold);letter-spacing:var(--ps-tracking-caps);text-transform:uppercase;border-radius:var(--ps-radius-pill);box-shadow:var(--ps-shadow-btn)}
+.scrollbar-hide{scrollbar-width:none}
+.scrollbar-hide::-webkit-scrollbar{display:none}
+
+

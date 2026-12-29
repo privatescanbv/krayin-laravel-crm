@@ -1,0 +1,263 @@
+/**
+ * Cookievoorkeuren — MediaMarkt-achtige voorkeurencentrum, medische toon.
+ */
+
+.cookie-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(23, 33, 63, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.cookie-banner__kaart {
+  width: min(560px, 100%);
+  max-height: min(92vh, 720px);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 22px;
+  padding: 28px 28px 24px;
+  box-shadow: var(--shadow-overlay);
+  color: var(--ps-heading);
+}
+
+.cookie-banner__kop {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.cookie-banner__merk {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ps-cool-100);
+  color: var(--ps-navy);
+  display: grid;
+  place-items: center;
+}
+
+.cookie-banner__titel {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ps-heading);
+}
+
+.cookie-banner__lead {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #465068;
+  text-wrap: pretty;
+}
+
+.cookie-banner__punten {
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cookie-banner__punten li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #465068;
+}
+
+.cookie-banner__punten li svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--ps-navy);
+}
+
+.cookie-banner__acties {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cookie-banner__btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 15px;
+}
+
+.cookie-banner__link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 14px;
+  border: 0;
+  background: transparent;
+  padding: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ps-navy);
+}
+
+.cookie-banner__link-btn:hover {
+  color: var(--ps-apricot-ink);
+}
+
+.cookie-banner__link-btn svg {
+  color: var(--ps-apricot);
+}
+
+.cookie-banner__detail-intro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #465068;
+}
+
+.cookie-banner__cats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.cookie-cat {
+  border: 1px solid var(--ps-line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: #fdfcfa;
+}
+
+.cookie-cat--uit {
+  background: var(--ps-page);
+  opacity: 0.92;
+}
+
+.cookie-cat__rij {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cookie-cat__tekst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cookie-cat__naam {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ps-heading);
+}
+
+.cookie-cat__badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ps-cool-100);
+  color: var(--ps-navy);
+  white-space: nowrap;
+}
+
+.cookie-cat__badge--uit {
+  background: #eceae5;
+  color: #5f6573;
+}
+
+.cookie-cat__uitleg {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #5f6573;
+  text-wrap: pretty;
+}
+
+.cookie-toggle {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #d6d6d0;
+  padding: 3px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cookie-toggle.is-aan {
+  background: var(--ps-navy);
+}
+
+.cookie-toggle.is-vast {
+  background: var(--ps-navy);
+  opacity: 0.85;
+  cursor: default;
+}
+
+.cookie-toggle__knop {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(23, 33, 63, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.cookie-toggle.is-aan .cookie-toggle__knop,
+.cookie-toggle.is-vast .cookie-toggle__knop {
+  transform: translateX(18px);
+}
+
+.cookie-banner__juridisch {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #8e92a0;
+  text-align: center;
+}
+
+.cookie-banner__juridisch a {
+  color: var(--ps-navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cookie-banner__juridisch a:hover {
+  color: var(--ps-apricot);
+}
+
+@media (min-width: 640px) {
+  .cookie-banner {
+    align-items: center;
+  }
+
+  .cookie-banner__acties {
+    flex-direction: row;
+  }
+
+  .cookie-banner__btn {
+    flex: 1;
+  }
+}

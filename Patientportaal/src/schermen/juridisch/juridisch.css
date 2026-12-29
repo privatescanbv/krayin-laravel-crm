@@ -1,0 +1,192 @@
+.juridisch {
+  max-width: 760px;
+  width: 100%;
+}
+
+.juridisch__meta {
+  margin: 0 0 1.25rem;
+  font-size: 14px;
+  color: #5f6573;
+}
+
+.juridisch__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.juridisch__nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #d6d6d0;
+  background: #fff;
+  color: #17213f;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.juridisch__nav-link:hover {
+  background: #f3f3f0;
+}
+
+.juridisch__nav-link.is-actief {
+  background: var(--ps-navy, #22376c);
+  border-color: var(--ps-navy, #22376c);
+  color: #fff;
+}
+
+.juridisch-blok {
+  margin-bottom: 1.5rem;
+}
+
+.juridisch-blok h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ps-heading, #17213f);
+  letter-spacing: -0.02em;
+}
+
+.juridisch-blok p {
+  margin: 0 0 0.75rem;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #2a3142;
+}
+
+.juridisch-blok p:last-child {
+  margin-bottom: 0;
+}
+
+.juridisch-cookies {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 1.25rem 0 1.75rem;
+}
+
+.cookie-acc {
+  background: #fff;
+  border: 1px solid #e2e2dd;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.cookie-acc__btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: transparent;
+  color: #17213f;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cookie-acc__btn:hover {
+  background: #f8f8f5;
+}
+
+.cookie-acc__chevron {
+  flex: 0 0 auto;
+  display: flex;
+  color: #5f6573;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cookie-acc.is-open .cookie-acc__chevron {
+  transform: rotate(90deg);
+  color: var(--ps-navy, #22376c);
+}
+
+.cookie-acc__titel {
+  flex: 1;
+  min-width: 0;
+}
+
+.cookie-acc__badge {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ps-cool-100, #cedbee);
+  color: var(--ps-navy, #22376c);
+}
+
+.cookie-acc__badge--uit {
+  background: #f3f3f0;
+  color: #5f6573;
+}
+
+.cookie-acc__body {
+  padding: 0 16px 16px;
+  border-top: 1px solid #eeeae4;
+}
+
+.cookie-acc__intro {
+  margin: 12px 0 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #5f6573;
+}
+
+.cookie-acc__leeg {
+  margin: 0;
+  font-size: 14.5px;
+  color: #5f6573;
+}
+
+.cookie-acc__item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8f8f5;
+  margin-bottom: 8px;
+}
+
+.cookie-acc__item:last-child {
+  margin-bottom: 0;
+}
+
+.cookie-acc__naam {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #17213f;
+  margin-bottom: 6px;
+  font-family: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+}
+
+.cookie-acc__meta {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #5f6573;
+}
+
+.cookie-acc__meta strong {
+  color: #2a3142;
+  font-weight: 500;
+}
+
+.juridisch__acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e2e2dd;
+}

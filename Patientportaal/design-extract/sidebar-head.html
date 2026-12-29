@@ -1,0 +1,19 @@
+﻿ubic-bezier(0,0,.2,1),width .25s cubic-bezier(.4,0,.2,1),flex-basis .25s cubic-bezier(.4,0,.2,1);background:{{ sb.bg }};box-shadow:{{ sb.edge }};display:flex;flex-direction:column;position:{{ asidePos }};top:0;height:100vh;overflow-y:{{ asideOverflow }}">
+    <div style="padding:{{ sbHeadPad }}">
+      <div style="display:flex;align-items:center;justify-content:{{ sbJustify }};gap:13px;min-height:32px">
+        <span style="min-width:0;display:{{ sbLabelDisp }}">
+          <span style="display:block;font-size:16.5px;font-weight:600;color:{{ sb.text }};letter-spacing:-.02em;white-space:nowrap">Mijn Portaal</span>
+        </span>
+        <sc-if value="{{ sbCanCollapse }}">
+          <button type="button" sc-camel-on-click="{{ sbToggle }}" aria-label="{{ sbToggleLabel }}" title="{{ sbToggleLabel }}" aria-expanded="{{ sbExpanded }}" style="flex:0 0 auto;width:32px;height:32px;margin-right:-6px;border:0;border-radius:8px;background:transparent;color:{{ sb.muted }};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s cubic-bezier(.4,0,.2,1)" style-hover="background:{{ sb.hoverBg }};color:{{ sb.text }}">
+            <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="{{ sbToggleIcon }}" size="18" hint-size="18px,18px"></x-import>
+          </button>
+        </sc-if>
+      </div>
+      <span style="display:block;height:1px;margin-top:24px;background:{{ sb.line }}"></span>
+    </div>
+
+    <div style="height:16px"></div>
+    <nav data-tour="nav" style="display:flex;flex-direction:column;gap:2px;padding:0 16px">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="4">
+        <button type="button" sc-camel-on-click="{{ item.open }}" title="{{ item.label }}" style="position:relative;display:f

@@ -1,0 +1,59 @@
+  open: () => this.setState({ trajectFilter: t.key })
+    }));
+    const trajectLeeg = alleTrajecten.length === 0;
+    const trajectLeegTekst = trFilter === 'afgerond'
+      ? 'Je hebt nog geen afgerond zorgtraject. Zodra een zorgtraject klaar is, blijft het hier terugvindbaar.'
+      : 'Je hebt nu geen openstaand zorgtraject. Afgeronde zorgtrajecten vind je onder Afgerond.';
+    const hpEnkel = behandeling.length === 1;
+    const psEnkel = diagnostiek.length === 1;
+    const hpWoord = C ? 'consult' : 'behandeling';
+    const hpWoordMv = C ? 'consulten' : 'behandelingen';
+    const hpTot = C ? 'van voorbereiding tot je behandeladvies' : 'van voorbereiding tot nazorg';
+    const staanBlijft = 'Wat is afgerond blijft gewoon staan.';
+
+    const behandelingSub = 'Je ' + (hpEnkel ? hpWoord : hpWoordMv) + ' bij Herniapoli';
+    const diagnostiekSub = psEnkel ? 'Je onderzoek bij Privatescan' : 'Je onderzoeken en scans bij Privatescan';
+
+    const AX0 = new Date(2026, 7, 10), AX1 = new Date(2026, 10, 10);
+    const pct = d => Math.max(0, Math.min(100, (d - AX0) / (AX1 - AX0) * 100)).toFixed(2) + '%';
+    const span = (a, b) => {
+      const l = (a - AX0) / (AX1 - AX0) * 100, r = (b - AX0) / (AX1 - AX0) * 100;
+      return { left: Math.max(0, l).toFixed(2) + '%', width: Math.max(2, Math.min(100, r) - Math.max(0, l)).toFixed(2) + '%' };
+    };
+    const D = (m, d) => new Date(2026, m - 1, d);
+    const tlMaanden = [
+      { label: 'aug', left: pct(D(8, 10)) }, { label: 'sep', left: pct(D(9, 1)) },
+      { label: 'okt', left: pct(D(10, 1)) }, { label: 'nov', left: pct(D(11, 1)) }
+    ];
+    const tlVandaag = pct(D(9, 12));
+    const tlBron = C
+      ? [{ label: 'Consult rugklachten', merk: 'Herniapoli', periode: '10 sep – 8 okt', a: D(9, 10), b: D(10, 8), actief: true, kleur: '#45ccc5' }]
+      : A
+      ? [{ label: 'PTED operatie', merk: 'Herniapoli', periode: '2 sep – 1 nov', a: D(9, 2), b: D(11, 1), actief: true, kleur: '#45ccc5' },
+         { label: 'MRI lage rug', merk: 'Privatescan', periode: '12 – 21 sep', a: D(9, 12), b: D(9, 21), actief: true, kleur: '#ee8c5a' }]
+      : [{ label: 'Total Bodyscan Royal+', merk: 'Privatescan', periode: '1 – 30 sep', a: D(9, 1), b: D(9, 30), actief: true, kleur: '#ee8c5a' }];
+    const tlRijen = tlBron.map(r => ({
+      label: r.label, merk: r.merk, periode: r.periode, regel: r.merk + ', ' + r.periode, ...span(r.a, r.b),
+      ink: r.actief ? '#22376C' : '#5F6573',
+      bg: r.actief ? r.kleur : (r.kleur === '#45ccc5' ? '#d9f3f1' : '#fbe0cd'),
+      barInk: r.actief ? '#ffffff' : '#5F6573'
+    }));
+
+    const tlHeeftHp = tlBron.some(r => r.merk === 'Herniapoli');
+    const tlHeeftPs = tlBron.some(r => r.merk === 'Privatescan');
+    const tlHeeftEerder = A;
+    const tlEerderTekst = 'MRI knie rechts (februari 2025) valt buiten deze periode.';
+
+    const zorgLead = behandeling.length && diagnostiek.length
+      ? 'Je ' + hpWoord + ' bij Herniapoli en je ' + (psEnkel ? 'onderzoek' : 'onderzoeken') + ' bij Privatescan staan hier bij elkaar. ' + staanBlijft
+      : behandeling.length
+        ? 'Hier volg je je ' + (hpEnkel ? hpWoord : hpWoordMv) + ' bij Herniapoli, ' + hpTot + '. ' + staanBlijft
+        : 'Hier volg je je ' + (psEnkel ? 'onderzoek' : 'onderzoeken') + ' bij Privatescan, van voorbereiding tot uitslag. ' + staanBlijft;
+
+    // Agenda: per dag een groep, per afspraak een item in stops[]. Een extra onderzoek is één item erbij — het overzicht schaalt mee.
+    const agendaBron = C
+      ? [
+          { label: 'donderdag 24 september', full: 'donderdag 24 september', datum: D(9, 24), stops: [
+              { time: '10:30', brand: HP.brand, ink: HP.ink, dot: HP.dot, title: 'Consult bij dr. Thissen',
+                loc: 'Herniapoli, Essen (Duitsland), ongeveer 45 minuten',
+                chip: 'Ne

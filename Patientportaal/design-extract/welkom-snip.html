@@ -1,0 +1,21 @@
+﻿alue="{{ onbOpen }}">
+  <div style="position:fixed;inset:0;z-index:60"></div>
+  <div style="position:fixed;top:{{ onbRT }};left:{{ onbRL }};width:{{ onbRW }};height:{{ onbRH }};border-radius:{{ onbRR }};box-shadow:0 0 0 9999px rgba(6,42,55,.6);border:2px solid {{ onbRingBorder }};pointer-events:none;z-index:61;transition:top .28s cubic-bezier(0,0,.2,1),left .28s cubic-bezier(0,0,.2,1),width .28s cubic-bezier(0,0,.2,1),height .28s cubic-bezier(0,0,.2,1)"></div>
+    <div role="dialog" aria-label="Welkom in je portaal" style="position:fixed;top:{{ onbTop }};left:{{ onbLeft }};z-index:62;width:520px;max-width:calc(100vw - 48px);max-height:{{ onbMaxH }};overflow:auto;background:#fff;border:1px solid #E2E2DD;border-radius:20px;box-shadow:0 44px 96px -32px rgba(6,42,55,.55),0 2px 6px -2px rgba(6,42,55,.12);padding:26px 30px 22px;transition:top .28s cubic-bezier(0,0,.2,1),left .28s cubic-bezier(0,0,.2,1)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:{{ onbIconBg }};color:{{ onbIconInk }};display:flex;align-items:center;justify-content:center">
+          <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="{{ onbIcon }}" size="19" hint-size="19px,19px"></x-import>
+        </span>
+        <span style="flex:1;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#8E92A0">Stap {{ onbNr }} van {{ onbTotaal }}</span>
+        <button type="button" sc-camel-on-click="{{ onbSluit }}" aria-label="Onboarding sluiten" style="flex:0 0 auto;border:0;background:transparent;cursor:pointer;color:#5F6573;padding:4px;border-radius:8px" style-hover="color:#17213F">
+          <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="x" size="17" hint-size="17px,17px"></x-import>
+        </button>
+      </div>
+
+      <h2 style="font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em;color:#17213F;margin-top:16px">{{ onbTitel }}</h2>
+      <p style="font-size:14.5px;color:#5F6573;line-height:1.6;margin-top:9px;max-width:56ch;text-wrap:pretty">{{ onbTekst }}</p>
+
+      <sc-if value="{{ onbHeeftLijst }}">
+        <div style="display:flex;flex-direction:column;margin-top:16px;border-top:1px solid #E2E2DD">
+          <sc-for list="{{ onbLijst }}" as="m" hint-placeholder-count="7">
+            <div style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid #E2E2D

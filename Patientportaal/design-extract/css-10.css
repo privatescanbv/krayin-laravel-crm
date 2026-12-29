@@ -1,0 +1,12 @@
+:root{
+--ps-font-sans:"Geist","Geist Fallback",system-ui,-apple-system,"Segoe UI",sans-serif;
+--ps-font-heading:var(--ps-font-sans);
+--ps-font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+/* Sizes — literal values used across the site */
+--ps-text-10:10px;--ps-text-11:11px;--ps-text-12:12px;--ps-text-13:13.5px;--ps-text-14:14px;--ps-text-15:15px;--ps-text-16:1rem;--ps-text-18:1.125rem;--ps-text-20:1.25rem;--ps-text-24:1.5rem;--ps-text-30:1.875rem;--ps-text-34:34px;--ps-text-38:38px;
+--ps-h1:clamp(2.125rem,4.4vw,3.375rem); /* @kind font */--ps-h2:clamp(1.75rem,3.1vw,2.5rem); /* @kind font */--ps-h3:clamp(1.25rem,1.8vw,1.5rem); /* @kind font */
+--ps-weight-light:300;--ps-weight-normal:400;--ps-weight-medium:500;--ps-weight-semibold:600;--ps-weight-bold:700;
+--ps-tracking-tight:-.025em;--ps-tracking-tighter:-.04em;--ps-tracking-micro:-.01em;--ps-tracking-eyebrow:.2em;--ps-tracking-eyebrow-sm:.16em;--ps-tracking-caps:.12em;
+--ps-leading-none:1;--ps-leading-tight:1.15;--ps-leading-snug:1.375;--ps-leading-normal:1.4;--ps-leading-relaxed:1.625;
+}
+

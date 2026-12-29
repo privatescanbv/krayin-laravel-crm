@@ -1,0 +1,112 @@
+.taal-kiezer {
+  position: relative;
+  display: inline-flex;
+}
+
+.taal-kiezer__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--border-hairline, #e4e4de);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text-heading, #17213f);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.taal-kiezer__trigger:hover {
+  background: #f7f7f4;
+}
+
+.taal-vlag {
+  display: block;
+  width: 21px;
+  height: 14px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(15, 25, 50, 0.12);
+  flex: 0 0 auto;
+}
+
+.taal-kiezer__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 168px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--border-hairline, #e4e4de);
+  border-radius: 12px;
+  box-shadow: var(--shadow-overlay, 0 12px 32px rgba(15, 25, 50, 0.12));
+}
+
+.taal-kiezer__optie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13.5px;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.taal-kiezer__optie span {
+  flex: 1;
+}
+
+.taal-kiezer__optie:hover,
+.taal-kiezer__optie.is-geselecteerd {
+  background: var(--nav-hover-bg, #f3f3f0);
+}
+
+.taal-kiezer--boven .taal-kiezer__menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.auth-scherm .taal-kiezer {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.a11y-paneel__taal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--a11y-pad-x, 1.2rem);
+  border-bottom: 1px solid var(--border-hairline);
+  position: relative;
+  z-index: 2;
+}
+
+.a11y-paneel__taal-tekst {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.a11y-paneel__taal-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.a11y-paneel__taal-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}

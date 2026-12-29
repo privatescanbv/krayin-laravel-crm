@@ -1,0 +1,16 @@
+:root{
+/* Surfaces */
+--ps-surface-page:var(--ps-paper);--ps-surface-alt:var(--ps-linen);--ps-surface-card:var(--ps-white);--ps-surface-bar:var(--ps-shell);
+--ps-surface-inverse:var(--ps-navy);--ps-surface-tint-cool:var(--ps-cool-100);--ps-surface-tint-warm:var(--ps-apricot-100);--ps-surface-tint-sage:var(--ps-sage-50);
+/* Text */
+--ps-text-heading:var(--ps-navy);--ps-text-body:var(--ps-body);--ps-text-muted:var(--ps-muted);--ps-text-on-inverse:var(--ps-white);--ps-text-on-inverse-muted:var(--ps-cool-200);--ps-text-accent:var(--ps-apricot);
+/* Borders */
+--ps-border:var(--ps-line);--ps-border-strong:var(--ps-line-strong);--ps-border-inverse:rgba(255,255,255,.1);--ps-border-accent:rgba(238,140,90,.3);
+/* Interactive */
+--ps-action:var(--ps-apricot);--ps-action-hover:var(--ps-apricot-deep);--ps-action-ink:var(--ps-white);
+--ps-action-alt:var(--ps-navy);--ps-action-alt-hover:var(--ps-navy-800);
+--ps-focus-ring:var(--ps-apricot);
+/* Status */
+--ps-success:var(--ps-sage);--ps-success-ink:var(--ps-sage-800);--ps-rating:var(--ps-star);
+}
+

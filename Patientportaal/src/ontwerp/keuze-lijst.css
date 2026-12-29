@@ -1,0 +1,172 @@
+/* Gestylde listbox — 1:1 bij design-selects (dossier/filters). */
+
+.keuze-lijst {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.keuze-lijst__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #5f6573;
+}
+
+.keuze-lijst__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 1px solid #d6d6d0;
+  border-radius: 12px;
+  background: #fff;
+  color: #17213f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.keuze-lijst__trigger:hover:not(:disabled) {
+  border-color: #c4c4bc;
+  background: #fcfbf9;
+}
+
+.keuze-lijst.is-open .keuze-lijst__trigger,
+.keuze-lijst__trigger:focus-visible {
+  border-color: #e9824e;
+  box-shadow: 0 0 0 2px rgba(233, 130, 78, 0.45);
+  outline: none;
+}
+
+.keuze-lijst__trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.keuze-lijst__waarde {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keuze-lijst__chevron {
+  flex: 0 0 auto;
+  color: #5f6573;
+  display: flex;
+  transition: transform 0.18s ease, color 0.15s ease;
+}
+
+.keuze-lijst.is-open .keuze-lijst__chevron {
+  transform: rotate(180deg);
+  color: #17213f;
+}
+
+.keuze-lijst__menu {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #d6d6d0;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px -12px rgba(23, 33, 63, 0.28);
+  max-height: min(280px, 50vh);
+  overflow-y: auto;
+  outline: none;
+}
+
+.keuze-lijst__optie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #17213f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.keuze-lijst__optie:hover,
+.keuze-lijst__optie.is-focus {
+  background: #f3f3f0;
+}
+
+.keuze-lijst__optie.is-geselecteerd {
+  background: #4a4f5c;
+  color: #fff;
+}
+
+.keuze-lijst__optie.is-geselecteerd.is-focus,
+.keuze-lijst__optie.is-geselecteerd:hover {
+  background: #3a3f4a;
+  color: #fff;
+}
+
+.keuze-lijst__optie:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.keuze-lijst__check {
+  display: none;
+}
+
+/* Formuliervelden */
+.veld .keuze-lijst__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-ink);
+}
+
+.veld .keuze-lijst__trigger {
+  border-radius: var(--radius);
+  min-height: var(--control-h);
+  font-size: 14.5px;
+}
+
+/* Filters (dossier / bestanden) — zelfde breedte als HTML */
+.keuze-lijst--filter {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 280px;
+}
+
+.doc-filters .keuze-lijst {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 280px;
+}
+
+@media (max-width: 640px) {
+  .keuze-lijst--filter,
+  .doc-filters .keuze-lijst {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}

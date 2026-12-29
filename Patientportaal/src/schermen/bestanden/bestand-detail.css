@@ -1,0 +1,123 @@
+.bestand-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.bestand-detail__kop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bestand-detail__soort {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5f6573;
+}
+
+.bestand-detail h1 {
+  margin: 0;
+}
+
+.bestand-detail .kv {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 28px;
+  align-items: start;
+}
+
+.bestand-detail .kv__label {
+  line-height: 1.45;
+}
+
+.bestand-detail .kv__waarde {
+  text-align: right;
+  font-weight: 500;
+}
+
+.bestand-detail .detail-split__aside {
+  position: sticky;
+  top: 24px;
+}
+
+.bestand-detail__voorbeeld {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.bestand-detail__groep h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #17213f;
+}
+
+.bestand-detail__tekst {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #465068;
+}
+
+.bestand-detail__beeld {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 16px;
+  background: #f7f7f4;
+}
+
+.bestand-detail .document-handtekening {
+  margin: 8px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #e2e2dd;
+}
+
+.bestand-detail .document-handtekening figcaption {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #5f6573;
+}
+
+.bestand-detail .document-handtekening img {
+  max-width: 360px;
+  min-height: 92px;
+  padding: 16px 18px;
+  object-fit: contain;
+  background: #f7f7f4;
+  border-color: #e2e2dd;
+}
+
+.bestand-detail__acties {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bestand-detail__acties .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.bestand-detail__acties-titel {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: #17213f;
+}
+
+.bestand-detail__acties-tekst {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #465068;
+}
+

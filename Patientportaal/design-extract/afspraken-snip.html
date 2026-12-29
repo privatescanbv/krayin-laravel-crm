@@ -1,0 +1,64 @@
+﻿.bg, statusInk: STATUS.quiet.ink, open: this.go('uitslag') }]
+      : [];
+    // Afspraken als één doorlopende lijn: elke afspraak is een punt, klikbaar naar het zorgtraject.
+    const tlRuw = [];
+    agendaBron.forEach(g => g.stops.forEach((st, i) => tlRuw.push({
+      ...st, dag: g.label, hasDag: i === 0, past: false, status: '', statusBg: '', statusInk: ''
+    })));
+    afsprakenEerder.forEach(a => tlRuw.push({ ...a, dag: a.datum, hasDag: true, past: true, chip: '', note: '' }));
+    const afAankomend = tlRuw.filter(a => !a.past);
+    const afGeweest = tlRuw.filter(a => a.past);
+    const afFilter = s.afsprakenFilter === 'geweest' ? 'geweest' : 'aankomend';
+    const afLijst = afFilter === 'geweest' ? afGeweest : afAankomend;
+    const afsprakenFilters = [
+      { key: 'aankomend', label: 'Toekomstig', n: afAankomend.length },
+      { key: 'geweest', label: 'Eerder', n: afGeweest.length }
+    ].map(t => ({
+      label: t.label, count: String(t.n),
+      actief: t.key === afFilter,
+      bg: t.key === afFilter ? '#22376C' : 'transparent',
+      ink: t.key === afFilter ? '#ffffff' : '#5F6573',
+      schaduw: 'none',
+      badgeBg: t.key === afFilter ? 'rgba(255,255,255,.18)' : '#F3F3F0',
+      badgeInk: t.key === afFilter ? '#ffffff' : '#5F6573',
+      open: () => this.setState({ afsprakenFilter: t.key })
+    }));
+    const afsprakenLeeg = afLijst.length === 0;
+    const afsprakenLeegTekst = afFilter === 'geweest'
+      ? 'Je hebt nog geen afspraak gehad. Afspraken die zijn geweest blijven hier terugvindbaar.'
+      : 'Je hebt nu geen afspraak gepland. Afspraken die zijn geweest vind je onder Eerder.';
+    const tijdlijnAfspraken = afLijst.map((a, i) => ({
+      ...a,
+      hasChip: !!a.chip, hasNote: !!a.note, hasStatus: !!a.status,
+      hasLine: i < afLijst.length - 1,
+      isPast: a.past, isPlanned: !a.past,
+      dagInk: a.past ? '#9aa4b8' : '#22376C',
+      dot: a.past ? '#c9d3c5' : a.dot,
+      merkInk: a.past ? '#9aa4b8' : a.ink,
+      isHp: a.brand === 'Herniapoli', isPs: a.brand === 'Privatescan',
+      logoOp: a.past ? .45 : 1,
+      titleInk: a.past ? '#5F6573' : '#17213F',
+      cardBg: a.past ? '#FCFBF9' : '#fff',
+      cardBorder: a.past ? '#e3eae0' : '#e7e9ee',
+      statusBg: a.past ? '#e5ebe3' : a.statusBg,
+      statusInk: a.past ? '#5d6b58' : a.statusInk,
+      metaInk: a.past ? '#8E92A0' : '#465068',
+      linkLabel: 'Bekijk afspraak',
+      open: () => { this.setState({ afspraakSel: a.title }); window.scrollTo(0, 0); }
+    }));
+    const EVIDIA = 'Universitätsstraße 110, 44799 Bochum';
+    const ESSEN = 'Kruppstraße 12, 45128 Essen';
+    const AF_INFO = {
+      'Consult bij dr. Thissen': { afdeling: 'Neurochirurgie, polikliniek', adres: ESSEN,
+        voorbereiding: 'Neem je MRI-beelden of het verslag mee, een lijst met je medicijnen en je legitimatiebewijs.',
+        route: 'Meld je bij de receptie op de begane grond. Parkeren kan in de garage naast de kliniek.' },
+      'MRI lage rug (LWK)': { afdeling: 'Radiologie', adres: EVIDIA,
+        voorbereiding: 'Geen metalen voorwerpen of sieraden in de scanruimte. Meld een pacemaker, implantaat of zwangerschap vooraf.',
+        route: 'Meld je bij de balie van Radiologie op de begane grond. Kom 15 minuten voor je afspraak.' },
+      'Intakegesprek operatieve behandeling': { afdeling: 'Neurochirurgie', adres: ESSEN,
+        voorbereiding: 'De MRI van diezelfde ochtend ligt klaar bij het gesprek. Neem je legitimatiebewijs en een lijst met je medicijnen mee.',
+        route: 'Meld je bij de receptie op de begane grond. De exacte tijd hoor je 1 tot 2 dagen vooraf.' },
+      'PTED operatie': { afdeling: 'Dagbehandeling', adres: ESSEN,
+        voorbereiding: 'Nuchter vanaf 24:00 uur de avond ervoor. Neem gemakkelijke kleding mee en regel dat iemand je naar huis rijdt.',
+        route: 'Meld je bij de receptie van de dagbehandeling op de eerste verdieping.' },
+      'Total Bodyscan Royal+': { afdeling: 'Privatescan kliniek', adres: 'Königsallee 60, 40212 Düsseldor

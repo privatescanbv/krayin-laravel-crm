@@ -1,0 +1,25 @@
+/* Class API used verbatim in the Privatescan front-end.
+   NOTE: the compiled site stylesheet was not included in the upload, so the exact
+   padding/size values of .btn-* and .heading-* are reconstructed from rendered markup. */
+.heading-h1{font-family:var(--ps-font-heading);font-size:var(--ps-h1);font-weight:var(--ps-weight-semibold);letter-spacing:var(--ps-tracking-tighter);line-height:1.06;color:var(--ps-navy);margin:0;text-wrap:balance}
+.heading-h2{font-family:var(--ps-font-heading);font-size:var(--ps-h2);font-weight:var(--ps-weight-semibold);letter-spacing:var(--ps-tracking-tight);line-height:1.12;color:var(--ps-navy);margin:0;text-wrap:balance}
+.heading-h3{font-family:var(--ps-font-heading);font-size:var(--ps-h3);font-weight:var(--ps-weight-bold);letter-spacing:var(--ps-tracking-tight);line-height:1.25;color:var(--ps-navy);margin:0}
+.text-body{color:var(--ps-body);font-size:var(--ps-text-16);line-height:var(--ps-leading-relaxed)}
+.eyebrow{font-size:var(--ps-text-14);font-weight:var(--ps-weight-semibold);text-transform:uppercase;letter-spacing:var(--ps-tracking-eyebrow);color:var(--ps-navy);line-height:1}
+
+.btn-apricot,.btn-secondary,.btn-navy,.btn-ghost-light{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--ps-font-sans);font-size:var(--ps-text-15);font-weight:var(--ps-weight-semibold);line-height:1;height:var(--ps-control-h);padding:0 22px;border-radius:var(--ps-radius);border:1.5px solid transparent;cursor:pointer;white-space:nowrap;transition:background-color var(--ps-dur-med) var(--ps-ease-out),color var(--ps-dur-med) var(--ps-ease-out),box-shadow var(--ps-dur-med) var(--ps-ease-out),transform var(--ps-dur-fast) var(--ps-ease-out),border-color var(--ps-dur-med) var(--ps-ease-out)}
+.btn-apricot{background:var(--ps-apricot);color:#fff;box-shadow:var(--ps-shadow-btn)}
+.btn-apricot:hover{background:var(--ps-apricot-deep);transform:translateY(-1px)}
+.btn-apricot:active{transform:scale(var(--ps-press))}
+.btn-secondary{background:transparent;color:var(--ps-navy);border-color:var(--ps-navy)}
+.btn-secondary:hover{background:var(--ps-navy);color:#fff}
+.btn-secondary:active{transform:scale(var(--ps-press))}
+.btn-navy{background:var(--ps-navy);color:#fff}
+.btn-navy:hover{background:var(--ps-navy-800)}
+.btn-navy:active{transform:scale(var(--ps-press))}
+.btn-ghost-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.btn-ghost-light:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+.badge-popular{display:inline-flex;align-items:center;background:var(--ps-apricot);color:#fff;font-size:var(--ps-text-12);font-weight:var(--ps-weight-bold);letter-spacing:var(--ps-tracking-caps);text-transform:uppercase;border-radius:var(--ps-radius-pill);box-shadow:var(--ps-shadow-btn)}
+.scrollbar-hide{scrollbar-width:none}
+.scrollbar-hide::-webkit-scrollbar{display:none}
+

@@ -1,0 +1,8 @@
+html,body{margin:0;padding:0;background-color:var(--ps-porcelain);font-family:var(--ps-font-sans);color:var(--ps-ink);-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+body{font-size:var(--ps-text-16);line-height:var(--ps-leading-relaxed)}
+a{color:var(--ps-navy);text-decoration:none;transition:color var(--ps-dur-fast) var(--ps-ease-out)}
+a:hover{color:var(--ps-apricot)}
+:focus-visible{outline:2px solid var(--ps-focus-ring);outline-offset:2px}
+img{display:block;max-width:100%}
+

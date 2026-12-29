@@ -1,0 +1,457 @@
+﻿
+======== desktop ========
+outer template len 466057
+is* flags: isAfgerond, isAfspraken, isBeelden, isBerichten, isBestand, isConsult, isDay, isDocs, isDossier, isForm, isFormBasis, isFormMri, isHelp, isMri, isOpen, isOther, isOverzicht, isPast, isPay, isPlanned, isProfiel, isSign, isUitslag, isViewer, isZorg
+sc-if is*: isOverzicht, isAfspraken, isZorg, isPs, isHp, isConsult, isMri, isAfgerond, isForm, isFormMri, isFormBasis, isSign, isPay, isDossier, isBerichten, isDocs, isHelp, isUitslag, isViewer, isProfiel
+data-screen-label: [
+  'Zorgtraject afgerond',
+  'Help',
+  'Mijn account',
+  'Notificaties',
+  'Delen van gegevens',
+  'Toestemming bevestigen',
+  'Toestemming intrekken',
+  'Historie delen van gegevens',
+  'Machtigingen',
+  'Persoon machtigen',
+  'Rechten en controle',
+  'Rechten beheren',
+  'Wie heeft mijn gegevens bekeken'
+]
+h1 unique: [
+  "Goedemiddag,",
+  "Afspraken",
+  "Mijn zorgtraject",
+  "Total Bodyscan Royal+",
+  "PTED operatie",
+  "Consult rugklachten",
+  "MRI lage rug",
+  "Behandeling nekhernia",
+  "Betaling",
+  "Betaling ontvangen",
+  "Mijn dossier",
+  "Chatberichten",
+  "Nieuw chatbericht",
+  "Bestanden",
+  "Help",
+  "Radiologieverslag",
+  "MRI knie rechts",
+  "Mijn account",
+  "Notificaties",
+  "Delen van gegevens",
+  "Toestemming bevestigen",
+  "Toestemming intrekken",
+  "Historie delen van gegevens",
+  "Machtigingen",
+  "Persoon machtigen",
+  "Rechten en controle",
+  "Rechten beheren",
+  "Wie heeft mijn gegevens bekeken?"
+]
+h2 unique: [
+  "Nu te doen",
+  "Nieuw voor jou",
+  "Mijn actieve zorgtrajecten",
+  "Over deze afspraak",
+  "Route &amp;&nbsp;contact",
+  "Door jou te doen",
+  "Je afspraak",
+  "Tijdlijn",
+  "Voorbereiding",
+  "Uitslagen &amp; beelden",
+  "Documenten &amp; factuur",
+  "Veelgestelde vragen",
+  "Je twee afspraken",
+  "Voor jouw zorgverzekering",
+  "Na je consult",
+  "Documenten en factuur",
+  "Samenvatting zorgtraject",
+  "Resultaat",
+  "Verzekeringsdocumenten",
+  "MRI-beelden",
+  "Veiligheid in de MRI-scanner",
+  "Algemene gezondheid",
+  "Ondertekenen",
+  "Wat je betaalt",
+  "Kies je betaalmethode",
+  "Contact",
+  "Medische beelden",
+  "Persoonsgegevens",
+  "Contactgegevens en adres",
+  "Accountonderdelen",
+  "Jouw toestemmingen",
+  "Uitleg",
+  "Toestemming geven",
+  "Toestemming intrekken",
+  "Gegevens ontvanger",
+  "Rechten",
+  "Actieve rechten"
+]
+acc sc-if: [
+  'accHeeftTerug',   'accHome',
+  'accHeeftMelding', 'accNotificaties',
+  'accDelen',        'accGeven',
+  'accIntrek',       'accHist',
+  'accMach',         'accMachtigen',
+  'accRechten',      'accBeheer',
+  'accBekeken'
+]
+has "Overzicht": true
+has "Afspraken": true
+has "Mijn zorgtraject": true
+has "Mijn dossier": true
+has "Berichten": true
+has "Bestanden": true
+has "Help": true
+has "Mijn account": true
+has "menuOpen": true
+has "sbCanCollapse": true
+has "bottomNav": false
+has "Tussentijds opslaan": true
+has "Definitief verzenden": true
+has "formProgress": true
+has "rookOpties": true
+has "Veiligheid in de MRI": true
+has "Algemene gezondheid": true
+has "Ondertekenen": true
+has "Kies je betaalmethode": true
+has "Betaling ontvangen": true
+has "Nieuw chatbericht": true
+has "Radiologieverslag": true
+has "MRI knie rechts": true
+has "Machtigingen": true
+has "Toegankelijkheid": true
+has "Delen van gegevens": true
+has "Notificaties": true
+has "Wie heeft mijn gegevens": true
+has "Persoon machtigen": true
+has "Historie delen": true
+has "Rechten beheren": true
+has "Toestemming bevestigen": true
+has "Toestemming intrekken": true
+has "isViewer": true
+has "isBeelden": true
+has "isDossier": true
+has "isBerichten": true
+has "isBestand": true
+has "isHelp": true
+has "isProfiel": true
+has "isDay": true
+has "isDocs": true
+has "isUitslag": true
+has "Je bent er klaar voor": true
+has "Geen bestanden gevonden": true
+has "Geen onderwerpen gevonden": true
+has "Geen vragen gevonden": true
+label: string samples: [
+  'T2 sagittaal',
+  'PD coronaal',
+  'T1 axiaal',
+  'Scout',
+  'Huisarts',
+  'Verwijzer',
+  'Behandelend specialist',
+  'Kliniek of zorginstelling',
+  'Zorgverzekeraar',
+  'Vragenlijst vooraf invullen',
+  'Consultkosten voldoen',
+  'Anesthesieformulier invullen',
+  'Behandelingsovereenkomst ondertekenen',
+  'Openstaande betaling',
+  'Gezondheidsvragenlijst invullen',
+  'Opdrachtbevestiging ondertekenen',
+  'Onderzoekskosten voldoen',
+  'Total Bodyscan Royal+',
+  'Gerichte MRI-scan lage rug (LWK)',
+  'CT-scan longen',
+  'Veiligheidsvragenlijst MRI verzonden',
+  'Betaling ontvangen',
+  'Overzicht',
+  'Afspraken',
+  'Mijn zorgtraject',
+  'Mijn dossier',
+  'Berichten',
+  'Documenten',
+  'Mijn account',
+  'Wachtwoord wijzigen',
+  'Machtigingen',
+  'Delen van gegevens',
+  'Wie heeft mijn gegevens bekeken?',
+  'Notificaties',
+  'Toegankelijkheid',
+  'Privacy en voorwaarden',
+  'Alle categorieën',
+  'Afgelopen 3 maanden',
+  'Afgelopen 12 maanden',
+  'Alles',
+  'Alle personen',
+  'Alle activiteiten',
+  'Chatberichten',
+  'Bestanden',
+  'Help',
+  'Open',
+  'Afgerond',
+  'aug',
+  'sep',
+  'okt',
+  'nov',
+  'Consult rugklachten',
+  'PTED operatie',
+  'MRI lage rug',
+  'donderdag 24 september',
+  'maandag 21 september',
+  'dinsdag 22 september',
+  'maandag 15 september',
+  'Toekomstig',
+  'Eerder',
+  'Datum en tijd',
+  'Afdeling',
+  'Locatie',
+  'Adres',
+  'Voorbereiding',
+  'Persoonlijke gegevens bekijken',
+  'Afspraken bekijken',
+  'Documenten bekijken en downloaden',
+  'Formulieren en vragenlijsten bekijken',
+  'Berichten bekijken',
+  'Formulieren en vragenlijsten invullen',
+  'Berichten versturen',
+  'Afspraken wijzigen of annuleren',
+  'Persoonlijke gegevens wijzigen',
+  'Verslagen delen met je huisarts',
+  'Kopie naar de verwijzend specialist',
+  'Wat gebeurt er tijdens je consult?',
+  'Route, parkeren en meldpunt Essen',
+  'Wat neem je mee naar je afspraak?',
+  'Vragenlijst vooraf (verzonden)'
+]
+wrote C:\cursor\ps-patientportaal\portal\design-extract\_tmpl_desktop.html 466057
+
+======== mobile ========
+outer template len 7884
+nested template via ebb8ccf4-7506-421b-b0a1-5e0f64124ad7 len 466366
+is* flags: isAfgerond, isAfspraken, isBeelden, isBerichten, isBestand, isConsult, isDay, isDocs, isDossier, isForm, isFormBasis, isFormMri, isHelp, isMri, isOpen, isOther, isOverzicht, isPast, isPay, isPlanned, isProfiel, isSign, isUitslag, isViewer, isZorg
+sc-if is*: isOverzicht, isAfspraken, isZorg, isPs, isHp, isConsult, isMri, isAfgerond, isForm, isFormMri, isFormBasis, isSign, isPay, isDossier, isBerichten, isDocs, isHelp, isUitslag, isViewer, isProfiel
+data-screen-label: [
+  'Zorgtraject afgerond',
+  'Help',
+  'Mijn account',
+  'Notificaties',
+  'Delen van gegevens',
+  'Toestemming bevestigen',
+  'Toestemming intrekken',
+  'Historie delen van gegevens',
+  'Machtigingen',
+  'Persoon machtigen',
+  'Rechten en controle',
+  'Rechten beheren',
+  'Wie heeft mijn gegevens bekeken'
+]
+h1 unique: [
+  "Goedemiddag,",
+  "Afspraken",
+  "Mijn zorgtraject",
+  "Total Bodyscan Royal+",
+  "PTED operatie",
+  "Consult rugklachten",
+  "MRI lage rug",
+  "Behandeling nekhernia",
+  "Betaling",
+  "Betaling ontvangen",
+  "Mijn dossier",
+  "Chatberichten",
+  "Nieuw chatbericht",
+  "Bestanden",
+  "Help",
+  "Radiologieverslag",
+  "MRI knie rechts",
+  "Mijn account",
+  "Notificaties",
+  "Delen van gegevens",
+  "Toestemming bevestigen",
+  "Toestemming intrekken",
+  "Historie delen van gegevens",
+  "Machtigingen",
+  "Persoon machtigen",
+  "Rechten en controle",
+  "Rechten beheren",
+  "Wie heeft mijn gegevens bekeken?"
+]
+h2 unique: [
+  "Nu te doen",
+  "Nieuw voor jou",
+  "Mijn actieve zorgtrajecten",
+  "Over deze afspraak",
+  "Route &amp;&nbsp;contact",
+  "Door jou te doen",
+  "Je afspraak",
+  "Tijdlijn",
+  "Voorbereiding",
+  "Uitslagen &amp; beelden",
+  "Documenten &amp; factuur",
+  "Veelgestelde vragen",
+  "Je twee afspraken",
+  "Voor jouw zorgverzekering",
+  "Na je consult",
+  "Documenten en factuur",
+  "Samenvatting zorgtraject",
+  "Resultaat",
+  "Verzekeringsdocumenten",
+  "MRI-beelden",
+  "Veiligheid in de MRI-scanner",
+  "Algemene gezondheid",
+  "Ondertekenen",
+  "Wat je betaalt",
+  "Kies je betaalmethode",
+  "Contact",
+  "Medische beelden",
+  "Persoonsgegevens",
+  "Contactgegevens en adres",
+  "Accountonderdelen",
+  "Jouw toestemmingen",
+  "Uitleg",
+  "Toestemming geven",
+  "Toestemming intrekken",
+  "Gegevens ontvanger",
+  "Rechten",
+  "Actieve rechten"
+]
+acc sc-if: [
+  'accHeeftTerug',   'accHome',
+  'accHeeftMelding', 'accNotificaties',
+  'accDelen',        'accGeven',
+  'accIntrek',       'accHist',
+  'accMach',         'accMachtigen',
+  'accRechten',      'accBeheer',
+  'accBekeken'
+]
+has "Overzicht": true
+has "Afspraken": true
+has "Mijn zorgtraject": true
+has "Mijn dossier": true
+has "Berichten": true
+has "Bestanden": true
+has "Help": true
+has "Mijn account": true
+has "menuOpen": true
+has "sbCanCollapse": true
+has "bottomNav": false
+has "Tussentijds opslaan": true
+has "Definitief verzenden": true
+has "formProgress": true
+has "rookOpties": true
+has "Veiligheid in de MRI": true
+has "Algemene gezondheid": true
+has "Ondertekenen": true
+has "Kies je betaalmethode": true
+has "Betaling ontvangen": true
+has "Nieuw chatbericht": true
+has "Radiologieverslag": true
+has "MRI knie rechts": true
+has "Machtigingen": true
+has "Toegankelijkheid": true
+has "Delen van gegevens": true
+has "Notificaties": true
+has "Wie heeft mijn gegevens": true
+has "Persoon machtigen": true
+has "Historie delen": true
+has "Rechten beheren": true
+has "Toestemming bevestigen": true
+has "Toestemming intrekken": true
+has "isViewer": true
+has "isBeelden": true
+has "isDossier": true
+has "isBerichten": true
+has "isBestand": true
+has "isHelp": true
+has "isProfiel": true
+has "isDay": true
+has "isDocs": true
+has "isUitslag": true
+has "Je bent er klaar voor": true
+has "Geen bestanden gevonden": true
+has "Geen onderwerpen gevonden": true
+has "Geen vragen gevonden": true
+label: string samples: [
+  'T2 sagittaal',
+  'PD coronaal',
+  'T1 axiaal',
+  'Scout',
+  'Huisarts',
+  'Verwijzer',
+  'Behandelend specialist',
+  'Kliniek of zorginstelling',
+  'Zorgverzekeraar',
+  'Vragenlijst vooraf invullen',
+  'Consultkosten voldoen',
+  'Anesthesieformulier invullen',
+  'Behandelingsovereenkomst ondertekenen',
+  'Openstaande betaling',
+  'Gezondheidsvragenlijst invullen',
+  'Opdrachtbevestiging ondertekenen',
+  'Onderzoekskosten voldoen',
+  'Total Bodyscan Royal+',
+  'Gerichte MRI-scan lage rug (LWK)',
+  'CT-scan longen',
+  'Veiligheidsvragenlijst MRI verzonden',
+  'Betaling ontvangen',
+  'Overzicht',
+  'Afspraken',
+  'Mijn zorgtraject',
+  'Mijn dossier',
+  'Berichten',
+  'Documenten',
+  'Mijn account',
+  'Wachtwoord wijzigen',
+  'Machtigingen',
+  'Delen van gegevens',
+  'Wie heeft mijn gegevens bekeken?',
+  'Notificaties',
+  'Toegankelijkheid',
+  'Privacy en voorwaarden',
+  'Alle categorieën',
+  'Afgelopen 3 maanden',
+  'Afgelopen 12 maanden',
+  'Alles',
+  'Alle personen',
+  'Alle activiteiten',
+  'Chatberichten',
+  'Bestanden',
+  'Help',
+  'Open',
+  'Afgerond',
+  'aug',
+  'sep',
+  'okt',
+  'nov',
+  'Consult rugklachten',
+  'PTED operatie',
+  'MRI lage rug',
+  'donderdag 24 september',
+  'maandag 21 september',
+  'dinsdag 22 september',
+  'maandag 15 september',
+  'Toekomstig',
+  'Eerder',
+  'Datum en tijd',
+  'Afdeling',
+  'Locatie',
+  'Adres',
+  'Voorbereiding',
+  'Persoonlijke gegevens bekijken',
+  'Afspraken bekijken',
+  'Documenten bekijken en downloaden',
+  'Formulieren en vragenlijsten bekijken',
+  'Berichten bekijken',
+  'Formulieren en vragenlijsten invullen',
+  'Berichten versturen',
+  'Afspraken wijzigen of annuleren',
+  'Persoonlijke gegevens wijzigen',
+  'Verslagen delen met je huisarts',
+  'Kopie naar de verwijzend specialist',
+  'Wat gebeurt er tijdens je consult?',
+  'Route, parkeren en meldpunt Essen',
+  'Wat neem je mee naar je afspraak?',
+  'Vragenlijst vooraf (verzonden)'
+]
+wrote C:\cursor\ps-patientportaal\portal\design-extract\_tmpl_mobile.html 466366

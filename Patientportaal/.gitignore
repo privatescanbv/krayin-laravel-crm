@@ -1,0 +1,46 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+
+# Build
+dist
+dist-ssr
+live-zetten
+*.local
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Env met geheimen — .env.example mag wel
+.env
+.env.local
+.env.*.local
+
+# Apache public_html secret (nooit committen; example mag wel)
+server-config.php
+
+# Voorwaardenakkoord per account (portalserver, tot het CRM de sleutel bewaart)
+server/.data/
+public-html/php/data/*
+!public-html/php/data/.htaccess
+
+# Capacitor
+android
+ios
+android-builds
+
+# Lokale probe-/testdumps
+body.tmp
+
+# Test / coverage
+coverage
+
+# OS
+.DS_Store
+Thumbs.db

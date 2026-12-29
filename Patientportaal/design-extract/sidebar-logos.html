@@ -1,0 +1,23 @@
+﻿ht:36px;border-radius:999px;background:#22376C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">{{ initials }}</span>
+          <span style="flex:1;min-width:0;display:{{ sbLabelDisp }}">
+            <span style="display:block;font-size:14.5px;font-weight:500;color:{{ sb.text }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ patientName }}</span>
+            <span style="display:block;font-size:12.5px;color:{{ sb.faint }}">Mijn account</span>
+          </span>
+          <span style="display:{{ sbFlexDisp }};color:{{ sb.faint }}"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="chevron-right" size="15" hint-size="15px,15px"></x-import></span>
+        </button>
+      </sc-if>
+      <div style="display:{{ sbFlexDisp }};align-items:center;gap:12px;padding:4px 8px 0;opacity:.6">
+        <img src="95ce98db-5502-47b6-9a63-c0512f1bb38f" alt="Privatescan" style="display:block;height:15px;width:auto;filter:{{ sb.logoFilter }};opacity:{{ sb.logoOp }}">
+        <span style="width:1px;height:16px;background:{{ sb.line }}"></span>
+        <img src="5be50dd7-27ed-4a08-8f9b-f297ef3fe696" alt="Herniapoli" style="display:block;height:18px;width:auto;filter:{{ sb.logoFilter }};opacity:{{ sb.logoOp }}">
+      </div>
+    </div>
+  </aside>
+  
+
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <sc-if value="{{ narrow }}">
+      <div style="position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;box-shadow:0 -1px 0 #E2E2DD;padding-bottom:env(safe-area-inset-bottom)">
+        <nav data-m="mobnav" ref="{{ mobNavRef }}" aria-label="Hoofdmenu" style="display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px 8px">
+          <sc-for list="{{ mobNav }}" as="n" hint-placeholder-count="6">
+            <button type="button" data-on="{{ n.on }}" sc-camel-on-click="{{ n.open }}" aria-label="{{ n.label }}" aria-current="{{ n.current }}" style="flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;min-height:54px;b

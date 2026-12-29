@@ -1,0 +1,27 @@
+﻿-items:center;justify-content:center"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="accessibility" size="17" hint-size="17px,17px"></x-import></span>
+          <div style="flex:1;min-width:0">
+            <h3 style="font-size:15.5px;letter-spacing:-.02em">Toegankelijkheid</h3>
+            <p style="font-size:12.5px;color:#8b96ad;margin-top:3px;text-wrap:pretty">Stel de weergave in zoals u het prettig leest.</p>
+          </div>
+          <button type="button" sc-camel-on-click="{{ a11yClose }}" aria-label="Sluiten" style="flex:0 0 auto;border:0;background:transparent;cursor:pointer;color:#9aa4b8;padding:2px;border-radius:8px" style-hover="color:#243763"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="x" size="16" hint-size="16px,16px"></x-import></button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:2px;margin-top:14px">
+          <sc-for list="{{ a11yOpties }}" as="o" hint-placeholder-count="3">
+            <button type="button" sc-camel-on-click="{{ o.toggle }}" role="switch" aria-checked="{{ o.on }}" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:transparent;cursor:pointer;padding:10px;border-radius:11px" style-hover="background:#f7f5ef">
+              <span style="flex:1;min-width:0">
+                <span style="display:block;font-size:14px;font-weight:600;color:#243763;letter-spacing:-.01em">{{ o.label }}</span>
+                <span style="display:block;font-size:12.5px;color:#8b96ad;margin-top:2px;line-height:1.4">{{ o.desc }}</span>
+              </span>
+              <span style="flex:0 0 auto;width:42px;height:24px;border-radius:999px;background:{{ o.track }};display:flex;align-items:center;padding:3px;transition:background .2s cubic-bezier(0,0,.2,1)">
+                <span style="width:18px;height:18px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(6,42,55,.28);transform:translateX({{ o.knob }});transition:transform .2s cubic-bezier(0,0,.2,1)"></span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="height:1px;background:#f1ede5;margin:14px 0"></div>
+
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" sc-camel-on-click="{{ a11ySave }}" style="flex:1;border:0;cursor:pointer;background:#243763;color:#fff;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;letter-spacing:-.01em" style-hover="background:#1b2b4e">Voorkeuren opslaan</button>
+          <button type="button" sc-camel-on-click="{{ a11yReset }}" style="flex:0 0 auto;border:0;background:transparent;cursor:pointer;padding:6px 2px;font-size:13px;font-weight:500;color:#6b7794" style-hover="color:#be5d25">Standaard hers

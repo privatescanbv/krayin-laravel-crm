@@ -1,0 +1,30 @@
+y }};align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <h1 data-m="h1" style="font-size:32px;line-height:1.12;font-weight:400;letter-spacing:-.035em;color:#17213F;text-wrap:balance">Chatberichten</h1>
+                  <p style="font-size:16px;line-height:1.6;color:#5F6573;max-width:60ch;text-wrap:pretty">Elk onderwerp heeft een eigen gesprek. {{ berKiesTekst }}</p>
+                  <p role="note" style="font-size:14px;line-height:1.55;color:#5F6573;max-width:60ch;text-wrap:pretty">Je krijgt meestal binnen één werkdag antwoord. Chat is niet bedoeld voor spoed.</p>
+                </div>
+                <button type="button" sc-camel-on-click="{{ berNieuwStart }}" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:#22376C;color:#fff;font:inherit;font-size:14.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .15s cubic-bezier(.4,0,.2,1)" style-hover="background:#304780">
+                  <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="plus" size="16" hint-size="16px,16px"></x-import>
+                  Nieuw gesprek
+                </button>
+              </div>
+
+              <div style="display:grid;grid-template-columns:{{ berCols }};height:{{ berPanelH }};min-height:{{ berPanelMinH }};background:#fff;border-radius:22px;overflow:hidden">
+
+                <div style="display:{{ berListDisplay }};flex-direction:column;min-width:0;min-height:0;max-height:{{ berListMaxH }};border-right:{{ berListBR }};border-bottom:{{ berListBB }}">
+                  <div style="display:flex;flex-direction:column;gap:12px;padding:20px 16px 14px">
+                    <div style="display:flex;align-items:center;gap:10px;padding:0 4px">
+                      <span style="font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#5F6573">Onderwerpen</span>
+                      <span style="font-size:12px;font-weight:500;color:#465068;background:#F3F3F0;border-radius:999px;padding:2px 9px">{{ berThreadsCount }}</span>
+                    </div>
+                    <span style="position:relative;display:flex;align-items:center">
+                      <span style="position:absolute;left:14px;display:flex;color:#8E92A0;pointer-events:none"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="search" size="16" hint-size="16px,16px"></x-import></span>
+                      <input type="text" value="{{ berZoek }}" sc-camel-on-change="{{ berZoekChange }}" placeholder="Zoek een onderwerp" style="width:100%;box-sizing:border-box;height:40px;padding:0 14px 0 40px;border-radius:999px;border:1px solid #D6D6D0;background:#fff;font-family:inherit;font-size:14.5px;color:#17213F;outline:none" style-focus="border-color:#22376C">
+                    </span>
+                  </div>
+                  <div style="flex:1;min-height:0;overflow-y:auto;padding:0 10px 12px;display:flex;flex-direction:column;gap:4px">
+                    <sc-for list="{{ berThreads }}" as="t" hint-placeholder-count="3">
+                      <button type="button" sc-camel-on-click="{{ t.open }}" style="display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;padding:14px 12px;border-radius:16px;background:{{ t.bg }};box-shadow:{{ t.ring }};font:inherit;transition:background .15s cubic-bezier(.4,0,.2,1)" style-hover="background:#F3F3F0">
+                        <span style="flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#CEDBEE;color:#22376C;display:flex;align-items:center;justify-content:center">
+                          <x-imp

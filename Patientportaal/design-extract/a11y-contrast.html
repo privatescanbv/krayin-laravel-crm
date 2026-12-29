@@ -1,0 +1,68 @@
+﻿ ? 'sticky' : 'relative',
+      headDisplay: (!s.narrow && (this.props.bovenbalk ?? 'zijbalk') === 'zijbalk') ? 'none' : 'flex',
+      sbDemo: s.narrow || (this.props.bovenbalk ?? 'zijbalk') === 'zijbalk',
+      sbAccount: !s.narrow && (this.props.bovenbalk ?? 'zijbalk') === 'zijbalk',
+      profielNavBg: s.screen === 'profiel' ? this.sb().activeBg : 'transparent',
+      dlgTop: (!s.narrow && (this.props.bovenbalk ?? 'zijbalk') === 'zijbalk') ? 'auto' : '72px',
+      dlgBottom: (!s.narrow && (this.props.bovenbalk ?? 'zijbalk') === 'zijbalk') ? '24px' : 'auto',
+      dlgLeft: (!s.narrow && (this.props.bovenbalk ?? 'zijbalk') === 'zijbalk') ? '290px' : 'auto',
+      dlgRight: (!s.narrow && (this.props.bovenbalk ?? 'zijbalk') === 'zijbalk') ? 'auto' : '40px',
+      headBg: s.narrow ? '#FFFFFF' : 'transparent',
+      headBorder: s.narrow ? '1px solid #D6D6D0' : '0',
+      headH: s.narrow ? '60px' : '74px',
+      headGap: s.narrow ? '8px' : '10px',
+      wideFlex: s.compactHead ? 'none' : 'flex',
+      wideInline: s.compactHead ? 'none' : 'inline',
+      ctaFlex: s.narrow ? '1 1 100%' : '0 0 auto',
+      a11yMelding: s.a11yMelding || '',
+      a11yOpties: [
+        rij('a11yContrast', 'Hoog contrast', 'Sterker verschil tussen tekst en achtergrond.'),
+        rij('a11yGroot', 'Grotere letters', 'Alle tekst wordt 15% groter weergegeven.'),
+        rij('a11yCompact', 'Compacte weergave', 'Minder witruimte, meer op één scherm.')
+      ],
+      a11ySave: () => {
+        try {
+          window.localStorage.setItem('pp-toegankelijkheid', JSON.stringify({
+            contrast: !!s.a11yContrast, groot: !!s.a11yGroot, compact: !!s.a11yCompact
+          }));
+        } catch (e) {}
+        this.setState({ a11yMelding: 'Voorkeuren opgeslagen voor dit apparaat.' });
+      },
+      a11yReset: () => {
+        try { window.localStorage.removeItem('pp-toegankelijkheid'); } catch (e) {}
+        this.setState({
+          a11yContrast: false, a11yGroot: false, a11yCompact: false,
+          a11yMelding: 'Standaardweergave hersteld.'
+        });
+      }
+    };
+  }
+
+  accNav(acc, extra) {
+    return () => {
+      this.setState({ acc, accMelding: '', ...(extra || {}) });
+      if (typeof window !== 'undefined') window.scrollTo(0, 0);
+    };
+  }
+
+  accVals(d) {
+    const s = this.state;
+    const acc = s.acc || 'home';
+    const top = () => { if (typeof window !== 'undefined') window.scrollTo(0, 0); };
+    const parts = d.name.split(' ');
+    const voornaam = parts[0];
+    const achterVol = parts.slice(1).join(' ');
+    const gb = (d.geboorte || '').split(' ');
+    const pf = {
+      aanhef: '', initialen: voornaam[0] + '.', voornaam, tussen: parts.slice(1, -1).join(' '), achternaam: parts[parts.length - 1], leeg: '',
+      geboorte: gb.length === 3 ? gb[0].padStart(2, '0') + '-' + String(ACC_MAANDEN.indexOf(gb[1]) + 1).padStart(2, '0') + '-' + gb[2] : '',
+      geslacht: s.scenario === 'B' ? 'Man' : 'Vrouw', bsn: '123456782', email: d.email, mobiel: s.mobielPerPatient[s.scenario] ?? '06 12 34 56 78',
+      straat: 'Voorbeeldstraat', huisnr: '10', toev: 'A', postcode: '7571 AA', plaats: 'Oldenzaal', land: 'Nederland'
+    };
+    const catLabel = k => (ACC_CATS.find(c => c.key === k) || {}).label || '';
+    const lijn = (i, n) => i === n - 1 ? 'transparent' : '#f4f1ea';
+    const sinds = m => { const r = new Date(ACC_NU); r.setMonth(r.getMonth() - m); return r; };
+
+    const log = [...s.toestLog].sort((a, b) => b.t - a.t);
+    const accCats = ACC_CATS.map((c, i) => {
+ 

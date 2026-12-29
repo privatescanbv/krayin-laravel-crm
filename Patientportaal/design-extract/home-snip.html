@@ -1,0 +1,39 @@
+﻿scope="PrivatescanDesignSystem_1dc206.Icon" name="circle-check" size="18" hint-size="18px,18px"></x-import></span>
+                    <span style="text-wrap:pretty"><strong style="font-weight:500;color:#17213F">Je bent er klaar voor.</strong> Alles wat we van je nodig hebben is binnen.</span>
+                  </div>
+                </sc-if>
+              </div>
+            </section>
+          </sc-if>
+
+          <sc-if value="{{ hasActies }}">
+            <section data-tour="acties" style="display:flex;flex-direction:column;gap:16px">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <h2 style="font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em;color:#17213F">Nu te doen</h2>
+                  <span style="font-size:12px;font-weight:500;padding:4px 11px;border-radius:999px;color:#fff;background:#22376C;white-space:nowrap">{{ actiesCount }}</span>
+                </div>
+                
+              </div>
+
+              <div style="background:#fff;border-radius:22px;overflow:hidden">
+                <sc-for list="{{ takenLijst }}" as="t" hint-placeholder-count="3">
+                  <button type="button" sc-camel-on-click="{{ t.open }}" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;width:100%;text-align:left;font:inherit;cursor:pointer;border:0;border-bottom:1px solid #E2E2DD;background:#fff;padding:20px 28px;transition:background .15s cubic-bezier(.4,0,.2,1)" style-hover="background:#FCFBF9">
+                    <span style="position:relative;flex:0 0 auto;width:44px;height:44px">
+                      <span style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#CEDBEE;color:#22376C"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="{{ t.icon }}" size="20" hint-size="20px,20px"></x-import></span>
+                      
+                    </span>
+                    <span style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:5px">
+                      <span style="font-size:17px;font-weight:500;color:#17213F;letter-spacing:-.01em;line-height:1.35;text-wrap:pretty">{{ t.title }}</span>
+                      <span style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;color:#5F6573">
+                        <span style="display:inline-flex;align-items:center;height:14px">
+                          <sc-if value="{{ t.isHp }}"><img src="5be50dd7-27ed-4a08-8f9b-f297ef3fe696" alt="Herniapoli" style="display:block;height:11px;width:auto"></sc-if>
+                          <sc-if value="{{ t.isPs }}"><img src="95ce98db-5502-47b6-9a63-c0512f1bb38f" alt="Privatescan" style="display:block;height:9px;width:auto"></sc-if>
+                        </span>
+                        <span>{{ t.nodigVoor }}</span>
+                        <sc-if value="{{ t.concept }}">
+                          <span style="display:inline-flex;align-items:center;gap:5px;font-weight:500;color:#5E7A56"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="save" size="13" hint-size="13px,13px"></x-import>Concept bewaard</span>
+                        </sc-if>
+                      </span>
+                    </span>
+                    <span style="flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:4px 11px;b

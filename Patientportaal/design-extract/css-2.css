@@ -1,0 +1,79 @@
+:root{
+/* ---- Brand palette (from Herniapoli brand notes + site theme vars) ---- */
+--hp-deep: #033b4a;        /* deep petrol blue — primary brand / body text */
+--hp-mint: #45ccc5;        /* turquoise — secondary brand / blocks */
+--hp-mint-dark: #38a6a0;   /* turquoise pressed / hover */
+--hp-coral: #f58693;       /* conversion coral-pink */
+--hp-orange: #ffa219;      /* brochure / newsletter accent ("Ontvang de informatiefolder", "Inschrijven") */
+--hp-orange-dark: #eb8f05; /* orange hover (derived) */
+--hp-star: #fecd58;        /* review stars */
+--hp-white: #ffffff;
+
+/* ---- Tints & neutrals ---- */
+--hp-mint-050: #eefaf9;    /* palest mint wash — category blocks */
+--hp-mint-100: #daf4f2;    /* mint wash hover */
+--hp-mint-200: #d0e2e1;    /* muted mint — disabled / read-only */
+--hp-deep-080: rgba(3,59,74,.08);
+--hp-deep-160: rgba(3,59,74,.16);
+--hp-deep-700: #0a5064;    /* lifted deep blue */
+--hp-deep-900: #022a35;    /* pressed deep blue */
+--hp-coral-dark: #e46b7a;  /* coral pressed */
+--hp-sky-050: #ecfafe;     /* top of the page-header wash (fades to white) */
+--hp-grey-050: #f9fbfb;
+--hp-grey-100: #f1f3f5;    /* hairline / section border */
+--hp-grey-200: #e1e7f3;    /* table border */
+--hp-grey-300: #d7d7d7;    /* card outline, FAQ dividers, search field border */
+--hp-grey-400: #bababa;    /* placeholder text, search glyph */
+--hp-grey-500: #7b98a1;    /* muted body copy on white */
+
+/* ---- Semantic surfaces ---- */
+--surface-page: var(--hp-white);
+--surface-card: var(--hp-white);
+--surface-wash: var(--hp-mint-050);
+--surface-header-wash: linear-gradient(180deg, var(--hp-sky-050) 0%, var(--hp-white) 100%); /* @kind other */
+--surface-mint: var(--hp-mint);
+--surface-deep: var(--hp-deep);
+--surface-overlay: rgba(3,59,74,.92);
+--scrim-hero: linear-gradient(90deg, rgba(3,59,74,.86) 0%, rgba(3,59,74,.84) 45%, rgba(3,59,74,.72) 100%); /* @kind other */ /* photo hero overlay, measured ~#285764 */
+
+/* ---- Semantic text ---- */
+--text-body: var(--hp-deep);
+--text-muted: var(--hp-grey-500); /* rarely used — the site sets almost all copy in deep */
+--text-placeholder: var(--hp-grey-400);
+--text-inverse: var(--hp-white);
+--text-link: var(--hp-deep);
+--text-link-hover: var(--hp-mint-dark);
+--text-on-mint: var(--hp-white);
+--text-on-deep: var(--hp-white);
+
+/* ---- Semantic borders ---- */
+--border-hairline: var(--hp-grey-100);
+--border-table: var(--hp-grey-200);
+--border-card: var(--hp-grey-300);
+--border-field: var(--hp-grey-300);
+--border-focus: var(--hp-mint);
+
+/* ---- Buttons (mirrors the live theme's cookie-consent vars) ---- */
+--btn-conversion-bg: var(--hp-coral);          /* PRIMARY conversion: diagnose formulier */
+--btn-conversion-text: var(--hp-white);
+--btn-conversion-hover-bg: var(--hp-coral-dark);
+--btn-primary-bg: var(--hp-deep);              /* secondary conversion */
+--btn-primary-text: var(--hp-white);
+--btn-primary-hover-bg: var(--hp-mint);
+--btn-primary-hover-text: var(--hp-white);
+--btn-secondary-bg: var(--hp-mint);            /* third colour */
+--btn-secondary-text: var(--hp-white);
+--btn-secondary-hover-bg: var(--hp-mint-dark);
+--btn-secondary-hover-text: var(--hp-white);
+--btn-accent-bg: var(--hp-orange);            /* brochure / newsletter */
+--btn-accent-text: var(--hp-white);
+--btn-accent-hover-bg: var(--hp-orange-dark);
+--btn-ghost-border: var(--hp-white);
+
+/* ---- Toggle / form control states ---- */
+--toggle-off: var(--hp-coral);
+--toggle-on: var(--hp-deep);
+--toggle-readonly: var(--hp-mint-200);
+--toggle-knob: var(--hp-white);
+}
+

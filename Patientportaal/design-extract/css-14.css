@@ -1,0 +1,10 @@
+:root{
+--ps-dur-fast:150ms; /* @kind other */--ps-dur:200ms; /* @kind other */--ps-dur-med:300ms; /* @kind other */--ps-dur-slow:500ms; /* @kind other */--ps-dur-image:700ms; /* @kind other */
+--ps-ease-out:cubic-bezier(0,0,.2,1); /* @kind other */--ps-ease-in-out:cubic-bezier(.4,0,.2,1); /* @kind other */
+--ps-lift:-2px; /* @kind other */--ps-lift-lg:-4px; /* @kind other */--ps-press:.98; /* @kind other */
+}
+@keyframes ps-fade-in{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes ps-ping{75%,100%{transform:scale(2);opacity:0}}
+@keyframes ps-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes ps-spin{to{transform:rotate(360deg)}}
+

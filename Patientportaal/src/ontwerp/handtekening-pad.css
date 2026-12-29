@@ -1,0 +1,49 @@
+.sign-pad {
+  position: relative;
+  min-height: 180px;
+  border: 1.5px dashed #d6d6d0;
+  border-radius: 16px;
+  background: #fcfbf9;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sign-pad.is-ongeldig {
+  border-color: #b42318;
+}
+
+.sign-pad.is-gevuld {
+  border-style: solid;
+  border-color: #d6d6d0;
+  background: #fff;
+}
+
+.sign-pad__doek {
+  display: block;
+  width: 100%;
+  height: 180px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sign-pad__hint {
+  position: absolute;
+  inset: 0 0 44px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: #7a7f8a;
+  font-size: 22px;
+  font-family: 'Segoe Script', 'Comic Sans MS', cursive;
+}
+
+.sign-pad__wissen {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+}
+
+.sign-pad input {
+  display: none;
+}

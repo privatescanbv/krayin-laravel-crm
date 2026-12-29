@@ -1,0 +1,23 @@
+services:
+  portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '127.0.0.1:8080:8080'
+    env_file:
+      - path: .env
+        required: false
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+      - /etc/nginx/conf.d
+      - /app/server/.data:uid=101,gid=101,mode=0700
+    volumes:
+      - portal-auth-data:/app/server/.data
+    restart: unless-stopped
+
+volumes:
+  portal-auth-data:

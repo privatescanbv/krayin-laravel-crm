@@ -1,0 +1,70 @@
+﻿wrote account-snip.html 3800
+wrote account-persoon.html 3800
+wrote account-onderdelen.html 3800
+wrote afspraken-empty.html 3800
+wrote zorg-empty.html 3800
+wrote berichten-snip.html 3800
+wrote bestanden-empty.html 3800
+wrote taakbalk-snip.html 3800
+wrote header-bar.html 3800
+wrote nieuws-snip.html 3800
+wrote trajecten-snip.html 3800
+
+pattern census: {
+  'border-radius:28px': 5,
+  'border-radius:22px': 74,
+  'border-radius:20px': 2,
+  'border-radius:18px': 4,
+  'border-radius:16px': 26,
+  'border-radius:14px': 1,
+  'border-radius:12px': 70,
+  'border-radius:11px': 3,
+  'border-radius:9px': 4,
+  'border-radius:8px': 9,
+  'border-radius:999px': 142,
+  'box-shadow:': 64,
+  'background:#fff': 169,
+  'background:#F3F3F0': 77,
+  'background:#FAF9F5': 0,
+  'font-size:40px': 6,
+  'font-size:22px': 40,
+  'font-size:17px': 24,
+  'font-size:15px': 60,
+  'font-size:14px': 95,
+  'font-size:13.5px': 43,
+  'font-size:12px': 31,
+  'gap:48px': 1,
+  'gap:28px': 2,
+  'padding:20px 28px': 1,
+  'height:42px': 4,
+  'height:44px': 42,
+  'height:48px': 3
+}
+wrote profiel-snip.html 8100
+mobile asset ebb8ccf4-7506-421b-b0a1-5e0f64124ad7 text/html compressed= true datalen= 742268
+wrote mobile-inner.html 1122638
+mobile-inner is ALSO a bundler!
+inner mimes: {
+  'image/svg+xml': 1,
+  'image/png': 1,
+  'application/javascript': 3,
+  'text/javascript': 4,
+  'font/woff2': 18
+}
+  images image/svg+xml [ '20b3b152-ec8f-4223-9bbe-f34f61b41cd3' ]
+  images image/png [ '35afdf30-631e-4ea8-8670-5feb4dc98a01' ]
+mobile template chars 466366
+mobile has isOverzicht true
+mobile has Mijn account true
+mobile body bg body{margin:0;padding:0;background-color:var(--ps-porcelain);font-family:var(--ps-font-sans);color:var(--ps-ink);-webkit-font-smoothing:antialiased}
+mobile F3F3F0 count 91
+mobile asset 92faea2f-0af2-4149-a8b7-f807ca4a3fc1 text/javascript compressed= true datalen= 25480
+mobile asset d77e065b-699a-4ebc-a797-b638b265fe35 text/javascript compressed= true datalen= 5692
+mobile asset a59f64cb-c00b-4344-ba60-d2f9a3f69a70 text/javascript compressed= true datalen= 57496
+mobile asset e962312c-663e-431e-80d0-91976732d3a5 font/woff2 compressed= false datalen= 22056
+mobile asset 05d0ce33-8462-4e5d-b109-28a0bdd5a9f6 font/woff2 compressed= false datalen= 39052
+desktop nested html 60bafc82-6964-41c8-ae2a-94262fa4a4e0 len= 29943 hasImgTag= false hasPhotoMime= false hero= 0
+desktop nested html a3848ab7-37bf-42e0-a936-4f178d499939 len= 25336 hasImgTag= false hasPhotoMime= false hero= 0
+desktop nested html dfc872fa-230e-47e9-ab1d-137eb4f45f4d len= 33227 hasImgTag= false hasPhotoMime= false hero= 0
+desktop nested html cf2781c4-e5ec-4e0f-ad0d-0f48a91f9a67 len= 22056 hasImgTag= false hasPhotoMime= false hero= 0
+desktop nested html 406e0cdd-30ae-4376-b718-6db9c8991b14 len= 37163 hasImgTag= false hasPhotoMime= false hero= 0

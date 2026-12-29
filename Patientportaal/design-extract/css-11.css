@@ -1,0 +1,10 @@
+:root{
+--ps-space-1:4px;--ps-space-2:8px;--ps-space-3:12px;--ps-space-4:16px;--ps-space-5:20px;--ps-space-6:24px;--ps-space-7:28px;--ps-space-8:32px;--ps-space-10:40px;--ps-space-12:48px;--ps-space-16:64px;--ps-space-20:80px;--ps-space-24:96px;
+/* Layout */
+--ps-container:1176px;--ps-container-wide:1300px;--ps-container-prose:860px;
+--ps-gutter:16px;--ps-gutter-lg:24px;
+--ps-section-y:48px;--ps-section-y-md:64px;--ps-section-y-lg:96px;
+--ps-card-pad:24px;--ps-card-pad-lg:32px;
+--ps-control-h:44px;--ps-control-h-sm:38px;
+}
+

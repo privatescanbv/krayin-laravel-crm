@@ -1,0 +1,46 @@
+﻿
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <section style="display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;min-height:30px">
+              <h2 style="font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em;color:#17213F">Mijn actieve zorgtrajecten</h2>
+              <button type="button" sc-camel-on-click="{{ goZorg }}" style="border:0;background:transparent;cursor:pointer;font:inherit;font-size:15px;font-weight:500;color:#17213F;display:inline-flex;align-items:center;gap:6px" style-hover="color:#304780">
+                Alles bekijken
+                <span style="display:flex;color:#E9824E"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="arrow-right" size="15" hint-size="15px,15px"></x-import></span>
+              </button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px">
+              <sc-for list="{{ actieveZorg }}" as="z" hint-placeholder-count="2">
+                <button type="button" sc-camel-on-click="{{ z.open }}" style="display:flex;flex-direction:column;gap:22px;height:100%;width:100%;text-align:left;font:inherit;padding:28px;cursor:pointer;background:#fff;border:0;border-radius:22px;transition:box-shadow .2s cubic-bezier(.4,0,.2,1),transform .2s cubic-bezier(.4,0,.2,1)" style-hover="box-shadow:0 18px 40px -22px rgba(34,55,108,.35);transform:translateY(-2px)">
+                  <span style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                    <span style="display:inline-flex;align-items:center;height:20px">
+                      <sc-if value="{{ z.isHp }}"><img src="5be50dd7-27ed-4a08-8f9b-f297ef3fe696" alt="Herniapoli" style="display:block;height:17px;width:auto"></sc-if>
+                      <sc-if value="{{ z.isPs }}"><img src="95ce98db-5502-47b6-9a63-c0512f1bb38f" alt="Privatescan" style="display:block;height:14px;width:auto"></sc-if>
+                    </span>
+                    
+                  </span>
+                  <span style="display:block;font-size:26px;line-height:1.15;font-weight:400;color:#17213F;letter-spacing:-.035em;text-wrap:balance">{{ z.title }}</span>
+                  <span style="display:flex;flex-direction:column;gap:9px;margin-top:auto">
+                    <span style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                      <span style="font-size:14.5px;font-weight:500;color:#17213F">{{ z.faseNu }}</span>
+                      <span style="font-size:13px;color:#8E92A0;white-space:nowrap">{{ z.faseTekst }}</span>
+                    </span>
+                    <span style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+                      <sc-for list="{{ z.fasen }}" as="f" hint-placeholder-count="4">
+                        <span style="display:block;height:5px;border-radius:999px;background:{{ f.bar }};opacity:{{ f.op }}"></span>
+                      </sc-for>
+                    </span>
+                  </span>
+                  <span style="display:flex;align-items:center;gap:12px;padding-top:18px;border-top:1px solid #E2E2DD">
+                    <span style="flex:1;min-width:0;font-size:14px;color:#5F6573;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ z.next }}</span>
+                    <span style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#F3F3F0;color:#17213F;display:flex;align-items:center;justify-content:center"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="arrow-right" size="15" hint-size="15px,15px"></x-import></span>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+
+          <button type="button" sc-camel-on-click="{{ goZorg }}" style="align

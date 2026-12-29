@@ -1,0 +1,27 @@
+:root{
+--sp-1: 4px;
+--sp-2: 8px;
+--sp-3: 12px;
+--sp-4: 16px;
+--sp-5: 20px;
+--sp-6: 24px;
+--sp-8: 32px;
+--sp-10: 40px;
+--sp-12: 48px;
+--sp-16: 64px;
+--sp-20: 80px;
+--sp-24: 96px;
+
+/* Layout */
+--wrap-max: 1448px;        /* .wrap — 1400px content + 2 × 24px gutter */
+--wrap-gutter: 24px;
+--grid-gap: 40px;          /* .wrap--flex column gap */
+--section-y: 80px;         /* .spacing-row vertical rhythm */
+--section-y-lg: 96px;
+--stack-text: 32px;        /* paragraph rhythm — one blank body line */
+--btn-h: 52px;             /* standard button height */
+--btn-h-sm: 44px;
+--field-h: 52px;
+--measure: 96ch; /* @kind other */           /* comfortable reading measure */
+}
+

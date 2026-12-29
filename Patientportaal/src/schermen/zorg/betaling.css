@@ -1,0 +1,247 @@
+.betaling-pagina {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.betaling-pagina .pagina-lead {
+  margin-top: 6px;
+}
+
+.betaling-box,
+.betaling-kaart {
+  background: #fff;
+  border-radius: 22px;
+  padding: 24px 26px;
+}
+
+.betaling-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.betaling-box__label,
+.betaling-kaart__label {
+  margin: 0;
+  font-size: 13px;
+  color: #5f6573;
+}
+
+.betaling-box__bedrag {
+  margin: 2px 0 0;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #17213f;
+  white-space: nowrap;
+}
+
+.betaling-box__rechts {
+  text-align: right;
+}
+
+.betaling-box__datum {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #17213f;
+}
+
+.betaling-kaart h2 {
+  margin: 0 0 16px;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #17213f;
+}
+
+.betaling-regels {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.betaling-regel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #e2e2dd;
+  padding-bottom: 12px;
+}
+
+.betaling-regel span {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #17213f;
+}
+
+.betaling-totaal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.betaling-totaal span:first-child,
+.betaling-totaal span:last-child {
+  font-weight: 500;
+  color: #17213f;
+}
+
+.betaling-totaal span:first-child {
+  font-size: 15px;
+}
+
+.betaling-totaal span:last-child {
+  font-size: 17px;
+}
+
+.betaling-methoden {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.betaling-methode {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e2dd;
+  background: #fff;
+  font: inherit;
+}
+
+.betaling-methode.is-gekozen {
+  border-color: var(--text-link, #22376c);
+  background: var(--surface-page, #f6f8fc);
+}
+
+.betaling-methode__ring {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid #c9c9c3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.betaling-methode.is-gekozen .betaling-methode__ring {
+  border-color: var(--text-link, #22376c);
+}
+
+.betaling-methode__stip {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.betaling-methode.is-gekozen .betaling-methode__stip {
+  background: var(--text-link, #22376c);
+}
+
+.betaling-methode__naam {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+  color: #17213f;
+}
+
+.betaling-methode__noot {
+  font-size: 13px;
+  color: #5f6573;
+}
+
+.betaling-actie {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.betaling-actie__hint {
+  font-size: 13px;
+  color: #5f6573;
+}
+
+.betaling-fout {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #9b2c2c;
+}
+
+.betaling-klaar {
+  background: #fff;
+  border-radius: 22px;
+  padding: 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.betaling-klaar__icoon {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #e5ebe3;
+  color: #5e7a56;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.betaling-klaar h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  color: #17213f;
+}
+
+.betaling-klaar p {
+  margin: 0;
+  font-size: 15px;
+  color: #5f6573;
+  max-width: 420px;
+  line-height: 1.6;
+}
+
+.betaling-klaar__acties {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .betaling-box,
+  .betaling-actie {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .betaling-box__rechts {
+    text-align: left;
+  }
+
+  .betaling-methode {
+    flex-wrap: wrap;
+  }
+}

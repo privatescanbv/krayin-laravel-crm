@@ -1,0 +1,14 @@
+:root{
+--sh-none: none; /* @kind shadow */
+--sh-1: 0 1px 2px rgba(3,59,74,.06);
+--sh-2: 0 4px 14px rgba(3,59,74,.08);
+--sh-3: 0 10px 30px rgba(3,59,74,.12);
+--sh-lift: 0 14px 34px rgba(3,59,74,.16);
+--sh-header: 0 2px 8px rgba(0,0,0,.14); /* soft shadow under the sticky header */
+--sh-inset-field: inset 0 0 0 1px var(--border-field);
+--ring-focus: 0 0 0 3px rgba(69,204,197,.45);
+/* Protection gradient for text over full-bleed photography */
+--scrim-deep: linear-gradient(180deg, rgba(3,59,74,.78) 0%, rgba(3,59,74,.55) 45%, rgba(3,59,74,.82) 100%); /* @kind other */
+--scrim-bottom: linear-gradient(0deg, rgba(3,59,74,.85) 0%, rgba(3,59,74,0) 70%); /* @kind other */
+}
+

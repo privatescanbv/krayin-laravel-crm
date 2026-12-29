@@ -1,0 +1,69 @@
+﻿lopen > 1 ? (WOORD[nVerlopen] || nVerlopen) + ' ervan zijn al over de datum. ' : 'Ze zijn allemaal binnen 3 dagen nodig. ')
+      + 'Rond ze achter elkaar af, we leiden je stap voor stap.';
+    const reeks = s.reeks || [];
+    const reeksOpen = reeks.filter(k => !s.done[k]);
+    const curKey = s.screen === 'form' ? (s.formKind === 'mri' ? 'mri' : 'form') : s.screen;
+    const inReeks = ['form', 'sign', 'pay'].includes(s.screen) && reeks.includes(curKey);
+    const reeksGedaan = reeks.length - reeksOpen.length;
+    const reeksStap = Math.min(reeks.length, reeksGedaan + (s.done[curKey] ? 0 : 1));
+    const reeksNext = reeksOpen.find(k => k !== curKey);
+    const reeksNextTaak = acties.find(a => a.key === reeksNext);
+
+    const RECHTEN = [
+      { key: 'pgBekijken',    groep: 'zien', label: 'Persoonlijke gegevens bekijken' },
+      { key: 'afsprBekijken', groep: 'zien', label: 'Afspraken bekijken' },
+      { key: 'docBekijken',   groep: 'zien', label: 'Documenten bekijken en downloaden' },
+      { key: 'formBekijken',  groep: 'zien', label: 'Formulieren en vragenlijsten bekijken' },
+      { key: 'berBekijken',   groep: 'zien', label: 'Berichten bekijken' },
+      { key: 'formInvullen',  groep: 'doen', label: 'Formulieren en vragenlijsten invullen' },
+      { key: 'berVersturen',  groep: 'doen', label: 'Berichten versturen' },
+      { key: 'afsprWijzigen', groep: 'doen', label: 'Afspraken wijzigen of annuleren' },
+      { key: 'pgWijzigen',    groep: 'doen', label: 'Persoonlijke gegevens wijzigen' }
+    ];
+    const GEM = [
+      { key: 'peter', naam: 'Peter de Vries', initials: 'PV', relatie: 'Partner', mail: 'p.devries@voorbeeld.nl',
+        status: 'Actief', statusBg: STATUS.done.bg, statusInk: STATUS.done.ink, sinds: 'toegang sinds 2 september' },
+      { key: 'anne', naam: 'Anne de Vries', initials: 'AV', relatie: 'Dochter', mail: 'anne.devries@voorbeeld.nl',
+        status: 'Uitnodiging verstuurd', statusBg: STATUS.open.bg, statusInk: STATUS.open.ink, sinds: 'uitgenodigd op 10 september' }
+    ];
+    const gemKey = s.rechten[s.gemachtigde] ? s.gemachtigde : GEM[0].key;
+    const gemachtigden = GEM.map(g => {
+      const r = s.rechten[g.key];
+      const n = RECHTEN.filter(x => r[x.key]).length;
+      const on = g.key === gemKey;
+      return { ...g, regel: g.relatie + ', ' + n + ' van ' + RECHTEN.length + ' rechten',
+               open: () => this.setState({ gemachtigde: g.key }),
+               bg: on ? '#f7f9fc' : 'transparent', border: on ? '#c9d3e4' : '#eee9df',
+               shadow: on ? 'inset 0 0 0 1px #c9d3e4' : 'none',
+               chev: on ? '#22376C' : '#c3cad8',
+               avBg: on ? '#22376C' : '#eef1f7', avInk: on ? '#ffffff' : '#5b6784' };
+    });
+    const gemActief = GEM.find(g => g.key === gemKey);
+    const gemVoornaam = gemActief.naam.split(' ')[0];
+    const gemInleiding = 'Bepaal wat ' + gemVoornaam + ' mag zien en doen. Alles staat standaard uit; je zet alleen aan wat je zelf wilt.';
+    const gemachtigdenAantal = GEM.length === 1 ? '1 persoon' : GEM.length + ' personen';
+    const mkRecht = groep => RECHTEN.filter(r => r.groep === groep).map(r => ({
+      label: r.label, on: !!s.rechten[gemKey][r.key],
+      toggle: () => this.setState({ rechten: { ...s.rechten,
+        [gemKey]: { ...s.rechten[gemKey], [r.key]: !s.rechten[gemKey][r.key] } } })
+    }));
+    const rechtenBekijken = mkRecht('zien');
+    const rechtenDoen = mkRecht('doen');
+
+    const DELEN = [
+      { key: 'huisarts', label: 'Verslagen delen met je huisarts', sub: 'Na elk onderzoek sturen we het verslag naar huisartsenpraktijk De Bleek in Enschede.' },
+      { key: 'verwijzer', label: 'Kopie naar de verwijzend specialist', sub: 'Alleen wanneer er bij ons een verwijzer bekend is.' },
+      { key: 'extern', label: 'Beelden beschikbaar stellen aan een andere zorgverlener', sub: 'Je vraagt hiervoor per keer een download-link aan.' }
+    ];
+    const delenRijen = DELEN.map(d => ({ label: d.label, sub: d.sub, on: !!s.delen[d.key],
+      toggle: () => this.setState({ delen: { ...s.delen, [d.key]: !s.delen[d.key] } }) }));
+
+    const LOG_PS = { tint: '#eef1f7', ink: '#3a4d7a' };
+    const LOG_AC = { tint: '#fdf0e7', ink: '#c8663a' };
+    const LOG_GE = { tint: '#eefaf9', ink: '#0a5064' };
+    const logboek = [
+      { tijd: 'Vandaag, 13:42', icon: 'log-in', wat: 'Aangemeld op het portaal', wie: d.name, waar: 'Chrome, Enschede', ...LOG_PS },
+      { tijd: 'Vandaag, 13:44', icon: 'file-text', wat: 'Radiologieverslag MRI knie geopend', wie: d.name, waar: 'Chrome, Enschede', ...LOG_PS },
+      { tijd: '11 september, 20:07', icon: 'shield-check', wat: 'Rechten van Peter de Vries aangepast', wie: d.name, waar: 'Chrome, Enschede', ...LOG_AC },
+      { tijd: '11 september, 09:15', icon: 'clipboard-check', wat: 'Gezondheidsvragenlijst verzonden', wie: d.name, waar: 'Safari, iPhone', ...LOG_PS },
+      { tijd: '10 september, 19:24', icon: 'log-in', wat: 'Aangemeld op het portaal', wie: d.name, waar: 'Safari, iPhone', ...LOG_PS

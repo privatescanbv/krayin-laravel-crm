@@ -1,0 +1,178 @@
+.datum-kiezer {
+  position: relative;
+}
+
+.datum-kiezer__veld {
+  position: relative;
+}
+
+.datum-kiezer__veld input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.datum-kiezer__knop {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #22376c;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.datum-kiezer__knop:hover:not(:disabled) {
+  background: #f3f3f0;
+}
+
+.datum-kiezer__paneel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(100%, 336px);
+  padding: 12px;
+  border: 1px solid #e2e2dd;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(23, 33, 63, 0.14);
+}
+
+.datum-kiezer__paneel.is-omhoog {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.datum-kiezer__kop {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 92px 32px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.datum-kiezer .keuze-lijst {
+  gap: 0;
+}
+
+.datum-kiezer .keuze-lijst__trigger,
+.veld .datum-kiezer .keuze-lijst__trigger {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 8px 0 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.datum-kiezer .keuze-lijst__menu {
+  max-height: 220px;
+  border-radius: 10px;
+}
+
+.datum-kiezer .keuze-lijst__optie {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.datum-kiezer__nav {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: #f3f3f0;
+  color: #22376c;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.datum-kiezer__week,
+.datum-kiezer__dagen {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.datum-kiezer__week {
+  margin-bottom: 4px;
+  color: #5f6573;
+  font-size: 12px;
+  text-align: center;
+}
+
+.datum-kiezer__dag {
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #17213f;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.datum-kiezer__dag:hover:not(:disabled) {
+  background: #f3f3f0;
+}
+
+.datum-kiezer__dag.is-buiten {
+  color: #8e92a0;
+}
+
+.datum-kiezer__dag.is-vandaag {
+  box-shadow: inset 0 0 0 1px #e9824e;
+}
+
+.datum-kiezer__dag.is-gekozen {
+  background: #22376c;
+  color: #fff;
+}
+
+.datum-kiezer__dag:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.datum-kiezer__voet {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.datum-kiezer__actie {
+  border: 0;
+  background: transparent;
+  color: #22376c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.datum-kiezer__actie:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.veld.is-ongeldig .datum-kiezer__veld input {
+  border-color: #d92d20;
+  background: #fffbfa;
+}
+
+@media (max-width: 420px) {
+  .datum-kiezer__paneel {
+    width: 100%;
+  }
+
+  .doc-filters__datum .datum-kiezer__paneel {
+    width: min(350px, calc(100vw - 32px));
+  }
+}

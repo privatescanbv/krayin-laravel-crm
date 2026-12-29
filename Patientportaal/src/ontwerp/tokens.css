@@ -1,0 +1,209 @@
+/**
+ * Design tokens — letterlijk uit patient_desktop / patient_mobile.
+ * Privatescan: #F3F3F0 canvas + navy #22376C + apricot #E9824E (Geist).
+ * Herniapoli: mint/deep teal + coral (Saira / Mulish).
+ */
+
+:root,
+[data-merk='privatescan'] {
+  --ps-navy: #22376c;
+  --ps-navy-800: #1a2b56;
+  --ps-navy-900: #162445;
+  --ps-apricot: #e9824e;
+  --ps-apricot-deep: #df7f4c;
+  --ps-apricot-ink: #be5d25;
+  --ps-apricot-wash: #f8d6c0;
+  --ps-apricot-100: #fbefe5;
+  /* Verlopen / zware urgentie (patient_desktop) */
+  --ps-terracotta: #b9592a;
+  --ps-page: #f3f3f0;
+  --ps-porcelain: #faf9f5;
+  --ps-shell: #fdfcfa;
+  --ps-white: #fff;
+  --ps-line: #e2e2dd;
+  --ps-line-strong: #e2e2dd;
+  --ps-field: #d6d6d0;
+  --ps-ink: #22376c;
+  --ps-heading: #17213f;
+  --ps-body: #5f6573;
+  --ps-muted: #8e92a0;
+  --ps-cool-100: #cedbee;
+  --ps-sage: #8fa188;
+  --ps-sage-ink: #5e7a56;
+  --ps-sage-wash: #e5ebe3;
+  --ps-hover-row: #fcfbf9;
+
+  --surface-page: var(--ps-page);
+  --surface-alt: var(--ps-page);
+  --surface-card: var(--ps-white);
+  --surface-bar: var(--ps-shell);
+  --surface-deep: var(--ps-navy);
+  --surface-wash: linear-gradient(180deg, #f3f6fb 0%, var(--ps-page) 100%);
+  --surface-overlay: rgba(6, 42, 55, 0.6);
+  --surface-taak: var(--ps-apricot-wash);
+  --surface-icoon: var(--ps-cool-100);
+
+  --text-heading: var(--ps-heading);
+  --text-body: var(--ps-body);
+  --text-ink: var(--ps-ink);
+  --text-muted: var(--ps-muted);
+  --text-inverse: #fff;
+  --text-link: var(--ps-navy);
+  --text-link-hover: var(--ps-apricot);
+  --text-accent: var(--ps-apricot);
+
+  --border-hairline: var(--ps-line);
+  --border-strong: var(--ps-line-strong);
+  --border-field: var(--ps-field);
+  --border-focus: var(--ps-apricot);
+
+  --btn-primary-bg: var(--ps-navy);
+  --btn-primary-hover: var(--ps-navy-800);
+  --btn-primary-text: #fff;
+  --btn-accent-bg: var(--ps-apricot);
+  --btn-accent-hover: var(--ps-apricot-deep);
+  --btn-accent-text: #fff;
+  --btn-accent-shadow: 0 4px 14px rgba(233, 130, 78, 0.25);
+  --btn-ghost-border: var(--ps-navy);
+
+  --badge-urgent: var(--ps-apricot);
+  --badge-urgent-deep: var(--ps-terracotta);
+  --badge-nav: var(--ps-navy);
+  --nav-active-bg: #f3f3f0;
+  --nav-hover-bg: #f3f3f0;
+  --nav-mark: #45ccc5;
+  --toggle-on: var(--ps-navy);
+  --toggle-off: #d7d3cb;
+
+  --font-core: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: var(--font-core);
+
+  --shadow-card: 0 2px 16px rgba(34, 55, 108, 0.04);
+  --shadow-card-hover: 0 18px 40px -22px rgba(34, 55, 108, 0.35);
+  --shadow-nav: 0 2px 4px rgba(34, 55, 108, 0.02);
+  --shadow-overlay: 0 44px 96px -32px rgba(6, 42, 55, 0.55), 0 2px 6px -2px rgba(6, 42, 55, 0.12);
+  --shadow-lift: 0 18px 40px -22px rgba(34, 55, 108, 0.35);
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-card: 22px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --sidebar-width: 248px;
+  --sidebar-width-collapsed: 80px;
+  --header-height: 72px;
+  --mob-nav-height: 70px;
+  --space-page: 28px;
+  --space-sectie: 48px;
+  --max-content: 1240px;
+  --control-h: 44px;
+}
+
+[data-merk='herniapoli'] {
+  --hp-deep: #033b4a;
+  --hp-mint: #45ccc5;
+  --hp-mint-dark: #38a6a0;
+  --hp-coral: #f58693;
+  --hp-coral-dark: #e46b7a;
+  --hp-orange: #ffa219;
+  --hp-mint-050: #eefaf9;
+  --hp-mint-100: #daf4f2;
+  --hp-sky-050: #ecfafe;
+  --hp-grey-050: #f9fbfb;
+  --hp-grey-100: #f1f3f5;
+  --hp-grey-500: #7b98a1;
+
+  --surface-page: #f3f3f0;
+  --surface-alt: var(--hp-mint-050);
+  --surface-card: #ffffff;
+  --surface-bar: #ffffff;
+  --surface-deep: var(--hp-deep);
+  --surface-wash: linear-gradient(180deg, var(--hp-sky-050) 0%, #f3f3f0 100%);
+  --surface-overlay: rgba(3, 59, 74, 0.9);
+  --surface-taak: #dff5f3;
+  --surface-icoon: var(--hp-mint-100);
+
+  --text-heading: var(--hp-deep);
+  --text-body: #3d5a63;
+  --text-ink: var(--hp-deep);
+  --text-muted: var(--hp-grey-500);
+  --text-link: var(--hp-deep);
+  --text-link-hover: var(--hp-mint-dark);
+  --text-accent: var(--hp-coral-dark);
+
+  --border-hairline: #e2e2dd;
+  --border-strong: #d0e2e1;
+  --border-field: #c5d4d6;
+  --border-focus: var(--hp-mint);
+
+  --btn-primary-bg: var(--hp-deep);
+  --btn-primary-hover: var(--hp-mint);
+  --btn-accent-bg: var(--hp-coral);
+  --btn-accent-hover: var(--hp-coral-dark);
+  --btn-accent-shadow: 0 4px 14px rgba(245, 134, 147, 0.28);
+  --btn-ghost-border: var(--hp-deep);
+
+  --badge-urgent: var(--hp-orange);
+  --badge-nav: #22376c;
+  --nav-active-bg: #f3f3f0;
+  --nav-hover-bg: #f3f3f0;
+  --nav-mark: #45ccc5;
+  --toggle-on: var(--hp-deep);
+  --toggle-off: #c9d5d7;
+
+  --font-core: 'Saira', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Mulish', 'Saira', sans-serif;
+
+  --shadow-card: 0 2px 14px rgba(3, 59, 74, 0.05);
+  --shadow-card-hover: 0 18px 40px -22px rgba(3, 59, 74, 0.28);
+  --shadow-lift: 0 18px 40px -22px rgba(3, 59, 74, 0.28);
+}
+
+[data-a11y-contrast='hoog'] {
+  --text-heading: #000;
+  --text-body: #111;
+  --text-muted: #222;
+  --text-ink: #000;
+  --text-link: #000;
+  --text-accent: #000;
+  --border-hairline: #000;
+  --border-strong: #000;
+  --border-field: #000;
+  --border-focus: #000;
+  --surface-page: #fff;
+  --surface-alt: #f2f2f2;
+  --surface-card: #fff;
+  --surface-bar: #fff;
+  --surface-wash: #fff;
+  --surface-taak: #e8e8e8;
+  --surface-icoon: #e8e8e8;
+  --nav-active-bg: #e8e8e8;
+  --nav-hover-bg: #f2f2f2;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-nav: none;
+  --shadow-overlay: none;
+  --shadow-lift: none;
+  --btn-ghost-border: #000;
+  --toggle-off: #bbb;
+  --toggle-on: #000;
+}
+
+[data-a11y-letters='groot'] {
+  font-size: 112.5%;
+}
+
+[data-a11y-compact='aan'] {
+  --space-page: 18px;
+  --space-sectie: 28px;
+  --radius-card: 16px;
+  --radius-xl: 18px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --space-sectie: 28px;
+  }
+}

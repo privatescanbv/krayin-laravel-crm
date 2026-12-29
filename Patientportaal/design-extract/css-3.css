@@ -1,0 +1,35 @@
+:root{
+/* Single-family system. Saira across the whole brand — display, UI and body.
+   Sizes below are measured from a 1:1 screenshot of herniapoli.nl (PTED operatie page, 2560px viewport)
+   and cross-checked against the live theme CSS (h1 3.75rem / 4.375rem). The site uses no letter-spacing. */
+--font-core: "Saira", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+--font-body: var(--font-core);
+--font-display: var(--font-core);
+--font-accent: "Mulish", "Saira", sans-serif; /* hero subtitles + slogan only */
+
+--fw-light: 300; /* @kind font */
+--fw-regular: 400; /* @kind font */
+--fw-medium: 500; /* @kind font */
+--fw-semibold: 600; /* @kind font */
+--fw-bold: 700; /* @kind font */
+--fw-black: 800; /* @kind font */
+
+--fs-hero: 60px;      --lh-hero: 1.1667; /* @kind other */  --ls-hero: 0px; /* @kind other */
+--fs-h1: 60px;        --lh-h1: 1.1667; /* @kind other */    --ls-h1: 0px; /* @kind other */     /* 60 / 70 — page title */
+--fs-h2: 32px;        --lh-h2: 1.375; /* @kind other */     --ls-h2: 0px; /* @kind other */     /* section heading */
+--fs-h3: 26px;        --lh-h3: 1.35; /* @kind other */      --ls-h3: 0px; /* @kind other */     /* step titles, band titles */
+--fs-h4: 20px;        --lh-h4: 1.4; /* @kind other */       --ls-h4: 0px; /* @kind other */     /* card titles, footer headings, FAQ */
+--fs-h5: 18px;        --lh-h5: 1.45; /* @kind other */      /* nav items, TOC items */
+--fs-h6: 16px;        --lh-h6: 1.5; /* @kind other */
+--fs-lead: 26px;      --lh-lead: 1.615; /* @kind other */   /* testimonial quote 26 / 42 */
+--fs-body: 16px;      --lh-body: 2; /* @kind other */       /* 16 / 32 — body copy everywhere */
+--fs-small: 14px;     --lh-small: 1.7; /* @kind other */    /* breadcrumb, review count */
+--fs-caption: 13px;   --lh-caption: 1.45; /* @kind other */ /* copyright line */
+--fs-button: 16px;    --ls-button: 0px; /* @kind other */
+--fs-eyebrow: 13px;   --ls-eyebrow: 1.2px; /* @kind other */
+--fs-hero-sub: 26px;  /* Mulish 300, homepage hero */
+--fs-hero-sub-lg: 36px; --lh-hero-sub-lg: 1.55; /* @kind other */ /* Mulish 300, Over ons hero */
+--fs-usp: 22px;
+--fs-number: 76px;    /* the big step numerals in "Pijnvrij in 3 stappen" */
+}
+

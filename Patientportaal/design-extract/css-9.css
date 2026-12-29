@@ -1,0 +1,17 @@
+:root{
+/* Brand — navy */
+--ps-navy-900:#162445;--ps-navy-800:#1e3158;--ps-navy:#243763;--ps-navy-700:#2e4172;--ps-navy-600:#3a4d7a;--ps-navy-500:#536b9c;--ps-navy-400:#8ba2d4;
+/* Brand — apricot */
+--ps-apricot:#ee8c5a;--ps-apricot-deep:#df7f4c;--ps-apricot-ink:#be5d25;--ps-apricot-100:#fbefe5;--ps-apricot-150:#fbe9df;--ps-apricot-200:#f5ebe4;
+/* Warm neutrals (surfaces) */
+--ps-porcelain:#faf9f5;--ps-paper:#fbfaf6;--ps-linen:#f6f4ee;--ps-shell:#fdfcfa;--ps-white:#fff;
+--ps-line:#eceae5;--ps-line-strong:#e5e3de;--ps-line-warm:#e8e6df;--ps-pill-bg:#f1f0ea;--ps-hover-warm:#f1eff1;
+/* Cool neutrals (text + cool tints) */
+--ps-ink:#243763;--ps-body:#526085;--ps-muted:#64748b;--ps-slate:#4a5a70;--ps-steel:#8694a8;
+--ps-cool-100:#eef4f9;--ps-cool-150:#edf0f4;--ps-cool-200:#dbe2ea;--ps-cool-300:#e4dfd6;
+/* Sage / success */
+--ps-sage:#8fa188;--ps-sage-dot:#93a78d;--ps-sage-700:#75856f;--ps-sage-800:#5d6b58;--ps-sage-100:#e5ebe3;--ps-sage-50:#f4f6f3;
+/* Accent */
+--ps-star:#f2b016;--ps-black:#000;
+}
+

@@ -1,0 +1,41 @@
+﻿lor:#fff;font-size:15px;font-weight:500;white-space:nowrap">
+            {{ taakBalk.cta }}
+            <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="arrow-right" size="16" hint-size="16px,16px"></x-import>
+          </span>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{ isOverzicht }}" hint-placeholder-val="{{ true }}">
+        <div data-m="ovgap" style="display:flex;flex-direction:column;gap:48px">
+
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap">
+            <div style="min-width:0;display:flex;flex-direction:column;gap:12px">
+              
+              <h1 data-m="h1" style="font-size:40px;line-height:1.06;font-weight:400;letter-spacing:-.04em;color:#17213F;text-wrap:balance">Goedemiddag, {{ firstName }}</h1>
+              <p style="font-size:17px;line-height:1.65;color:#5F6573;max-width:60ch;text-wrap:pretty">{{ overviewLead }}</p>
+            </div>
+            <span data-m="hide-s" style="font-size:13.5px;color:#8E92A0;white-space:nowrap">Vorige aanmelding: 10 september, 19:24</span>
+          </div>
+
+          <sc-if value="{{ heeftReeksMelding }}">
+            <div style="display:flex;align-items:center;gap:10px;margin-top:-24px;background:#fff;border-radius:16px;padding:14px 18px;font-size:15px;font-weight:500;color:#5E7A56">
+              <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="circle-check" size="17" hint-size="17px,17px"></x-import>
+              <span>{{ reeksMelding }}</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ heeftVolgende }}">
+            <section data-tour="afspraak" style="position:relative">
+              <div style="position:absolute;top:0;left:0;z-index:1;background:#F3F3F0;padding:0 10px 10px 0;border-bottom-right-radius:22px">
+                <span style="display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;background:#fff;font-size:14px;font-weight:500;color:#17213F;white-space:nowrap">Eerstvolgende afspraak</span>
+                <span style="position:absolute;top:0;right:-22px;width:22px;height:22px;background:radial-gradient(circle at 100% 100%,rgba(243,243,240,0) 21.5px,#F3F3F0 22px)"></span>
+                <span style="position:absolute;left:0;bottom:-22px;width:22px;height:22px;background:radial-gradient(circle at 100% 100%,rgba(243,243,240,0) 21.5px,#F3F3F0 22px)"></span>
+              </div>
+              <div style="background:{{ ak.bg }};border-radius:28px;color:#17213F;overflow:hidden;padding:10px">
+                <div data-m="pad padtop akgrid" style="display:flex;align-items:center;flex-wrap:wrap;gap:24px 32px;padding:68px 30px 30px">
+                  <span data-m="akdate" style="flex:0 0 auto;width:96px;border-radius:16px;overflow:hidden;background:#fff;text-align:center">
+                    <span style="display:block;background:#22376C;padding:5px 0;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#fff">{{ volgende.maandKort }}</span>
+                    <span style="display:block;padding:10px 0 2px;font-size:44px;font-weight:300;color:#17213F;letter-spacing:-.05em;line-height:1">{{ volgende.dagNr }}</span>
+                    <span style="display:block;padding:0 0 10px;font-size:12.5px;font-weight:500;color:#5F6573">{{ volgende.weekdagKort }}</span>
+                  </span>
+                  <div data-m="akinfo" style="flex:1 1 360px;min-width:0

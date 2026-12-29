@@ -1,0 +1,49 @@
+r:#E9824E">Downloaden</button>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
+              <sc-if value="{{ docLeeg }}">
+                <div style="padding:28px 20px;text-align:center">
+                  <p style="font-size:14px;color:#5F6573">Geen bestanden gevonden met deze filters.</p>
+                  <button type="button" sc-camel-on-click="{{ docWissen }}" style="margin-top:8px;border:0;background:transparent;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:500;color:#17213F">Filters wissen</button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHelp }}">
+        <div data-screen-label="Help" style="display:flex;flex-direction:column;gap:28px">
+          <div>
+            <h1 data-m="h1" style="font-size:32px;line-height:1.12;font-weight:400;letter-spacing:-.035em;color:#17213F;text-wrap:balance;">Help</h1>
+            <p style="font-size:15.5px;color:#5F6573;margin-top:6px">Hulp bij het gebruik van het portaal</p>
+          </div>
+
+          
+
+          <label style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:540px">
+            <span style="font-size:13px;font-weight:500;color:#5F6573">Zoeken in hulp</span>
+            <span style="position:relative;display:flex;align-items:center">
+              <span style="position:absolute;left:13px;display:flex;color:#5F6573;pointer-events:none">
+                <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="search" size="16" hint-size="16px,16px"></x-import>
+              </span>
+              <input type="text" value="{{ helpZoek }}" sc-camel-on-change="{{ helpZoekChange }}" placeholder="Waar kunnen we je mee helpen?" style="width:100%;height:44px;padding:0 14px 0 38px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14px;outline:none" style-focus="border-color:#243763">
+            </span>
+          </label>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px">
+            <section style="flex:2 1 440px;min-width:0;background:#fff;border-radius:22px;padding:24px 26px 10px">
+              <h2 style="font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em;color:#17213F;margin-bottom:6px">Veelgestelde vragen</h2>
+              <div style="display:flex;flex-direction:column">
+                <sc-for list="{{ helpVragen }}" as="v" hint-placeholder-count="4">
+                  <div style="border-top:{{ v.rand }}">
+                    <button type="button" sc-camel-on-click="{{ v.toggle }}" aria-expanded="{{ v.open }}" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:transparent;cursor:pointer;padding:16px 0;font-size:15px;font-weight:500;color:#17213F;letter-spacing:-.01em" style-hover="color:#B9592A">
+                      <span style="flex:1;min-width:0">{{ v.vraag }}</span>
+                      <span style="display:flex;color:#5F6573;transform:rotate({{ v.rot }});transition:transform .2s cubic-bezier(0,0,.2,1)"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="chevron-right" size="16" hint-size="16px,16px"></x-import></span>
+                    </button>
+                    <sc-if value="{{ v.open }}">
+                      <div style="padding:0 30px 18px 0;display:flex;flex-direction:column;align-items:flex-start;gap:12px">
+                        <p style="font-size:14.5px;line-height:1.6;color:#465068;text-wrap:pretty">{{ v.antwoord }}</p>
+                        <button type="button" sc-camel-on-click="{{ v.ga }}" style="display:inline-flex;align-items:center;gap:6px;border:0;background:tra

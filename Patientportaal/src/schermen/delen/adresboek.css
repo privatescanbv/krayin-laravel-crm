@@ -1,0 +1,30 @@
+.adresboek {
+  max-width: 820px;
+  width: 100%;
+}
+
+.adresboek__form {
+  margin-top: 1.15rem;
+}
+
+.adresboek__lijst {
+  margin-top: 1.15rem;
+}
+
+.adresboek__acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.tabel--adresboek .tabel-kop,
+.tabel--adresboek .tabel-rij {
+  grid-template-columns: 1.4fr 1.6fr 180px;
+}
+
+@media (max-width: 720px) {
+  .adresboek__acties {
+    justify-content: flex-start;
+  }
+}

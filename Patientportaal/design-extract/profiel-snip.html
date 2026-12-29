@@ -1,0 +1,74 @@
+eranderen niets aan het opgeslagen beeld.</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isProfiel }}">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <sc-if value="{{ accHeeftTerug }}">
+            <button type="button" sc-camel-on-click="{{ accTerug }}" style="align-self:flex-start;border:0;background:transparent;cursor:pointer;font-family:inherit;font-size:14px;color:#5F6573;display:inline-flex;align-items:center;gap:6px;padding:0" style-hover="color:#17213F">
+              <x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="arrow-left" size="15" hint-size="15px,15px"></x-import>
+              {{ accTerugLabel }}
+            </button>
+          </sc-if>
+
+          <sc-if value="{{ accHome }}" hint-placeholder-val="{{ true }}">
+            <div data-screen-label="Mijn account" style="display:flex;flex-direction:column;gap:24px">
+            <div>
+              <h1 data-m="h1" style="font-size:32px;line-height:1.12;font-weight:400;letter-spacing:-.035em;color:#17213F;text-wrap:balance;">Mijn account</h1>
+              <p style="font-size:15.5px;color:#5F6573;margin-top:6px;max-width:74ch;text-wrap:pretty">Persoonsgegevens, instellingen en toegang</p>
+            </div>
+            <sc-if value="{{ accHeeftMelding }}">
+              <div role="status" style="display:flex;align-items:center;gap:10px;background:#e5ebe3;color:#5E7A56;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:500">
+                <span style="display:flex;flex:0 0 auto"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="circle-check" size="17" hint-size="17px,17px"></x-import></span>
+                <span>{{ accMelding }}</span>
+              </div>
+            </sc-if>
+            <div key="{{ pfKey }}" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+              <div style="flex:1 1 620px;min-width:0;display:flex;flex-direction:column;gap:20px">
+                <section style="background:#fff;border-radius:22px;box-shadow:none;padding:24px 26px">
+                  <h2 style="font-size:19px;line-height:1.25;font-weight:500;letter-spacing:-.015em;color:#17213F;margin-bottom:18px">Persoonsgegevens</h2>
+                  <div data-m="f6" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px">
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 2">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Aanhef</span>
+                      <span style="position:relative;display:flex;align-items:center">
+                        <sc-raw-select sc-camel-default-value="{{ pf.aanhef }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none;appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer" style-focus="border-color:#243763">
+                          <option value="">Selecteer aanhef</option>
+                          <option value="dhr">De heer</option>
+                          <option value="mevr">Mevrouw</option>
+                          <option value="anders">Geen voorkeur</option>
+                        </sc-raw-select>
+                        <span style="position:absolute;right:13px;display:flex;color:#5F6573;pointer-events:none"><x-import component-from-global-scope="PrivatescanDesignSystem_1dc206.Icon" name="chevron-down" size="16" hint-size="16px,16px"></x-import></span>
+                      </span>
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 1">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Initialen</span>
+                      <input type="text" sc-camel-default-value="{{ pf.initialen }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none" style-focus="border-color:#243763">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 3">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Voornaam</span>
+                      <input type="text" sc-camel-default-value="{{ pf.voornaam }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none" style-focus="border-color:#243763">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 2">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Tussenvoegsel</span>
+                      <input type="text" sc-camel-default-value="{{ pf.tussen }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none" style-focus="border-color:#243763">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 4">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Achternaam</span>
+                      <input type="text" sc-camel-default-value="{{ pf.achternaam }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none" style-focus="border-color:#243763">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 2">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Tussenvoegsel</span>
+                      <input type="text" sc-camel-default-value="{{ pf.leeg }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none" style-focus="border-color:#243763">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 4">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Aangetrouwde achternaam</span>
+                      <input type="text" sc-camel-default-value="{{ pf.leeg }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none" style-focus="border-color:#243763">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 2">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Geboortedatum</span>
+                      <input type="text" sc-camel-default-value="{{ pf.geboorte }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none" style-focus="border-color:#243763">
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:7px;min-width:0;grid-column:span 2">
+                      <span style="font-size:13px;font-weight:500;color:#5F6573">Geslacht</span>
+                      <span style="position:relative;display:flex;align-items:center">
+                        <sc-raw-select sc-camel-default-value="{{ pf.geslacht }}" style="box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid #D6D6D0;background:#fff;color:#17213F;font-family:inherit;font-size:14.5px;outline:none;appe

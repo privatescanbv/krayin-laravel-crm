@@ -1,0 +1,193 @@
+﻿
+=== patient_desktop.html size=1284653 ===
+manifest start: {"5be50dd7-27ed-4a08-8f9b-f297ef3fe696":{"mime":"image/svg+xml","compressed":tru
+assets: 27
+  font/woff2: 13
+    0d959ca1-d710-49c1-9b50-eb7dd09a8b95
+    db562070-7e67-4466-b745-9efe5f746194
+    9c346ac1-b683-40ef-bd09-cb206bb88889
+    505a68cc-7b2b-4ffc-823e-bdd0512e9f8d
+    85cbbe92-ded3-4533-b2eb-feed5b7ee056
+    4a02788d-fe54-467a-ad5a-ef3c55c40482
+    eaae4693-8bd2-458c-8832-9dd98a483116
+    b17edde7-2283-4e5b-ab91-bdf9ec161bd7
+    19f9b6b8-be45-4980-b9e3-1ee722219656
+    95b5aacc-597a-4023-83aa-a9a6e9807d6b
+    d57de16c-1a4f-4818-ba26-f204db258791
+    04ff9036-c267-406a-b314-196d266f7a2f
+    52ae0c74-7fbb-4cd3-88e0-20a482216c5e
+  text/html: 5
+  text/javascript: 4
+  application/javascript: 3
+  image/svg+xml: 1
+    5be50dd7-27ed-4a08-8f9b-f297ef3fe696
+  image/png: 1
+    95ce98db-5502-47b6-9a63-c0512f1bb38f
+page_order: []
+template chars: 466057
+template head: <!DOCTYPE html> <html><head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1">
+  IMG 95ce98db-5502-47b6-9a63-c0512f1bb38f mime=image/png alt="Privatescan"
+  IMG 5be50dd7-27ed-4a08-8f9b-f297ef3fe696 mime=image/svg+xml alt="Herniapoli"
+url(uuid) refs: 18
+  FONT 0d959ca1-d710-49c1-9b50-eb7dd09a8b95 font/woff2
+  URL 60bafc82-6964-41c8-ae2a-94262fa4a4e0 text/html
+  URL a3848ab7-37bf-42e0-a936-4f178d499939 text/html
+  URL dfc872fa-230e-47e9-ab1d-137eb4f45f4d text/html
+  URL cf2781c4-e5ec-4e0f-ad0d-0f48a91f9a67 text/html
+  FONT db562070-7e67-4466-b745-9efe5f746194 font/woff2
+  FONT 9c346ac1-b683-40ef-bd09-cb206bb88889 font/woff2
+  FONT 505a68cc-7b2b-4ffc-823e-bdd0512e9f8d font/woff2
+  FONT 85cbbe92-ded3-4533-b2eb-feed5b7ee056 font/woff2
+  FONT 4a02788d-fe54-467a-ad5a-ef3c55c40482 font/woff2
+  URL 406e0cdd-30ae-4376-b718-6db9c8991b14 text/html
+  FONT eaae4693-8bd2-458c-8832-9dd98a483116 font/woff2
+  FONT b17edde7-2283-4e5b-ab91-bdf9ec161bd7 font/woff2
+  FONT 19f9b6b8-be45-4980-b9e3-1ee722219656 font/woff2
+  FONT 95b5aacc-597a-4023-83aa-a9a6e9807d6b font/woff2
+  FONT d57de16c-1a4f-4818-ba26-f204db258791 font/woff2
+  FONT 04ff9036-c267-406a-b314-196d266f7a2f font/woff2
+  FONT 52ae0c74-7fbb-4cd3-88e0-20a482216c5e font/woff2
+raster image assets: 1
+  PHOTO 95ce98db-5502-47b6-9a63-c0512f1bb38f mime=image/png occurrences=6
+    ctx: ton> </sc-if> <div style="display:{{ sbFlexDisp }};align-items:center;gap:12px;padding:4px 8px 0;opacity:.6"> <img src="95ce98db-5502-47b6-9a63-c0512f1bb38f" alt="Privatescan" style="display:block;height:15px;width:auto;filter:{{ sb.logoFilter }};opacity:{{ sb.logoOp }}"> <span style="wi
+    ctx: -f297ef3fe696" alt="Herniapoli" style="display:block;height:15px;width:auto"></sc-if> <sc-if value="{{ b.isPs }}"><img src="95ce98db-5502-47b6-9a63-c0512f1bb38f" alt="Privatescan" style="display:block;height:13px;width:auto"></sc-if> </span> <span style="font-size:17px;fo
+    ctx: alt="Herniapoli" style="display:block;height:14px;width:auto"></sc-if> <sc-if value="{{ volgende.isPs }}"><img src="95ce98db-5502-47b6-9a63-c0512f1bb38f" alt="Privatescan" style="display:block;height:12px;width:auto"></sc-if> </span> </div> 
+data-tour: [ 'acties', 'afspraak', 'demo', 'nav' ]
+is* flags: [
+  'isAfgerond',  'isAfspraken',
+  'isBeelden',   'isBerichten',
+  'isBestand',   'isConsult',
+  'isDay',       'isDocs',
+  'isDossier',   'isForm',
+  'isFormBasis', 'isFormMri',
+  'isHelp',      'isMri',
+  'isOpen',      'isOther',
+  'isOverzicht', 'isPast',
+  'isPay',       'isPlanned',
+  'isProfiel',   'isSign',
+  'isUitslag',   'isViewer',
+  'isZorg'
+]
+h1 samples: [
+  'Goedemiddag,',
+  'Afspraken',
+  'Mijn zorgtraject',
+  'Total Bodyscan Royal+',
+  'PTED operatie',
+  'Consult rugklachten',
+  'MRI lage rug',
+  'Behandeling nekhernia',
+  'Betaling',
+  'Betaling ontvangen',
+  'Mijn dossier',
+  'Chatberichten',
+  'Nieuw chatbericht',
+  'Bestanden',
+  'Help',
+  'Radiologieverslag',
+  'MRI knie rechts',
+  'Mijn account',
+  'Notificaties',
+  'Delen van gegevens',
+  'Toestemming bevestigen',
+  'Toestemming intrekken',
+  'Historie delen van gegevens',
+  'Machtigingen',
+  'Persoon machtigen',
+  'Rechten en controle',
+  'Rechten beheren',
+  'Wie heeft mijn gegevens bekeken?'
+]
+h2 text samples: [
+  'Nu te doen',
+  'Nieuw voor jou',
+  'Mijn actieve zorgtrajecten',
+  'Over deze afspraak',
+  'Route &amp;&nbsp;contact',
+  'Door jou te doen',
+  'Je afspraak',
+  'Tijdlijn',
+  'Voorbereiding',
+  'Uitslagen &amp; beelden',
+  'Documenten &amp; factuur',
+  'Veelgestelde vragen',
+  'Je twee afspraken',
+  'Voor jouw zorgverzekering',
+  'Na je consult',
+  'Documenten en factuur',
+  'Samenvatting zorgtraject',
+  'Resultaat',
+  'Verzekeringsdocumenten',
+  'MRI-beelden',
+  'Veiligheid in de MRI-scanner',
+  'Algemene gezondheid',
+  'Ondertekenen',
+  'Wat je betaalt',
+  'Kies je betaalmethode',
+  'Contact',
+  'Medische beelden',
+  'Persoonsgegevens',
+  'Contactgegevens en adres',
+  'Accountonderdelen',
+  'Jouw toestemmingen',
+  'Uitleg',
+  'Toestemming geven',
+  'Toestemming intrekken',
+  'Gegevens ontvanger',
+  'Rechten',
+  'Actieve rechten'
+]
+  empty/ready: <span style="text-wrap:pretty"><strong style="font-weight:500;color:#17213F">Je bent er klaar voor.</strong> Alles wat we van je nodig hebben is binnen.</span>
+  empty/ready: Volgt er geen operatie?
+  empty/ready: <div style="padding:28px 20px;text-align:center;font-size:14px;color:#5F6573">Geen onderwerpen gevonden.</div>
+  empty/ready: <p style="font-size:14px;color:#5F6573">Geen bestanden gevonden met deze filters.</p>
+  empty/ready: <p style="padding:14px 0 18px;font-size:14px;color:#5F6573">Geen vragen gevonden. Neem gerust contact met ons op.</p>
+  empty/ready: <option value="anders">Geen voorkeur</option>
+  empty/ready: t toestemming om gegevens te delen met de categorie {{ accCatLower }}. Er wordt geen individuele organisatie getoond.</p>
+  empty/ready: r:#5F6573;line-height:1.6;text-wrap:pretty">Na intrekken mogen vanaf dat moment geen nieuwe gegevens met deze categorie worden gedeeld op basis van deze toestemming.</p>
+  empty/ready: <p style="padding:22px 24px;font-size:14px;color:#5F6573">Geen toestemmingen gevonden voor deze filters.</p>
+  empty/ready: <p style="padding:22px 24px;font-size:14px;color:#5F6573">Geen activiteit gevonden voor deze filters.</p>
+  empty/ready: sico wordt wel verrekend. Wij sturen de aanvraag voor je in; jij hoeft daarvoor niets te doen.', time: '11:15' }
+  empty/ready: n in de scanner. Beelden en verslag gaan dezelfde ochtend naar Herniapoli. Neem geen sieraden of metalen voorwerpen mee in de scanruimte.',
+  empty/ready: return { label: c.label, on: !!t, ts: t ? accFmt(t, true) : 'Geen toestemming', tsInk: t ? '#5F6573' : '#9aa4b8',
+  empty/ready: ? '—' : (lijst.length ? lijst.join(', ').replace(/^./, c => c.toUpperCase()) : 'Geen rechten');
+  empty/ready: ? 'Je hebt nog geen afgerond zorgtraject. Zodra een zorgtraject klaar is, blijft het hier terugvindbaar.'
+  empty/ready: : 'Je hebt nu geen openstaand zorgtraject. Afgeronde zorgtrajecten vind je onder Afgerond.';
+  empty/ready: ? 'Je hebt nog geen afspraak gehad. Afspraken die zijn geweest blijven hier terugvindbaar.'
+  empty/ready: : 'Je hebt nu geen afspraak gepland. Afspraken die zijn geweest vind je onder Eerder.';
+  empty/ready: voorbereiding: 'Geen metalen voorwerpen of sieraden in de scanruimte. Meld een pacemaker, implantaat of zwangerschap vooraf.',
+  empty/ready: voorbereiding: 'Nuchter vanaf 24:00 uur de avond ervoor. Geen metalen voorwerpen of sieraden; meld een implantaat of zwangerschap vooraf.',
+  empty/ready: voorbereiding: 'Geen metalen voorwerpen of sieraden in de scanruimte.',
+  empty/ready: { label: 'Voorbereiding', waarde: info.voorbereiding || adRuw.note || 'Geen bijzondere voorbereiding nodig.' }
+  empty/ready: ? 'Je hebt op dit moment geen lopend onderzoek of behandeling.'
+  empty/ready: : 'Je hebt nog geen afgeronde onderzoeken of behandelingen. Zodra een zorgonderdeel is afgesloten, vind je het hier terug.',
+  hit "Mijn account": 15
+  hit "Persoonlijke": 2
+  hit "Contactgegevens": 1
+  hit "Machtigingen": 7
+  hit "Toegankelijkheid": 6
+  hit "Vorige aanmelding": 1
+  hit "Nu te doen": 1
+  hit "Nieuw voor jou": 1
+  hit "Eerstvolgende": 1
+  hit "scrim-hero": 1
+
+=== patient_mobile.html size=920257 ===
+manifest start: {"ebb8ccf4-7506-421b-b0a1-5e0f64124ad7":{"mime":"text/html","compressed":true,"d
+assets: 6
+  text/javascript: 3
+  font/woff2: 2
+    e962312c-663e-431e-80d0-91976732d3a5
+    05d0ce33-8462-4e5d-b109-28a0bdd5a9f6
+  text/html: 1
+page_order: []
+template chars: 7884
+template head: <!DOCTYPE html> <html><head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1">
+url(uuid) refs: 2
+  FONT e962312c-663e-431e-80d0-91976732d3a5 font/woff2
+  FONT 05d0ce33-8462-4e5d-b109-28a0bdd5a9f6 font/woff2
+raster image assets: 0
+data-tour: []
+is* flags: []
+h1 samples: []
+h2 text samples: []

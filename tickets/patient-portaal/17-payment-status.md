@@ -1,6 +1,6 @@
 # 17 — Betaalstatus per sale
 
-- **Status:** gebouwd, nog testen (29-12-2026).
+- **Status:** gedaan (29-12-2026). Getest in oplevering #96, gemerged in `development` (3cd619e9e).
   - `GET patient/{id}/sales/{saleId}` vult `payment_status` en `outstanding_amount` (`PatientSaleService::payment()`,
     `PatientPaymentStatus`); per order `Order::payableTotal()` en `netReceivedAmount()`, openstaand per order (min. 0) opgeteld.
   - Lijst en dashboard ongewijzigd. Beide velden worden in de api_http-log geredigeerd (`config/api-http-log.php`).

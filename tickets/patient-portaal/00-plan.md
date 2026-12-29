@@ -42,7 +42,7 @@ Bronnen:
 
 ## Tickets
 
-- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 09, 11–13. Gebouwd en getest (oplevering 96): 14, 15, 17, 19, 20. Deels: 16, 21. Gebouwd, nog te testen: 06. Open: 04, 18. Status en afwijkingen staan per ticket.
+- **Status:** deels (29-12-2026). Gebouwd: 01–03, 05, 08, 09, 11–13. Gebouwd en getest: 14, 15, 17, 19, 20 (oplevering 96). Deels: 16, 21. Gebouwd, nog te testen: 06. Open: 04, 18. Status en afwijkingen staan per ticket.
 
 | # | Ticket | Afhankelijk van | Grootte | Prio |
 |---|---|---|---|---|

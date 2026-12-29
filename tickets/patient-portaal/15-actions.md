@@ -1,6 +1,6 @@
 # 15 — Patiëntacties (`actions`)
 
-- **Status:** gebouwd, nog testen (29-12-2026), beperkte scope: alleen `document_request`.
+- **Status:** gedaan (29-12-2026). Getest in oplevering #96, gemerged in `development` (3cd619e9e)., beperkte scope: alleen `document_request`.
   - `GET actions` geeft echte data zonder `patient.stub` (`PatientActionService`); dashboard `open_actions` uit dezelfde bron.
   - CRM: knop **Document opvragen** op de sale (`POST admin/sales-leads/{id}/document-requests`).
   - Upload met `request_id` alleen voor een open verzoek van die persoon (anders 422).

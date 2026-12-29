@@ -1,6 +1,6 @@
 # 20 — Tijdlijn per sale
 
-- **Status:** gebouwd, nog testen (2026-12-29)
+- **Status:** gedaan (29-12-2026). Getest in oplevering #96, gemerged in `development` (3cd619e9e).
   - `GET sales/{id}/timeline` afgeleid uit "Status gewijzigd"-activities, afspraken en gepubliceerde "Verslagen"
     (`PatientSaleTimelineService`); stub en `patient.stub` op deze route verwijderd.
   - "Verslagen" heeft nu de systeemsleutel `report` (migratie `2026_12_29_110000`); daardoor niet meer te verwijderen.

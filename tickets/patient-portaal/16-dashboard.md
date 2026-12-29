@@ -1,6 +1,6 @@
 # 16 — `counters` uitbreiden tot dashboard
 
-- **Status:** gebouwd, te testen (29-12-2026). Repo krayin-laravel-crm, branch `factory/99-patient-portaal`.
+- **Status:** gebouwd, nog testen (2026-12-29)
   - `counters` is ongewijzigd (oude drie velden, getest). Nieuw: `GET dashboard` met `unread_messages`, `open_forms` (-1 bij Forms-fout), `unread_documents`, `next_appointment`, `open_actions` (uit `PatientActionService`, ticket 15), `sales` en `contact`. Query-aantal constant (getest).
   - `contact` komt uit env: `PATIENT_PORTAL_CONTACT_PHONE`, `_EMAIL`, `_OPENING_HOURS` (standaard null). Beheer vult de waarden per omgeving.
   - Tests: `tests/Feature/Api/patient/PatientDashboardTest.php` plus de bestaande counters-, actions-, sales- en kliniekroltests.

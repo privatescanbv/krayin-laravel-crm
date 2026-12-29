@@ -1,6 +1,10 @@
 # 17 — Betaalstatus per sale
 
-- **Status:** open (29-12-2026). Niet gebouwd: `payment_status` en `outstanding_amount` op het sale-detail zijn altijd `null`.
+- **Status:** gebouwd, nog testen (29-12-2026).
+  - `GET patient/{id}/sales/{saleId}` vult `payment_status` en `outstanding_amount` (`PatientSaleService::payment()`,
+    `PatientPaymentStatus`); per order `Order::payableTotal()` en `netReceivedAmount()`, openstaand per order (min. 0) opgeteld.
+  - Lijst en dashboard ongewijzigd. Beide velden worden in de api_http-log geredigeerd (`config/api-http-log.php`).
+  - Tests: `tests/Feature/Api/patient/PatientSalesTest.php`.
 
 **Trello:** https://trello.com/c/hcqJgphl
 **Trello-label:** `NOT_READY`

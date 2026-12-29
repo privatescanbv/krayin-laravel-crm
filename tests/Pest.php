@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\Sanctum;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
 use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
@@ -199,4 +201,22 @@ function createMainPurchasePrice(OrderItem $item, float $amount): void
 function insuranceAudit(): Builder
 {
     return Activity::query()->where('type', 'system')->where('additional->audit', Activity::AUDIT_INSURANCE);
+}
+
+/**
+ * Bearer headers for a patient-portal call as the Keycloak user $subject (API keys off, token mocked).
+ *
+ * @return array{Authorization: string}
+ */
+function asKeycloakPatient(string $subject): array
+{
+    config(['api.keys' => []]);
+    $socialiteUser = new SocialiteUser;
+    $socialiteUser->setRaw(['sub' => $subject]);
+    $socialiteUser->map(['id' => $subject]);
+    $provider = Mockery::mock();
+    $provider->shouldReceive('userFromToken')->andReturn($socialiteUser);
+    Socialite::shouldReceive('driver')->with('keycloak')->andReturn($provider);
+
+    return ['Authorization' => 'Bearer test-token'];
 }

@@ -60,8 +60,10 @@ return [
     | Extra keys per route name, for fields that are only sensitive there.
     |--------------------------------------------------------------------------
     | Forms alerts: title, message and alert key can describe an answer (health data).
+    | Patient sale detail: payment status and outstanding amount are financial (also redacted in the response body).
     */
     'redact_input_keys_by_route' => [
-        'api.forms.alerts.store' => ['alert_key', 'title', 'message'],
+        'api.forms.alerts.store'  => ['alert_key', 'title', 'message'],
+        'api.patient.sales.show'  => ['payment_status', 'outstanding_amount'],
     ],
 ];

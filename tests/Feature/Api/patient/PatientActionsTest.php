@@ -13,8 +13,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
-use Laravel\Socialite\Facades\Socialite;
-use Laravel\Socialite\Two\User as SocialiteUser;
 use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 
@@ -59,19 +57,6 @@ function documentRequestFor(SalesLead $sale, Person $person, DocumentType $type,
     }
 
     return $task;
-}
-
-function asKeycloakPatient(string $subject): array
-{
-    config(['api.keys' => []]);
-    $socialiteUser = new SocialiteUser;
-    $socialiteUser->setRaw(['sub' => $subject]);
-    $socialiteUser->map(['id' => $subject]);
-    $provider = Mockery::mock();
-    $provider->shouldReceive('userFromToken')->andReturn($socialiteUser);
-    Socialite::shouldReceive('driver')->with('keycloak')->andReturn($provider);
-
-    return ['Authorization' => 'Bearer test-token'];
 }
 
 function uploadForRequest(object $test, string $keycloakId, ?int $requestId): TestResponse

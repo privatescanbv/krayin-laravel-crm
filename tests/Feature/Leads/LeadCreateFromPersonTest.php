@@ -14,7 +14,8 @@ beforeEach(function () {
 });
 
 test('create lead page prefills the person from person_id', function () {
-    $person = Person::factory()->create();
+    // Fixed name: the page renders it through @json, so a faker name like "O'Reilly" becomes O\u0027Reilly.
+    $person = Person::factory()->create(['first_name' => 'Jan', 'lastname_prefix' => null, 'last_name' => 'Jansen']);
 
     $this->get(route('admin.leads.create', ['person_id' => $person->id]))
         ->assertOk()

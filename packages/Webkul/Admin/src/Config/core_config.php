@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Anamnesis\FormDeadline;
+
 return [
     /**
      * General.
@@ -191,26 +193,26 @@ return [
                 'name'       => 'privatescan',
                 'title'      => 'GVL',
                 'type'       => 'number',
-                'default'    => 14,
-                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+                'default'    => 7,
+                'validation' => FormDeadline::VALIDATION,
             ], [
                 'name'       => 'hernianarcose',
                 'title'      => 'Narcose',
                 'type'       => 'number',
-                'default'    => 14,
-                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+                'default'    => 7,
+                'validation' => FormDeadline::VALIDATION,
             ], [
                 'name'       => 'herniapoli_lagerugpijn',
                 'title'      => 'Diagnose lage rugpijn',
                 'type'       => 'number',
                 'default'    => 7,
-                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+                'validation' => FormDeadline::VALIDATION,
             ], [
                 'name'       => 'herniapoli_nekpijn',
                 'title'      => 'Diagnose nekpijn',
                 'type'       => 'number',
                 'default'    => 7,
-                'validation' => \App\Services\Anamnesis\FormDeadline::VALIDATION,
+                'validation' => FormDeadline::VALIDATION,
             ],
         ],
     ],

@@ -1,6 +1,6 @@
 # 21 — Voorkeuren per kanaal en reminder-stop
 
-- **Status:** test (29-12-2026). Repo krayin-laravel-crm, branch `factory/99-patient-portaal`.
+- **Status:** gebouwd, nog testen (2026-12-29)
   - Voorkeuren per kanaal (`email`, `sms`, `push`) in `PersonPreferenceKey`; e-mail aan, sms uit, push uit (besluit 17-12).
   - NOT-004 alleen als regressietest: er bestaat nog geen reminder-job (extra ticket, zie hieronder).
 

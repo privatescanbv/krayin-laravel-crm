@@ -78,6 +78,16 @@ class PatientSaleService
     }
 
     /**
+     * The first future appointment (order) of one sale, as {@see self::nextAppointmentsBySale()} gives it for that sale.
+     */
+    public function nextAppointmentForSale(Person $person, SalesLead $sale): ?Order
+    {
+        return $this->orderRepository
+            ->getPatientAppointmentOrdersForPerson($person, AppointmentTimeFilter::FUTURE, now(), $sale->id)
+            ->first();
+    }
+
+    /**
      * @return array{id: string, label: string, description: string}
      */
     public function summary(SalesLead $sale, ?Order $nextAppointment): array
@@ -123,19 +133,10 @@ class PatientSaleService
      */
     public function detail(SalesLead $sale, Person $person, ?Order $nextAppointment): array
     {
-        $status = PatientSaleStatus::forSale($sale->pipeline_stage_id, $nextAppointment !== null);
-        $department = $sale->getDepartment();
         $appointment = $this->appointmentLink($nextAppointment, $person);
         $payment = $this->payment($sale);
-        $productType = $this->productType($sale);
 
-        return $this->summary($sale, $nextAppointment) + [
-            'department'         => $department ? ['id' => Departments::tryFrom($department->name)?->key() ?? (string) $department->id, 'label' => $department->name] : null,
-            'type'               => $productType ? ['id' => (string) $productType->id, 'label' => $productType->name] : null,
-            'status'             => $this->status($sale, $nextAppointment),
-            'is_closed'          => $status->isClosed(),
-            'started_at'         => $sale->created_at?->toIso8601String(),
-            'closed_at'          => $status->isClosed() ? ($sale->closed_at ?? $sale->updated_at)?->toIso8601String() : null,
+        return $this->summary($sale, $nextAppointment) + $this->classification($sale, $nextAppointment) + [
             'clinic'             => $appointment['clinic'] ?? null,
             'next_appointment'   => $appointment['appointment'] ?? null,
             'counts'             => [
@@ -144,8 +145,41 @@ class PatientSaleService
             ],
             'payment_status'     => $payment['payment_status'],
             'outstanding_amount' => $payment['outstanding_amount'],
-            'features'           => $this->features($department, $productType),
+            'features'           => $this->featuresFor($sale),
         ];
+    }
+
+    /**
+     * Department, type, patient status and period of the sale: the fields the detail and the context
+     * (ticket PatientPortaal 22) share, so both always say the same.
+     *
+     * @return array{department: array{id: string, label: string}|null, type: array{id: string, label: string}|null, status: array{id: string, label: string}, is_closed: bool, started_at: string|null, closed_at: string|null}
+     */
+    public function classification(SalesLead $sale, ?Order $nextAppointment): array
+    {
+        $status = PatientSaleStatus::forSale($sale->pipeline_stage_id, $nextAppointment !== null);
+        $department = $sale->getDepartment();
+        $productType = $this->productType($sale);
+
+        return [
+            'department' => $department ? ['id' => Departments::tryFrom($department->name)?->key() ?? (string) $department->id, 'label' => $department->name] : null,
+            'type'       => $productType ? ['id' => (string) $productType->id, 'label' => $productType->name] : null,
+            'status'     => $this->status($sale, $nextAppointment),
+            'is_closed'  => $status->isClosed(),
+            'started_at' => $sale->created_at?->toIso8601String(),
+            'closed_at'  => $status->isClosed() ? ($sale->closed_at ?? $sale->updated_at)?->toIso8601String() : null,
+        ];
+    }
+
+    /**
+     * Portal blocks switched on for the sale (ticket 18). A switched-on block is no right: what the actor may
+     * see follows from {@see PatientSaleContextService}.
+     *
+     * @return list<string>
+     */
+    public function featuresFor(SalesLead $sale): array
+    {
+        return $this->features($sale->getDepartment(), $this->productType($sale));
     }
 
     /**

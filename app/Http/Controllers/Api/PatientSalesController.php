@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Http\Requests\Api\PatientSalesIndexRequest;
 use App\Models\SalesLead;
+use App\Services\PatientPortal\PatientSaleContextService;
 use App\Services\PatientPortal\PatientSaleService;
 use App\Services\PatientPortal\PatientSaleTimelineService;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ class PatientSalesController extends Controller
     public function __construct(
         private readonly PatientSaleService $patientSaleService,
         private readonly PatientSaleTimelineService $patientSaleTimelineService,
+        private readonly PatientSaleContextService $patientSaleContextService,
     ) {}
 
     /**
@@ -91,6 +93,60 @@ class PatientSalesController extends Controller
             $sale,
             $person,
             $this->patientSaleService->nextAppointmentsBySale($person)->get($sale->id),
+        )]);
+    }
+
+    /**
+     * Context of one sale (dossier): what it is, how the caller may reach it, and which modules and actions the
+     * portal may show, each with the CRM call behind it. Render modules and links from this response; do not derive
+     * them from the status or department yourself. A dossier is a sale: the list is GET sales.
+     *
+     * Derived on the server from the caller, the persons on the sale, the department and the published data. A
+     * switched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.
+     * No counters, amounts or payment fields: those are in GET dashboard and GET sales/{saleId}. Reading has no side
+     * effects. Links are paths in the route group of the request (patient/me or patient/{id}).
+     *
+     * Values:
+     * - `access.relation`: `self` (the caller is a person on the sale).
+     * - `access.scopes`: `dossier` (timeline, appointments, forms, payments, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation).
+     * - `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.
+     * - `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint.
+     *
+     * @group Patient sales
+     *
+     * @urlParam id string required The Keycloak user ID of the patient (route patient/{id}; on patient/me the token decides). Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+     * @urlParam saleId string required The sale id, as returned by GET sales. Example: 101
+     *
+     * @responseField data.sale object The sale `{id, label}`, the same label as GET sales/{saleId}.
+     * @responseField data.department object|null Department `{id, label}`, as in GET sales/{saleId}. Ids: privatescan, herniapoli. Null for a sale without department.
+     * @responseField data.type object|null Sale type `{id, label}`, as in GET sales/{saleId}. Null without a product type.
+     * @responseField data.status object Patient status `{id, label}`, as in GET sales/{saleId}. Ids: received, in_review, decision, scheduled, aftercare, completed, closed.
+     * @responseField data.is_closed boolean True for completed or closed sales, as in GET sales/{saleId}.
+     * @responseField data.started_at string ISO 8601 start of the sale in the app timezone.
+     * @responseField data.closed_at string|null ISO 8601 end of the sale in the app timezone, null while active.
+     * @responseField data.access object Effective access `{relation, scopes}`. relation: self. scopes: subset of dossier, documents, messages, in that order.
+     * @responseField data.modules object[] Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.
+     * @responseField data.actions object[] Actions allowed `{id, method, endpoint, params}`. ids: upload_document, start_conversation. params: body fields to send as given (`sale_id`).
+     * @responseField data.source object Source reference `{system, type, id}`: system crm, type sale, id the sale id.
+     *
+     * @response 200 scenario="Privatescan sale of the patient" {"data":{"sale":{"id":"101","label":"Total Bodyscan Royal+"},"department":{"id":"privatescan","label":"Privatescan"},"type":{"id":"1","label":"Total Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"access":{"relation":"self","scopes":["dossier","documents","messages"]},"modules":[{"id":"timeline","endpoint":"/api/patient/me/sales/101/timeline"},{"id":"appointments","endpoint":"/api/patient/me/appointments?sale_id=101"},{"id":"documents","endpoint":"/api/patient/me/documents?sale_id=101"},{"id":"messages","endpoint":"/api/patient/me/conversations"},{"id":"forms","endpoint":"/api/patient/me/forms?sale_id=101"},{"id":"payments","endpoint":"/api/patient/me/sales/101"},{"id":"results","endpoint":null}],"actions":[{"id":"upload_document","method":"POST","endpoint":"/api/patient/me/documents","params":{"sale_id":101}},{"id":"start_conversation","method":"POST","endpoint":"/api/patient/me/conversations","params":{"sale_id":101}}],"source":{"system":"crm","type":"sale","id":"101"}}}
+     * @response 200 scenario="Closed Herniapoli sale" {"data":{"sale":{"id":"102","label":"Operatie"},"department":{"id":"herniapoli","label":"Herniapoli"},"type":{"id":"4","label":"Operaties"},"status":{"id":"completed","label":"Afgerond"},"is_closed":true,"started_at":"2026-03-02T10:00:00+01:00","closed_at":"2026-06-15T16:00:00+02:00","access":{"relation":"self","scopes":["dossier","documents","messages"]},"modules":[{"id":"timeline","endpoint":"/api/patient/me/sales/102/timeline"},{"id":"appointments","endpoint":"/api/patient/me/appointments?sale_id=102"},{"id":"documents","endpoint":"/api/patient/me/documents?sale_id=102"},{"id":"messages","endpoint":"/api/patient/me/conversations"},{"id":"forms","endpoint":"/api/patient/me/forms?sale_id=102"},{"id":"payments","endpoint":"/api/patient/me/sales/102"},{"id":"results","endpoint":null},{"id":"insurance","endpoint":null},{"id":"aftercare","endpoint":null}],"actions":[{"id":"upload_document","method":"POST","endpoint":"/api/patient/me/documents","params":{"sale_id":102}},{"id":"start_conversation","method":"POST","endpoint":"/api/patient/me/conversations","params":{"sale_id":102}}],"source":{"system":"crm","type":"sale","id":"102"}}}
+     * @response 401 scenario="No, invalid or expired token (or an API key on patient/me)" {"error":"Invalid Keycloak token","message":"The provided Keycloak access token is invalid or expired"}
+     * @response 403 scenario="Token of another patient on patient/{id}, or a clinic/CRM account" {"message":"Forbidden"}
+     * @response 404 scenario="Unknown or non-numeric sale, or a sale of another patient" {"message":"Not Found"}
+     */
+    public function context(Request $request, string $saleId): JsonResponse
+    {
+        $person = ResolvePatientPerson::person($request);
+        $access = $this->patientSaleContextService->accessFor($person, $saleId) ?? abort(404);
+        $route = $request->route();
+
+        return response()->json(['data' => $this->patientSaleContextService->context(
+            $person,
+            $access['sale'],
+            $access['access'],
+            str_starts_with((string) $route->getName(), 'api.patient.me.') ? 'api.patient.me.' : 'api.patient.',
+            array_diff_key($route->originalParameters(), ['saleId' => true]),
         )]);
     }
 

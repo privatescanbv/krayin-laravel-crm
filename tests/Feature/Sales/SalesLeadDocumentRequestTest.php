@@ -76,6 +76,19 @@ it('shows the button on the sale page only with the right to create activities',
         ->get(route('admin.sales-leads.view', $this->sale->id))->assertOk()->assertDontSee('Document opvragen');
 });
 
+it('shows person and document type names with Vue template syntax literally in the request form', function () {
+    $this->withoutVite();
+    $this->person->update(['first_name' => '{{ 7*7 }}', 'last_name' => 'Fictief']);
+    $this->type->update(['name' => 'Type {{ 7*7 }}']);
+
+    $page = $this->get(route('admin.sales-leads.view', $this->sale->id))->assertOk()->getContent();
+    preg_match('#<script type="text/x-template" id="v-document-request-template">.*?</script>#s', $page, $template);
+
+    // One person option and one document type option in the v-document-request x-template.
+    expect($template)->not->toBeEmpty()
+        ->and(expectTextNotCompiledByVue($template[0], '{{ 7*7 }}'))->toBe(2);
+});
+
 it('refuses a user without the right to create activities', function () {
     $this->actingAs(documentRequestEmployee(['sales-leads', 'sales-leads.view', 'activities']), 'user')
         ->postJson($this->url, ['person_id' => $this->person->id, 'document_type_id' => $this->type->id, 'due_date' => '2027-01-15'])

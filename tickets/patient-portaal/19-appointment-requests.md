@@ -95,3 +95,12 @@
 - **Risico's:** `activitySummaryText` (alle activiteiten) parst nu met `DOMParser`; de tekstuitkomst is gelijk, maar
   even kijken bij e-mail-activiteiten in de lijst. Bestaand, buiten scope: `activities.comment` niet versleuteld;
   `message` van berichten en correctieverzoeken staat nog volledig in de API-log (EXTRA TICKETs van PO).
+- **Herstel bevinding Architect (29-12-2026, op 77eeef6):** vrije tekst van de patiënt werd op het taakscherm als
+  Vue-template uitgevoerd (`{{ … }}` binnen `#app`). `v-pre` op titel, opmerking en "Extra gegevens" in
+  `activities/edit.blade.php` (het scherm waar `admin.activities.view` naartoe stuurt; titel kan een onderwerp uit
+  het portaal zijn) en in `activities/view.blade.php`; zelfde soort fout hersteld in de personen- en
+  documenttypekeuze van "Document opvragen" (ticket 15, x-template). Tests: `expectTextNotCompiledByVue` (tests/Pest.php),
+  `ActivityVueTemplateTextTest`, criterium 8 uitgebreid in `PatientAppointmentRequestsTest` (`{{ 7*7 }}` en
+  `_openBlock.constructor(...)` in reden/voorkeur), `SalesLeadDocumentRequestTest`; rood zonder herstel, groen met (SQLite).
+  Bestaand, buiten deze oplevering: o.a. persoonsnaam in de personenkaart op het saleschermpje staat zonder `v-pre`
+  (voorstel: platformbreed nalopen).

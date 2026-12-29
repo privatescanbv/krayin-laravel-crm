@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Event;
 use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 use Webkul\User\Models\Group;
+use Webkul\User\Models\Role;
 
 use function Pest\Laravel\get;
 
@@ -228,6 +229,25 @@ it('stores markup in the reason as literal text for the activity list', function
     // The list shows comments with additional.source = patient_portal as text (activityCommentText), never as HTML.
     expect($item['comment'])->toContain('Reden: '.$reason)
         ->and($item['additional']['source'])->toBe('patient_portal');
+});
+
+it('shows a reason with Vue template syntax literally on the task screen', function () {
+    $reason = '{{ 7*7 }}';
+    $preference = "{{ _openBlock.constructor('alert(1)')() }}";
+
+    $this->postJson(($this->url)((string) $this->booking->id), ['type' => 'change', 'reason' => $reason, 'preference' => $preference], $this->headers)
+        ->assertCreated();
+    $task = appointmentRequestTasks()->sole();
+    $this->withoutVite();
+
+    // Opened from the activity list of the order (view redirects to the task screen) by an employee
+    // without global admin rights: the description is a read-only textarea.
+    $role = Role::create(['name' => 'Fictieve medewerker', 'permission_type' => 'custom', 'permissions' => ['activities', 'activities.view', 'activities.edit']]);
+    $this->actingAs(makeUser(['role_id' => $role->id, 'view_permission' => 'global']), 'user');
+    $page = $this->followingRedirects()->get(route('admin.activities.view', $task->id))->assertOk()->getContent();
+
+    expect(expectTextNotCompiledByVue($page, $reason))->toBe(1)
+        ->and(expectTextNotCompiledByVue($page, '_openBlock.constructor'))->toBe(1);
 });
 
 it('leaves no task and answers with an error when creating the task fails', function () {

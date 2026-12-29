@@ -17,7 +17,7 @@
             <!-- Title -->
             <div class="text-xl font-bold dark:text-gray-300 flex items-center gap-2">
                 <x-admin::activities.icon :type="$activity->type"/>
-                <span>{{ $activity->title ?: __('admin::app.activities.edit.title') }}</span>
+                <span v-pre>{{ $activity->title ?: __('admin::app.activities.edit.title') }}</span>
             </div>
 
             <!-- Status Bar hidden per requirement -->
@@ -150,7 +150,8 @@
                         <div class="text-sm">
                             <span class="font-medium">Opmerking:</span>
                         </div>
-                        <div class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+                        {{-- v-pre: the comment can be text a patient typed in the portal; Vue must not compile it as a template. --}}
+                        <div class="mt-2 text-sm text-gray-700 dark:text-gray-300" v-pre>
                             {!! nl2br(e($activity->comment)) !!}
                         </div>
                     </div>
@@ -160,7 +161,7 @@
             @if (is_array($activity->additional) && !empty($activity->additional))
                 <div class="p-4 border-t border-gray-200 dark:border-gray-800">
                     <div class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Extra gegevens</div>
-                    <dl class="grid grid-cols-2 gap-x-4 gap-y-2">
+                    <dl class="grid grid-cols-2 gap-x-4 gap-y-2" v-pre>
                         @foreach ($activity->additional as $key => $value)
                             <dt class="text-xs text-gray-400 dark:text-gray-500">{{ \Illuminate\Support\Str::title(str_replace('_', ' ', $key)) }}</dt>
                             <dd class="text-xs text-gray-900 dark:text-gray-100 break-all">

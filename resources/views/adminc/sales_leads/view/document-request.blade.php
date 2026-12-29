@@ -48,7 +48,7 @@
                             >
                                 <option value="">Kies een persoon</option>
                                 @foreach ($salesLead->persons as $person)
-                                    <option value="{{ $person->id }}">{{ $person->name }}</option>
+                                    <option value="{{ $person->id }}" v-pre>{{ $person->name }}</option>
                                 @endforeach
                             </x-adminc::components.field>
 
@@ -60,7 +60,7 @@
                             >
                                 <option value="">Kies een documenttype</option>
                                 @foreach (\App\Models\DocumentType::assignable()->ordered()->get() as $documentType)
-                                    <option value="{{ $documentType->id }}">{{ $documentType->name }}</option>
+                                    <option value="{{ $documentType->id }}" v-pre>{{ $documentType->name }}</option>
                                 @endforeach
                             </x-adminc::components.field>
 

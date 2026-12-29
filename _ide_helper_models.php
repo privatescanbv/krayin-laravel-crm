@@ -452,6 +452,7 @@ namespace App\Models{
  * @property \App\Enums\FormStatus|null $gvl_form_status
  * @property \Carbon\CarbonImmutable|null $completed_at
  * @property \Carbon\CarbonImmutable|null $withdrawn_at
+ * @property \DateTimeInterface|string|null|null $deadline_at
  * @property \App\Enums\FormType $gvl_form_type
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -470,6 +471,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereCompletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereDeadlineAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereDuplicateSeq($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereGvlFormId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|AnamnesisGvlForm whereGvlFormStatus($value)
@@ -1539,14 +1541,12 @@ namespace App\Models{
  * @property \App\Enums\PatientMessageSenderType $sender_type
  * @property int|null $sender_id
  * @property string $body
- * @property int|null $patient_message_category_id
  * @property int|null $sales_lead_id
  * @property bool $is_read
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Webkul\Activity\Models\Activity|null $activity
  * @property-read \Webkul\Activity\Models\Activity|null $attachmentActivity
- * @property-read \App\Models\PatientMessageCategory|null $category
  * @property-read \Webkul\Contact\Models\Person|null $person
  * @property-read \App\Models\SalesLead|null $salesLead
  * @property-read \Webkul\User\Models\User|null $sender
@@ -1560,7 +1560,6 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereIsRead($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage wherePatientMessageCategoryId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage wherePersonId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSalesLeadId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereSenderId($value)
@@ -1940,6 +1939,7 @@ namespace App\Models{
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SalesLead closedStage(bool $closed = true)
  * @method static \Database\Factories\SalesLeadFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SalesLead forPerson(\Webkul\Contact\Models\Person $person)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SalesLead forPortalDoctor(\Webkul\User\Models\User $doctor)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SalesLead newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SalesLead newQuery()

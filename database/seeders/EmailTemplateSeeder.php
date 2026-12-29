@@ -229,6 +229,41 @@ HTML,
 HTML,
             ],
 
+            // ── Patiënt: nieuw loginadres bevestigen (naar het nieuwe adres) ───────
+            // Variables: person_name, verify_url, link_valid_hours
+            [
+                'name'        => 'Patiënt e-mailadres bevestigen',
+                'code'        => EmailTemplateCode::PATIENT_EMAIL_CHANGE_CONFIRMATION->value,
+                'type'        => $patient,
+                'language'    => $nl,
+                'departments' => $allDepartments,
+                'subject'     => 'Bevestig uw nieuwe e-mailadres voor het patiëntportaal',
+                'content'     => <<<'HTML'
+<p>Beste {{ person_name }},</p>
+<p>U wilt dit e-mailadres gebruiken om in te loggen op het patiëntportaal.</p>
+<p><a href="{{ verify_url }}">Bevestig uw nieuwe e-mailadres</a></p>
+<p>De link is <strong>{{ link_valid_hours }} uur</strong> geldig. Tot u bevestigt, logt u in met uw huidige e-mailadres. Hebt u dit niet zelf gevraagd? Dan kunt u deze e-mail negeren.</p>
+<p>Met vriendelijke groet,<br>Privatescan / Herniapoli</p>
+HTML,
+            ],
+
+            // ── Patiënt: loginadres gewijzigd (neutraal, naar het oude adres) ──────
+            // Variables: person_name. Bewust zonder nieuw adres en zonder link.
+            [
+                'name'        => 'Patiënt e-mailadres gewijzigd',
+                'code'        => EmailTemplateCode::PATIENT_EMAIL_CHANGED_NOTICE->value,
+                'type'        => $patient,
+                'language'    => $nl,
+                'departments' => $allDepartments,
+                'subject'     => 'Uw e-mailadres voor het patiëntportaal is gewijzigd',
+                'content'     => <<<'HTML'
+<p>Beste {{ person_name }},</p>
+<p>Het e-mailadres waarmee u inlogt op het patiëntportaal is gewijzigd. U logt voortaan in met het nieuwe adres; dit adres gebruiken we daarvoor niet meer.</p>
+<p>Hebt u dit niet zelf gedaan? Neem dan direct contact met ons op.</p>
+<p>Met vriendelijke groet,<br>Privatescan / Herniapoli</p>
+HTML,
+            ],
+
             // ── CRM-medewerker: wachtwoord vergeten ────────────────────────────────
             // Variables: user.first_name, reset_url
             [

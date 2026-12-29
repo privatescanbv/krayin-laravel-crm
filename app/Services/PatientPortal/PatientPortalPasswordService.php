@@ -51,12 +51,20 @@ class PatientPortalPasswordService
         #[SensitiveParameter] string $newPassword,
     ): void {
         $adminToken = $this->adminToken();
-
-        if (! $this->currentPasswordMatches($person, $currentPassword, $adminToken)) {
-            throw ValidationException::withMessages(['current_password' => self::CURRENT_PASSWORD_INCORRECT]);
-        }
-
+        $this->assertCurrentPasswordWith($person, $currentPassword, $adminToken);
         $this->setPassword($person, $newPassword, $adminToken);
+    }
+
+    /**
+     * Re-authentication with the current password, e.g. before changing the login address (ticket PatientPortaal 30).
+     * The session the check opens in Keycloak is closed again.
+     *
+     * @throws ValidationException current password incorrect (`current_password`)
+     * @throws PatientPortalPasswordUnavailableException Keycloak unreachable or misconfigured
+     */
+    public function assertCurrentPassword(Person $person, #[SensitiveParameter] string $currentPassword): void
+    {
+        $this->assertCurrentPasswordWith($person, $currentPassword, $this->adminToken());
     }
 
     /**
@@ -68,6 +76,13 @@ class PatientPortalPasswordService
     public function reset(Person $person, #[SensitiveParameter] string $newPassword): void
     {
         $this->setPassword($person, $newPassword, $this->adminToken());
+    }
+
+    private function assertCurrentPasswordWith(Person $person, #[SensitiveParameter] string $currentPassword, string $adminToken): void
+    {
+        if (! $this->currentPasswordMatches($person, $currentPassword, $adminToken)) {
+            throw ValidationException::withMessages(['current_password' => self::CURRENT_PASSWORD_INCORRECT]);
+        }
     }
 
     private function adminToken(): string

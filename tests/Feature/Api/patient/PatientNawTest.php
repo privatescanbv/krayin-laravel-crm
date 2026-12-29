@@ -257,7 +257,8 @@ it('can update multiple phones and returns them in response', function () {
 
 it('can update multiple emails and returns them in response', function () {
     $keycloakUserId = (string) Str::uuid();
-    Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+    // Keeps its address: without a reachable Keycloak no existing address may be removed (ticket PatientPortaal 30).
+    Person::factory()->create(['keycloak_user_id' => $keycloakUserId, 'emails' => [['value' => 'jan@example.com', 'label' => 'eigen', 'is_default' => true]]]);
 
     $emails = [
         ['value' => 'jan@example.com',  'label' => 'eigen',   'is_default' => true],
@@ -451,7 +452,8 @@ it('allows updating existing address without house_number', function () {
 
 it('normalizes email to lowercase', function () {
     $keycloakUserId = (string) Str::uuid();
-    $person = Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
+    // Keeps its address: without a reachable Keycloak no existing address may be removed (ticket PatientPortaal 30).
+    $person = Person::factory()->create(['keycloak_user_id' => $keycloakUserId, 'emails' => [['value' => 'upper@example.com', 'label' => 'eigen', 'is_default' => true]]]);
 
     $response = $this
         ->withHeaders(['X-API-KEY' => 'valid-api-key-123'])

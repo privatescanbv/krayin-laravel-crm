@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Privatescan CRM API Documentation",
-        "_postman_id": "e110da87-3e69-4ffa-aaf5-6ff909d1db15",
+        "_postman_id": "617a544e-8f69-4f0a-bb1a-e8db580ae599",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -116,7 +116,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "34cec034-a0bf-472b-b645-17bb8b35c4f3"
+                                    "value": "978ca90d-ef3d-4e65-ad76-06fe428c8598"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1040,7 +1040,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "cfb7f707-445b-466b-9933-fae01c9da97a"
+                                    "value": "3dceea85-93d6-4334-9ade-23717d42a52a"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1224,7 +1224,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "0c788a3e-c135-4c90-bf58-a20dde3b6d8c"
+                                    "value": "89b60cfd-ef70-4442-9407-a87d7fc1371f"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1489,7 +1489,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "fff02f9a-35cb-4e2d-bbef-f5f9f0bfa79a"
+                                    "value": "fef1e4c1-3fe7-4327-8c32-e2de5f8f386e"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1550,7 +1550,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "05c22923-1a10-4a37-a80c-80c35387f249"
+                                    "value": "844032b9-e912-47e3-9d63-d74245227b3d"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1639,7 +1639,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "453fe22f-9a1b-4db2-a13c-84cb92764897"
+                                    "value": "62150774-e6ce-45db-8114-a5af23d7706a"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1686,7 +1686,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"type\":\"file\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-29 23:08:50\"}"
+                            "raw": "{\"type\":\"meeting\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-29 23:57:15\"}"
                         },
                         "description": ""
                     },
@@ -1850,7 +1850,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"level\":\"critical\",\"count\":27,\"app\":\"n\"}"
+                            "raw": "{\"level\":\"warning\",\"count\":27,\"app\":\"n\"}"
                         },
                         "description": "Recipients come from this app's FAILED_JOBS_ALERT_EMAIL, so callers cannot choose\naddresses or content.\n\nProtected by X-API-KEY (service-to-service)."
                     },
@@ -2172,7 +2172,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
+                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"login_email\":\"jan@example.com\",\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
                             "name": "Success"
                         },
                         {
@@ -2227,7 +2227,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
+                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"login_email\":\"jan@example.com\",\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
                             "name": "Success"
                         },
                         {
@@ -2247,6 +2247,12 @@
                             "code": 422,
                             "body": "{\"message\":\"The given data was invalid.\"}",
                             "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\",\"errors\":{\"emails\":[\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\"]}}",
+                            "name": "Login address left out or replaced"
                         }
                     ]
                 },
@@ -2285,7 +2291,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
+                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"login_email\":\"jan@example.com\",\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
                             "name": "Success"
                         },
                         {
@@ -2340,7 +2346,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
+                            "body": "{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"login_email\":\"jan@example.com\",\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"}}",
                             "name": "Success"
                         },
                         {
@@ -2360,6 +2366,12 @@
                             "code": 422,
                             "body": "{\"message\":\"The given data was invalid.\"}",
                             "name": "Validation error"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\",\"errors\":{\"emails\":[\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\"]}}",
+                            "name": "Login address left out or replaced"
                         }
                     ]
                 }
@@ -3341,7 +3353,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "07b03fdb-5755-446f-9e59-445988aa4f36"
+                                    "value": "2225adaa-6fef-4d8d-bb35-28b35513ff87"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3503,7 +3515,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "65374e1d-fe88-40e4-b1a7-33b5fe5476f6"
+                                    "value": "7594e4da-7122-4ab8-8870-9872eba14369"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3744,7 +3756,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "31be54d0-9db2-4bd7-b82f-96b143df87c3"
+                                    "value": "d2a332ea-10ea-4f81-b14b-623832d9b397"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -4107,7 +4119,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"},\"address_warnings\":[],\"general_practitioner\":{\"name\":\"Dr. de Vries\",\"practice\":\"Huisartsenpraktijk Centrum\",\"phone\":\"+31201234567\"},\"emergency_contact\":{\"name\":\"Anna van Berg\",\"relationship\":\"Partner\",\"phone\":\"+31687654321\"},\"editable_fields\":[\"phones\",\"emails\",\"address\",\"general_practitioner\",\"emergency_contact\"],\"updated_at\":\"2026-12-15T10:00:00+01:00\"}}",
+                            "body": "{\"data\":{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"login_email\":\"jan@example.com\",\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"},\"address_warnings\":[],\"general_practitioner\":{\"name\":\"Dr. de Vries\",\"practice\":\"Huisartsenpraktijk Centrum\",\"phone\":\"+31201234567\"},\"emergency_contact\":{\"name\":\"Anna van Berg\",\"relationship\":\"Partner\",\"phone\":\"+31687654321\"},\"editable_fields\":[\"phones\",\"emails\",\"address\",\"general_practitioner\",\"emergency_contact\"],\"updated_at\":\"2026-12-15T10:00:00+01:00\"}}",
                             "name": "Success"
                         },
                         {
@@ -4154,7 +4166,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":true}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4176,6 +4188,12 @@
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
                             "name": "Patient not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\",\"errors\":{\"emails\":[\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\"]}}",
+                            "name": "Login address left out or replaced"
                         },
                         {
                             "header": [],
@@ -4215,7 +4233,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"salutation\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"married_name_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4281,7 +4299,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"},\"address_warnings\":[],\"general_practitioner\":{\"name\":\"Dr. de Vries\",\"practice\":\"Huisartsenpraktijk Centrum\",\"phone\":\"+31201234567\"},\"emergency_contact\":{\"name\":\"Anna van Berg\",\"relationship\":\"Partner\",\"phone\":\"+31687654321\"},\"editable_fields\":[\"phones\",\"emails\",\"address\",\"general_practitioner\",\"emergency_contact\"],\"updated_at\":\"2026-12-15T10:00:00+01:00\"}}",
+                            "body": "{\"data\":{\"name\":\"Jan van Berg\",\"salutation\":\"Dhr.\",\"first_name\":\"Jan\",\"lastname_prefix\":\"van\",\"last_name\":\"Berg\",\"married_name_prefix\":null,\"married_name\":null,\"initials\":\"J.\",\"date_of_birth\":\"1985-03-15\",\"gender\":\"Man\",\"phones\":[{\"value\":\"+31612345678\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"jan@example.com\",\"label\":\"eigen\",\"is_default\":true}],\"login_email\":\"jan@example.com\",\"address\":{\"street\":\"Hoofdstraat\",\"house_number\":\"1\",\"house_number_suffix\":null,\"postal_code\":\"1234AB\",\"city\":\"Amsterdam\",\"state\":null,\"country\":\"Nederland\"},\"address_warnings\":[],\"general_practitioner\":{\"name\":\"Dr. de Vries\",\"practice\":\"Huisartsenpraktijk Centrum\",\"phone\":\"+31201234567\"},\"emergency_contact\":{\"name\":\"Anna van Berg\",\"relationship\":\"Partner\",\"phone\":\"+31687654321\"},\"editable_fields\":[\"phones\",\"emails\",\"address\",\"general_practitioner\",\"emergency_contact\"],\"updated_at\":\"2026-12-15T10:00:00+01:00\"}}",
                             "name": "Success"
                         },
                         {
@@ -4328,7 +4346,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":true}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4350,6 +4368,12 @@
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
                             "name": "Patient not found"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\",\"errors\":{\"emails\":[\"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.\"]}}",
+                            "name": "Login address left out or replaced"
                         },
                         {
                             "header": [],
@@ -4389,7 +4413,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"salutation\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"married_name_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4583,7 +4607,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "faa52da8-4d3f-443d-938b-89c00956f705"
+                                    "value": "f3f9fda2-04d8-4803-91d3-e07e1c1cb5ac"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5003,7 +5027,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "8f07a9cf-7d35-44a5-9a56-2ee013dc43b9"
+                                    "value": "15d437cd-9d64-4533-84d5-1b5a0c8874f5"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5378,7 +5402,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "2030f017-bc76-40f6-8fec-1b9a93ebcc47"
+                                    "value": "862165a9-b5a9-4885-b42f-d810249efb8c"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5705,6 +5729,530 @@
             ]
         },
         {
+            "name": "Patient login address",
+            "description": "",
+            "item": [
+                {
+                    "name": "Start a change of the login address.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/email-change-requests",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/email-change-requests"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"new_email\":\"nieuw-adres@example.com\",\"current_password\":\"Fictief-Wachtwoord1!\"}"
+                        },
+                        "description": "Checks the current password and mails a one-time confirmation link to the new address\n(`{portal}{verify_path}?token=\u2026`, valid 24 hours). Until confirmed, the patient logs in with the current address\nand GET details shows it as `login_email`. A new request makes the previous link invalid. The answer never tells\nwhether the address already has an account. At most 5 requests per patient per day."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"pending\",\"status_label\":\"Wacht op bevestiging\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":null,\"cancelled_at\":null}}",
+                            "name": "Started"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token (an API key is not accepted)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Not a patient (e.g. a clinic-portal account), or patient\/{id} with the token of someone else"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.\"}",
+                            "name": "The previous change is still being processed"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Het huidige wachtwoord is onjuist.\",\"errors\":{\"current_password\":[\"Het huidige wachtwoord is onjuist.\"]}}",
+                            "name": "Wrong password"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"U logt al in met dit e-mailadres.\",\"errors\":{\"new_email\":[\"U logt al in met dit e-mailadres.\"]}}",
+                            "name": "Already the login address"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"message\":\"U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.\"}",
+                            "name": "Too many requests today"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.\"}",
+                            "name": "Keycloak unreachable; nothing changed"
+                        }
+                    ]
+                },
+                {
+                    "name": "The newest change request of the patient, with its status.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/email-change-requests\/current",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/email-change-requests\/current"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Status is pending, completed, cancelled, expired, superseded (replaced by a newer request) or sync_failed (being\nprocessed; the confirmation will be finished)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"pending\",\"status_label\":\"Wacht op bevestiging\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":null,\"cancelled_at\":null}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "No request yet"
+                        }
+                    ]
+                },
+                {
+                    "name": "Confirm the new address with the token from the mail, logged in as the same patient.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/email-change-requests\/verify",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/email-change-requests\/verify"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"token\":\"fictief-token\"}"
+                        },
+                        "description": "Changes the login address in Keycloak and the CRM, ends every session of the account (also the current one: log\nin again with the new address) and sends a notice without the new address to the old one. An unknown, used,\ncancelled, replaced or lapsed token, or the token of another patient, always gives the same 404; 5 of those per\nhour give 429."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"completed\",\"status_label\":\"Gewijzigd\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":\"2026-12-30T09:10:00Z\",\"cancelled_at\":null}}",
+                            "name": "Changed"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, used, cancelled or lapsed token"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.\",\"errors\":{\"new_email\":[\"Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.\"]}}",
+                            "name": "The address got another account in the meantime"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"message\":\"Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.\"}",
+                            "name": "Too many invalid confirmations"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.\"}",
+                            "name": "Keycloak unreachable; nothing changed, the same token works later"
+                        }
+                    ]
+                },
+                {
+                    "name": "Cancel an open request; its link stops working. Repeating gives the same answer.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/email-change-requests\/:requestId\/cancel",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/email-change-requests\/:requestId\/cancel",
+                            "variable": [
+                                {
+                                    "id": "requestId",
+                                    "key": "requestId",
+                                    "value": 12,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"cancelled\",\"status_label\":\"Ingetrokken\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":null,\"cancelled_at\":\"2026-12-30T09:05:00Z\"}}",
+                            "name": "Cancelled"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, or a request of someone else"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Dit verzoek staat niet meer open.\"}",
+                            "name": "Already confirmed or lapsed"
+                        }
+                    ]
+                },
+                {
+                    "name": "Start a change of the login address.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/email-change-requests",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/email-change-requests",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "architecto",
+                                    "description": "The ID of the patient."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"new_email\":\"nieuw-adres@example.com\",\"current_password\":\"Fictief-Wachtwoord1!\"}"
+                        },
+                        "description": "Checks the current password and mails a one-time confirmation link to the new address\n(`{portal}{verify_path}?token=\u2026`, valid 24 hours). Until confirmed, the patient logs in with the current address\nand GET details shows it as `login_email`. A new request makes the previous link invalid. The answer never tells\nwhether the address already has an account. At most 5 requests per patient per day."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"pending\",\"status_label\":\"Wacht op bevestiging\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":null,\"cancelled_at\":null}}",
+                            "name": "Started"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token (an API key is not accepted)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Not a patient (e.g. a clinic-portal account), or patient\/{id} with the token of someone else"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.\"}",
+                            "name": "The previous change is still being processed"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Het huidige wachtwoord is onjuist.\",\"errors\":{\"current_password\":[\"Het huidige wachtwoord is onjuist.\"]}}",
+                            "name": "Wrong password"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"U logt al in met dit e-mailadres.\",\"errors\":{\"new_email\":[\"U logt al in met dit e-mailadres.\"]}}",
+                            "name": "Already the login address"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"message\":\"U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.\"}",
+                            "name": "Too many requests today"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.\"}",
+                            "name": "Keycloak unreachable; nothing changed"
+                        }
+                    ]
+                },
+                {
+                    "name": "The newest change request of the patient, with its status.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/email-change-requests\/current",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/email-change-requests\/current",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "architecto",
+                                    "description": "The ID of the patient."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Status is pending, completed, cancelled, expired, superseded (replaced by a newer request) or sync_failed (being\nprocessed; the confirmation will be finished)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"pending\",\"status_label\":\"Wacht op bevestiging\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":null,\"cancelled_at\":null}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "No request yet"
+                        }
+                    ]
+                },
+                {
+                    "name": "Confirm the new address with the token from the mail, logged in as the same patient.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/email-change-requests\/verify",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/email-change-requests\/verify",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "architecto",
+                                    "description": "The ID of the patient."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"token\":\"fictief-token\"}"
+                        },
+                        "description": "Changes the login address in Keycloak and the CRM, ends every session of the account (also the current one: log\nin again with the new address) and sends a notice without the new address to the old one. An unknown, used,\ncancelled, replaced or lapsed token, or the token of another patient, always gives the same 404; 5 of those per\nhour give 429."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"completed\",\"status_label\":\"Gewijzigd\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":\"2026-12-30T09:10:00Z\",\"cancelled_at\":null}}",
+                            "name": "Changed"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, used, cancelled or lapsed token"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.\",\"errors\":{\"new_email\":[\"Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.\"]}}",
+                            "name": "The address got another account in the meantime"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"message\":\"Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.\"}",
+                            "name": "Too many invalid confirmations"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.\"}",
+                            "name": "Keycloak unreachable; nothing changed, the same token works later"
+                        }
+                    ]
+                },
+                {
+                    "name": "Cancel an open request; its link stops working. Repeating gives the same answer.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/email-change-requests\/:requestId\/cancel",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/email-change-requests\/:requestId\/cancel",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "architecto",
+                                    "description": "The ID of the patient."
+                                },
+                                {
+                                    "id": "requestId",
+                                    "key": "requestId",
+                                    "value": 12,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":12,\"new_email\":\"nieuw-adres@example.com\",\"status\":\"cancelled\",\"status_label\":\"Ingetrokken\",\"expires_at\":\"2026-12-31T09:00:00Z\",\"created_at\":\"2026-12-30T09:00:00Z\",\"completed_at\":null,\"cancelled_at\":\"2026-12-30T09:05:00Z\"}}",
+                            "name": "Cancelled"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid Keycloak Bearer token\"}",
+                            "name": "No bearer token"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, or a request of someone else"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Dit verzoek staat niet meer open.\"}",
+                            "name": "Already confirmed or lapsed"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Patient mandates",
             "description": "",
             "item": [
@@ -5930,7 +6478,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "6bac425a-fb0a-4503-b698-8c194cd57f55"
+                                    "value": "dd7f9cf6-0452-42fc-849b-7cf1931f394c"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -7364,7 +7912,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "f5d1120e-c952-443a-830f-6244ad9a7588"
+                                    "value": "483710f5-0d7b-4bb5-8465-742387ffc461"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -7639,7 +8187,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "119a3af7-2e3c-4342-a1f0-c363876c47a1"
+                                    "value": "16ccc377-6911-4c57-b518-ab1eb658aa60"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -7907,7 +8455,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "e4d5c24c-2cad-4869-9381-4e9a220af479"
+                                    "value": "37abfbb4-f566-4f54-be2d-65603e150828"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -7966,7 +8514,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-29T23:08:50\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-29T23:57:15\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -8041,7 +8589,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "3fc6d3bf-bd57-45e0-bb93-5fb3ee2fc8c0"
+                                    "value": "fd321a4c-223b-46f7-b538-982bc49bdf1b"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8100,7 +8648,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-29T23:08:50\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-29T23:57:15\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },

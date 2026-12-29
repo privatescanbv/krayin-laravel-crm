@@ -62,6 +62,9 @@ tags:
     name: 'Patient forms'
     description: ''
   -
+    name: 'Patient login address'
+    description: ''
+  -
     name: 'Patient mandates'
     description: ''
   -
@@ -2775,7 +2778,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: file
+                  example: meeting
                   enum:
                     - task
                     - meeting
@@ -2804,7 +2807,7 @@ paths:
                 schedule_to:
                   type: string
                   description: 'This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>.'
-                  example: '2026-12-29 23:08:50'
+                  example: '2026-12-29 23:57:15'
               required:
                 - type
     parameters:
@@ -3000,7 +3003,7 @@ paths:
                 level:
                   type: string
                   description: ''
-                  example: critical
+                  example: warning
                   enum:
                     - warning
                     - critical
@@ -3506,6 +3509,7 @@ paths:
                       value: jan@example.com
                       label: eigen
                       is_default: true
+                  login_email: jan@example.com
                   address:
                     street: Hoofdstraat
                     house_number: '1'
@@ -3585,6 +3589,9 @@ paths:
                         is_default:
                           type: boolean
                           example: true
+                  login_email:
+                    type: string
+                    example: jan@example.com
                   address:
                     type: object
                     properties:
@@ -3677,6 +3684,7 @@ paths:
                       value: jan@example.com
                       label: eigen
                       is_default: true
+                  login_email: jan@example.com
                   address:
                     street: Hoofdstraat
                     house_number: '1'
@@ -3756,6 +3764,9 @@ paths:
                         is_default:
                           type: boolean
                           example: true
+                  login_email:
+                    type: string
+                    example: jan@example.com
                   address:
                     type: object
                     properties:
@@ -3807,17 +3818,41 @@ paths:
                     type: string
                     example: 'Not Found'
         422:
-          description: 'Validation error'
+          description: ''
           content:
             application/json:
               schema:
-                type: object
-                example:
-                  message: 'The given data was invalid.'
-                properties:
-                  message:
-                    type: string
-                    example: 'The given data was invalid.'
+                oneOf:
+                  -
+                    description: 'Validation error'
+                    type: object
+                    example:
+                      message: 'The given data was invalid.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'The given data was invalid.'
+                  -
+                    description: 'Login address left out or replaced'
+                    type: object
+                    example:
+                      message: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        emails:
+                          - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        type: object
+                        properties:
+                          emails:
+                            type: array
+                            example:
+                              - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                            items:
+                              type: string
       tags:
         - 'Patient NAW'
       requestBody:
@@ -3960,6 +3995,7 @@ paths:
                       value: jan@example.com
                       label: eigen
                       is_default: true
+                  login_email: jan@example.com
                   address:
                     street: Hoofdstraat
                     house_number: '1'
@@ -4039,6 +4075,9 @@ paths:
                         is_default:
                           type: boolean
                           example: true
+                  login_email:
+                    type: string
+                    example: jan@example.com
                   address:
                     type: object
                     properties:
@@ -4131,6 +4170,7 @@ paths:
                       value: jan@example.com
                       label: eigen
                       is_default: true
+                  login_email: jan@example.com
                   address:
                     street: Hoofdstraat
                     house_number: '1'
@@ -4210,6 +4250,9 @@ paths:
                         is_default:
                           type: boolean
                           example: true
+                  login_email:
+                    type: string
+                    example: jan@example.com
                   address:
                     type: object
                     properties:
@@ -4261,17 +4304,41 @@ paths:
                     type: string
                     example: 'Not Found'
         422:
-          description: 'Validation error'
+          description: ''
           content:
             application/json:
               schema:
-                type: object
-                example:
-                  message: 'The given data was invalid.'
-                properties:
-                  message:
-                    type: string
-                    example: 'The given data was invalid.'
+                oneOf:
+                  -
+                    description: 'Validation error'
+                    type: object
+                    example:
+                      message: 'The given data was invalid.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'The given data was invalid.'
+                  -
+                    description: 'Login address left out or replaced'
+                    type: object
+                    example:
+                      message: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        emails:
+                          - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        type: object
+                        properties:
+                          emails:
+                            type: array
+                            example:
+                              - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                            items:
+                              type: string
       tags:
         - 'Patient NAW'
       requestBody:
@@ -8032,6 +8099,7 @@ paths:
                         value: jan@example.com
                         label: eigen
                         is_default: true
+                    login_email: jan@example.com
                     address:
                       street: Hoofdstraat
                       house_number: '1'
@@ -8130,6 +8198,9 @@ paths:
                             is_default:
                               type: boolean
                               example: true
+                      login_email:
+                        type: string
+                        example: jan@example.com
                       address:
                         type: object
                         properties:
@@ -8267,29 +8338,53 @@ paths:
                     type: string
                     example: 'Not Found'
         422:
-          description: 'Core field sent'
+          description: ''
           content:
             application/json:
               schema:
-                type: object
-                example:
-                  message: 'The first name field is prohibited.'
-                  errors:
-                    first_name:
-                      - 'The first name field is prohibited.'
-                properties:
-                  message:
-                    type: string
-                    example: 'The first name field is prohibited.'
-                  errors:
+                oneOf:
+                  -
+                    description: 'Login address left out or replaced'
                     type: object
+                    example:
+                      message: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        emails:
+                          - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
                     properties:
-                      first_name:
-                        type: array
-                        example:
+                      message:
+                        type: string
+                        example: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        type: object
+                        properties:
+                          emails:
+                            type: array
+                            example:
+                              - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                            items:
+                              type: string
+                  -
+                    description: 'Core field sent'
+                    type: object
+                    example:
+                      message: 'The first name field is prohibited.'
+                      errors:
+                        first_name:
                           - 'The first name field is prohibited.'
-                        items:
-                          type: string
+                    properties:
+                      message:
+                        type: string
+                        example: 'The first name field is prohibited.'
+                      errors:
+                        type: object
+                        properties:
+                          first_name:
+                            type: array
+                            example:
+                              - 'The first name field is prohibited.'
+                            items:
+                              type: string
       tags:
         - 'Patient details'
       requestBody:
@@ -8351,7 +8446,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: anders
+                        example: eigen
                         enum:
                           - eigen
                           - relatie
@@ -8365,7 +8460,7 @@ paths:
                       - label
                 emails:
                   type: array
-                  description: 'Email addresses; exactly one is_default. Same format as GET.'
+                  description: 'Email addresses; exactly one is_default. Same format as GET. Must keep `login_email`; change that with POST email-change-requests.'
                   example:
                     - []
                   items:
@@ -8379,7 +8474,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: eigen
+                        example: anders
                         enum:
                           - eigen
                           - relatie
@@ -8559,7 +8654,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - salutation
+                    - married_name_prefix
                   items:
                     type: string
                     enum:
@@ -8629,6 +8724,7 @@ paths:
                         value: jan@example.com
                         label: eigen
                         is_default: true
+                    login_email: jan@example.com
                     address:
                       street: Hoofdstraat
                       house_number: '1'
@@ -8727,6 +8823,9 @@ paths:
                             is_default:
                               type: boolean
                               example: true
+                      login_email:
+                        type: string
+                        example: jan@example.com
                       address:
                         type: object
                         properties:
@@ -8864,29 +8963,53 @@ paths:
                     type: string
                     example: 'Not Found'
         422:
-          description: 'Core field sent'
+          description: ''
           content:
             application/json:
               schema:
-                type: object
-                example:
-                  message: 'The first name field is prohibited.'
-                  errors:
-                    first_name:
-                      - 'The first name field is prohibited.'
-                properties:
-                  message:
-                    type: string
-                    example: 'The first name field is prohibited.'
-                  errors:
+                oneOf:
+                  -
+                    description: 'Login address left out or replaced'
                     type: object
+                    example:
+                      message: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        emails:
+                          - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
                     properties:
-                      first_name:
-                        type: array
-                        example:
+                      message:
+                        type: string
+                        example: 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                      errors:
+                        type: object
+                        properties:
+                          emails:
+                            type: array
+                            example:
+                              - 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.'
+                            items:
+                              type: string
+                  -
+                    description: 'Core field sent'
+                    type: object
+                    example:
+                      message: 'The first name field is prohibited.'
+                      errors:
+                        first_name:
                           - 'The first name field is prohibited.'
-                        items:
-                          type: string
+                    properties:
+                      message:
+                        type: string
+                        example: 'The first name field is prohibited.'
+                      errors:
+                        type: object
+                        properties:
+                          first_name:
+                            type: array
+                            example:
+                              - 'The first name field is prohibited.'
+                            items:
+                              type: string
       tags:
         - 'Patient details'
       requestBody:
@@ -8956,13 +9079,13 @@ paths:
                       is_default:
                         type: boolean
                         description: ''
-                        example: true
+                        example: false
                     required:
                       - value
                       - label
                 emails:
                   type: array
-                  description: 'Email addresses; exactly one is_default. Same format as GET.'
+                  description: 'Email addresses; exactly one is_default. Same format as GET. Must keep `login_email`; change that with POST email-change-requests.'
                   example:
                     - []
                   items:
@@ -8976,7 +9099,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: eigen
+                        example: anders
                         enum:
                           - eigen
                           - relatie
@@ -8984,7 +9107,7 @@ paths:
                       is_default:
                         type: boolean
                         description: ''
-                        example: true
+                        example: false
                     required:
                       - value
                       - label
@@ -9156,7 +9279,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - salutation
+                    - married_name_prefix
                   items:
                     type: string
                     enum:
@@ -11423,6 +11546,1125 @@ paths:
         required: true
         schema:
           type: string
+  /api/patient/me/email-change-requests:
+    post:
+      summary: 'Start a change of the login address.'
+      operationId: startAChangeOfTheLoginAddress
+      description: "Checks the current password and mails a one-time confirmation link to the new address\n(`{portal}{verify_path}?token=…`, valid 24 hours). Until confirmed, the patient logs in with the current address\nand GET details shows it as `login_email`. A new request makes the previous link invalid. The answer never tells\nwhether the address already has an account. At most 5 requests per patient per day."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        202:
+          description: Started
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: pending
+                    status_label: 'Wacht op bevestiging'
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: null
+                    cancelled_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: pending
+                      status_label:
+                        type: string
+                        example: 'Wacht op bevestiging'
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+        401:
+          description: 'No bearer token (an API key is not accepted)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        403:
+          description: 'Not a patient (e.g. a clinic-portal account), or patient/{id} with the token of someone else'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        409:
+          description: 'The previous change is still being processed'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.'
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Wrong password'
+                    type: object
+                    example:
+                      message: 'Het huidige wachtwoord is onjuist.'
+                      errors:
+                        current_password:
+                          - 'Het huidige wachtwoord is onjuist.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Het huidige wachtwoord is onjuist.'
+                      errors:
+                        type: object
+                        properties:
+                          current_password:
+                            type: array
+                            example:
+                              - 'Het huidige wachtwoord is onjuist.'
+                            items:
+                              type: string
+                  -
+                    description: 'Already the login address'
+                    type: object
+                    example:
+                      message: 'U logt al in met dit e-mailadres.'
+                      errors:
+                        new_email:
+                          - 'U logt al in met dit e-mailadres.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'U logt al in met dit e-mailadres.'
+                      errors:
+                        type: object
+                        properties:
+                          new_email:
+                            type: array
+                            example:
+                              - 'U logt al in met dit e-mailadres.'
+                            items:
+                              type: string
+        429:
+          description: 'Too many requests today'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.'
+        503:
+          description: 'Keycloak unreachable; nothing changed'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+      tags:
+        - 'Patient login address'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                new_email:
+                  type: string
+                  description: 'The new login address. Gets a mail with a confirmation link. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: nieuw-adres@example.com
+                current_password:
+                  type: string
+                  description: 'Current password of the portal account (re-authentication). Never stored or logged. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: Fictief-Wachtwoord1!
+              required:
+                - new_email
+                - current_password
+  /api/patient/me/email-change-requests/current:
+    get:
+      summary: 'The newest change request of the patient, with its status.'
+      operationId: theNewestChangeRequestOfThePatientWithItsStatus
+      description: "Status is pending, completed, cancelled, expired, superseded (replaced by a newer request) or sync_failed (being\nprocessed; the confirmation will be finished)."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: pending
+                    status_label: 'Wacht op bevestiging'
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: null
+                    cancelled_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: pending
+                      status_label:
+                        type: string
+                        example: 'Wacht op bevestiging'
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+        401:
+          description: 'No bearer token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        404:
+          description: 'No request yet'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - 'Patient login address'
+  /api/patient/me/email-change-requests/verify:
+    post:
+      summary: 'Confirm the new address with the token from the mail, logged in as the same patient.'
+      operationId: confirmTheNewAddressWithTheTokenFromTheMailLoggedInAsTheSamePatient
+      description: "Changes the login address in Keycloak and the CRM, ends every session of the account (also the current one: log\nin again with the new address) and sends a notice without the new address to the old one. An unknown, used,\ncancelled, replaced or lapsed token, or the token of another patient, always gives the same 404; 5 of those per\nhour give 429."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Changed
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: completed
+                    status_label: Gewijzigd
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: '2026-12-30T09:10:00Z'
+                    cancelled_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: completed
+                      status_label:
+                        type: string
+                        example: Gewijzigd
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: '2026-12-30T09:10:00Z'
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+        401:
+          description: 'No bearer token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        404:
+          description: 'Unknown, used, cancelled or lapsed token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'The address got another account in the meantime'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                  errors:
+                    new_email:
+                      - 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                  errors:
+                    type: object
+                    properties:
+                      new_email:
+                        type: array
+                        example:
+                          - 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                        items:
+                          type: string
+        429:
+          description: 'Too many invalid confirmations'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.'
+        503:
+          description: 'Keycloak unreachable; nothing changed, the same token works later'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+      tags:
+        - 'Patient login address'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'The `token` from the link in the confirmation mail. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: fictief-token
+              required:
+                - token
+  '/api/patient/me/email-change-requests/{requestId}/cancel':
+    post:
+      summary: 'Cancel an open request; its link stops working. Repeating gives the same answer.'
+      operationId: cancelAnOpenRequestItsLinkStopsWorkingRepeatingGivesTheSameAnswer
+      description: ''
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: cancelled
+                    status_label: Ingetrokken
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: null
+                    cancelled_at: '2026-12-30T09:05:00Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: cancelled
+                      status_label:
+                        type: string
+                        example: Ingetrokken
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: '2026-12-30T09:05:00Z'
+        401:
+          description: 'No bearer token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        404:
+          description: 'Unknown, or a request of someone else'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        409:
+          description: 'Already confirmed or lapsed'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Dit verzoek staat niet meer open.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Dit verzoek staat niet meer open.'
+      tags:
+        - 'Patient login address'
+    parameters:
+      -
+        in: path
+        name: requestId
+        description: ''
+        example: 12
+        required: true
+        schema:
+          type: integer
+  '/api/patient/{id}/email-change-requests':
+    post:
+      summary: 'Start a change of the login address.'
+      operationId: startAChangeOfTheLoginAddress
+      description: "Checks the current password and mails a one-time confirmation link to the new address\n(`{portal}{verify_path}?token=…`, valid 24 hours). Until confirmed, the patient logs in with the current address\nand GET details shows it as `login_email`. A new request makes the previous link invalid. The answer never tells\nwhether the address already has an account. At most 5 requests per patient per day."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        202:
+          description: Started
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: pending
+                    status_label: 'Wacht op bevestiging'
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: null
+                    cancelled_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: pending
+                      status_label:
+                        type: string
+                        example: 'Wacht op bevestiging'
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+        401:
+          description: 'No bearer token (an API key is not accepted)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        403:
+          description: 'Not a patient (e.g. a clinic-portal account), or patient/{id} with the token of someone else'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        409:
+          description: 'The previous change is still being processed'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.'
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Wrong password'
+                    type: object
+                    example:
+                      message: 'Het huidige wachtwoord is onjuist.'
+                      errors:
+                        current_password:
+                          - 'Het huidige wachtwoord is onjuist.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Het huidige wachtwoord is onjuist.'
+                      errors:
+                        type: object
+                        properties:
+                          current_password:
+                            type: array
+                            example:
+                              - 'Het huidige wachtwoord is onjuist.'
+                            items:
+                              type: string
+                  -
+                    description: 'Already the login address'
+                    type: object
+                    example:
+                      message: 'U logt al in met dit e-mailadres.'
+                      errors:
+                        new_email:
+                          - 'U logt al in met dit e-mailadres.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'U logt al in met dit e-mailadres.'
+                      errors:
+                        type: object
+                        properties:
+                          new_email:
+                            type: array
+                            example:
+                              - 'U logt al in met dit e-mailadres.'
+                            items:
+                              type: string
+        429:
+          description: 'Too many requests today'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.'
+        503:
+          description: 'Keycloak unreachable; nothing changed'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+      tags:
+        - 'Patient login address'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                new_email:
+                  type: string
+                  description: 'The new login address. Gets a mail with a confirmation link. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: nieuw-adres@example.com
+                current_password:
+                  type: string
+                  description: 'Current password of the portal account (re-authentication). Never stored or logged. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: Fictief-Wachtwoord1!
+              required:
+                - new_email
+                - current_password
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the patient.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/patient/{id}/email-change-requests/current':
+    get:
+      summary: 'The newest change request of the patient, with its status.'
+      operationId: theNewestChangeRequestOfThePatientWithItsStatus
+      description: "Status is pending, completed, cancelled, expired, superseded (replaced by a newer request) or sync_failed (being\nprocessed; the confirmation will be finished)."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: pending
+                    status_label: 'Wacht op bevestiging'
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: null
+                    cancelled_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: pending
+                      status_label:
+                        type: string
+                        example: 'Wacht op bevestiging'
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+        401:
+          description: 'No bearer token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        404:
+          description: 'No request yet'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - 'Patient login address'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the patient.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/patient/{id}/email-change-requests/verify':
+    post:
+      summary: 'Confirm the new address with the token from the mail, logged in as the same patient.'
+      operationId: confirmTheNewAddressWithTheTokenFromTheMailLoggedInAsTheSamePatient
+      description: "Changes the login address in Keycloak and the CRM, ends every session of the account (also the current one: log\nin again with the new address) and sends a notice without the new address to the old one. An unknown, used,\ncancelled, replaced or lapsed token, or the token of another patient, always gives the same 404; 5 of those per\nhour give 429."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Changed
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: completed
+                    status_label: Gewijzigd
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: '2026-12-30T09:10:00Z'
+                    cancelled_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: completed
+                      status_label:
+                        type: string
+                        example: Gewijzigd
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: '2026-12-30T09:10:00Z'
+                      cancelled_at:
+                        type: string
+                        example: null
+                        nullable: true
+        401:
+          description: 'No bearer token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        404:
+          description: 'Unknown, used, cancelled or lapsed token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'The address got another account in the meantime'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                  errors:
+                    new_email:
+                      - 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                  errors:
+                    type: object
+                    properties:
+                      new_email:
+                        type: array
+                        example:
+                          - 'Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.'
+                        items:
+                          type: string
+        429:
+          description: 'Too many invalid confirmations'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.'
+        503:
+          description: 'Keycloak unreachable; nothing changed, the same token works later'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.'
+      tags:
+        - 'Patient login address'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'The `token` from the link in the confirmation mail. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: fictief-token
+              required:
+                - token
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the patient.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/patient/{id}/email-change-requests/{requestId}/cancel':
+    post:
+      summary: 'Cancel an open request; its link stops working. Repeating gives the same answer.'
+      operationId: cancelAnOpenRequestItsLinkStopsWorkingRepeatingGivesTheSameAnswer
+      description: ''
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 12
+                    new_email: nieuw-adres@example.com
+                    status: cancelled
+                    status_label: Ingetrokken
+                    expires_at: '2026-12-31T09:00:00Z'
+                    created_at: '2026-12-30T09:00:00Z'
+                    completed_at: null
+                    cancelled_at: '2026-12-30T09:05:00Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 12
+                      new_email:
+                        type: string
+                        example: nieuw-adres@example.com
+                      status:
+                        type: string
+                        example: cancelled
+                      status_label:
+                        type: string
+                        example: Ingetrokken
+                      expires_at:
+                        type: string
+                        example: '2026-12-31T09:00:00Z'
+                      created_at:
+                        type: string
+                        example: '2026-12-30T09:00:00Z'
+                      completed_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      cancelled_at:
+                        type: string
+                        example: '2026-12-30T09:05:00Z'
+        401:
+          description: 'No bearer token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid Keycloak Bearer token'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid Keycloak Bearer token'
+        404:
+          description: 'Unknown, or a request of someone else'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        409:
+          description: 'Already confirmed or lapsed'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Dit verzoek staat niet meer open.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Dit verzoek staat niet meer open.'
+      tags:
+        - 'Patient login address'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the patient.'
+        example: architecto
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: requestId
+        description: ''
+        example: 12
+        required: true
+        schema:
+          type: integer
   /api/patient/me/mandates:
     get:
       summary: 'Mandates the patient gave or accepted, newest first, including ended ones.'
@@ -15591,7 +16833,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-29T23:08:50'
+                      example: '2026-12-29T23:57:15'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -15768,7 +17010,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-29T23:08:50'
+                      example: '2026-12-29T23:57:15'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean

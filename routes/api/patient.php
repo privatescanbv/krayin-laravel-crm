@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\PatientAppointmentController;
 use App\Http\Controllers\Api\PatientConversationController;
 use App\Http\Controllers\Api\PatientCounterController;
 use App\Http\Controllers\Api\PatientDocumentController;
+use App\Http\Controllers\Api\PatientEmailChangeController;
 use App\Http\Controllers\Api\PatientFileUploadController;
 use App\Http\Controllers\Api\PatientForgotPasswordController;
 use App\Http\Controllers\Api\PatientFormController;
@@ -138,6 +139,19 @@ $patientRoutes = function (): void {
     // Patient password
     Route::put('password', [PatientPasswordController::class, 'update'])
         ->name('password.update');
+
+    // Login address of the portal account (ticket PatientPortaal 30): Bearer of the patient only, never the API key and
+    // not in the delegate group. POST, also for verify: the token stays out of URLs and logs.
+    Route::middleware('patient.bearer')->group(function (): void {
+        Route::post('email-change-requests', [PatientEmailChangeController::class, 'store'])
+            ->name('email-change-requests.store');
+        Route::get('email-change-requests/current', [PatientEmailChangeController::class, 'current'])
+            ->name('email-change-requests.current');
+        Route::post('email-change-requests/verify', [PatientEmailChangeController::class, 'verify'])
+            ->name('email-change-requests.verify');
+        Route::post('email-change-requests/{requestId}/cancel', [PatientEmailChangeController::class, 'cancel'])
+            ->name('email-change-requests.cancel');
+    });
 
     // Patient preferences
     Route::get('preferences', [PatientPreferenceController::class, 'index'])

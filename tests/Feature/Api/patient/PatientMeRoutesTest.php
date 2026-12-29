@@ -199,7 +199,8 @@ it('registers every patient/{id} route under patient/me except the password rese
     expect($meRoutes->map(fn ($route) => $signature($route, 'api/patient/me/'))->sort()->values()->all())
         ->toBe(array_values(array_diff($idRoutes, ['POST password/reset'])))
         ->and($meRoutes->every(fn ($route) => str_starts_with((string) $route->getName(), 'api.patient.me.')))->toBeTrue()
-        ->and($meRoutes->every(fn ($route) => array_slice($route->gatherMiddleware(), -2) === ['patient.person', 'patient.throttle']))->toBeTrue();
+        // patient.bearer (login address, ticket PatientPortaal 30) may follow: those routes refuse the API key.
+        ->and($meRoutes->every(fn ($route) => array_slice(array_values(array_diff($route->gatherMiddleware(), ['patient.bearer'])), -2) === ['patient.person', 'patient.throttle']))->toBeTrue();
 });
 
 it('caches the routes', function () {

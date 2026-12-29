@@ -9,6 +9,7 @@ use App\Http\Requests\Api\PatientCorrectionRequest;
 use App\Http\Requests\Api\PatientDetailsUpdateRequest;
 use App\Models\Address;
 use App\Services\ContactValidationRules;
+use App\Services\PersonKeycloakService;
 use App\Support\AddressSupport;
 use App\Support\EmailNormalizer;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,10 @@ use Webkul\Contact\Models\Person;
 
 class PatientNawController extends Controller
 {
+    public const LOGIN_EMAIL_LOCKED = 'Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.';
+
+    public const LOGIN_EMAIL_UNVERIFIED = 'Uw e-mailadressen kunnen nu niet worden gecontroleerd. U kunt een adres toevoegen, maar nu geen adres verwijderen of wijzigen. Probeer het later opnieuw.';
+
     /**
      * Fields a patient may change via PATCH details (ticket PatientPortaal 13).
      */
@@ -25,6 +30,7 @@ class PatientNawController extends Controller
 
     public function __construct(
         private readonly ActivityRepository $activityRepository,
+        private readonly PersonKeycloakService $personKeycloakService,
     ) {}
 
     /**
@@ -35,8 +41,9 @@ class PatientNawController extends Controller
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
      * @responseField editable_fields string[] Fields the patient may change via PATCH details. Others go via a correction request.
+     * @responseField login_email string|null Login address of the portal account. Changes only via POST email-change-requests; PATCH details must keep it in `emails`. Null without account or when it cannot be checked.
      *
-     * @response 200 scenario="Success" {"data":{"name":"Jan van Berg","salutation":"Dhr.","first_name":"Jan","lastname_prefix":"van","last_name":"Berg","married_name_prefix":null,"married_name":null,"initials":"J.","date_of_birth":"1985-03-15","gender":"Man","phones":[{"value":"+31612345678","label":"eigen","is_default":true}],"emails":[{"value":"jan@example.com","label":"eigen","is_default":true}],"address":{"street":"Hoofdstraat","house_number":"1","house_number_suffix":null,"postal_code":"1234AB","city":"Amsterdam","state":null,"country":"Nederland"},"address_warnings":[],"general_practitioner":{"name":"Dr. de Vries","practice":"Huisartsenpraktijk Centrum","phone":"+31201234567"},"emergency_contact":{"name":"Anna van Berg","relationship":"Partner","phone":"+31687654321"},"editable_fields":["phones","emails","address","general_practitioner","emergency_contact"],"updated_at":"2026-12-15T10:00:00+01:00"}}
+     * @response 200 scenario="Success" {"data":{"name":"Jan van Berg","salutation":"Dhr.","first_name":"Jan","lastname_prefix":"van","last_name":"Berg","married_name_prefix":null,"married_name":null,"initials":"J.","date_of_birth":"1985-03-15","gender":"Man","phones":[{"value":"+31612345678","label":"eigen","is_default":true}],"emails":[{"value":"jan@example.com","label":"eigen","is_default":true}],"login_email":"jan@example.com","address":{"street":"Hoofdstraat","house_number":"1","house_number_suffix":null,"postal_code":"1234AB","city":"Amsterdam","state":null,"country":"Nederland"},"address_warnings":[],"general_practitioner":{"name":"Dr. de Vries","practice":"Huisartsenpraktijk Centrum","phone":"+31201234567"},"emergency_contact":{"name":"Anna van Berg","relationship":"Partner","phone":"+31687654321"},"editable_fields":["phones","emails","address","general_practitioner","emergency_contact"],"updated_at":"2026-12-15T10:00:00+01:00"}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
@@ -56,7 +63,7 @@ class PatientNawController extends Controller
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
      * @bodyParam phones object[] Phone numbers; exactly one is_default. Same format as GET.
-     * @bodyParam emails object[] Email addresses; exactly one is_default. Same format as GET.
+     * @bodyParam emails object[] Email addresses; exactly one is_default. Same format as GET. Must keep `login_email`; change that with POST email-change-requests.
      * @bodyParam address object Address. Same format as GET.
      * @bodyParam general_practitioner object General practitioner `{name, practice, phone}`.
      * @bodyParam emergency_contact object Emergency contact `{name, relationship, phone}`.
@@ -64,6 +71,7 @@ class PatientNawController extends Controller
      * @response 200 scenario="Success" Same body as GET details.
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
+     * @response 422 scenario="Login address left out or replaced" {"message":"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.","errors":{"emails":["Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres."]}}
      * @response 422 scenario="Core field sent" {"message":"The first name field is prohibited.","errors":{"first_name":["The first name field is prohibited."]}}
      */
     public function updateDetails(PatientDetailsUpdateRequest $request): JsonResponse
@@ -78,6 +86,7 @@ class PatientNawController extends Controller
 
         if (isset($personData['emails'])) {
             $personData['emails'] = $this->normalizeEmails($personData['emails']);
+            $this->assertLoginEmailKept($person, $personData['emails']);
         }
 
         if ($personData !== []) {
@@ -129,7 +138,7 @@ class PatientNawController extends Controller
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
-     * @response 200 scenario="Success" {"name":"Jan van Berg","salutation":"Dhr.","first_name":"Jan","lastname_prefix":"van","last_name":"Berg","married_name_prefix":null,"married_name":null,"initials":"J.","date_of_birth":"1985-03-15","gender":"Man","phones":[{"value":"+31612345678","label":"eigen","is_default":true}],"emails":[{"value":"jan@example.com","label":"eigen","is_default":true}],"address":{"street":"Hoofdstraat","house_number":"1","house_number_suffix":null,"postal_code":"1234AB","city":"Amsterdam","state":null,"country":"Nederland"}}
+     * @response 200 scenario="Success" {"name":"Jan van Berg","salutation":"Dhr.","first_name":"Jan","lastname_prefix":"van","last_name":"Berg","married_name_prefix":null,"married_name":null,"initials":"J.","date_of_birth":"1985-03-15","gender":"Man","phones":[{"value":"+31612345678","label":"eigen","is_default":true}],"emails":[{"value":"jan@example.com","label":"eigen","is_default":true}],"login_email":"jan@example.com","address":{"street":"Hoofdstraat","house_number":"1","house_number_suffix":null,"postal_code":"1234AB","city":"Amsterdam","state":null,"country":"Nederland"}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
@@ -173,10 +182,11 @@ class PatientNawController extends Controller
      * @bodyParam address.state string State / province. Example: Noord-Holland
      * @bodyParam address.country string Country. Example: Nederland
      *
-     * @response 200 scenario="Success" {"name":"Jan van Berg","salutation":"Dhr.","first_name":"Jan","lastname_prefix":"van","last_name":"Berg","married_name_prefix":null,"married_name":null,"initials":"J.","date_of_birth":"1985-03-15","gender":"Man","phones":[{"value":"+31612345678","label":"eigen","is_default":true}],"emails":[{"value":"jan@example.com","label":"eigen","is_default":true}],"address":{"street":"Hoofdstraat","house_number":"1","house_number_suffix":null,"postal_code":"1234AB","city":"Amsterdam","state":null,"country":"Nederland"}}
+     * @response 200 scenario="Success" {"name":"Jan van Berg","salutation":"Dhr.","first_name":"Jan","lastname_prefix":"van","last_name":"Berg","married_name_prefix":null,"married_name":null,"initials":"J.","date_of_birth":"1985-03-15","gender":"Man","phones":[{"value":"+31612345678","label":"eigen","is_default":true}],"emails":[{"value":"jan@example.com","label":"eigen","is_default":true}],"login_email":"jan@example.com","address":{"street":"Hoofdstraat","house_number":"1","house_number_suffix":null,"postal_code":"1234AB","city":"Amsterdam","state":null,"country":"Nederland"}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      * @response 422 scenario="Validation error" {"message":"The given data was invalid."}
+     * @response 422 scenario="Login address left out or replaced" {"message":"Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.","errors":{"emails":["Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres."]}}
      */
     public function update(Request $request): JsonResponse
     {
@@ -194,6 +204,7 @@ class PatientNawController extends Controller
 
         if (isset($validated['emails'])) {
             $validated['emails'] = $this->normalizeEmails($validated['emails']);
+            $this->assertLoginEmailKept($person, $validated['emails']);
         }
 
         $personFields = ['salutation', 'first_name', 'lastname_prefix', 'last_name', 'married_name_prefix', 'married_name', 'initials', 'date_of_birth', 'gender', 'phones', 'emails'];
@@ -210,6 +221,20 @@ class PatientNawController extends Controller
         }
 
         return response()->json($this->formatResponse($person));
+    }
+
+    /**
+     * The login address of the portal account changes only through an email change request (ticket PatientPortaal 30):
+     * leaving it out or replacing it gives 422 on `emails`. Other addresses may change. When Keycloak cannot be asked,
+     * no existing address may be removed. The same list as GET returned always passes.
+     *
+     * @param  array<int, array<string, mixed>>  $emails
+     */
+    private function assertLoginEmailKept(Person $person, array $emails): void
+    {
+        if ($person->hasPortalAccount() && $this->personKeycloakService->emailsChanged($person->emails, $emails)) {
+            $this->personKeycloakService->assertPortalEmailPreserved($person, $emails, self::LOGIN_EMAIL_LOCKED, self::LOGIN_EMAIL_UNVERIFIED);
+        }
     }
 
     /**
@@ -281,6 +306,8 @@ class PatientNawController extends Controller
             'gender'              => $person->gender?->value,
             'phones'              => $person->phones ?? [],
             'emails'              => $person->emails ?? [],
+            // Address of the portal account in Keycloak; null without account or when Keycloak cannot be asked.
+            'login_email'         => $this->personKeycloakService->getAccountEmail($person),
             'address'             => $address ? [
                 'street'              => $address->street,
                 'house_number'        => $address->house_number,

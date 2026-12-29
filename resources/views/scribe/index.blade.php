@@ -481,6 +481,37 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-patient-login-address" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="patient-login-address">
+                    <a href="#patient-login-address">Patient login address</a>
+                </li>
+                                    <ul id="tocify-subheader-patient-login-address" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="patient-login-address-POSTapi-patient-me-email-change-requests">
+                                <a href="#patient-login-address-POSTapi-patient-me-email-change-requests">Start a change of the login address.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-login-address-GETapi-patient-me-email-change-requests-current">
+                                <a href="#patient-login-address-GETapi-patient-me-email-change-requests-current">The newest change request of the patient, with its status.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-login-address-POSTapi-patient-me-email-change-requests-verify">
+                                <a href="#patient-login-address-POSTapi-patient-me-email-change-requests-verify">Confirm the new address with the token from the mail, logged in as the same patient.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-login-address-POSTapi-patient-me-email-change-requests--requestId--cancel">
+                                <a href="#patient-login-address-POSTapi-patient-me-email-change-requests--requestId--cancel">Cancel an open request; its link stops working. Repeating gives the same answer.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-login-address-POSTapi-patient--id--email-change-requests">
+                                <a href="#patient-login-address-POSTapi-patient--id--email-change-requests">Start a change of the login address.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-login-address-GETapi-patient--id--email-change-requests-current">
+                                <a href="#patient-login-address-GETapi-patient--id--email-change-requests-current">The newest change request of the patient, with its status.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-login-address-POSTapi-patient--id--email-change-requests-verify">
+                                <a href="#patient-login-address-POSTapi-patient--id--email-change-requests-verify">Confirm the new address with the token from the mail, logged in as the same patient.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-login-address-POSTapi-patient--id--email-change-requests--requestId--cancel">
+                                <a href="#patient-login-address-POSTapi-patient--id--email-change-requests--requestId--cancel">Cancel an open request; its link stops working. Repeating gives the same answer.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-patient-mandates" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="patient-mandates">
                     <a href="#patient-mandates">Patient mandates</a>
@@ -1011,7 +1042,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 34cec034-a0bf-472b-b645-17bb8b35c4f3
+x-request-id: 978ca90d-ef3d-4e65-ad76-06fe428c8598
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 20
  </code></pre></details>         <pre>
@@ -3976,7 +4007,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: cfb7f707-445b-466b-9933-fae01c9da97a
+x-request-id: 3dceea85-93d6-4334-9ade-23717d42a52a
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 21
  </code></pre></details>         <pre>
@@ -5543,7 +5574,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 0c788a3e-c135-4c90-bf58-a20dde3b6d8c
+x-request-id: 89b60cfd-ef70-4442-9407-a87d7fc1371f
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 25
  </code></pre></details>         <pre>
@@ -6570,7 +6601,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: fff02f9a-35cb-4e2d-bbef-f5f9f0bfa79a
+x-request-id: fef1e4c1-3fe7-4327-8c32-e2de5f8f386e
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 24
  </code></pre></details>         <pre>
@@ -6728,7 +6759,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 05c22923-1a10-4a37-a80c-80c35387f249
+x-request-id: 844032b9-e912-47e3-9d63-d74245227b3d
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 23
  </code></pre></details>         <pre>
@@ -7097,7 +7128,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 453fe22f-9a1b-4db2-a13c-84cb92764897
+x-request-id: 62150774-e6ce-45db-8114-a5af23d7706a
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 22
  </code></pre></details>         <pre>
@@ -7225,11 +7256,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"file\",
+    \"type\": \"meeting\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-29 23:08:50\"
+    \"schedule_to\": \"2026-12-29 23:57:15\"
 }"
 </code></pre></div>
 
@@ -7246,11 +7277,11 @@ const headers = {
 };
 
 let body = {
-    "type": "file",
+    "type": "meeting",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-29 23:08:50"
+    "schedule_to": "2026-12-29 23:57:15"
 };
 
 fetch(url, {
@@ -7367,10 +7398,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="file"
+               value="meeting"
                data-component="body">
     <br>
-<p>Example: <code>file</code></p>
+<p>Example: <code>meeting</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7429,10 +7460,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-29 23:08:50"
+               value="2026-12-29 23:57:15"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-29 23:08:50</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-29 23:57:15</code></p>
         </div>
         </form>
 
@@ -8129,7 +8160,7 @@ addresses or content.</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"level\": \"critical\",
+    \"level\": \"warning\",
     \"count\": 27,
     \"app\": \"n\"
 }"
@@ -8148,7 +8179,7 @@ const headers = {
 };
 
 let body = {
-    "level": "critical",
+    "level": "warning",
     "count": 27,
     "app": "n"
 };
@@ -8254,10 +8285,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="level"                data-endpoint="POSTapi-failed-jobs-alert"
-               value="critical"
+               value="warning"
                data-component="body">
     <br>
-<p>Example: <code>critical</code></p>
+<p>Example: <code>warning</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>warning</code></li> <li><code>critical</code></li></ul>
         </div>
@@ -9374,6 +9405,7 @@ fetch(url, {
             &quot;is_default&quot;: true
         }
     ],
+    &quot;login_email&quot;: &quot;jan@example.com&quot;,
     &quot;address&quot;: {
         &quot;street&quot;: &quot;Hoofdstraat&quot;,
         &quot;house_number&quot;: &quot;1&quot;,
@@ -9626,6 +9658,7 @@ fetch(url, {
             &quot;is_default&quot;: true
         }
     ],
+    &quot;login_email&quot;: &quot;jan@example.com&quot;,
     &quot;address&quot;: {
         &quot;street&quot;: &quot;Hoofdstraat&quot;,
         &quot;house_number&quot;: &quot;1&quot;,
@@ -9662,6 +9695,20 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;The given data was invalid.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Login address left out or replaced):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;,
+    &quot;errors&quot;: {
+        &quot;emails&quot;: [
+            &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;
+        ]
+    }
 }</code>
  </pre>
     </span>
@@ -10154,6 +10201,7 @@ fetch(url, {
             &quot;is_default&quot;: true
         }
     ],
+    &quot;login_email&quot;: &quot;jan@example.com&quot;,
     &quot;address&quot;: {
         &quot;street&quot;: &quot;Hoofdstraat&quot;,
         &quot;house_number&quot;: &quot;1&quot;,
@@ -10406,6 +10454,7 @@ fetch(url, {
             &quot;is_default&quot;: true
         }
     ],
+    &quot;login_email&quot;: &quot;jan@example.com&quot;,
     &quot;address&quot;: {
         &quot;street&quot;: &quot;Hoofdstraat&quot;,
         &quot;house_number&quot;: &quot;1&quot;,
@@ -10442,6 +10491,20 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;The given data was invalid.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Login address left out or replaced):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;,
+    &quot;errors&quot;: {
+        &quot;emails&quot;: [
+            &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;
+        ]
+    }
 }</code>
  </pre>
     </span>
@@ -14579,7 +14642,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 07b03fdb-5755-446f-9e59-445988aa4f36
+x-request-id: 2225adaa-6fef-4d8d-bb35-28b35513ff87
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 18
  </code></pre></details>         <pre>
@@ -15059,7 +15122,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 65374e1d-fe88-40e4-b1a7-33b5fe5476f6
+x-request-id: 7594e4da-7122-4ab8-8870-9872eba14369
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 16
  </code></pre></details>         <pre>
@@ -15807,7 +15870,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 31be54d0-9db2-4bd7-b82f-96b143df87c3
+x-request-id: d2a332ea-10ea-4f81-b14b-623832d9b397
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 12
  </code></pre></details>         <pre>
@@ -17155,6 +17218,7 @@ fetch(url, {
                 &quot;is_default&quot;: true
             }
         ],
+        &quot;login_email&quot;: &quot;jan@example.com&quot;,
         &quot;address&quot;: {
             &quot;street&quot;: &quot;Hoofdstraat&quot;,
             &quot;house_number&quot;: &quot;1&quot;,
@@ -17313,6 +17377,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <br>
 <p>Fields the patient may change via PATCH details. Others go via a correction request.</p>
         </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>login_email</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Login address of the portal account. Changes only via POST email-change-requests; PATCH details must keep it in <code>emails</code>. Null without account or when it cannot be checked.</p>
+        </div>
                         <h2 id="patient-details-PATCHapi-patient-me-details">Change contact details, address, general practitioner or emergency contact. Only the fields sent change.</h2>
 
 <p>
@@ -17335,14 +17407,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"eigen\",
             \"is_default\": true
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
+            \"label\": \"anders\",
             \"is_default\": false
         }
     ],
@@ -17384,14 +17456,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "eigen",
             "is_default": true
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "eigen",
+            "label": "anders",
             "is_default": false
         }
     ],
@@ -17448,6 +17520,20 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Login address left out or replaced):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;,
+    &quot;errors&quot;: {
+        &quot;emails&quot;: [
+            &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;
+        ]
+    }
 }</code>
  </pre>
             <blockquote>
@@ -17699,10 +17785,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="anders"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -17738,7 +17824,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-<p>Email addresses; exactly one is_default. Same format as GET.</p>
+<p>Email addresses; exactly one is_default. Same format as GET. Must keep <code>login_email</code>; change that with POST email-change-requests.</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>value</code></b>&nbsp;&nbsp;
@@ -17759,10 +17845,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="eigen"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18004,7 +18090,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"salutation\"
+        \"married_name_prefix\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -18024,7 +18110,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "salutation"
+        "married_name_prefix"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -18275,6 +18361,7 @@ fetch(url, {
                 &quot;is_default&quot;: true
             }
         ],
+        &quot;login_email&quot;: &quot;jan@example.com&quot;,
         &quot;address&quot;: {
             &quot;street&quot;: &quot;Hoofdstraat&quot;,
             &quot;house_number&quot;: &quot;1&quot;,
@@ -18433,6 +18520,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <br>
 <p>Fields the patient may change via PATCH details. Others go via a correction request.</p>
         </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>login_email</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Login address of the portal account. Changes only via POST email-change-requests; PATCH details must keep it in <code>emails</code>. Null without account or when it cannot be checked.</p>
+        </div>
                         <h2 id="patient-details-PATCHapi-patient--id--details">Change contact details, address, general practitioner or emergency contact. Only the fields sent change.</h2>
 
 <p>
@@ -18456,14 +18551,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
         {
             \"value\": \"architecto\",
             \"label\": \"relatie\",
-            \"is_default\": true
+            \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
-            \"is_default\": true
+            \"label\": \"anders\",
+            \"is_default\": false
         }
     ],
     \"address\": {
@@ -18505,14 +18600,14 @@ let body = {
         {
             "value": "architecto",
             "label": "relatie",
-            "is_default": true
+            "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "eigen",
-            "is_default": true
+            "label": "anders",
+            "is_default": false
         }
     ],
     "address": {
@@ -18568,6 +18663,20 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Login address left out or replaced):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;,
+    &quot;errors&quot;: {
+        &quot;emails&quot;: [
+            &quot;Het e-mailadres waarmee u inlogt, kunt u hier niet wijzigen of verwijderen. Wijzig het met een wijzigingsverzoek voor uw e-mailadres; u krijgt dan een bevestigingslink op het nieuwe adres.&quot;
+        ]
+    }
 }</code>
  </pre>
             <blockquote>
@@ -18846,7 +18955,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                     </details>
         </div>
@@ -18858,7 +18967,7 @@ Must be one of:
 <i>optional</i> &nbsp;
  &nbsp;
 <br>
-<p>Email addresses; exactly one is_default. Same format as GET.</p>
+<p>Email addresses; exactly one is_default. Same format as GET. Must keep <code>login_email</code>; change that with POST email-change-requests.</p>
             </summary>
                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>value</code></b>&nbsp;&nbsp;
@@ -18879,10 +18988,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="eigen"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18906,7 +19015,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                     </details>
         </div>
@@ -19124,7 +19233,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"salutation\"
+        \"married_name_prefix\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -19144,7 +19253,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "salutation"
+        "married_name_prefix"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -19725,7 +19834,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: faa52da8-4d3f-443d-938b-89c00956f705
+x-request-id: f3f9fda2-04d8-4803-91d3-e07e1c1cb5ac
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 17
  </code></pre></details>         <pre>
@@ -19898,7 +20007,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpv889valhv2mhfCPlInQ" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0otsj70l3c3561l5ctv" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20114,7 +20223,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpv889valhv2mhfCPlInQ</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0otsj70l3c3561l5ctv</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20500,7 +20609,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php9e54a04ktuns9IK8mEI" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpiulqtl97i15h8BbZJ4H" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20704,7 +20813,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php9e54a04ktuns9IK8mEI</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpiulqtl97i15h8BbZJ4H</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20956,7 +21065,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 8f07a9cf-7d35-44a5-9a56-2ee013dc43b9
+x-request-id: 15d437cd-9d64-4533-84d5-1b5a0c8874f5
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 15
  </code></pre></details>         <pre>
@@ -21628,7 +21737,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpt4g8l0kc2tnmaRFUBFE" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php8d9ohibe0lae3i92Ble" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21832,7 +21941,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpt4g8l0kc2tnmaRFUBFE</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php8d9ohibe0lae3i92Ble</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -22084,7 +22193,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 2030f017-bc76-40f6-8fec-1b9a93ebcc47
+x-request-id: 862165a9-b5a9-4885-b42f-d810249efb8c
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 11
  </code></pre></details>         <pre>
@@ -23428,7 +23537,1710 @@ Must be one of:
                     </div>
                                     </details>
         </div>
-                    <h1 id="patient-mandates">Patient mandates</h1>
+                    <h1 id="patient-login-address">Patient login address</h1>
+
+    
+
+                                <h2 id="patient-login-address-POSTapi-patient-me-email-change-requests">Start a change of the login address.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Checks the current password and mails a one-time confirmation link to the new address
+(<code>{portal}{verify_path}?token=…</code>, valid 24 hours). Until confirmed, the patient logs in with the current address
+and GET details shows it as <code>login_email</code>. A new request makes the previous link invalid. The answer never tells
+whether the address already has an account. At most 5 requests per patient per day.</p>
+
+<span id="example-requests-POSTapi-patient-me-email-change-requests">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/me/email-change-requests" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"new_email\": \"nieuw-adres@example.com\",
+    \"current_password\": \"Fictief-Wachtwoord1!\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/email-change-requests"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "new_email": "nieuw-adres@example.com",
+    "current_password": "Fictief-Wachtwoord1!"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-me-email-change-requests">
+            <blockquote>
+            <p>Example response (202, Started):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;pending&quot;,
+        &quot;status_label&quot;: &quot;Wacht op bevestiging&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: null,
+        &quot;cancelled_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token (an API key is not accepted)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Not a patient (e.g. a clinic-portal account), or patient/{id} with the token of someone else):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, The previous change is still being processed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Wrong password):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het huidige wachtwoord is onjuist.&quot;,
+    &quot;errors&quot;: {
+        &quot;current_password&quot;: [
+            &quot;Het huidige wachtwoord is onjuist.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Already the login address):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;U logt al in met dit e-mailadres.&quot;,
+    &quot;errors&quot;: {
+        &quot;new_email&quot;: [
+            &quot;U logt al in met dit e-mailadres.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many requests today):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Keycloak unreachable; nothing changed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-me-email-change-requests" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-me-email-change-requests"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-me-email-change-requests"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-me-email-change-requests" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-me-email-change-requests">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-me-email-change-requests" data-method="POST"
+      data-path="api/patient/me/email-change-requests"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-me-email-change-requests', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-me-email-change-requests"
+                    onclick="tryItOut('POSTapi-patient-me-email-change-requests');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-me-email-change-requests"
+                    onclick="cancelTryOut('POSTapi-patient-me-email-change-requests');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-me-email-change-requests"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/me/email-change-requests</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-me-email-change-requests"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-me-email-change-requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-me-email-change-requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>new_email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="new_email"                data-endpoint="POSTapi-patient-me-email-change-requests"
+               value="nieuw-adres@example.com"
+               data-component="body">
+    <br>
+<p>The new login address. Gets a mail with a confirmation link. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>nieuw-adres@example.com</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>current_password</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="current_password"                data-endpoint="POSTapi-patient-me-email-change-requests"
+               value="Fictief-Wachtwoord1!"
+               data-component="body">
+    <br>
+<p>Current password of the portal account (re-authentication). Never stored or logged. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>Fictief-Wachtwoord1!</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-login-address-GETapi-patient-me-email-change-requests-current">The newest change request of the patient, with its status.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Status is pending, completed, cancelled, expired, superseded (replaced by a newer request) or sync_failed (being
+processed; the confirmation will be finished).</p>
+
+<span id="example-requests-GETapi-patient-me-email-change-requests-current">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/email-change-requests/current" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/email-change-requests/current"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-email-change-requests-current">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;pending&quot;,
+        &quot;status_label&quot;: &quot;Wacht op bevestiging&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: null,
+        &quot;cancelled_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, No request yet):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-email-change-requests-current" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-email-change-requests-current"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-email-change-requests-current"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-email-change-requests-current" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-email-change-requests-current">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-email-change-requests-current" data-method="GET"
+      data-path="api/patient/me/email-change-requests/current"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-email-change-requests-current', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-email-change-requests-current"
+                    onclick="tryItOut('GETapi-patient-me-email-change-requests-current');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-email-change-requests-current"
+                    onclick="cancelTryOut('GETapi-patient-me-email-change-requests-current');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-email-change-requests-current"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/email-change-requests/current</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-email-change-requests-current"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-email-change-requests-current"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-email-change-requests-current"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="patient-login-address-POSTapi-patient-me-email-change-requests-verify">Confirm the new address with the token from the mail, logged in as the same patient.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Changes the login address in Keycloak and the CRM, ends every session of the account (also the current one: log
+in again with the new address) and sends a notice without the new address to the old one. An unknown, used,
+cancelled, replaced or lapsed token, or the token of another patient, always gives the same 404; 5 of those per
+hour give 429.</p>
+
+<span id="example-requests-POSTapi-patient-me-email-change-requests-verify">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/me/email-change-requests/verify" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"token\": \"fictief-token\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/email-change-requests/verify"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "token": "fictief-token"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-me-email-change-requests-verify">
+            <blockquote>
+            <p>Example response (200, Changed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;completed&quot;,
+        &quot;status_label&quot;: &quot;Gewijzigd&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: &quot;2026-12-30T09:10:00Z&quot;,
+        &quot;cancelled_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, used, cancelled or lapsed token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, The address got another account in the meantime):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.&quot;,
+    &quot;errors&quot;: {
+        &quot;new_email&quot;: [
+            &quot;Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many invalid confirmations):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Keycloak unreachable; nothing changed, the same token works later):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-me-email-change-requests-verify" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-me-email-change-requests-verify"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-me-email-change-requests-verify"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-me-email-change-requests-verify" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-me-email-change-requests-verify">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-me-email-change-requests-verify" data-method="POST"
+      data-path="api/patient/me/email-change-requests/verify"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-me-email-change-requests-verify', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-me-email-change-requests-verify"
+                    onclick="tryItOut('POSTapi-patient-me-email-change-requests-verify');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-me-email-change-requests-verify"
+                    onclick="cancelTryOut('POSTapi-patient-me-email-change-requests-verify');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-me-email-change-requests-verify"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/me/email-change-requests/verify</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-me-email-change-requests-verify"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-me-email-change-requests-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-me-email-change-requests-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="token"                data-endpoint="POSTapi-patient-me-email-change-requests-verify"
+               value="fictief-token"
+               data-component="body">
+    <br>
+<p>The <code>token</code> from the link in the confirmation mail. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>fictief-token</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-login-address-POSTapi-patient-me-email-change-requests--requestId--cancel">Cancel an open request; its link stops working. Repeating gives the same answer.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-patient-me-email-change-requests--requestId--cancel">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/me/email-change-requests/12/cancel" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/email-change-requests/12/cancel"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-me-email-change-requests--requestId--cancel">
+            <blockquote>
+            <p>Example response (200, Cancelled):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;cancelled&quot;,
+        &quot;status_label&quot;: &quot;Ingetrokken&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: null,
+        &quot;cancelled_at&quot;: &quot;2026-12-30T09:05:00Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, or a request of someone else):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, Already confirmed or lapsed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Dit verzoek staat niet meer open.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-me-email-change-requests--requestId--cancel" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-me-email-change-requests--requestId--cancel"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-me-email-change-requests--requestId--cancel"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-me-email-change-requests--requestId--cancel" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-me-email-change-requests--requestId--cancel">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-me-email-change-requests--requestId--cancel" data-method="POST"
+      data-path="api/patient/me/email-change-requests/{requestId}/cancel"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-me-email-change-requests--requestId--cancel', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-me-email-change-requests--requestId--cancel"
+                    onclick="tryItOut('POSTapi-patient-me-email-change-requests--requestId--cancel');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-me-email-change-requests--requestId--cancel"
+                    onclick="cancelTryOut('POSTapi-patient-me-email-change-requests--requestId--cancel');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-me-email-change-requests--requestId--cancel"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/me/email-change-requests/{requestId}/cancel</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-me-email-change-requests--requestId--cancel"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-me-email-change-requests--requestId--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-me-email-change-requests--requestId--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>requestId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="requestId"                data-endpoint="POSTapi-patient-me-email-change-requests--requestId--cancel"
+               value="12"
+               data-component="url">
+    <br>
+<p>Example: <code>12</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="patient-login-address-POSTapi-patient--id--email-change-requests">Start a change of the login address.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Checks the current password and mails a one-time confirmation link to the new address
+(<code>{portal}{verify_path}?token=…</code>, valid 24 hours). Until confirmed, the patient logs in with the current address
+and GET details shows it as <code>login_email</code>. A new request makes the previous link invalid. The answer never tells
+whether the address already has an account. At most 5 requests per patient per day.</p>
+
+<span id="example-requests-POSTapi-patient--id--email-change-requests">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/architecto/email-change-requests" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"new_email\": \"nieuw-adres@example.com\",
+    \"current_password\": \"Fictief-Wachtwoord1!\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/architecto/email-change-requests"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "new_email": "nieuw-adres@example.com",
+    "current_password": "Fictief-Wachtwoord1!"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient--id--email-change-requests">
+            <blockquote>
+            <p>Example response (202, Started):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;pending&quot;,
+        &quot;status_label&quot;: &quot;Wacht op bevestiging&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: null,
+        &quot;cancelled_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token (an API key is not accepted)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Not a patient (e.g. a clinic-portal account), or patient/{id} with the token of someone else):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, The previous change is still being processed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Uw vorige wijziging van het e-mailadres wordt nog verwerkt. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Wrong password):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het huidige wachtwoord is onjuist.&quot;,
+    &quot;errors&quot;: {
+        &quot;current_password&quot;: [
+            &quot;Het huidige wachtwoord is onjuist.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Already the login address):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;U logt al in met dit e-mailadres.&quot;,
+    &quot;errors&quot;: {
+        &quot;new_email&quot;: [
+            &quot;U logt al in met dit e-mailadres.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many requests today):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;U hebt vandaag het maximale aantal wijzigingsverzoeken gedaan. Probeer het morgen opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Keycloak unreachable; nothing changed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient--id--email-change-requests" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient--id--email-change-requests"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient--id--email-change-requests"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient--id--email-change-requests" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient--id--email-change-requests">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient--id--email-change-requests" data-method="POST"
+      data-path="api/patient/{id}/email-change-requests"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient--id--email-change-requests', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient--id--email-change-requests"
+                    onclick="tryItOut('POSTapi-patient--id--email-change-requests');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient--id--email-change-requests"
+                    onclick="cancelTryOut('POSTapi-patient--id--email-change-requests');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient--id--email-change-requests"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/{id}/email-change-requests</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient--id--email-change-requests"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient--id--email-change-requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient--id--email-change-requests"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="POSTapi-patient--id--email-change-requests"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the patient. Example: <code>architecto</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>new_email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="new_email"                data-endpoint="POSTapi-patient--id--email-change-requests"
+               value="nieuw-adres@example.com"
+               data-component="body">
+    <br>
+<p>The new login address. Gets a mail with a confirmation link. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>nieuw-adres@example.com</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>current_password</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="current_password"                data-endpoint="POSTapi-patient--id--email-change-requests"
+               value="Fictief-Wachtwoord1!"
+               data-component="body">
+    <br>
+<p>Current password of the portal account (re-authentication). Never stored or logged. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>Fictief-Wachtwoord1!</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-login-address-GETapi-patient--id--email-change-requests-current">The newest change request of the patient, with its status.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Status is pending, completed, cancelled, expired, superseded (replaced by a newer request) or sync_failed (being
+processed; the confirmation will be finished).</p>
+
+<span id="example-requests-GETapi-patient--id--email-change-requests-current">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/architecto/email-change-requests/current" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/architecto/email-change-requests/current"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient--id--email-change-requests-current">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;pending&quot;,
+        &quot;status_label&quot;: &quot;Wacht op bevestiging&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: null,
+        &quot;cancelled_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, No request yet):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient--id--email-change-requests-current" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient--id--email-change-requests-current"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient--id--email-change-requests-current"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient--id--email-change-requests-current" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient--id--email-change-requests-current">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient--id--email-change-requests-current" data-method="GET"
+      data-path="api/patient/{id}/email-change-requests/current"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient--id--email-change-requests-current', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient--id--email-change-requests-current"
+                    onclick="tryItOut('GETapi-patient--id--email-change-requests-current');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient--id--email-change-requests-current"
+                    onclick="cancelTryOut('GETapi-patient--id--email-change-requests-current');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient--id--email-change-requests-current"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/{id}/email-change-requests/current</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient--id--email-change-requests-current"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient--id--email-change-requests-current"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient--id--email-change-requests-current"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient--id--email-change-requests-current"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the patient. Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="patient-login-address-POSTapi-patient--id--email-change-requests-verify">Confirm the new address with the token from the mail, logged in as the same patient.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Changes the login address in Keycloak and the CRM, ends every session of the account (also the current one: log
+in again with the new address) and sends a notice without the new address to the old one. An unknown, used,
+cancelled, replaced or lapsed token, or the token of another patient, always gives the same 404; 5 of those per
+hour give 429.</p>
+
+<span id="example-requests-POSTapi-patient--id--email-change-requests-verify">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/architecto/email-change-requests/verify" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"token\": \"fictief-token\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/architecto/email-change-requests/verify"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "token": "fictief-token"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient--id--email-change-requests-verify">
+            <blockquote>
+            <p>Example response (200, Changed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;completed&quot;,
+        &quot;status_label&quot;: &quot;Gewijzigd&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: &quot;2026-12-30T09:10:00Z&quot;,
+        &quot;cancelled_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, used, cancelled or lapsed token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, The address got another account in the meantime):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.&quot;,
+    &quot;errors&quot;: {
+        &quot;new_email&quot;: [
+            &quot;Dit e-mailadres kan niet worden gebruikt. Kies een ander e-mailadres.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many invalid confirmations):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Te veel ongeldige bevestigingen. Probeer het over een uur opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Keycloak unreachable; nothing changed, the same token works later):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Het e-mailadres kan nu niet worden gewijzigd. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient--id--email-change-requests-verify" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient--id--email-change-requests-verify"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient--id--email-change-requests-verify"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient--id--email-change-requests-verify" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient--id--email-change-requests-verify">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient--id--email-change-requests-verify" data-method="POST"
+      data-path="api/patient/{id}/email-change-requests/verify"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient--id--email-change-requests-verify', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient--id--email-change-requests-verify"
+                    onclick="tryItOut('POSTapi-patient--id--email-change-requests-verify');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient--id--email-change-requests-verify"
+                    onclick="cancelTryOut('POSTapi-patient--id--email-change-requests-verify');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient--id--email-change-requests-verify"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/{id}/email-change-requests/verify</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient--id--email-change-requests-verify"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient--id--email-change-requests-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient--id--email-change-requests-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="POSTapi-patient--id--email-change-requests-verify"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the patient. Example: <code>architecto</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="token"                data-endpoint="POSTapi-patient--id--email-change-requests-verify"
+               value="fictief-token"
+               data-component="body">
+    <br>
+<p>The <code>token</code> from the link in the confirmation mail. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>fictief-token</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-login-address-POSTapi-patient--id--email-change-requests--requestId--cancel">Cancel an open request; its link stops working. Repeating gives the same answer.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-patient--id--email-change-requests--requestId--cancel">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/architecto/email-change-requests/12/cancel" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/architecto/email-change-requests/12/cancel"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient--id--email-change-requests--requestId--cancel">
+            <blockquote>
+            <p>Example response (200, Cancelled):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 12,
+        &quot;new_email&quot;: &quot;nieuw-adres@example.com&quot;,
+        &quot;status&quot;: &quot;cancelled&quot;,
+        &quot;status_label&quot;: &quot;Ingetrokken&quot;,
+        &quot;expires_at&quot;: &quot;2026-12-31T09:00:00Z&quot;,
+        &quot;created_at&quot;: &quot;2026-12-30T09:00:00Z&quot;,
+        &quot;completed_at&quot;: null,
+        &quot;cancelled_at&quot;: &quot;2026-12-30T09:05:00Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid Keycloak Bearer token&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, or a request of someone else):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, Already confirmed or lapsed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Dit verzoek staat niet meer open.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient--id--email-change-requests--requestId--cancel" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient--id--email-change-requests--requestId--cancel"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient--id--email-change-requests--requestId--cancel"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient--id--email-change-requests--requestId--cancel" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient--id--email-change-requests--requestId--cancel">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient--id--email-change-requests--requestId--cancel" data-method="POST"
+      data-path="api/patient/{id}/email-change-requests/{requestId}/cancel"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient--id--email-change-requests--requestId--cancel', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient--id--email-change-requests--requestId--cancel"
+                    onclick="tryItOut('POSTapi-patient--id--email-change-requests--requestId--cancel');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient--id--email-change-requests--requestId--cancel"
+                    onclick="cancelTryOut('POSTapi-patient--id--email-change-requests--requestId--cancel');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient--id--email-change-requests--requestId--cancel"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/{id}/email-change-requests/{requestId}/cancel</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient--id--email-change-requests--requestId--cancel"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient--id--email-change-requests--requestId--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient--id--email-change-requests--requestId--cancel"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="POSTapi-patient--id--email-change-requests--requestId--cancel"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the patient. Example: <code>architecto</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>requestId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="requestId"                data-endpoint="POSTapi-patient--id--email-change-requests--requestId--cancel"
+               value="12"
+               data-component="url">
+    <br>
+<p>Example: <code>12</code></p>
+            </div>
+                    </form>
+
+                <h1 id="patient-mandates">Patient mandates</h1>
 
     
 
@@ -24318,7 +26130,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 6bac425a-fb0a-4503-b698-8c194cd57f55
+x-request-id: dd7f9cf6-0452-42fc-849b-7cf1931f394c
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 19
  </code></pre></details>         <pre>
@@ -29528,7 +31340,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: f5d1120e-c952-443a-830f-6244ad9a7588
+x-request-id: 483710f5-0d7b-4bb5-8465-742387ffc461
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 14
  </code></pre></details>         <pre>
@@ -30470,7 +32282,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 119a3af7-2e3c-4342-a1f0-c363876c47a1
+x-request-id: 16ccc377-6911-4c57-b518-ab1eb658aa60
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 10
  </code></pre></details>         <pre>
@@ -31409,7 +33221,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: e4d5c24c-2cad-4869-9381-4e9a220af479
+x-request-id: 37abfbb4-f566-4f54-be2d-65603e150828
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 13
  </code></pre></details>         <pre>
@@ -31624,7 +33436,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-29T23:08:50\",
+        \"onboarding_completed_at\": \"2026-12-29T23:57:15\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -31647,7 +33459,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-29T23:08:50",
+        "onboarding_completed_at": "2026-12-29T23:57:15",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -31830,10 +33642,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient-me-preferences"
-               value="2026-12-29T23:08:50"
+               value="2026-12-29T23:57:15"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-29T23:08:50</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-29T23:57:15</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -31954,7 +33766,7 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 3fc6d3bf-bd57-45e0-bb93-5fb3ee2fc8c0
+x-request-id: fd321a4c-223b-46f7-b538-982bc49bdf1b
 x-ratelimit-limit: 60
 x-ratelimit-remaining: 9
  </code></pre></details>         <pre>
@@ -32169,7 +33981,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-29T23:08:50\",
+        \"onboarding_completed_at\": \"2026-12-29T23:57:15\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -32192,7 +34004,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-29T23:08:50",
+        "onboarding_completed_at": "2026-12-29T23:57:15",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -32375,10 +34187,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-29T23:08:50"
+               value="2026-12-29T23:57:15"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-29T23:08:50</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-29T23:57:15</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;

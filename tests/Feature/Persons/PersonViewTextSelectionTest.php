@@ -42,6 +42,18 @@ test('editable fields and readonly selects are not marked selectable', function 
         ->and($select)->not->toContain('readonly-value');
 });
 
+test('the field component never renders a duplicate class attribute, which Vue refuses to compile', function (string $type) {
+    $html = Blade::render('<x-adminc::components.field type="'.$type.'" label="Veld" name="veld" value="1" />');
+
+    preg_match_all('/<(?:input|textarea|select)\b[^>]*>/', $html, $controls);
+
+    expect($controls[0])->not->toBeEmpty();
+
+    foreach ($controls[0] as $control) {
+        expect(preg_match_all('/\sclass="/', $control))->toBeLessThanOrEqual(1, $control);
+    }
+})->with(['text', 'textarea', 'select', 'switch', 'checkbox', 'date']);
+
 test('view person shows readonly values as selectable and every phone/e-mail link keeps a selection instead of following', function () {
     $this->actingAs(User::factory()->create(['status' => 1]), 'user');
     $person = fictivePerson();

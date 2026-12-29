@@ -45,7 +45,7 @@
         value="{{ html_entity_decode($value ?? '', ENT_QUOTES, 'UTF-8') }}"
         label="{{ $labelText }}"
         :readonly="$readonly"
-        :class="$isSelectableValue ? 'readonly-value' : ''"
+        :class="$isSelectableValue ? 'readonly-value' : null"
         :rules="$rules"
         :autofocus="$resolvedFocus"
         :autocomplete="$resolvedAutoComplete ? 'on' : 'off'"

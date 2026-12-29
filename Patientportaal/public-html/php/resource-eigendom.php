@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 function pp_resource_eis(string $pad): ?array
@@ -9,6 +10,7 @@ function pp_resource_eis(string $pad): ?array
     if ($match[2] === 'mark_as_read') {
         return null;
     }
+
     return ['soort' => $match[1], 'id' => $match[2]];
 }
 
@@ -17,12 +19,13 @@ function pp_patient_basis(string $pad): string
     if (preg_match('#^(/api/patient/(?:me|[A-Za-z0-9._-]{1,128}))(?:/|$)#', $pad, $match) !== 1) {
         return '';
     }
+
     return $match[1];
 }
 
 function pp_lijst_uit(mixed $json): array
 {
-    if (!is_array($json)) {
+    if (! is_array($json)) {
         return [];
     }
     if ($json === [] || array_keys($json) === range(0, count($json) - 1)) {
@@ -34,6 +37,7 @@ function pp_lijst_uit(mixed $json): array
     if (isset($json['notifications']) && is_array($json['notifications'])) {
         return $json['notifications'];
     }
+
     return [];
 }
 
@@ -45,18 +49,20 @@ function pp_ids_uit_lijst(mixed $json): array
             $ids[(string) $item['id']] = true;
         }
     }
+
     return $ids;
 }
 
 function pp_crm_json(string $upstream, string $token, string $pad): mixed
 {
-    $res = pp_http('GET', $upstream . $pad, null, [
-        'Authorization' => 'Bearer ' . $token,
-        'Accept' => 'application/json',
+    $res = pp_http('GET', $upstream.$pad, null, [
+        'Authorization' => 'Bearer '.$token,
+        'Accept'        => 'application/json',
     ], 20);
     if ($res['status'] < 200 || $res['status'] >= 300) {
         return null;
     }
+
     return json_decode($res['body'], true);
 }
 
@@ -64,7 +70,7 @@ function pp_ids_van_lijst(string $upstream, string $token, string $basis, string
 {
     $ids = [];
     for ($page = 1; $page <= 20; $page++) {
-        $json = pp_crm_json($upstream, $token, $basis . '/' . $soort . '?per_page=100&page=' . $page);
+        $json = pp_crm_json($upstream, $token, $basis.'/'.$soort.'?per_page=100&page='.$page);
         if ($json === null) {
             return null;
         }
@@ -82,6 +88,7 @@ function pp_ids_van_lijst(string $upstream, string $token, string $basis, string
             break;
         }
     }
+
     return $ids;
 }
 
@@ -96,7 +103,8 @@ function pp_eigen_resource_ontbreekt(string $pad, string $upstream, string $toke
         return true;
     }
     $ids = pp_ids_van_lijst($upstream, $token, $basis, $eis['soort']);
-    return $ids === null || !isset($ids[$eis['id']]);
+
+    return $ids === null || ! isset($ids[$eis['id']]);
 }
 
 function pp_vreemd_gesprek_of_traject(string $pad, string $upstream, string $token, ?string $body, string $contentType): bool
@@ -110,7 +118,7 @@ function pp_vreemd_gesprek_of_traject(string $pad, string $upstream, string $tok
     $type = strtolower($contentType);
     if (str_contains($type, 'application/json')) {
         $json = json_decode($body, true);
-        if (!is_array($json)) {
+        if (! is_array($json)) {
             return true;
         }
         $gesprek = isset($json['conversation_id']) ? (string) $json['conversation_id'] : '';
@@ -130,11 +138,11 @@ function pp_vreemd_gesprek_of_traject(string $pad, string $upstream, string $tok
         if (preg_match('/^\d+$/', $gesprek) !== 1) {
             return true;
         }
-        $conversations = pp_crm_json($upstream, $token, $basis . '/conversations');
-        $messages = pp_crm_json($upstream, $token, $basis . '/messages?per_page=100');
+        $conversations = pp_crm_json($upstream, $token, $basis.'/conversations');
+        $messages = pp_crm_json($upstream, $token, $basis.'/messages?per_page=100');
         $ids = pp_ids_uit_lijst($conversations);
         foreach (pp_lijst_uit($messages) as $item) {
-            if (!is_array($item)) {
+            if (! is_array($item)) {
                 continue;
             }
             $id = $item['conversation_id'] ?? $item['thread_id'] ?? null;
@@ -142,7 +150,7 @@ function pp_vreemd_gesprek_of_traject(string $pad, string $upstream, string $tok
                 $ids[(string) $id] = true;
             }
         }
-        if (!isset($ids[$gesprek])) {
+        if (! isset($ids[$gesprek])) {
             return true;
         }
     }
@@ -151,9 +159,10 @@ function pp_vreemd_gesprek_of_traject(string $pad, string $upstream, string $tok
             return true;
         }
         $ids = pp_ids_van_lijst($upstream, $token, $basis, 'sales');
-        if ($ids === null || !isset($ids[$traject])) {
+        if ($ids === null || ! isset($ids[$traject])) {
             return true;
         }
     }
+
     return false;
 }

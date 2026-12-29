@@ -45,12 +45,12 @@
     </span>
 </a>
 <div class="tocify-wrapper">
-    
+
             <div class="lang-selector">
                                             <button type="button" class="lang-button" data-language-name="bash">bash</button>
                                             <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
                     </div>
-    
+
     <div class="search">
         <input type="text" class="search" id="input-search" placeholder="Search">
     </div>
@@ -585,7 +585,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 
         <h1 id="application-webhooks">Application webhooks</h1>
 
-    
+
 
                                 <h2 id="application-webhooks-PUTapi-webhooks-event">Handle an application webhook event.</h2>
 
@@ -839,7 +839,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="clinic-appointments">Clinic appointments</h1>
 
-    
+
 
                                 <h2 id="clinic-appointments-GETapi-clinic--keycloakUserId--appointments--appointmentId-">GET api/clinic/{keycloakUserId}/appointments/{appointmentId}</h2>
 
@@ -1027,7 +1027,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="clinic-profile">Clinic profile</h1>
 
-    
+
 
                                 <h2 id="clinic-profile-GETapi-clinic--keycloakUserId--naw">Get the profile of a clinic user.</h2>
 
@@ -1601,7 +1601,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="clinic-sales">Clinic sales</h1>
 
-    
+
 
                                 <h2 id="clinic-sales-GETapi-clinic--keycloakUserId--sales-stages">Stages (kanban columns) of the Herniapoli sales pipeline that the user&#039;s role may see.</h2>
 
@@ -4004,7 +4004,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="endpoints">Endpoints</h1>
 
-    
+
 
                                 <h2 id="endpoints-POSTapi-leads-hernia">Create a Hernia lead from the inbound (Gravity Forms) payload schema.</h2>
 
@@ -8317,7 +8317,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="forms-callbacks">Forms callbacks</h1>
 
-    
+
 
                                 <h2 id="forms-callbacks-PUTapi-forms--formId--status">Forms reports that a form was submitted. After this the form is read-only in the CRM: a later step
 (callback, webhook or sync) does not change it back.</h2>
@@ -8785,7 +8785,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="keycloak">Keycloak</h1>
 
-    
+
 
                                 <h2 id="keycloak-GETapi-keycloak-persons--keycloakUserId-">Haal person id op op basis van Keycloak user id.</h2>
 
@@ -9181,7 +9181,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-naw">Patient NAW</h1>
 
-    
+
 
                                 <h2 id="patient-naw-GETapi-patient-me-naw">Get NAW data for a patient.</h2>
 
@@ -10745,7 +10745,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-password">Patient Password</h1>
 
-    
+
 
                                 <h2 id="patient-password-POSTapi-patient-password-reset">Reset the password with a portal reset token (forgot-password flow). Successor of
 POST patient/{id}/password/reset, outside the logged-in routes (ticket PatientPortaal 05, K6).</h2>
@@ -11673,7 +11673,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-actions">Patient actions</h1>
 
-    
+
 
                                 <h2 id="patient-actions-GETapi-patient-me-actions">Open actions for the patient, soonest due first (without deadline last). A completed action disappears.</h2>
 
@@ -12265,7 +12265,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="patient-appointments">Patient appointments</h1>
 
-    
+
 
                                 <h2 id="patient-appointments-GETapi-patient-me-appointments">Get appointments for a patient (derived from Orders).</h2>
 
@@ -13765,7 +13765,7 @@ Must be one of:
 
                 <h1 id="patient-counters">Patient counters</h1>
 
-    
+
 
                                 <h2 id="patient-counters-GETapi-patient-me-counters">Menu badge counters of the current patient portal (privateforms).</h2>
 
@@ -14647,7 +14647,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                     <h1 id="patient-details">Patient details</h1>
 
-    
+
 
                                 <h2 id="patient-details-GETapi-patient-me-details">Personal details of the patient, with the fields the patient may change. Successor of GET naw.</h2>
 
@@ -16891,7 +16891,7 @@ Must be one of:
 
                 <h1 id="patient-documents">Patient documents</h1>
 
-    
+
 
                                 <h2 id="patient-documents-GETapi-patient-me-documents">Get all documents for a patient (FILE activities published to their portal via pivot).</h2>
 
@@ -19151,7 +19151,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-forms">Patient forms</h1>
 
-    
+
 
                                 <h2 id="patient-forms-GETapi-patient-me-forms">Forms the patient has to fill in or has submitted, per sale. Forms still to fill in first, then newest first.</h2>
 
@@ -19831,7 +19831,7 @@ Must be one of:
         </div>
                     <h1 id="patient-messages">Patient messages</h1>
 
-    
+
 
                                 <h2 id="patient-messages-GETapi-patient-me-messages">Get all patient messages for a person, grouped by thread.</h2>
 
@@ -23059,7 +23059,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-notifications">Patient notifications</h1>
 
-    
+
 
                                 <h2 id="patient-notifications-GETapi-patient-me-notifications">Get notifications for a patient.</h2>
 
@@ -24947,7 +24947,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-preferences">Patient preferences</h1>
 
-    
+
 
                                 <h2 id="patient-preferences-GETapi-patient-me-preferences">Get preferences for a patient.</h2>
 
@@ -26041,7 +26041,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                 <h1 id="patient-sales">Patient sales</h1>
 
-    
+
 
                                 <h2 id="patient-sales-GETapi-patient-me-sales">List the sales (trajecten) of a patient, newest first.</h2>
 
@@ -27797,9 +27797,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
                                     </details>
         </div>
-                
 
-        
+
+
     </div>
     <div class="dark-box">
                     <div class="lang-selector">

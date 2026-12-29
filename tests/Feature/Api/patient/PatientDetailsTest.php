@@ -45,6 +45,43 @@ it('updates contact details and the emergency contact, and logs the change', fun
     expect($systemLogs())->toBeGreaterThan($logsBefore);
 });
 
+it('logs adding and changing the address of the logged-in patient, with the old and new address', function () {
+    $headers = asKeycloakPatient('kc-details');
+    $addressLogs = fn () => Activity::query()
+        ->where('type', 'system')
+        ->where('person_id', $this->person->id)
+        ->where('additional->attribute', 'Adres')
+        ->orderBy('id')
+        ->get();
+
+    $this->patchJson('/api/patient/kc-details/details', [
+        'address' => ['street' => 'Dorpsstraat', 'house_number' => '1', 'postal_code' => '1234AB', 'city' => 'Utrecht'],
+    ], $headers)->assertOk();
+
+    expect($addressLogs())->toHaveCount(1)
+        ->and($addressLogs()->last()->additional['new']['label'])->toContain('Dorpsstraat 1')->toContain('Utrecht');
+
+    $this->patchJson('/api/patient/kc-details/details', [
+        'address' => ['street' => 'Kerkweg', 'house_number' => '22', 'postal_code' => '9999ZZ', 'city' => 'Zwolle'],
+    ], $headers)->assertOk();
+
+    $change = $addressLogs()->last();
+    expect($addressLogs())->toHaveCount(2)
+        ->and($change->additional['old']['label'])->toContain('Dorpsstraat 1')->toContain('Utrecht')
+        ->and($change->additional['new']['label'])->toContain('Kerkweg 22')->toContain('Zwolle');
+});
+
+it('does not log an address PATCH that changes nothing', function () {
+    $headers = asKeycloakPatient('kc-details');
+    $address = ['street' => 'Dorpsstraat', 'house_number' => '1', 'postal_code' => '1234AB', 'city' => 'Utrecht'];
+    $this->patchJson('/api/patient/kc-details/details', ['address' => $address], $headers)->assertOk();
+    $count = Activity::query()->where('person_id', $this->person->id)->where('additional->attribute', 'Adres')->count();
+
+    $this->patchJson('/api/patient/kc-details/details', ['address' => $address], $headers)->assertOk();
+
+    expect(Activity::query()->where('person_id', $this->person->id)->where('additional->attribute', 'Adres')->count())->toBe($count);
+});
+
 it('refuses core fields in PATCH', function () {
     $this->patchJson('/api/patient/kc-details/details', ['first_name' => 'Piet'], $this->headers)
         ->assertUnprocessable()

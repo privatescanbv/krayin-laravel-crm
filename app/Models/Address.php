@@ -6,6 +6,9 @@ use App\Support\AddressSupport;
 use App\Support\PostcodeNormalizer;
 use App\Traits\HasAuditTrail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\DB;
+use Webkul\Activity\Repositories\ActivityRepository;
+use Webkul\Contact\Models\Person;
 
 /**
  * @mixin IdeHelperAddress
@@ -67,6 +70,8 @@ class Address extends BaseModel
                 $address->postal_code = $normalized === '' ? null : $normalized;
             }
         });
+
+        static::updated(fn (Address $address) => $address->logChangeOnPersons());
     }
 
     /**
@@ -111,5 +116,36 @@ class Address extends BaseModel
     public function getMultilineAddressAttribute(): string
     {
         return AddressSupport::formatMultiline($this);
+    }
+
+    /**
+     * Log an address change in the logboek of every person with this address, with the old and new address.
+     * Here, and not in a caller, so the admin screen, the patient API and other paths all log it.
+     */
+    private function logChangeOnPersons(): void
+    {
+        $old = AddressSupport::formatFull((new self)->forceFill($this->getRawOriginal()));
+        $new = AddressSupport::formatFull($this);
+
+        if ($old === $new) {
+            return;
+        }
+
+        $personIds = Person::query()->where('address_id', $this->id)->pluck('id');
+
+        DB::afterCommit(function () use ($personIds, $old, $new): void {
+            foreach ($personIds as $personId) {
+                app(ActivityRepository::class)->createSystem([
+                    'title'      => trans('admin::app.activities.updated', ['attribute' => 'Adres']),
+                    'person_id'  => $personId,
+                    'user_id'    => auth()->id(),
+                    'additional' => [
+                        'attribute' => 'Adres',
+                        'old'       => ['value' => null, 'label' => $old === '' ? 'Leeg' : $old],
+                        'new'       => ['value' => null, 'label' => $new === '' ? 'Leeg' : $new],
+                    ],
+                ]);
+            }
+        });
     }
 }

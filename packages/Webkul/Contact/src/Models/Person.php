@@ -13,6 +13,7 @@ use App\Models\Concerns\TracksInsuranceHistory;
 use App\Models\HealthInsurer;
 use App\Models\PatientMessage;
 use App\Models\SalesLead;
+use App\Support\AddressSupport;
 use App\Traits\HasDefaultContactInfo;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -37,7 +38,10 @@ use Webkul\User\Models\UserProxy;
 
 class Person extends Model implements PersonContract
 {
-    use CustomAttribute, HasAiSummary, HasDefaultContactInfo, HasFactory, HasPersonName, LogsActivity, SoftDeletes, TracksInsuranceHistory;
+    use CustomAttribute, HasAiSummary, HasDefaultContactInfo, HasFactory, HasPersonName, SoftDeletes, TracksInsuranceHistory;
+    use LogsActivity {
+        getColumnValueLabel as protected logsActivityColumnValueLabel;
+    }
 
     /** Attributes with an insurance history (see TracksInsuranceHistory). */
     protected array $insuranceAttributes = ['health_insurer_id', 'insurance_policy_number'];
@@ -53,7 +57,20 @@ class Person extends Model implements PersonContract
         'password'                       => 'Portaalwachtwoord',
         'health_insurer_id'              => 'Zorgverzekeraar',
         'insurance_policy_number'        => 'Polisnummer',
+        'address_id'                     => 'Adres',
     ];
+
+    /**
+     * The logboek shows the address itself, not its id, when an address is linked to the person.
+     */
+    protected static function getColumnValueLabel(string $rawColumnCode, $value, $attribute)
+    {
+        if ($rawColumnCode === 'address_id') {
+            return AddressSupport::formatFull($value ? Address::find($value) : null) ?: 'Leeg';
+        }
+
+        return static::logsActivityColumnValueLabel($rawColumnCode, $value, $attribute);
+    }
 
     /**
      * Database columns required to compute the name accessor (getNameAttribute).

@@ -10,13 +10,17 @@ use App\Support\SafeHtml;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The CRM source of info cards for the patient portal (ticket #282; the API, read registration and change indication
- * are built in #789 on top of this, no route here). Always the latest publication in the requested language: a later
- * publication also counts for orders that were linked earlier, drafts never. A language without publication gives no
- * variant; falling back to another language is up to #789.
+ * The CRM source of info cards for the patient portal (ticket #282; the patient API, read registration and change
+ * indication of #789 use only this). Always the latest publication in the requested language: a later publication also
+ * counts for orders that were linked earlier, drafts never. {@see self::latestPublication()} gives no variant for a
+ * language without publication; {@see self::latestPublicationOrFallback()} then takes the first published language in
+ * {@see self::FALLBACK_LANGUAGES}. Nothing is cached: every call reads the current links and publications.
  */
 class InfoCardSource
 {
+    /** Order of languages when the requested language has no publication (ticket #789). */
+    public const FALLBACK_LANGUAGES = ['nl', 'en', 'de'];
+
     public function __construct(private readonly InfoCardRenderer $renderer) {}
 
     /**
@@ -30,6 +34,87 @@ class InfoCardSource
             ->pluck('info_card_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+    }
+
+    /**
+     * Cards linked to any order of the sale (orders.sales_lead_id, every order status), with the ids of those orders.
+     *
+     * @return array<int, list<int>> card id => order ids, both ascending
+     */
+    public function cardIdsForSale(int $saleId): array
+    {
+        return DB::table('order_info_cards')
+            ->join('orders', 'orders.id', '=', 'order_info_cards.order_id')
+            ->where('orders.sales_lead_id', $saleId)
+            ->orderBy('order_info_cards.info_card_id')
+            ->orderBy('order_info_cards.order_id')
+            ->get(['order_info_cards.info_card_id', 'order_info_cards.order_id'])
+            ->groupBy('info_card_id')
+            ->mapWithKeys(fn ($rows, $cardId) => [(int) $cardId => $rows->pluck('order_id')->map(fn ($id) => (int) $id)->all()])
+            ->all();
+    }
+
+    /**
+     * The latest publication in $language, or else in the first published language of {@see self::FALLBACK_LANGUAGES};
+     * null when no language is published. Compare {@see PublishedInfoCard::$language} with $language to see a fallback.
+     */
+    public function latestPublicationOrFallback(int $cardId, string $language): ?PublishedInfoCard
+    {
+        $variants = InfoCardVariant::query()
+            ->with(['infoCard', 'latestVersion'])
+            ->where('info_card_id', $cardId)
+            ->whereHas('versions')
+            ->get()
+            ->keyBy('language');
+
+        foreach (array_unique([$language, ...self::FALLBACK_LANGUAGES]) as $candidate) {
+            $variant = $variants->get($candidate);
+
+            if ($variant?->latestVersion !== null) {
+                return $this->describe($variant->latestVersion->setRelation('variant', $variant));
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether a version after $sinceVersion up to the latest one of this language was published as a relevant change.
+     * Editorial publications (is_relevant_change false) do not count.
+     */
+    public function hasRelevantChangeSince(int $cardId, string $language, int $sinceVersion): bool
+    {
+        return InfoCardVersion::query()
+            ->whereHas('variant', fn ($variant) => $variant->where('info_card_id', $cardId)->where('language', $language))
+            ->where('version', '>', $sinceVersion)
+            ->where('is_relevant_change', true)
+            ->exists();
+    }
+
+    /**
+     * Whether $versionId is a published version of this card in this language (current or earlier).
+     */
+    public function isVersionOf(int $versionId, int $cardId, string $language): bool
+    {
+        return InfoCardVersion::query()
+            ->whereKey($versionId)
+            ->whereHas('variant', fn ($variant) => $variant->where('info_card_id', $cardId)->where('language', $language))
+            ->exists();
+    }
+
+    /**
+     * The latest publication of one language with the variant row locked until the end of the surrounding transaction,
+     * so a publication of that language waits (it locks the same row) and the answer stays current while writing.
+     */
+    public function lockLatestPublication(int $cardId, string $language): ?PublishedInfoCard
+    {
+        $variant = InfoCardVariant::query()
+            ->where('info_card_id', $cardId)
+            ->where('language', $language)
+            ->lockForUpdate()
+            ->first();
+
+        return $variant === null ? null : $this->latestPublication($cardId, $language);
     }
 
     public function latestPublication(int $cardId, string $language): ?PublishedInfoCard

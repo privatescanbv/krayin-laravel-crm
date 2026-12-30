@@ -62,6 +62,9 @@ tags:
     name: 'Patient forms'
     description: ''
   -
+    name: 'Patient info cards'
+    description: ''
+  -
     name: 'Patient login address'
     description: ''
   -
@@ -2784,7 +2787,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: note
+                  example: task
                   enum:
                     - task
                     - meeting
@@ -2813,7 +2816,7 @@ paths:
                 schedule_to:
                   type: string
                   description: 'This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>.'
-                  example: '2026-12-30 02:19:08'
+                  example: '2026-12-30 03:55:42'
               required:
                 - type
     parameters:
@@ -2821,7 +2824,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the sales lead.'
-        example: 16
+        example: 1
         required: true
         schema:
           type: integer
@@ -8458,7 +8461,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: relatie
+                        example: anders
                         enum:
                           - eigen
                           - relatie
@@ -8486,7 +8489,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: anders
+                        example: relatie
                         enum:
                           - eigen
                           - relatie
@@ -8666,7 +8669,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - date_of_birth
+                    - married_name_prefix
                   items:
                     type: string
                     enum:
@@ -9083,7 +9086,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: relatie
+                        example: eigen
                         enum:
                           - eigen
                           - relatie
@@ -9111,7 +9114,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: anders
+                        example: relatie
                         enum:
                           - eigen
                           - relatie
@@ -9291,7 +9294,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - date_of_birth
+                    - gender
                   items:
                     type: string
                     enum:
@@ -12125,6 +12128,3200 @@ paths:
         required: true
         schema:
           type: string
+  '/api/patient/me/mandates/{mandateId}/info-cards':
+    get:
+      summary: 'List the info cards of a sale: the published cards linked to its orders, each once with every linking order.'
+      operationId: listTheInfoCardsOfASaleThePublishedCardsLinkedToItsOrdersEachOnceWithEveryLinkingOrder
+      description: "Language: `locale`, else the preferred language of the patient, else nl. Without a publication in that language\nthe first published one of nl, en, de is given with `language_fallback` true. Drafts and earlier versions are never\noffered; a card without any publication, or no longer linked to an order of the sale, is left out.\n\nDelegates use patient/me/mandates/{mandateId}/info-cards (scope dossier); the sale of the mandate is used."
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Two cards, one updated after reading'
+                    type: object
+                    example:
+                      data:
+                        -
+                          card_id: 12
+                          name: 'Voorbereiding MRI'
+                          template: privatescan
+                          version_id: 9002
+                          version: 2
+                          language: nl
+                          requested_language: nl
+                          language_fallback: false
+                          published_at: '2026-12-02T09:30:00Z'
+                          orders:
+                            - 501
+                            - 502
+                          read_status: updated
+                          last_read_version: 1
+                          last_read_at: '2026-11-20T08:15:00Z'
+                          pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        -
+                          card_id: 14
+                          name: 'Na de operatie'
+                          template: herniapoli
+                          version_id: 9010
+                          version: 1
+                          language: nl
+                          requested_language: nl
+                          language_fallback: false
+                          published_at: '2026-12-01T10:00:00Z'
+                          orders:
+                            - 502
+                          read_status: unread
+                          last_read_version: null
+                          last_read_at: null
+                          pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            card_id: 12
+                            name: 'Voorbereiding MRI'
+                            template: privatescan
+                            version_id: 9002
+                            version: 2
+                            language: nl
+                            requested_language: nl
+                            language_fallback: false
+                            published_at: '2026-12-02T09:30:00Z'
+                            orders:
+                              - 501
+                              - 502
+                            read_status: updated
+                            last_read_version: 1
+                            last_read_at: '2026-11-20T08:15:00Z'
+                            pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          -
+                            card_id: 14
+                            name: 'Na de operatie'
+                            template: herniapoli
+                            version_id: 9010
+                            version: 1
+                            language: nl
+                            requested_language: nl
+                            language_fallback: false
+                            published_at: '2026-12-01T10:00:00Z'
+                            orders:
+                              - 502
+                            read_status: unread
+                            last_read_version: null
+                            last_read_at: null
+                            pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                        items:
+                          type: object
+                          properties:
+                            card_id:
+                              type: integer
+                              example: 12
+                            name:
+                              type: string
+                              example: 'Voorbereiding MRI'
+                            template:
+                              type: string
+                              example: privatescan
+                            version_id:
+                              type: integer
+                              example: 9002
+                            version:
+                              type: integer
+                              example: 2
+                            language:
+                              type: string
+                              example: nl
+                            requested_language:
+                              type: string
+                              example: nl
+                            language_fallback:
+                              type: boolean
+                              example: false
+                            published_at:
+                              type: string
+                              example: '2026-12-02T09:30:00Z'
+                            orders:
+                              type: array
+                              example:
+                                - 501
+                                - 502
+                              items:
+                                type: integer
+                            read_status:
+                              type: string
+                              example: updated
+                            last_read_version:
+                              type: integer
+                              example: 1
+                            last_read_at:
+                              type: string
+                              example: '2026-11-20T08:15:00Z'
+                            pdf_url:
+                              type: string
+                              example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                  -
+                    description: 'German requested, only Dutch published'
+                    type: object
+                    example:
+                      data:
+                        -
+                          card_id: 14
+                          name: 'Na de operatie'
+                          template: herniapoli
+                          version_id: 9010
+                          version: 1
+                          language: nl
+                          requested_language: de
+                          language_fallback: true
+                          published_at: '2026-12-01T10:00:00Z'
+                          orders:
+                            - 502
+                          read_status: unread
+                          last_read_version: null
+                          last_read_at: null
+                          pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            card_id: 14
+                            name: 'Na de operatie'
+                            template: herniapoli
+                            version_id: 9010
+                            version: 1
+                            language: nl
+                            requested_language: de
+                            language_fallback: true
+                            published_at: '2026-12-01T10:00:00Z'
+                            orders:
+                              - 502
+                            read_status: unread
+                            last_read_version: null
+                            last_read_at: null
+                            pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                        items:
+                          type: object
+                          properties:
+                            card_id:
+                              type: integer
+                              example: 14
+                            name:
+                              type: string
+                              example: 'Na de operatie'
+                            template:
+                              type: string
+                              example: herniapoli
+                            version_id:
+                              type: integer
+                              example: 9010
+                            version:
+                              type: integer
+                              example: 1
+                            language:
+                              type: string
+                              example: nl
+                            requested_language:
+                              type: string
+                              example: de
+                            language_fallback:
+                              type: boolean
+                              example: true
+                            published_at:
+                              type: string
+                              example: '2026-12-01T10:00:00Z'
+                            orders:
+                              type: array
+                              example:
+                                - 502
+                              items:
+                                type: integer
+                            read_status:
+                              type: string
+                              example: unread
+                            last_read_version:
+                              type: string
+                              example: null
+                              nullable: true
+                            last_read_at:
+                              type: string
+                              example: null
+                              nullable: true
+                            pdf_url:
+                              type: string
+                              example: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+        401:
+          description: 'No, invalid or expired token (or an API key on patient/me)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: 'Invalid Keycloak token'
+                  message: 'The provided Keycloak access token is invalid or expired'
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid Keycloak token'
+                  message:
+                    type: string
+                    example: 'The provided Keycloak access token is invalid or expired'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown or non-numeric sale, a sale of another patient, or an ended mandate'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The locale field is invalid.'
+                  errors:
+                    locale:
+                      - 'The selected locale is invalid.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The locale field is invalid.'
+                  errors:
+                    type: object
+                    properties:
+                      locale:
+                        type: array
+                        example:
+                          - 'The selected locale is invalid.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: mandateId
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}; on patient/me the token decides).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/me/mandates/{mandateId}/info-cards/{cardId}':
+    get:
+      summary: "One info card of a sale with its content: the same fields as the list plus the HTML content of the published\nversion. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is\nnull with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read."
+      operationId: oneInfoCardOfASaleWithItsContentTheSameFieldsAsTheListPlusTheHTMLContentOfThePublishedVersionContentIsCleanedOfScriptsEventHandlersAndJavascriptLinksContentThatCannotBeDecryptedIsNullWithcontentUnreadableTrueNeverEmptyReadingHasNoSideEffectsRegisterReadingWithPOSTRead
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: Success
+                    type: object
+                    example:
+                      data:
+                        card_id: 12
+                        name: 'Voorbereiding MRI'
+                        template: privatescan
+                        version_id: 9002
+                        version: 2
+                        language: nl
+                        requested_language: nl
+                        language_fallback: false
+                        published_at: '2026-12-02T09:30:00Z'
+                        orders:
+                          - 501
+                          - 502
+                        read_status: updated
+                        last_read_version: 1
+                        last_read_at: '2026-11-20T08:15:00Z'
+                        pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        content: '<p>Neem geen metalen voorwerpen mee.</p>'
+                        content_unreadable: false
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          card_id:
+                            type: integer
+                            example: 12
+                          name:
+                            type: string
+                            example: 'Voorbereiding MRI'
+                          template:
+                            type: string
+                            example: privatescan
+                          version_id:
+                            type: integer
+                            example: 9002
+                          version:
+                            type: integer
+                            example: 2
+                          language:
+                            type: string
+                            example: nl
+                          requested_language:
+                            type: string
+                            example: nl
+                          language_fallback:
+                            type: boolean
+                            example: false
+                          published_at:
+                            type: string
+                            example: '2026-12-02T09:30:00Z'
+                          orders:
+                            type: array
+                            example:
+                              - 501
+                              - 502
+                            items:
+                              type: integer
+                          read_status:
+                            type: string
+                            example: updated
+                          last_read_version:
+                            type: integer
+                            example: 1
+                          last_read_at:
+                            type: string
+                            example: '2026-11-20T08:15:00Z'
+                          pdf_url:
+                            type: string
+                            example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          content:
+                            type: string
+                            example: '<p>Neem geen metalen voorwerpen mee.</p>'
+                            description: 'HTML of the published version (safe subset); null when content_unreadable.'
+                          content_unreadable:
+                            type: boolean
+                            example: false
+                            description: 'True when the stored content cannot be read; show a general message.'
+                  -
+                    description: 'Content cannot be read'
+                    type: object
+                    example:
+                      data:
+                        card_id: 12
+                        name: 'Voorbereiding MRI'
+                        template: privatescan
+                        version_id: 9002
+                        version: 2
+                        language: nl
+                        requested_language: nl
+                        language_fallback: false
+                        published_at: '2026-12-02T09:30:00Z'
+                        orders:
+                          - 501
+                        read_status: unread
+                        last_read_version: null
+                        last_read_at: null
+                        pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        content: null
+                        content_unreadable: true
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          card_id:
+                            type: integer
+                            example: 12
+                          name:
+                            type: string
+                            example: 'Voorbereiding MRI'
+                          template:
+                            type: string
+                            example: privatescan
+                          version_id:
+                            type: integer
+                            example: 9002
+                          version:
+                            type: integer
+                            example: 2
+                          language:
+                            type: string
+                            example: nl
+                          requested_language:
+                            type: string
+                            example: nl
+                          language_fallback:
+                            type: boolean
+                            example: false
+                          published_at:
+                            type: string
+                            example: '2026-12-02T09:30:00Z'
+                          orders:
+                            type: array
+                            example:
+                              - 501
+                            items:
+                              type: integer
+                          read_status:
+                            type: string
+                            example: unread
+                          last_read_version:
+                            type: string
+                            example: null
+                            nullable: true
+                          last_read_at:
+                            type: string
+                            example: null
+                            nullable: true
+                          pdf_url:
+                            type: string
+                            example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          content:
+                            type: string
+                            example: null
+                            description: 'HTML of the published version (safe subset); null when content_unreadable.'
+                          content_unreadable:
+                            type: boolean
+                            example: true
+                            description: 'True when the stored content cannot be read; show a general message.'
+        401:
+          description: 'No, invalid or expired token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: 'Invalid Keycloak token'
+                  message: 'The provided Keycloak access token is invalid or expired'
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid Keycloak token'
+                  message:
+                    type: string
+                    example: 'The provided Keycloak access token is invalid or expired'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The sale id field is required.'
+                  errors:
+                    sale_id:
+                      - 'The sale id field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The sale id field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      sale_id:
+                        type: array
+                        example:
+                          - 'The sale id field is required.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: mandateId
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/me/mandates/{mandateId}/info-cards/{cardId}/pdf':
+    get:
+      summary: "PDF of the published version of one info card, in the layout of the CRM (template and the link to the general\nterms). The same language choice as the list. Does not register reading."
+      operationId: pDFOfThePublishedVersionOfOneInfoCardInTheLayoutOfTheCRMtemplateAndTheLinkToTheGeneralTermsTheSameLanguageChoiceAsTheListDoesNotRegisterReading
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'PDF (application/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '%PDF-1.7 ...'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked, only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The sale id field is required.'
+                  errors:
+                    sale_id:
+                      - 'The sale id field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The sale id field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      sale_id:
+                        type: array
+                        example:
+                          - 'The sale id field is required.'
+                        items:
+                          type: string
+        503:
+          description: 'Stored content cannot be read'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: mandateId
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/me/mandates/{mandateId}/info-cards/{cardId}/read':
+    post:
+      summary: "Register that the current published version of a card was read (opened and marked as read in the portal). Not\nproof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);\nearlier registrations stay. The same registration again gives 200 without a second one. Only the current version\ncounts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a\nnewer version is never marked as read by itself. Delegates need the dossier right and may act."
+      operationId: registerThatTheCurrentPublishedVersionOfACardWasReadopenedAndMarkedAsReadInThePortalNotProofOfUnderstandingOrConsentRecordsPatientActorpatientOrDelegateSaleVersionAndMomentUTCEarlierRegistrationsStayTheSameRegistrationAgainGives200WithoutASecondOneOnlyTheCurrentVersionCountsAVersionThatWasReplacedInTheMeantimeGives409WithTheCurrentOneAndRegistersNothingSoANewerVersionIsNeverMarkedAsReadByItselfDelegatesNeedTheDossierRightAndMayAct
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'Het veld value moet minimaal 1 zijn.'
+          example: 16
+          required: true
+          schema:
+            type: integer
+            description: 'Het veld value moet minimaal 1 zijn.'
+            example: 16
+        -
+          in: query
+          name: locale
+          description: ''
+          example: nl
+          required: false
+          schema:
+            type: string
+            description: ''
+            example: nl
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: query
+          name: version_id
+          description: 'Het veld value moet minimaal 1 zijn.'
+          example: 22
+          required: true
+          schema:
+            type: integer
+            description: 'Het veld value moet minimaal 1 zijn.'
+            example: 22
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Already registered (no second registration)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    card_id: 12
+                    name: 'Voorbereiding MRI'
+                    template: privatescan
+                    version_id: 9002
+                    version: 2
+                    language: nl
+                    requested_language: nl
+                    language_fallback: false
+                    published_at: '2026-12-02T09:30:00Z'
+                    orders:
+                      - 501
+                      - 502
+                    read_status: read
+                    last_read_version: 2
+                    last_read_at: '2026-12-03T14:00:00Z'
+                    pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      card_id:
+                        type: integer
+                        example: 12
+                      name:
+                        type: string
+                        example: 'Voorbereiding MRI'
+                      template:
+                        type: string
+                        example: privatescan
+                      version_id:
+                        type: integer
+                        example: 9002
+                      version:
+                        type: integer
+                        example: 2
+                      language:
+                        type: string
+                        example: nl
+                      requested_language:
+                        type: string
+                        example: nl
+                      language_fallback:
+                        type: boolean
+                        example: false
+                      published_at:
+                        type: string
+                        example: '2026-12-02T09:30:00Z'
+                      orders:
+                        type: array
+                        example:
+                          - 501
+                          - 502
+                        items:
+                          type: integer
+                      read_status:
+                        type: string
+                        example: read
+                      last_read_version:
+                        type: integer
+                        example: 2
+                      last_read_at:
+                        type: string
+                        example: '2026-12-03T14:00:00Z'
+                      pdf_url:
+                        type: string
+                        example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+        201:
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    card_id: 12
+                    name: 'Voorbereiding MRI'
+                    template: privatescan
+                    version_id: 9002
+                    version: 2
+                    language: nl
+                    requested_language: nl
+                    language_fallback: false
+                    published_at: '2026-12-02T09:30:00Z'
+                    orders:
+                      - 501
+                      - 502
+                    read_status: read
+                    last_read_version: 2
+                    last_read_at: '2026-12-03T14:00:00Z'
+                    pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      card_id:
+                        type: integer
+                        example: 12
+                      name:
+                        type: string
+                        example: 'Voorbereiding MRI'
+                      template:
+                        type: string
+                        example: privatescan
+                      version_id:
+                        type: integer
+                        example: 9002
+                      version:
+                        type: integer
+                        example: 2
+                      language:
+                        type: string
+                        example: nl
+                      requested_language:
+                        type: string
+                        example: nl
+                      language_fallback:
+                        type: boolean
+                        example: false
+                      published_at:
+                        type: string
+                        example: '2026-12-02T09:30:00Z'
+                      orders:
+                        type: array
+                        example:
+                          - 501
+                          - 502
+                        items:
+                          type: integer
+                      read_status:
+                        type: string
+                        example: read
+                      last_read_version:
+                        type: integer
+                        example: 2
+                      last_read_at:
+                        type: string
+                        example: '2026-12-03T14:00:00Z'
+                      pdf_url:
+                        type: string
+                        example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right or without the right to act'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked, only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        409:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'version_id is not the current version'
+                    type: object
+                    example:
+                      message: 'Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.'
+                      current:
+                        version_id: 9003
+                        version: 3
+                        language: nl
+                    properties:
+                      message:
+                        type: string
+                        example: 'Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.'
+                      current:
+                        type: object
+                        properties:
+                          version_id:
+                            type: integer
+                            example: 9003
+                          version:
+                            type: integer
+                            example: 3
+                          language:
+                            type: string
+                            example: nl
+                  -
+                    description: 'Stored content cannot be read; nothing registered'
+                    type: object
+                    example:
+                      message: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+        422:
+          description: 'version_id of another card or language, sale_id or version_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                  errors:
+                    version_id:
+                      - 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                  errors:
+                    type: object
+                    properties:
+                      version_id:
+                        type: array
+                        example:
+                          - 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: mandateId
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  /api/patient/me/info-cards:
+    get:
+      summary: 'List the info cards of a sale: the published cards linked to its orders, each once with every linking order.'
+      operationId: listTheInfoCardsOfASaleThePublishedCardsLinkedToItsOrdersEachOnceWithEveryLinkingOrder
+      description: "Language: `locale`, else the preferred language of the patient, else nl. Without a publication in that language\nthe first published one of nl, en, de is given with `language_fallback` true. Drafts and earlier versions are never\noffered; a card without any publication, or no longer linked to an order of the sale, is left out.\n\nDelegates use patient/me/mandates/{mandateId}/info-cards (scope dossier); the sale of the mandate is used."
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Two cards, one updated after reading'
+                    type: object
+                    example:
+                      data:
+                        -
+                          card_id: 12
+                          name: 'Voorbereiding MRI'
+                          template: privatescan
+                          version_id: 9002
+                          version: 2
+                          language: nl
+                          requested_language: nl
+                          language_fallback: false
+                          published_at: '2026-12-02T09:30:00Z'
+                          orders:
+                            - 501
+                            - 502
+                          read_status: updated
+                          last_read_version: 1
+                          last_read_at: '2026-11-20T08:15:00Z'
+                          pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        -
+                          card_id: 14
+                          name: 'Na de operatie'
+                          template: herniapoli
+                          version_id: 9010
+                          version: 1
+                          language: nl
+                          requested_language: nl
+                          language_fallback: false
+                          published_at: '2026-12-01T10:00:00Z'
+                          orders:
+                            - 502
+                          read_status: unread
+                          last_read_version: null
+                          last_read_at: null
+                          pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            card_id: 12
+                            name: 'Voorbereiding MRI'
+                            template: privatescan
+                            version_id: 9002
+                            version: 2
+                            language: nl
+                            requested_language: nl
+                            language_fallback: false
+                            published_at: '2026-12-02T09:30:00Z'
+                            orders:
+                              - 501
+                              - 502
+                            read_status: updated
+                            last_read_version: 1
+                            last_read_at: '2026-11-20T08:15:00Z'
+                            pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          -
+                            card_id: 14
+                            name: 'Na de operatie'
+                            template: herniapoli
+                            version_id: 9010
+                            version: 1
+                            language: nl
+                            requested_language: nl
+                            language_fallback: false
+                            published_at: '2026-12-01T10:00:00Z'
+                            orders:
+                              - 502
+                            read_status: unread
+                            last_read_version: null
+                            last_read_at: null
+                            pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                        items:
+                          type: object
+                          properties:
+                            card_id:
+                              type: integer
+                              example: 12
+                            name:
+                              type: string
+                              example: 'Voorbereiding MRI'
+                            template:
+                              type: string
+                              example: privatescan
+                            version_id:
+                              type: integer
+                              example: 9002
+                            version:
+                              type: integer
+                              example: 2
+                            language:
+                              type: string
+                              example: nl
+                            requested_language:
+                              type: string
+                              example: nl
+                            language_fallback:
+                              type: boolean
+                              example: false
+                            published_at:
+                              type: string
+                              example: '2026-12-02T09:30:00Z'
+                            orders:
+                              type: array
+                              example:
+                                - 501
+                                - 502
+                              items:
+                                type: integer
+                            read_status:
+                              type: string
+                              example: updated
+                            last_read_version:
+                              type: integer
+                              example: 1
+                            last_read_at:
+                              type: string
+                              example: '2026-11-20T08:15:00Z'
+                            pdf_url:
+                              type: string
+                              example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                  -
+                    description: 'German requested, only Dutch published'
+                    type: object
+                    example:
+                      data:
+                        -
+                          card_id: 14
+                          name: 'Na de operatie'
+                          template: herniapoli
+                          version_id: 9010
+                          version: 1
+                          language: nl
+                          requested_language: de
+                          language_fallback: true
+                          published_at: '2026-12-01T10:00:00Z'
+                          orders:
+                            - 502
+                          read_status: unread
+                          last_read_version: null
+                          last_read_at: null
+                          pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            card_id: 14
+                            name: 'Na de operatie'
+                            template: herniapoli
+                            version_id: 9010
+                            version: 1
+                            language: nl
+                            requested_language: de
+                            language_fallback: true
+                            published_at: '2026-12-01T10:00:00Z'
+                            orders:
+                              - 502
+                            read_status: unread
+                            last_read_version: null
+                            last_read_at: null
+                            pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                        items:
+                          type: object
+                          properties:
+                            card_id:
+                              type: integer
+                              example: 14
+                            name:
+                              type: string
+                              example: 'Na de operatie'
+                            template:
+                              type: string
+                              example: herniapoli
+                            version_id:
+                              type: integer
+                              example: 9010
+                            version:
+                              type: integer
+                              example: 1
+                            language:
+                              type: string
+                              example: nl
+                            requested_language:
+                              type: string
+                              example: de
+                            language_fallback:
+                              type: boolean
+                              example: true
+                            published_at:
+                              type: string
+                              example: '2026-12-01T10:00:00Z'
+                            orders:
+                              type: array
+                              example:
+                                - 502
+                              items:
+                                type: integer
+                            read_status:
+                              type: string
+                              example: unread
+                            last_read_version:
+                              type: string
+                              example: null
+                              nullable: true
+                            last_read_at:
+                              type: string
+                              example: null
+                              nullable: true
+                            pdf_url:
+                              type: string
+                              example: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+        401:
+          description: 'No, invalid or expired token (or an API key on patient/me)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: 'Invalid Keycloak token'
+                  message: 'The provided Keycloak access token is invalid or expired'
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid Keycloak token'
+                  message:
+                    type: string
+                    example: 'The provided Keycloak access token is invalid or expired'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown or non-numeric sale, a sale of another patient, or an ended mandate'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The locale field is invalid.'
+                  errors:
+                    locale:
+                      - 'The selected locale is invalid.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The locale field is invalid.'
+                  errors:
+                    type: object
+                    properties:
+                      locale:
+                        type: array
+                        example:
+                          - 'The selected locale is invalid.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}; on patient/me the token decides).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/me/info-cards/{cardId}':
+    get:
+      summary: "One info card of a sale with its content: the same fields as the list plus the HTML content of the published\nversion. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is\nnull with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read."
+      operationId: oneInfoCardOfASaleWithItsContentTheSameFieldsAsTheListPlusTheHTMLContentOfThePublishedVersionContentIsCleanedOfScriptsEventHandlersAndJavascriptLinksContentThatCannotBeDecryptedIsNullWithcontentUnreadableTrueNeverEmptyReadingHasNoSideEffectsRegisterReadingWithPOSTRead
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: Success
+                    type: object
+                    example:
+                      data:
+                        card_id: 12
+                        name: 'Voorbereiding MRI'
+                        template: privatescan
+                        version_id: 9002
+                        version: 2
+                        language: nl
+                        requested_language: nl
+                        language_fallback: false
+                        published_at: '2026-12-02T09:30:00Z'
+                        orders:
+                          - 501
+                          - 502
+                        read_status: updated
+                        last_read_version: 1
+                        last_read_at: '2026-11-20T08:15:00Z'
+                        pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        content: '<p>Neem geen metalen voorwerpen mee.</p>'
+                        content_unreadable: false
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          card_id:
+                            type: integer
+                            example: 12
+                          name:
+                            type: string
+                            example: 'Voorbereiding MRI'
+                          template:
+                            type: string
+                            example: privatescan
+                          version_id:
+                            type: integer
+                            example: 9002
+                          version:
+                            type: integer
+                            example: 2
+                          language:
+                            type: string
+                            example: nl
+                          requested_language:
+                            type: string
+                            example: nl
+                          language_fallback:
+                            type: boolean
+                            example: false
+                          published_at:
+                            type: string
+                            example: '2026-12-02T09:30:00Z'
+                          orders:
+                            type: array
+                            example:
+                              - 501
+                              - 502
+                            items:
+                              type: integer
+                          read_status:
+                            type: string
+                            example: updated
+                          last_read_version:
+                            type: integer
+                            example: 1
+                          last_read_at:
+                            type: string
+                            example: '2026-11-20T08:15:00Z'
+                          pdf_url:
+                            type: string
+                            example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          content:
+                            type: string
+                            example: '<p>Neem geen metalen voorwerpen mee.</p>'
+                            description: 'HTML of the published version (safe subset); null when content_unreadable.'
+                          content_unreadable:
+                            type: boolean
+                            example: false
+                            description: 'True when the stored content cannot be read; show a general message.'
+                  -
+                    description: 'Content cannot be read'
+                    type: object
+                    example:
+                      data:
+                        card_id: 12
+                        name: 'Voorbereiding MRI'
+                        template: privatescan
+                        version_id: 9002
+                        version: 2
+                        language: nl
+                        requested_language: nl
+                        language_fallback: false
+                        published_at: '2026-12-02T09:30:00Z'
+                        orders:
+                          - 501
+                        read_status: unread
+                        last_read_version: null
+                        last_read_at: null
+                        pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        content: null
+                        content_unreadable: true
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          card_id:
+                            type: integer
+                            example: 12
+                          name:
+                            type: string
+                            example: 'Voorbereiding MRI'
+                          template:
+                            type: string
+                            example: privatescan
+                          version_id:
+                            type: integer
+                            example: 9002
+                          version:
+                            type: integer
+                            example: 2
+                          language:
+                            type: string
+                            example: nl
+                          requested_language:
+                            type: string
+                            example: nl
+                          language_fallback:
+                            type: boolean
+                            example: false
+                          published_at:
+                            type: string
+                            example: '2026-12-02T09:30:00Z'
+                          orders:
+                            type: array
+                            example:
+                              - 501
+                            items:
+                              type: integer
+                          read_status:
+                            type: string
+                            example: unread
+                          last_read_version:
+                            type: string
+                            example: null
+                            nullable: true
+                          last_read_at:
+                            type: string
+                            example: null
+                            nullable: true
+                          pdf_url:
+                            type: string
+                            example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          content:
+                            type: string
+                            example: null
+                            description: 'HTML of the published version (safe subset); null when content_unreadable.'
+                          content_unreadable:
+                            type: boolean
+                            example: true
+                            description: 'True when the stored content cannot be read; show a general message.'
+        401:
+          description: 'No, invalid or expired token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: 'Invalid Keycloak token'
+                  message: 'The provided Keycloak access token is invalid or expired'
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid Keycloak token'
+                  message:
+                    type: string
+                    example: 'The provided Keycloak access token is invalid or expired'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The sale id field is required.'
+                  errors:
+                    sale_id:
+                      - 'The sale id field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The sale id field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      sale_id:
+                        type: array
+                        example:
+                          - 'The sale id field is required.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/me/info-cards/{cardId}/pdf':
+    get:
+      summary: "PDF of the published version of one info card, in the layout of the CRM (template and the link to the general\nterms). The same language choice as the list. Does not register reading."
+      operationId: pDFOfThePublishedVersionOfOneInfoCardInTheLayoutOfTheCRMtemplateAndTheLinkToTheGeneralTermsTheSameLanguageChoiceAsTheListDoesNotRegisterReading
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'PDF (application/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '%PDF-1.7 ...'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked, only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The sale id field is required.'
+                  errors:
+                    sale_id:
+                      - 'The sale id field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The sale id field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      sale_id:
+                        type: array
+                        example:
+                          - 'The sale id field is required.'
+                        items:
+                          type: string
+        503:
+          description: 'Stored content cannot be read'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/me/info-cards/{cardId}/read':
+    post:
+      summary: "Register that the current published version of a card was read (opened and marked as read in the portal). Not\nproof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);\nearlier registrations stay. The same registration again gives 200 without a second one. Only the current version\ncounts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a\nnewer version is never marked as read by itself. Delegates need the dossier right and may act."
+      operationId: registerThatTheCurrentPublishedVersionOfACardWasReadopenedAndMarkedAsReadInThePortalNotProofOfUnderstandingOrConsentRecordsPatientActorpatientOrDelegateSaleVersionAndMomentUTCEarlierRegistrationsStayTheSameRegistrationAgainGives200WithoutASecondOneOnlyTheCurrentVersionCountsAVersionThatWasReplacedInTheMeantimeGives409WithTheCurrentOneAndRegistersNothingSoANewerVersionIsNeverMarkedAsReadByItselfDelegatesNeedTheDossierRightAndMayAct
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'Het veld value moet minimaal 1 zijn.'
+          example: 16
+          required: true
+          schema:
+            type: integer
+            description: 'Het veld value moet minimaal 1 zijn.'
+            example: 16
+        -
+          in: query
+          name: locale
+          description: ''
+          example: en
+          required: false
+          schema:
+            type: string
+            description: ''
+            example: en
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: query
+          name: version_id
+          description: 'Het veld value moet minimaal 1 zijn.'
+          example: 22
+          required: true
+          schema:
+            type: integer
+            description: 'Het veld value moet minimaal 1 zijn.'
+            example: 22
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Already registered (no second registration)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    card_id: 12
+                    name: 'Voorbereiding MRI'
+                    template: privatescan
+                    version_id: 9002
+                    version: 2
+                    language: nl
+                    requested_language: nl
+                    language_fallback: false
+                    published_at: '2026-12-02T09:30:00Z'
+                    orders:
+                      - 501
+                      - 502
+                    read_status: read
+                    last_read_version: 2
+                    last_read_at: '2026-12-03T14:00:00Z'
+                    pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      card_id:
+                        type: integer
+                        example: 12
+                      name:
+                        type: string
+                        example: 'Voorbereiding MRI'
+                      template:
+                        type: string
+                        example: privatescan
+                      version_id:
+                        type: integer
+                        example: 9002
+                      version:
+                        type: integer
+                        example: 2
+                      language:
+                        type: string
+                        example: nl
+                      requested_language:
+                        type: string
+                        example: nl
+                      language_fallback:
+                        type: boolean
+                        example: false
+                      published_at:
+                        type: string
+                        example: '2026-12-02T09:30:00Z'
+                      orders:
+                        type: array
+                        example:
+                          - 501
+                          - 502
+                        items:
+                          type: integer
+                      read_status:
+                        type: string
+                        example: read
+                      last_read_version:
+                        type: integer
+                        example: 2
+                      last_read_at:
+                        type: string
+                        example: '2026-12-03T14:00:00Z'
+                      pdf_url:
+                        type: string
+                        example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+        201:
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    card_id: 12
+                    name: 'Voorbereiding MRI'
+                    template: privatescan
+                    version_id: 9002
+                    version: 2
+                    language: nl
+                    requested_language: nl
+                    language_fallback: false
+                    published_at: '2026-12-02T09:30:00Z'
+                    orders:
+                      - 501
+                      - 502
+                    read_status: read
+                    last_read_version: 2
+                    last_read_at: '2026-12-03T14:00:00Z'
+                    pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      card_id:
+                        type: integer
+                        example: 12
+                      name:
+                        type: string
+                        example: 'Voorbereiding MRI'
+                      template:
+                        type: string
+                        example: privatescan
+                      version_id:
+                        type: integer
+                        example: 9002
+                      version:
+                        type: integer
+                        example: 2
+                      language:
+                        type: string
+                        example: nl
+                      requested_language:
+                        type: string
+                        example: nl
+                      language_fallback:
+                        type: boolean
+                        example: false
+                      published_at:
+                        type: string
+                        example: '2026-12-02T09:30:00Z'
+                      orders:
+                        type: array
+                        example:
+                          - 501
+                          - 502
+                        items:
+                          type: integer
+                      read_status:
+                        type: string
+                        example: read
+                      last_read_version:
+                        type: integer
+                        example: 2
+                      last_read_at:
+                        type: string
+                        example: '2026-12-03T14:00:00Z'
+                      pdf_url:
+                        type: string
+                        example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right or without the right to act'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked, only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        409:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'version_id is not the current version'
+                    type: object
+                    example:
+                      message: 'Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.'
+                      current:
+                        version_id: 9003
+                        version: 3
+                        language: nl
+                    properties:
+                      message:
+                        type: string
+                        example: 'Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.'
+                      current:
+                        type: object
+                        properties:
+                          version_id:
+                            type: integer
+                            example: 9003
+                          version:
+                            type: integer
+                            example: 3
+                          language:
+                            type: string
+                            example: nl
+                  -
+                    description: 'Stored content cannot be read; nothing registered'
+                    type: object
+                    example:
+                      message: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+        422:
+          description: 'version_id of another card or language, sale_id or version_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                  errors:
+                    version_id:
+                      - 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                  errors:
+                    type: object
+                    properties:
+                      version_id:
+                        type: array
+                        example:
+                          - 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/{id}/info-cards':
+    get:
+      summary: 'List the info cards of a sale: the published cards linked to its orders, each once with every linking order.'
+      operationId: listTheInfoCardsOfASaleThePublishedCardsLinkedToItsOrdersEachOnceWithEveryLinkingOrder
+      description: "Language: `locale`, else the preferred language of the patient, else nl. Without a publication in that language\nthe first published one of nl, en, de is given with `language_fallback` true. Drafts and earlier versions are never\noffered; a card without any publication, or no longer linked to an order of the sale, is left out.\n\nDelegates use patient/me/mandates/{mandateId}/info-cards (scope dossier); the sale of the mandate is used."
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Two cards, one updated after reading'
+                    type: object
+                    example:
+                      data:
+                        -
+                          card_id: 12
+                          name: 'Voorbereiding MRI'
+                          template: privatescan
+                          version_id: 9002
+                          version: 2
+                          language: nl
+                          requested_language: nl
+                          language_fallback: false
+                          published_at: '2026-12-02T09:30:00Z'
+                          orders:
+                            - 501
+                            - 502
+                          read_status: updated
+                          last_read_version: 1
+                          last_read_at: '2026-11-20T08:15:00Z'
+                          pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        -
+                          card_id: 14
+                          name: 'Na de operatie'
+                          template: herniapoli
+                          version_id: 9010
+                          version: 1
+                          language: nl
+                          requested_language: nl
+                          language_fallback: false
+                          published_at: '2026-12-01T10:00:00Z'
+                          orders:
+                            - 502
+                          read_status: unread
+                          last_read_version: null
+                          last_read_at: null
+                          pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            card_id: 12
+                            name: 'Voorbereiding MRI'
+                            template: privatescan
+                            version_id: 9002
+                            version: 2
+                            language: nl
+                            requested_language: nl
+                            language_fallback: false
+                            published_at: '2026-12-02T09:30:00Z'
+                            orders:
+                              - 501
+                              - 502
+                            read_status: updated
+                            last_read_version: 1
+                            last_read_at: '2026-11-20T08:15:00Z'
+                            pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          -
+                            card_id: 14
+                            name: 'Na de operatie'
+                            template: herniapoli
+                            version_id: 9010
+                            version: 1
+                            language: nl
+                            requested_language: nl
+                            language_fallback: false
+                            published_at: '2026-12-01T10:00:00Z'
+                            orders:
+                              - 502
+                            read_status: unread
+                            last_read_version: null
+                            last_read_at: null
+                            pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                        items:
+                          type: object
+                          properties:
+                            card_id:
+                              type: integer
+                              example: 12
+                            name:
+                              type: string
+                              example: 'Voorbereiding MRI'
+                            template:
+                              type: string
+                              example: privatescan
+                            version_id:
+                              type: integer
+                              example: 9002
+                            version:
+                              type: integer
+                              example: 2
+                            language:
+                              type: string
+                              example: nl
+                            requested_language:
+                              type: string
+                              example: nl
+                            language_fallback:
+                              type: boolean
+                              example: false
+                            published_at:
+                              type: string
+                              example: '2026-12-02T09:30:00Z'
+                            orders:
+                              type: array
+                              example:
+                                - 501
+                                - 502
+                              items:
+                                type: integer
+                            read_status:
+                              type: string
+                              example: updated
+                            last_read_version:
+                              type: integer
+                              example: 1
+                            last_read_at:
+                              type: string
+                              example: '2026-11-20T08:15:00Z'
+                            pdf_url:
+                              type: string
+                              example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                  -
+                    description: 'German requested, only Dutch published'
+                    type: object
+                    example:
+                      data:
+                        -
+                          card_id: 14
+                          name: 'Na de operatie'
+                          template: herniapoli
+                          version_id: 9010
+                          version: 1
+                          language: nl
+                          requested_language: de
+                          language_fallback: true
+                          published_at: '2026-12-01T10:00:00Z'
+                          orders:
+                            - 502
+                          read_status: unread
+                          last_read_version: null
+                          last_read_at: null
+                          pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            card_id: 14
+                            name: 'Na de operatie'
+                            template: herniapoli
+                            version_id: 9010
+                            version: 1
+                            language: nl
+                            requested_language: de
+                            language_fallback: true
+                            published_at: '2026-12-01T10:00:00Z'
+                            orders:
+                              - 502
+                            read_status: unread
+                            last_read_version: null
+                            last_read_at: null
+                            pdf_url: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+                        items:
+                          type: object
+                          properties:
+                            card_id:
+                              type: integer
+                              example: 14
+                            name:
+                              type: string
+                              example: 'Na de operatie'
+                            template:
+                              type: string
+                              example: herniapoli
+                            version_id:
+                              type: integer
+                              example: 9010
+                            version:
+                              type: integer
+                              example: 1
+                            language:
+                              type: string
+                              example: nl
+                            requested_language:
+                              type: string
+                              example: de
+                            language_fallback:
+                              type: boolean
+                              example: true
+                            published_at:
+                              type: string
+                              example: '2026-12-01T10:00:00Z'
+                            orders:
+                              type: array
+                              example:
+                                - 502
+                              items:
+                                type: integer
+                            read_status:
+                              type: string
+                              example: unread
+                            last_read_version:
+                              type: string
+                              example: null
+                              nullable: true
+                            last_read_at:
+                              type: string
+                              example: null
+                              nullable: true
+                            pdf_url:
+                              type: string
+                              example: '/api/patient/me/info-cards/14/pdf?sale_id=101&locale=nl'
+        401:
+          description: 'No, invalid or expired token (or an API key on patient/me)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: 'Invalid Keycloak token'
+                  message: 'The provided Keycloak access token is invalid or expired'
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid Keycloak token'
+                  message:
+                    type: string
+                    example: 'The provided Keycloak access token is invalid or expired'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown or non-numeric sale, a sale of another patient, or an ended mandate'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The locale field is invalid.'
+                  errors:
+                    locale:
+                      - 'The selected locale is invalid.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The locale field is invalid.'
+                  errors:
+                    type: object
+                    properties:
+                      locale:
+                        type: array
+                        example:
+                          - 'The selected locale is invalid.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}; on patient/me the token decides).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+  '/api/patient/{id}/info-cards/{cardId}':
+    get:
+      summary: "One info card of a sale with its content: the same fields as the list plus the HTML content of the published\nversion. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is\nnull with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read."
+      operationId: oneInfoCardOfASaleWithItsContentTheSameFieldsAsTheListPlusTheHTMLContentOfThePublishedVersionContentIsCleanedOfScriptsEventHandlersAndJavascriptLinksContentThatCannotBeDecryptedIsNullWithcontentUnreadableTrueNeverEmptyReadingHasNoSideEffectsRegisterReadingWithPOSTRead
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: Success
+                    type: object
+                    example:
+                      data:
+                        card_id: 12
+                        name: 'Voorbereiding MRI'
+                        template: privatescan
+                        version_id: 9002
+                        version: 2
+                        language: nl
+                        requested_language: nl
+                        language_fallback: false
+                        published_at: '2026-12-02T09:30:00Z'
+                        orders:
+                          - 501
+                          - 502
+                        read_status: updated
+                        last_read_version: 1
+                        last_read_at: '2026-11-20T08:15:00Z'
+                        pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        content: '<p>Neem geen metalen voorwerpen mee.</p>'
+                        content_unreadable: false
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          card_id:
+                            type: integer
+                            example: 12
+                          name:
+                            type: string
+                            example: 'Voorbereiding MRI'
+                          template:
+                            type: string
+                            example: privatescan
+                          version_id:
+                            type: integer
+                            example: 9002
+                          version:
+                            type: integer
+                            example: 2
+                          language:
+                            type: string
+                            example: nl
+                          requested_language:
+                            type: string
+                            example: nl
+                          language_fallback:
+                            type: boolean
+                            example: false
+                          published_at:
+                            type: string
+                            example: '2026-12-02T09:30:00Z'
+                          orders:
+                            type: array
+                            example:
+                              - 501
+                              - 502
+                            items:
+                              type: integer
+                          read_status:
+                            type: string
+                            example: updated
+                          last_read_version:
+                            type: integer
+                            example: 1
+                          last_read_at:
+                            type: string
+                            example: '2026-11-20T08:15:00Z'
+                          pdf_url:
+                            type: string
+                            example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          content:
+                            type: string
+                            example: '<p>Neem geen metalen voorwerpen mee.</p>'
+                            description: 'HTML of the published version (safe subset); null when content_unreadable.'
+                          content_unreadable:
+                            type: boolean
+                            example: false
+                            description: 'True when the stored content cannot be read; show a general message.'
+                  -
+                    description: 'Content cannot be read'
+                    type: object
+                    example:
+                      data:
+                        card_id: 12
+                        name: 'Voorbereiding MRI'
+                        template: privatescan
+                        version_id: 9002
+                        version: 2
+                        language: nl
+                        requested_language: nl
+                        language_fallback: false
+                        published_at: '2026-12-02T09:30:00Z'
+                        orders:
+                          - 501
+                        read_status: unread
+                        last_read_version: null
+                        last_read_at: null
+                        pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                        content: null
+                        content_unreadable: true
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          card_id:
+                            type: integer
+                            example: 12
+                          name:
+                            type: string
+                            example: 'Voorbereiding MRI'
+                          template:
+                            type: string
+                            example: privatescan
+                          version_id:
+                            type: integer
+                            example: 9002
+                          version:
+                            type: integer
+                            example: 2
+                          language:
+                            type: string
+                            example: nl
+                          requested_language:
+                            type: string
+                            example: nl
+                          language_fallback:
+                            type: boolean
+                            example: false
+                          published_at:
+                            type: string
+                            example: '2026-12-02T09:30:00Z'
+                          orders:
+                            type: array
+                            example:
+                              - 501
+                            items:
+                              type: integer
+                          read_status:
+                            type: string
+                            example: unread
+                          last_read_version:
+                            type: string
+                            example: null
+                            nullable: true
+                          last_read_at:
+                            type: string
+                            example: null
+                            nullable: true
+                          pdf_url:
+                            type: string
+                            example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                          content:
+                            type: string
+                            example: null
+                            description: 'HTML of the published version (safe subset); null when content_unreadable.'
+                          content_unreadable:
+                            type: boolean
+                            example: true
+                            description: 'True when the stored content cannot be read; show a general message.'
+        401:
+          description: 'No, invalid or expired token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: 'Invalid Keycloak token'
+                  message: 'The provided Keycloak access token is invalid or expired'
+                properties:
+                  error:
+                    type: string
+                    example: 'Invalid Keycloak token'
+                  message:
+                    type: string
+                    example: 'The provided Keycloak access token is invalid or expired'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The sale id field is required.'
+                  errors:
+                    sale_id:
+                      - 'The sale id field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The sale id field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      sale_id:
+                        type: array
+                        example:
+                          - 'The sale id field is required.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+  '/api/patient/{id}/info-cards/{cardId}/pdf':
+    get:
+      summary: "PDF of the published version of one info card, in the layout of the CRM (template and the link to the general\nterms). The same language choice as the list. Does not register reading."
+      operationId: pDFOfThePublishedVersionOfOneInfoCardInTheLayoutOfTheCRMtemplateAndTheLinkToTheGeneralTermsTheSameLanguageChoiceAsTheListDoesNotRegisterReading
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: true
+          schema:
+            type: integer
+            description: 'The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: locale
+          description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+          example: de
+          required: false
+          schema:
+            type: string
+            description: 'Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.'
+            example: de
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'PDF (application/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '%PDF-1.7 ...'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked, only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'sale_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The sale id field is required.'
+                  errors:
+                    sale_id:
+                      - 'The sale id field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The sale id field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      sale_id:
+                        type: array
+                        example:
+                          - 'The sale id field is required.'
+                        items:
+                          type: string
+        503:
+          description: 'Stored content cannot be read'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
+  '/api/patient/{id}/info-cards/{cardId}/read':
+    post:
+      summary: "Register that the current published version of a card was read (opened and marked as read in the portal). Not\nproof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);\nearlier registrations stay. The same registration again gives 200 without a second one. Only the current version\ncounts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a\nnewer version is never marked as read by itself. Delegates need the dossier right and may act."
+      operationId: registerThatTheCurrentPublishedVersionOfACardWasReadopenedAndMarkedAsReadInThePortalNotProofOfUnderstandingOrConsentRecordsPatientActorpatientOrDelegateSaleVersionAndMomentUTCEarlierRegistrationsStayTheSameRegistrationAgainGives200WithoutASecondOneOnlyTheCurrentVersionCountsAVersionThatWasReplacedInTheMeantimeGives409WithTheCurrentOneAndRegistersNothingSoANewerVersionIsNeverMarkedAsReadByItselfDelegatesNeedTheDossierRightAndMayAct
+      description: ''
+      parameters:
+        -
+          in: query
+          name: sale_id
+          description: 'Het veld value moet minimaal 1 zijn.'
+          example: 16
+          required: true
+          schema:
+            type: integer
+            description: 'Het veld value moet minimaal 1 zijn.'
+            example: 16
+        -
+          in: query
+          name: locale
+          description: ''
+          example: nl
+          required: false
+          schema:
+            type: string
+            description: ''
+            example: nl
+            enum:
+              - nl
+              - en
+              - de
+            nullable: true
+        -
+          in: query
+          name: version_id
+          description: 'Het veld value moet minimaal 1 zijn.'
+          example: 22
+          required: true
+          schema:
+            type: integer
+            description: 'Het veld value moet minimaal 1 zijn.'
+            example: 22
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Already registered (no second registration)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    card_id: 12
+                    name: 'Voorbereiding MRI'
+                    template: privatescan
+                    version_id: 9002
+                    version: 2
+                    language: nl
+                    requested_language: nl
+                    language_fallback: false
+                    published_at: '2026-12-02T09:30:00Z'
+                    orders:
+                      - 501
+                      - 502
+                    read_status: read
+                    last_read_version: 2
+                    last_read_at: '2026-12-03T14:00:00Z'
+                    pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      card_id:
+                        type: integer
+                        example: 12
+                      name:
+                        type: string
+                        example: 'Voorbereiding MRI'
+                      template:
+                        type: string
+                        example: privatescan
+                      version_id:
+                        type: integer
+                        example: 9002
+                      version:
+                        type: integer
+                        example: 2
+                      language:
+                        type: string
+                        example: nl
+                      requested_language:
+                        type: string
+                        example: nl
+                      language_fallback:
+                        type: boolean
+                        example: false
+                      published_at:
+                        type: string
+                        example: '2026-12-02T09:30:00Z'
+                      orders:
+                        type: array
+                        example:
+                          - 501
+                          - 502
+                        items:
+                          type: integer
+                      read_status:
+                        type: string
+                        example: read
+                      last_read_version:
+                        type: integer
+                        example: 2
+                      last_read_at:
+                        type: string
+                        example: '2026-12-03T14:00:00Z'
+                      pdf_url:
+                        type: string
+                        example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+        201:
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    card_id: 12
+                    name: 'Voorbereiding MRI'
+                    template: privatescan
+                    version_id: 9002
+                    version: 2
+                    language: nl
+                    requested_language: nl
+                    language_fallback: false
+                    published_at: '2026-12-02T09:30:00Z'
+                    orders:
+                      - 501
+                      - 502
+                    read_status: read
+                    last_read_version: 2
+                    last_read_at: '2026-12-03T14:00:00Z'
+                    pdf_url: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      card_id:
+                        type: integer
+                        example: 12
+                      name:
+                        type: string
+                        example: 'Voorbereiding MRI'
+                      template:
+                        type: string
+                        example: privatescan
+                      version_id:
+                        type: integer
+                        example: 9002
+                      version:
+                        type: integer
+                        example: 2
+                      language:
+                        type: string
+                        example: nl
+                      requested_language:
+                        type: string
+                        example: nl
+                      language_fallback:
+                        type: boolean
+                        example: false
+                      published_at:
+                        type: string
+                        example: '2026-12-02T09:30:00Z'
+                      orders:
+                        type: array
+                        example:
+                          - 501
+                          - 502
+                        items:
+                          type: integer
+                      read_status:
+                        type: string
+                        example: read
+                      last_read_version:
+                        type: integer
+                        example: 2
+                      last_read_at:
+                        type: string
+                        example: '2026-12-03T14:00:00Z'
+                      pdf_url:
+                        type: string
+                        example: '/api/patient/me/info-cards/12/pdf?sale_id=101&locale=nl'
+        403:
+          description: 'Clinic/CRM account, or a delegate without the dossier right or without the right to act'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Unknown sale or sale of another patient; card not linked, only a draft, or unknown'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        409:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'version_id is not the current version'
+                    type: object
+                    example:
+                      message: 'Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.'
+                      current:
+                        version_id: 9003
+                        version: 3
+                        language: nl
+                    properties:
+                      message:
+                        type: string
+                        example: 'Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.'
+                      current:
+                        type: object
+                        properties:
+                          version_id:
+                            type: integer
+                            example: 9003
+                          version:
+                            type: integer
+                            example: 3
+                          language:
+                            type: string
+                            example: nl
+                  -
+                    description: 'Stored content cannot be read; nothing registered'
+                    type: object
+                    example:
+                      message: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
+        422:
+          description: 'version_id of another card or language, sale_id or version_id missing, or an unknown locale'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                  errors:
+                    version_id:
+                      - 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                  errors:
+                    type: object
+                    properties:
+                      version_id:
+                        type: array
+                        example:
+                          - 'Deze versie hoort niet bij deze infokaart in deze taal.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient info cards'
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The Keycloak user ID of the patient (route patient/{id}).'
+        example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
+        required: true
+        schema:
+          type: string
+      -
+        in: path
+        name: cardId
+        description: 'The card_id of GET info-cards.'
+        example: 12
+        required: true
+        schema:
+          type: integer
   /api/patient/me/email-change-requests:
     post:
       summary: 'Start a change of the login address.'
@@ -17713,7 +20910,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T02:19:08'
+                      example: '2026-12-30T03:55:42'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -17890,7 +21087,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T02:19:08'
+                      example: '2026-12-30T03:55:42'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -17919,7 +21116,7 @@ paths:
     get:
       summary: "Context of one sale (dossier): what it is, how the caller may reach it, and which modules and actions the\nportal may show, each with the CRM call behind it. Render modules and links from this response; do not derive\nthem from the status or department yourself. A dossier is a sale: the list is GET sales."
       operationId: contextOfOneSaledossierWhatItIsHowTheCallerMayReachItAndWhichModulesAndActionsThePortalMayShowEachWithTheCRMCallBehindItRenderModulesAndLinksFromThisResponseDoNotDeriveThemFromTheStatusOrDepartmentYourselfADossierIsASaleTheListIsGETSales
-      description: "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient/me or patient/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+      description: "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient/me or patient/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare, info_cards), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`, then `info_cards` (every sale, scope dossier: GET info-cards); always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
       parameters:
         -
           in: header
@@ -17984,6 +21181,9 @@ paths:
                           -
                             id: results
                             endpoint: null
+                          -
+                            id: info_cards
+                            endpoint: '/api/patient/me/info-cards?sale_id=101'
                         actions:
                           -
                             id: upload_document
@@ -18097,7 +21297,10 @@ paths:
                               -
                                 id: results
                                 endpoint: null
-                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
+                              -
+                                id: info_cards
+                                endpoint: '/api/patient/me/info-cards?sale_id=101'
+                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
                             items:
                               type: object
                               properties:
@@ -18209,6 +21412,9 @@ paths:
                           -
                             id: aftercare
                             endpoint: null
+                          -
+                            id: info_cards
+                            endpoint: '/api/patient/me/info-cards?sale_id=102'
                         actions:
                           -
                             id: upload_document
@@ -18328,7 +21534,10 @@ paths:
                               -
                                 id: aftercare
                                 endpoint: null
-                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
+                              -
+                                id: info_cards
+                                endpoint: '/api/patient/me/info-cards?sale_id=102'
+                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
                             items:
                               type: object
                               properties:
@@ -19578,7 +22787,7 @@ paths:
     get:
       summary: "Context of one sale (dossier): what it is, how the caller may reach it, and which modules and actions the\nportal may show, each with the CRM call behind it. Render modules and links from this response; do not derive\nthem from the status or department yourself. A dossier is a sale: the list is GET sales."
       operationId: contextOfOneSaledossierWhatItIsHowTheCallerMayReachItAndWhichModulesAndActionsThePortalMayShowEachWithTheCRMCallBehindItRenderModulesAndLinksFromThisResponseDoNotDeriveThemFromTheStatusOrDepartmentYourselfADossierIsASaleTheListIsGETSales
-      description: "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient/me or patient/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+      description: "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient/me or patient/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare, info_cards), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`, then `info_cards` (every sale, scope dossier: GET info-cards); always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
       parameters:
         -
           in: header
@@ -19643,6 +22852,9 @@ paths:
                           -
                             id: results
                             endpoint: null
+                          -
+                            id: info_cards
+                            endpoint: '/api/patient/me/info-cards?sale_id=101'
                         actions:
                           -
                             id: upload_document
@@ -19756,7 +22968,10 @@ paths:
                               -
                                 id: results
                                 endpoint: null
-                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
+                              -
+                                id: info_cards
+                                endpoint: '/api/patient/me/info-cards?sale_id=101'
+                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
                             items:
                               type: object
                               properties:
@@ -19868,6 +23083,9 @@ paths:
                           -
                             id: aftercare
                             endpoint: null
+                          -
+                            id: info_cards
+                            endpoint: '/api/patient/me/info-cards?sale_id=102'
                         actions:
                           -
                             id: upload_document
@@ -19987,7 +23205,10 @@ paths:
                               -
                                 id: aftercare
                                 endpoint: null
-                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
+                              -
+                                id: info_cards
+                                endpoint: '/api/patient/me/info-cards?sale_id=102'
+                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
                             items:
                               type: object
                               properties:
@@ -20725,7 +23946,7 @@ paths:
     get:
       summary: "Context of one sale (dossier): what it is, how the caller may reach it, and which modules and actions the\nportal may show, each with the CRM call behind it. Render modules and links from this response; do not derive\nthem from the status or department yourself. A dossier is a sale: the list is GET sales."
       operationId: contextOfOneSaledossierWhatItIsHowTheCallerMayReachItAndWhichModulesAndActionsThePortalMayShowEachWithTheCRMCallBehindItRenderModulesAndLinksFromThisResponseDoNotDeriveThemFromTheStatusOrDepartmentYourselfADossierIsASaleTheListIsGETSales
-      description: "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient/me or patient/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+      description: "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient/me or patient/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare, info_cards), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`, then `info_cards` (every sale, scope dossier: GET info-cards); always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
       parameters:
         -
           in: header
@@ -20790,6 +24011,9 @@ paths:
                           -
                             id: results
                             endpoint: null
+                          -
+                            id: info_cards
+                            endpoint: '/api/patient/me/info-cards?sale_id=101'
                         actions:
                           -
                             id: upload_document
@@ -20903,7 +24127,10 @@ paths:
                               -
                                 id: results
                                 endpoint: null
-                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
+                              -
+                                id: info_cards
+                                endpoint: '/api/patient/me/info-cards?sale_id=101'
+                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
                             items:
                               type: object
                               properties:
@@ -21015,6 +24242,9 @@ paths:
                           -
                             id: aftercare
                             endpoint: null
+                          -
+                            id: info_cards
+                            endpoint: '/api/patient/me/info-cards?sale_id=102'
                         actions:
                           -
                             id: upload_document
@@ -21134,7 +24364,10 @@ paths:
                               -
                                 id: aftercare
                                 endpoint: null
-                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
+                              -
+                                id: info_cards
+                                endpoint: '/api/patient/me/info-cards?sale_id=102'
+                            description: 'Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.'
                             items:
                               type: object
                               properties:

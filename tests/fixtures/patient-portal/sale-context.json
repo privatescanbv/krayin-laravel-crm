@@ -15,7 +15,8 @@
             {"id": "messages", "endpoint": "/api/patient/me/conversations"},
             {"id": "forms", "endpoint": "/api/patient/me/forms?sale_id=101"},
             {"id": "payments", "endpoint": "/api/patient/me/sales/101"},
-            {"id": "results", "endpoint": null}
+            {"id": "results", "endpoint": null},
+            {"id": "info_cards", "endpoint": "/api/patient/me/info-cards?sale_id=101"}
         ],
         "actions": [
             {"id": "upload_document", "method": "POST", "endpoint": "/api/patient/me/documents", "params": {"sale_id": 101}},

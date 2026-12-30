@@ -74,7 +74,7 @@ class PatientAccessController extends Controller
      * @responseField data[].actor object `{category, label}`. Categories: patient, delegate, staff, share_recipient (the recipient of a share link, by the name the patient gave).
      * @responseField data[].action string invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation, share_granted, share_revoked, share_code (code mailed to the recipient) or share_opened (code entered: success or denied).
      * @responseField data[].outcome string success, denied, sent, resent, cancelled, declined, started or stopped.
-     * @responseField data[].object object `{category, id}`. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session, share. `id` is null for a list. For a download the document id of GET documents; for an upload the id of POST documents.
+     * @responseField data[].object object `{category, id}`. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session, share, info_card. `id` is null for a list. For a download the document id of GET documents; for an upload the id of POST documents; for an info card the card id of GET info-cards.
      * @responseField data[].sale object|null The sale `{id, label}`; null for an impersonation session (covers all sales, so it is in every sale_id filter).
      * @responseField data[].mandate_id integer|null The mandate the event is about.
      * @responseField data[].share_id integer|null The share the event is about (ticket PatientPortaal 26); `permissions` then holds its actions (view, download).

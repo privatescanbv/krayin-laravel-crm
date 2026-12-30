@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Privatescan CRM API Documentation",
-        "_postman_id": "c0ed5a81-d624-4510-82a9-8042afdd44da",
+        "_postman_id": "3a187c74-7888-4880-91c3-d1b5df9a702f",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -116,7 +116,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "bd8fdf8f-85e2-4db1-b56e-1d4711b0e16a"
+                                    "value": "e69d4178-7cc4-4867-9dab-c1c4c95266e6"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -124,7 +124,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "54"
+                                    "value": "20"
                                 }
                             ],
                             "code": 401,
@@ -1040,7 +1040,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "0fc0336f-9275-4c05-a40e-41785888ee4d"
+                                    "value": "f8431f93-4560-447b-b547-e6b89300b704"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1048,7 +1048,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "55"
+                                    "value": "21"
                                 }
                             ],
                             "code": 401,
@@ -1224,7 +1224,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "4d030a1d-9e10-469a-ba57-e970d10d7d33"
+                                    "value": "82c4c5f5-cbb7-4ef0-9d62-fdb5e8e4c217"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1232,7 +1232,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "59"
+                                    "value": "25"
                                 }
                             ],
                             "code": 401,
@@ -1489,7 +1489,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "403ce884-2551-49ab-8f33-890de1bf693d"
+                                    "value": "50c06437-8b75-4222-bd4a-b52e3e9c281a"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1497,7 +1497,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "58"
+                                    "value": "24"
                                 }
                             ],
                             "code": 401,
@@ -1550,7 +1550,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "830eda21-db40-48a6-898a-396843003517"
+                                    "value": "201243fd-664d-4b54-92d2-35f1fe43fc27"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1558,7 +1558,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "57"
+                                    "value": "23"
                                 }
                             ],
                             "code": 401,
@@ -1607,7 +1607,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1639,7 +1639,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "6e7e302d-b567-4a22-9fe2-be44a5d27534"
+                                    "value": "7042b57b-98e1-43a8-b550-082efe9b33b0"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1647,7 +1647,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "56"
+                                    "value": "22"
                                 }
                             ],
                             "code": 401,
@@ -1668,7 +1668,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1686,7 +1686,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"type\":\"note\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 02:19:08\"}"
+                            "raw": "{\"type\":\"task\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 03:55:42\"}"
                         },
                         "description": ""
                     },
@@ -3353,7 +3353,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "3d6ba057-80f4-4141-83b9-418531f4e1d4"
+                                    "value": "fa0b2a1a-bea7-4f74-80fc-00f3e66e6c3c"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3361,7 +3361,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "52"
+                                    "value": "18"
                                 }
                             ],
                             "code": 401,
@@ -3515,7 +3515,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "23c6f7ae-2c1b-4874-a2cc-de5a6786ffe2"
+                                    "value": "8b223978-b602-4867-a449-6932b0077bf2"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3523,7 +3523,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "50"
+                                    "value": "16"
                                 }
                             ],
                             "code": 401,
@@ -3756,7 +3756,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "a7137b86-5134-4dd3-b463-a828c670b9f1"
+                                    "value": "6176f8db-aad3-4599-9c58-17c86c42a506"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3764,7 +3764,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "46"
+                                    "value": "12"
                                 }
                             ],
                             "code": 401,
@@ -4166,7 +4166,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4233,7 +4233,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"date_of_birth\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"married_name_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4346,7 +4346,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4413,7 +4413,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"date_of_birth\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"gender\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4613,7 +4613,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "9fe66e3c-5ce6-40a2-87ea-d7b607b3ec7a"
+                                    "value": "d44364bb-d2fc-4994-babd-4373b0e74b58"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -4621,7 +4621,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "51"
+                                    "value": "17"
                                 }
                             ],
                             "code": 401,
@@ -5039,7 +5039,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "5994c53c-a96b-4e85-b7a7-309092672ac9"
+                                    "value": "9b103dd3-04f7-44b7-b456-806e4e469769"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5047,7 +5047,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "49"
+                                    "value": "15"
                                 }
                             ],
                             "code": 401,
@@ -5420,7 +5420,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "90ec8eaa-1a25-405f-85aa-1cfb97494aa9"
+                                    "value": "f309a283-ef73-49b4-906e-6887f7a6dfb7"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5428,7 +5428,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "45"
+                                    "value": "11"
                                 }
                             ],
                             "code": 401,
@@ -5741,6 +5741,1104 @@
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
                             "name": "Patient not found"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Patient info cards",
+            "description": "",
+            "item": [
+                {
+                    "name": "List the info cards of a sale: the published cards linked to its orders, each once with every linking order.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/mandates\/:mandateId\/info-cards",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/mandates\/:mandateId\/info-cards?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "mandateId",
+                                    "key": "mandateId",
+                                    "value": "architecto",
+                                    "description": ""
+                                },
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id}; on patient\/me the token decides)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Language: `locale`, else the preferred language of the patient, else nl. Without a publication in that language\nthe first published one of nl, en, de is given with `language_fallback` true. Drafts and earlier versions are never\noffered; a card without any publication, or no longer linked to an order of the sale, is left out.\n\nDelegates use patient\/me\/mandates\/{mandateId}\/info-cards (scope dossier); the sale of the mandate is used."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"updated\",\"last_read_version\":1,\"last_read_at\":\"2026-11-20T08:15:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"},{\"card_id\":14,\"name\":\"Na de operatie\",\"template\":\"herniapoli\",\"version_id\":9010,\"version\":1,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-01T10:00:00Z\",\"orders\":[502],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/14\/pdf?sale_id=101&locale=nl\"}]}",
+                            "name": "Two cards, one updated after reading"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"card_id\":14,\"name\":\"Na de operatie\",\"template\":\"herniapoli\",\"version_id\":9010,\"version\":1,\"language\":\"nl\",\"requested_language\":\"de\",\"language_fallback\":true,\"published_at\":\"2026-12-01T10:00:00Z\",\"orders\":[502],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/14\/pdf?sale_id=101&locale=nl\"}]}",
+                            "name": "German requested, only Dutch published"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Invalid Keycloak token\",\"message\":\"The provided Keycloak access token is invalid or expired\"}",
+                            "name": "No, invalid or expired token (or an API key on patient\/me)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown or non-numeric sale, a sale of another patient, or an ended mandate"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The locale field is invalid.\",\"errors\":{\"locale\":[\"The selected locale is invalid.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "One info card of a sale with its content: the same fields as the list plus the HTML content of the published\nversion. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is\nnull with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/mandates\/:mandateId\/info-cards\/:cardId",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/mandates\/:mandateId\/info-cards\/:cardId?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "mandateId",
+                                    "key": "mandateId",
+                                    "value": "architecto",
+                                    "description": ""
+                                },
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                },
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"updated\",\"last_read_version\":1,\"last_read_at\":\"2026-11-20T08:15:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\",\"content\":\"<p>Neem geen metalen voorwerpen mee.<\/p>\",\"content_unreadable\":false}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\",\"content\":null,\"content_unreadable\":true}}",
+                            "name": "Content cannot be read"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Invalid Keycloak token\",\"message\":\"The provided Keycloak access token is invalid or expired\"}",
+                            "name": "No, invalid or expired token"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The sale id field is required.\",\"errors\":{\"sale_id\":[\"The sale id field is required.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "PDF of the published version of one info card, in the layout of the CRM (template and the link to the general\nterms). The same language choice as the list. Does not register reading.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/mandates\/:mandateId\/info-cards\/:cardId\/pdf",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/mandates\/:mandateId\/info-cards\/:cardId\/pdf?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "mandateId",
+                                    "key": "mandateId",
+                                    "value": "architecto",
+                                    "description": ""
+                                },
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                },
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "%PDF-1.7 ...",
+                            "name": "PDF (application\/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked, only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The sale id field is required.\",\"errors\":{\"sale_id\":[\"The sale id field is required.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.\"}",
+                            "name": "Stored content cannot be read"
+                        }
+                    ]
+                },
+                {
+                    "name": "Register that the current published version of a card was read (opened and marked as read in the portal). Not\nproof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);\nearlier registrations stay. The same registration again gives 200 without a second one. Only the current version\ncounts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a\nnewer version is never marked as read by itself. Delegates need the dossier right and may act.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/mandates\/:mandateId\/info-cards\/:cardId\/read",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "16",
+                                    "description": "Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "nl",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "version_id",
+                                    "value": "22",
+                                    "description": "Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/mandates\/:mandateId\/info-cards\/:cardId\/read?sale_id=16&locale=nl&version_id=22",
+                            "variable": [
+                                {
+                                    "id": "mandateId",
+                                    "key": "mandateId",
+                                    "value": "architecto",
+                                    "description": ""
+                                },
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                },
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"read\",\"last_read_version\":2,\"last_read_at\":\"2026-12-03T14:00:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"}}",
+                            "name": "Already registered (no second registration)"
+                        },
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"read\",\"last_read_version\":2,\"last_read_at\":\"2026-12-03T14:00:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"}}",
+                            "name": "Registered"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right or without the right to act"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked, only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.\",\"current\":{\"version_id\":9003,\"version\":3,\"language\":\"nl\"}}",
+                            "name": "version_id is not the current version"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.\"}",
+                            "name": "Stored content cannot be read; nothing registered"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Deze versie hoort niet bij deze infokaart in deze taal.\",\"errors\":{\"version_id\":[\"Deze versie hoort niet bij deze infokaart in deze taal.\"]}}",
+                            "name": "version_id of another card or language, sale_id or version_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "List the info cards of a sale: the published cards linked to its orders, each once with every linking order.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/info-cards",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/info-cards?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id}; on patient\/me the token decides)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Language: `locale`, else the preferred language of the patient, else nl. Without a publication in that language\nthe first published one of nl, en, de is given with `language_fallback` true. Drafts and earlier versions are never\noffered; a card without any publication, or no longer linked to an order of the sale, is left out.\n\nDelegates use patient\/me\/mandates\/{mandateId}\/info-cards (scope dossier); the sale of the mandate is used."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"updated\",\"last_read_version\":1,\"last_read_at\":\"2026-11-20T08:15:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"},{\"card_id\":14,\"name\":\"Na de operatie\",\"template\":\"herniapoli\",\"version_id\":9010,\"version\":1,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-01T10:00:00Z\",\"orders\":[502],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/14\/pdf?sale_id=101&locale=nl\"}]}",
+                            "name": "Two cards, one updated after reading"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"card_id\":14,\"name\":\"Na de operatie\",\"template\":\"herniapoli\",\"version_id\":9010,\"version\":1,\"language\":\"nl\",\"requested_language\":\"de\",\"language_fallback\":true,\"published_at\":\"2026-12-01T10:00:00Z\",\"orders\":[502],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/14\/pdf?sale_id=101&locale=nl\"}]}",
+                            "name": "German requested, only Dutch published"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Invalid Keycloak token\",\"message\":\"The provided Keycloak access token is invalid or expired\"}",
+                            "name": "No, invalid or expired token (or an API key on patient\/me)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown or non-numeric sale, a sale of another patient, or an ended mandate"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The locale field is invalid.\",\"errors\":{\"locale\":[\"The selected locale is invalid.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "One info card of a sale with its content: the same fields as the list plus the HTML content of the published\nversion. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is\nnull with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/info-cards\/:cardId",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/info-cards\/:cardId?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                },
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"updated\",\"last_read_version\":1,\"last_read_at\":\"2026-11-20T08:15:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\",\"content\":\"<p>Neem geen metalen voorwerpen mee.<\/p>\",\"content_unreadable\":false}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\",\"content\":null,\"content_unreadable\":true}}",
+                            "name": "Content cannot be read"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Invalid Keycloak token\",\"message\":\"The provided Keycloak access token is invalid or expired\"}",
+                            "name": "No, invalid or expired token"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The sale id field is required.\",\"errors\":{\"sale_id\":[\"The sale id field is required.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "PDF of the published version of one info card, in the layout of the CRM (template and the link to the general\nterms). The same language choice as the list. Does not register reading.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/info-cards\/:cardId\/pdf",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/info-cards\/:cardId\/pdf?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                },
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "%PDF-1.7 ...",
+                            "name": "PDF (application\/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked, only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The sale id field is required.\",\"errors\":{\"sale_id\":[\"The sale id field is required.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.\"}",
+                            "name": "Stored content cannot be read"
+                        }
+                    ]
+                },
+                {
+                    "name": "Register that the current published version of a card was read (opened and marked as read in the portal). Not\nproof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);\nearlier registrations stay. The same registration again gives 200 without a second one. Only the current version\ncounts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a\nnewer version is never marked as read by itself. Delegates need the dossier right and may act.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/info-cards\/:cardId\/read",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "16",
+                                    "description": "Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "en",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "version_id",
+                                    "value": "22",
+                                    "description": "Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/info-cards\/:cardId\/read?sale_id=16&locale=en&version_id=22",
+                            "variable": [
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                },
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"read\",\"last_read_version\":2,\"last_read_at\":\"2026-12-03T14:00:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"}}",
+                            "name": "Already registered (no second registration)"
+                        },
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"read\",\"last_read_version\":2,\"last_read_at\":\"2026-12-03T14:00:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"}}",
+                            "name": "Registered"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right or without the right to act"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked, only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.\",\"current\":{\"version_id\":9003,\"version\":3,\"language\":\"nl\"}}",
+                            "name": "version_id is not the current version"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.\"}",
+                            "name": "Stored content cannot be read; nothing registered"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Deze versie hoort niet bij deze infokaart in deze taal.\",\"errors\":{\"version_id\":[\"Deze versie hoort niet bij deze infokaart in deze taal.\"]}}",
+                            "name": "version_id of another card or language, sale_id or version_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "List the info cards of a sale: the published cards linked to its orders, each once with every linking order.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/info-cards",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/info-cards?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id}; on patient\/me the token decides)."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Language: `locale`, else the preferred language of the patient, else nl. Without a publication in that language\nthe first published one of nl, en, de is given with `language_fallback` true. Drafts and earlier versions are never\noffered; a card without any publication, or no longer linked to an order of the sale, is left out.\n\nDelegates use patient\/me\/mandates\/{mandateId}\/info-cards (scope dossier); the sale of the mandate is used."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"updated\",\"last_read_version\":1,\"last_read_at\":\"2026-11-20T08:15:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"},{\"card_id\":14,\"name\":\"Na de operatie\",\"template\":\"herniapoli\",\"version_id\":9010,\"version\":1,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-01T10:00:00Z\",\"orders\":[502],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/14\/pdf?sale_id=101&locale=nl\"}]}",
+                            "name": "Two cards, one updated after reading"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"card_id\":14,\"name\":\"Na de operatie\",\"template\":\"herniapoli\",\"version_id\":9010,\"version\":1,\"language\":\"nl\",\"requested_language\":\"de\",\"language_fallback\":true,\"published_at\":\"2026-12-01T10:00:00Z\",\"orders\":[502],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/14\/pdf?sale_id=101&locale=nl\"}]}",
+                            "name": "German requested, only Dutch published"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Invalid Keycloak token\",\"message\":\"The provided Keycloak access token is invalid or expired\"}",
+                            "name": "No, invalid or expired token (or an API key on patient\/me)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown or non-numeric sale, a sale of another patient, or an ended mandate"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The locale field is invalid.\",\"errors\":{\"locale\":[\"The selected locale is invalid.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "One info card of a sale with its content: the same fields as the list plus the HTML content of the published\nversion. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is\nnull with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/info-cards\/:cardId",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/info-cards\/:cardId?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                },
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"updated\",\"last_read_version\":1,\"last_read_at\":\"2026-11-20T08:15:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\",\"content\":\"<p>Neem geen metalen voorwerpen mee.<\/p>\",\"content_unreadable\":false}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501],\"read_status\":\"unread\",\"last_read_version\":null,\"last_read_at\":null,\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\",\"content\":null,\"content_unreadable\":true}}",
+                            "name": "Content cannot be read"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Invalid Keycloak token\",\"message\":\"The provided Keycloak access token is invalid or expired\"}",
+                            "name": "No, invalid or expired token"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The sale id field is required.\",\"errors\":{\"sale_id\":[\"The sale id field is required.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        }
+                    ]
+                },
+                {
+                    "name": "PDF of the published version of one info card, in the layout of the CRM (template and the link to the general\nterms). The same language choice as the list. Does not register reading.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/info-cards\/:cardId\/pdf",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "The sale (dossier) id, as in GET sales. Required on patient\/me and patient\/{id}; on patient\/me\/mandates\/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "de",
+                                    "description": "Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/info-cards\/:cardId\/pdf?sale_id=101&locale=de",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                },
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "%PDF-1.7 ...",
+                            "name": "PDF (application\/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked, only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The sale id field is required.\",\"errors\":{\"sale_id\":[\"The sale id field is required.\"]}}",
+                            "name": "sale_id missing, or an unknown locale"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.\"}",
+                            "name": "Stored content cannot be read"
+                        }
+                    ]
+                },
+                {
+                    "name": "Register that the current published version of a card was read (opened and marked as read in the portal). Not\nproof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);\nearlier registrations stay. The same registration again gives 200 without a second one. Only the current version\ncounts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a\nnewer version is never marked as read by itself. Delegates need the dossier right and may act.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/:id\/info-cards\/:cardId\/read",
+                            "query": [
+                                {
+                                    "key": "sale_id",
+                                    "value": "16",
+                                    "description": "Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "locale",
+                                    "value": "nl",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "version_id",
+                                    "value": "22",
+                                    "description": "Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/info-cards\/:cardId\/read?sale_id=16&locale=nl&version_id=22",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d",
+                                    "description": "The Keycloak user ID of the patient (route patient\/{id})."
+                                },
+                                {
+                                    "id": "cardId",
+                                    "key": "cardId",
+                                    "value": 12,
+                                    "description": "The card_id of GET info-cards."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"read\",\"last_read_version\":2,\"last_read_at\":\"2026-12-03T14:00:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"}}",
+                            "name": "Already registered (no second registration)"
+                        },
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"card_id\":12,\"name\":\"Voorbereiding MRI\",\"template\":\"privatescan\",\"version_id\":9002,\"version\":2,\"language\":\"nl\",\"requested_language\":\"nl\",\"language_fallback\":false,\"published_at\":\"2026-12-02T09:30:00Z\",\"orders\":[501,502],\"read_status\":\"read\",\"last_read_version\":2,\"last_read_at\":\"2026-12-03T14:00:00Z\",\"pdf_url\":\"\/api\/patient\/me\/info-cards\/12\/pdf?sale_id=101&locale=nl\"}}",
+                            "name": "Registered"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "Clinic\/CRM account, or a delegate without the dossier right or without the right to act"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown sale or sale of another patient; card not linked, only a draft, or unknown"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.\",\"current\":{\"version_id\":9003,\"version\":3,\"language\":\"nl\"}}",
+                            "name": "version_id is not the current version"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.\"}",
+                            "name": "Stored content cannot be read; nothing registered"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Deze versie hoort niet bij deze infokaart in deze taal.\",\"errors\":{\"version_id\":[\"Deze versie hoort niet bij deze infokaart in deze taal.\"]}}",
+                            "name": "version_id of another card or language, sale_id or version_id missing, or an unknown locale"
                         }
                     ]
                 }
@@ -6508,7 +7606,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "0fed925f-422a-44b3-8be1-da5788dc9d96"
+                                    "value": "d7a1ba95-49b8-4d72-8a0e-d3b0170fbff7"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -6516,7 +7614,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "53"
+                                    "value": "19"
                                 }
                             ],
                             "code": 401,
@@ -8021,7 +9119,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "03917d32-4f34-4ea7-b3e5-d11d8ec90518"
+                                    "value": "be8d5837-df81-40f3-96c2-e77645efcd9c"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8029,7 +9127,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "48"
+                                    "value": "14"
                                 }
                             ],
                             "code": 401,
@@ -8296,7 +9394,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "de54a49a-cd1e-4c2f-ae8f-94726a4f6811"
+                                    "value": "1351846a-39ad-4c2c-899f-212855fc3f45"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8304,7 +9402,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "44"
+                                    "value": "10"
                                 }
                             ],
                             "code": 401,
@@ -8564,7 +9662,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "1b6ea5a7-f763-4cb9-bb8a-b346f81f8bab"
+                                    "value": "4770a16f-60c9-4774-956c-803ad7a982c9"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8572,7 +9670,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "47"
+                                    "value": "13"
                                 }
                             ],
                             "code": 401,
@@ -8623,7 +9721,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T02:19:08\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T03:55:42\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -8698,7 +9796,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "79e57704-4f9b-4bfa-8d71-6ab1e81e278b"
+                                    "value": "5e47ea73-f7bb-4ffc-ba31-828d5e842a4b"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8706,7 +9804,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "43"
+                                    "value": "9"
                                 }
                             ],
                             "code": 401,
@@ -8757,7 +9855,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T02:19:08\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T03:55:42\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -8835,19 +9933,19 @@
                             }
                         ],
                         "body": null,
-                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare, info_cards), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`, then `info_cards` (every sale, scope dossier: GET info-cards); always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"info_cards\",\"endpoint\":\"\/api\/patient\/me\/info-cards?sale_id=101\"}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
                             "name": "Privatescan sale of the patient"
                         },
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null},{\"id\":\"info_cards\",\"endpoint\":\"\/api\/patient\/me\/info-cards?sale_id=102\"}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
                             "name": "Closed Herniapoli sale"
                         },
                         {
@@ -9232,19 +10330,19 @@
                             }
                         ],
                         "body": null,
-                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare, info_cards), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`, then `info_cards` (every sale, scope dossier: GET info-cards); always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"info_cards\",\"endpoint\":\"\/api\/patient\/me\/info-cards?sale_id=101\"}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
                             "name": "Privatescan sale of the patient"
                         },
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null},{\"id\":\"info_cards\",\"endpoint\":\"\/api\/patient\/me\/info-cards?sale_id=102\"}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
                             "name": "Closed Herniapoli sale"
                         },
                         {
@@ -9495,19 +10593,19 @@
                             }
                         ],
                         "body": null,
-                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare, info_cards), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`, then `info_cards` (every sale, scope dossier: GET info-cards); always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"info_cards\",\"endpoint\":\"\/api\/patient\/me\/info-cards?sale_id=101\"}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
                             "name": "Privatescan sale of the patient"
                         },
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null},{\"id\":\"info_cards\",\"endpoint\":\"\/api\/patient\/me\/info-cards?sale_id=102\"}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
                             "name": "Closed Herniapoli sale"
                         },
                         {

@@ -408,10 +408,10 @@ it('closes every delegate route for a mandate that gives no access', function (C
     }
 
     $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with((string) $route->getName(), 'api.patient.me.mandate-access.'));
-    expect($routes)->toHaveCount(14);
+    expect($routes)->toHaveCount(18);
 
     foreach ($routes as $route) {
-        $path = strtr(substr($route->uri(), strlen('api/patient/me/')), ['{mandateId}' => $mandate->id, '{saleId}' => $this->sale->id, '{documentId}' => 1, '{appointmentId}' => 1]);
+        $path = strtr(substr($route->uri(), strlen('api/patient/me/')), ['{mandateId}' => $mandate->id, '{saleId}' => $this->sale->id, '{documentId}' => 1, '{appointmentId}' => 1, '{cardId}' => 1]);
         mandateCall('d', $route->methods()[0], $path)->assertNotFound();
     }
 })->with([
@@ -889,6 +889,7 @@ it('gives the delegate no new write or payment route (E22)', function () {
         'api.patient.me.mandate-access.documents.store',
         'api.patient.me.mandate-access.conversations.store',
         'api.patient.me.mandate-access.messages.store',
+        'api.patient.me.mandate-access.info-cards.read',
     ])->and($routes->filter(fn ($route) => str_contains($route->uri(), 'pay'))->all())->toBe([]);
 });
 

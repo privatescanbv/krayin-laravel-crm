@@ -14,8 +14,11 @@ use App\Services\PatientPortal\PatientInfoCardService;
 use Carbon\CarbonImmutable;
 use Database\Seeders\TestSeeder;
 use Illuminate\Encryption\Encrypter;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -356,6 +359,53 @@ it('records delegate views, downloads and reads with ids only, and nothing for t
     expect($mandateRows)->not->toBeEmpty()
         ->and($mandateRows->map(fn (Activity $row) => $row->title.json_encode($row->additional))->implode(' '))
         ->not->toContain('Geheime fictieve kaartnaam')->not->toContain('Geheime fictieve inhoud');
+});
+
+it('keeps card name and content out of the api log on every info card route and variant (criterion 10)', function () {
+    config(['api-http-log.enabled' => true]);
+    $logged = [];
+    Event::listen(MessageLogged::class, function (MessageLogged $event) use (&$logged) {
+        $logged[] = json_encode([$event->message, $event->context], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    });
+
+    $card = infoCardWith('Geheime fictieve kaartnaam');
+    publishInfoCard($card, 'nl', '<p>Geheime fictieve inhoud</p>', true);
+    linkCard($this->a1, $card);
+    $old = currentVersion($card);
+    publishInfoCard($card, 'nl', '<p>Geheime fictieve inhoud twee</p>', true);
+    $version = currentVersion($card);
+    $sale = $this->sale->id;
+    $mandate = cardMandate(['can_act' => true]);
+    $apiKey = ['X-API-KEY' => 'test-api-key'];
+
+    foreach (['' => 'p', "mandates/{$mandate->id}/" => 'd'] as $prefix => $as) {
+        cardCall($as, 'GET', "{$prefix}info-cards?sale_id={$sale}")->assertOk();
+        cardCall($as, 'GET', "{$prefix}info-cards/{$card->id}?sale_id={$sale}")->assertOk()->assertJsonPath('data.name', 'Geheime fictieve kaartnaam');
+        cardCall($as, 'GET', "{$prefix}info-cards/{$card->id}/pdf?sale_id={$sale}")->assertOk();
+        readCard($card, $old->id, [], $as, $prefix)->assertStatus(409);
+        readCard($card, $version->id, [], $as, $prefix)->assertSuccessful()->assertJsonPath('data.name', 'Geheime fictieve kaartnaam');
+    }
+    $this->getJson("/api/patient/kc-p/info-cards?sale_id={$sale}", $apiKey)->assertOk();
+    $this->getJson("/api/patient/kc-p/info-cards/{$card->id}?sale_id={$sale}", $apiKey)->assertOk();
+    $this->getJson("/api/patient/kc-p/info-cards/{$card->id}/pdf?sale_id={$sale}", $apiKey)->assertOk();
+    $this->postJson("/api/patient/kc-p/info-cards/{$card->id}/read", ['sale_id' => $sale, 'version_id' => $version->id], $apiKey)->assertSuccessful();
+
+    $apiLines = collect($logged)->filter(fn (string $line) => str_contains($line, 'api_http'));
+    expect($apiLines)->toHaveCount(14)
+        ->and($apiLines->filter(fn (string $line) => str_contains($line, '[REDACTED]'))->count())->toBeGreaterThanOrEqual(8)
+        ->and(implode("\n", $logged))->not->toContain('Geheime fictieve kaartnaam')->not->toContain('Geheime fictieve inhoud');
+});
+
+it('redacts card name and content for every registered info card route', function () {
+    $names = collect(Route::getRoutes()->getRoutes())->map(fn ($route) => $route->getName())
+        ->filter(fn (?string $name) => $name !== null && str_starts_with($name, 'api.') && str_contains($name, 'info-cards.'))
+        ->values();
+    $redacted = config('api-http-log.redact_input_keys_by_route');
+
+    expect($names)->toHaveCount(12);
+    foreach ($names as $name) {
+        expect($redacted[$name] ?? [])->toContain('name', 'content');
+    }
 });
 
 it('reads links and publications live: publication, unlinking and a second order show on the next call (criteria 7 and 11)', function () {

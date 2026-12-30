@@ -18,7 +18,8 @@ class PatientMessageResource extends JsonResource
 {
     /**
      * Attachments of a message; download via GET documents/{id}/download. A delegate sees them only with the documents
-     * scope, and attachments of type "Financieel" only with the financial right as well (ticket PatientPortaal 23).
+     * scope, and attachments of type "Financieel" only with the financial right as well (ticket PatientPortaal 23). A
+     * purchase invoice is never an attachment for the patient (ticket PatientPortaal 29).
      *
      * @return list<array{id: int, file_name: string, download_url: string}>
      */
@@ -27,6 +28,7 @@ class PatientMessageResource extends JsonResource
         $access = AuthorizePatientMandate::access(request());
 
         if (! $access->allows(PatientSaleAccess::SCOPE_DOCUMENTS)
+            || $message->attachmentActivity?->purchaseInvoice !== null
             || (! $access->allowsFinancialDocuments() && $message->attachmentActivity?->documentType?->key === DocumentType::KEY_FINANCIAL)) {
             return [];
         }

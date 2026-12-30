@@ -805,8 +805,21 @@ it('gives a delegate without the financial right no amounts, payments or financi
     mandateCall('d', 'GET', "{$base}/documents?type={$financialTypeId}")->assertOk()->assertJsonCount(0, 'data');
     mandateCall('d', 'GET', "{$base}/messages")->assertOk()->assertJsonPath('data.0.attachments', []);
     expect(array_column(mandateCall('d', 'GET', "{$base}/sales/{$this->sale->id}/timeline")->json('data'), 'target'))->not->toContain(['id' => (string) $invoice->id]);
-    mandateCall('d', 'GET', "{$base}/documents/{$invoice->id}/download")->assertNotFound();
-    expect(delegateDownloads())->toHaveCount(0);
+    // A direct download is refused with 403 and recorded as denied (ticket PatientPortaal 29).
+    mandateCall('d', 'GET', "{$base}/documents/{$invoice->id}/download")->assertForbidden();
+    expect(delegateDownloads())->toHaveCount(0)
+        ->and(Activity::query()->where('additional->audit', Activity::AUDIT_MANDATE_ACCESS)->get()->filter(fn (Activity $row) => $row->additional['event'] === 'downloaded' && $row->additional['outcome'] === 'denied'))->toHaveCount(1);
+});
+
+it('accepts the financial right in an invitation and gives it after acceptance (ticket PatientPortaal 29)', function () {
+    $invoice = financialDocument($this->sale);
+    $id = mandateCall('p', 'POST', 'mandates/invitations', invitePayload(['permissions' => ['dossier', 'documents', 'financial']]))
+        ->assertCreated()->assertJsonPath('data.permissions', ['dossier', 'documents', 'financial'])->json('data.id');
+    mandateCall('d', 'POST', 'mandate-invitations/accept', ['token' => mailedToken()])->assertOk();
+
+    mandateCall('d', 'GET', "mandates/{$id}/sales/{$this->sale->id}/context")->assertOk()->assertJsonPath('data.access.scopes', ['dossier', 'documents', 'financial']);
+    mandateCall('d', 'GET', "mandates/{$id}/documents")->assertOk()->assertJsonPath('data.0.id', $invoice->id);
+    mandateCall('d', 'GET', "mandates/{$id}/documents/{$invoice->id}/download")->assertOk();
 });
 
 it('shows amounts and financial documents only with documents and the explicit financial right (E21)', function () {

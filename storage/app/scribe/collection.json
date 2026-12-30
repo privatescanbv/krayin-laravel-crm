@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Privatescan CRM API Documentation",
-        "_postman_id": "0771c268-b4ed-493e-a0ba-a81b9bc2599d",
+        "_postman_id": "ba65f53d-160d-4870-8c9e-6029f77b2b56",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -116,7 +116,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "565f5139-4c60-4a69-aeb9-5fe0f3582e4b"
+                                    "value": "e68f489c-822e-4a31-b32a-862d1939051b"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -124,7 +124,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "54"
+                                    "value": "37"
                                 }
                             ],
                             "code": 401,
@@ -1040,7 +1040,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "cf4b1599-c0e6-454e-a633-58845959ccf4"
+                                    "value": "bdc5b4cd-f309-4e91-abe2-eec2b09cef7f"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1048,7 +1048,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "55"
+                                    "value": "38"
                                 }
                             ],
                             "code": 401,
@@ -1224,7 +1224,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "701de6af-ec03-4a38-843c-ad67aab9e6a4"
+                                    "value": "33a1ed1a-5da6-4acf-8f88-de418ea5cb87"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1232,7 +1232,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "59"
+                                    "value": "42"
                                 }
                             ],
                             "code": 401,
@@ -1489,7 +1489,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "94d96904-a2d0-46b5-87d0-75cfbb680654"
+                                    "value": "76daff93-0bd3-4eed-801c-8c6a78d125bf"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1497,7 +1497,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "58"
+                                    "value": "41"
                                 }
                             ],
                             "code": 401,
@@ -1550,7 +1550,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "ed04089b-cc99-4bd9-8811-79058d563c26"
+                                    "value": "1f6c98ca-9b52-4c1d-b28c-c9c68ad982c0"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1558,7 +1558,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "57"
+                                    "value": "40"
                                 }
                             ],
                             "code": 401,
@@ -1607,7 +1607,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 1,
+                                    "value": 16,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1639,7 +1639,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "d99b8c25-202d-49d9-a0b4-a32702aeced9"
+                                    "value": "79f8d290-cc3d-46f8-8d5b-8ab58ad2d3bd"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1647,7 +1647,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "56"
+                                    "value": "39"
                                 }
                             ],
                             "code": 401,
@@ -1668,7 +1668,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 1,
+                                    "value": 16,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1686,7 +1686,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"type\":\"call\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 01:14:28\"}"
+                            "raw": "{\"type\":\"meeting\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 01:26:58\"}"
                         },
                         "description": ""
                     },
@@ -3353,7 +3353,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "87a2f063-9093-4875-820d-8222e2783bd0"
+                                    "value": "9e5dcf96-09ef-4c41-bee0-9b0eb384aae1"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3361,7 +3361,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "52"
+                                    "value": "35"
                                 }
                             ],
                             "code": 401,
@@ -3515,7 +3515,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "6c41ccc4-c3a4-455d-a9a4-c0a0cd9b0691"
+                                    "value": "eff3554b-1d09-44f8-b920-0077562f5674"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3523,7 +3523,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "50"
+                                    "value": "33"
                                 }
                             ],
                             "code": 401,
@@ -3756,7 +3756,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "2250c800-91b8-403c-be77-ed57ec5e85bd"
+                                    "value": "44f118a9-1702-4fe1-b293-62d87bd451dc"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3764,7 +3764,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "46"
+                                    "value": "29"
                                 }
                             ],
                             "code": 401,
@@ -4166,7 +4166,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4346,7 +4346,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4413,7 +4413,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"last_name\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"lastname_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4522,14 +4522,20 @@
                             }
                         ],
                         "body": null,
-                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
+                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type.\n\nFinancial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,\nthere are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type\n\"Financieel\", listed only once it is published to the patient.\n1. `GET document-types` and take the `id` of the type with `key` = `financial` (the label can be renamed, the key not).\n2. `GET documents?sale_id={saleId}&type={id}`: the financial documents on the sale and on all its orders. Order\n   confirmations are in the same list, recognisable by their `title`\/`file_name`. No document: `data` is empty.\n3. Download through `data[].download_url`.\nInvoice number, amount and credit status are only in the PDF, never separate fields. Payment status and\noutstanding amount of the dossier are in `GET sales\/{saleId}` (`payment_status`, `outstanding_amount`).\nPurchase invoices of clinics are never listed."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":[{\"id\":456,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"type\":{\"id\":2,\"label\":\"Verslagen\"},\"group\":\"Order MRI knie\",\"title\":\"MRI uitslag knie\",\"file_name\":\"mri-knie-uitslag.pdf\",\"mime_type\":\"application\/pdf\",\"size\":245678,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/456\/download\",\"created_at\":\"2025-01-20T10:15:30Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":42}}",
+                            "body": "{\"data\":[{\"id\":456,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"type\":{\"id\":2,\"key\":\"report\",\"label\":\"Verslagen\"},\"group\":\"Order MRI knie\",\"title\":\"MRI uitslag knie\",\"file_name\":\"mri-knie-uitslag.pdf\",\"mime_type\":\"application\/pdf\",\"size\":245678,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/456\/download\",\"created_at\":\"2025-01-20T10:15:30Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":42}}",
                             "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"id\":512,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"processing_status\":null,\"rejection_reason\":null,\"type\":{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},\"group\":\"Order Total Bodyscan Royal+\",\"title\":\"Factuur\",\"description\":\"\",\"file_name\":\"factuur-fictief.pdf\",\"mime_type\":\"application\/pdf\",\"size\":48211,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/512\/download\",\"created_at\":\"2026-12-29T09:00:00.000000Z\"},{\"id\":498,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":true,\"processing_status\":null,\"rejection_reason\":null,\"type\":{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},\"group\":\"Order Total Bodyscan Royal+\",\"title\":\"Orderbevestiging\",\"description\":\"\",\"file_name\":\"orderbevestiging-fictief.pdf\",\"mime_type\":\"application\/pdf\",\"size\":39022,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/498\/download\",\"created_at\":\"2026-12-01T10:00:00.000000Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":2}}",
+                            "name": "Financial documents of a dossier (documents?sale_id=101&type=3)"
                         },
                         {
                             "header": [],
@@ -4607,7 +4613,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "23a6e6f8-c107-4c49-afe3-faa33e9c5386"
+                                    "value": "c3d946b4-e757-49bb-a6b5-425f33425d77"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -4615,7 +4621,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "51"
+                                    "value": "34"
                                 }
                             ],
                             "code": 401,
@@ -4626,13 +4632,13 @@
                             "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
-                            "name": "Caller is not a patient (e.g. a clinic-portal account)"
+                            "name": "Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel"
                         },
                         {
                             "header": [],
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
-                            "name": "Not found, or for a delegate a document of type Financieel without the financial right"
+                            "name": "Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale"
                         }
                     ]
                 },
@@ -4799,14 +4805,20 @@
                             }
                         ],
                         "body": null,
-                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
+                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type.\n\nFinancial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,\nthere are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type\n\"Financieel\", listed only once it is published to the patient.\n1. `GET document-types` and take the `id` of the type with `key` = `financial` (the label can be renamed, the key not).\n2. `GET documents?sale_id={saleId}&type={id}`: the financial documents on the sale and on all its orders. Order\n   confirmations are in the same list, recognisable by their `title`\/`file_name`. No document: `data` is empty.\n3. Download through `data[].download_url`.\nInvoice number, amount and credit status are only in the PDF, never separate fields. Payment status and\noutstanding amount of the dossier are in `GET sales\/{saleId}` (`payment_status`, `outstanding_amount`).\nPurchase invoices of clinics are never listed."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":[{\"id\":456,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"type\":{\"id\":2,\"label\":\"Verslagen\"},\"group\":\"Order MRI knie\",\"title\":\"MRI uitslag knie\",\"file_name\":\"mri-knie-uitslag.pdf\",\"mime_type\":\"application\/pdf\",\"size\":245678,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/456\/download\",\"created_at\":\"2025-01-20T10:15:30Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":42}}",
+                            "body": "{\"data\":[{\"id\":456,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"type\":{\"id\":2,\"key\":\"report\",\"label\":\"Verslagen\"},\"group\":\"Order MRI knie\",\"title\":\"MRI uitslag knie\",\"file_name\":\"mri-knie-uitslag.pdf\",\"mime_type\":\"application\/pdf\",\"size\":245678,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/456\/download\",\"created_at\":\"2025-01-20T10:15:30Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":42}}",
                             "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"id\":512,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"processing_status\":null,\"rejection_reason\":null,\"type\":{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},\"group\":\"Order Total Bodyscan Royal+\",\"title\":\"Factuur\",\"description\":\"\",\"file_name\":\"factuur-fictief.pdf\",\"mime_type\":\"application\/pdf\",\"size\":48211,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/512\/download\",\"created_at\":\"2026-12-29T09:00:00.000000Z\"},{\"id\":498,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":true,\"processing_status\":null,\"rejection_reason\":null,\"type\":{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},\"group\":\"Order Total Bodyscan Royal+\",\"title\":\"Orderbevestiging\",\"description\":\"\",\"file_name\":\"orderbevestiging-fictief.pdf\",\"mime_type\":\"application\/pdf\",\"size\":39022,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/498\/download\",\"created_at\":\"2026-12-01T10:00:00.000000Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":2}}",
+                            "name": "Financial documents of a dossier (documents?sale_id=101&type=3)"
                         },
                         {
                             "header": [],
@@ -5027,7 +5039,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "111c77ea-b5a9-469f-b556-fb5da1cbb052"
+                                    "value": "52d2fc08-46dc-438f-add0-36cfae0dab34"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5035,7 +5047,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "49"
+                                    "value": "32"
                                 }
                             ],
                             "code": 401,
@@ -5046,13 +5058,13 @@
                             "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
-                            "name": "Caller is not a patient (e.g. a clinic-portal account)"
+                            "name": "Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel"
                         },
                         {
                             "header": [],
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
-                            "name": "Not found, or for a delegate a document of type Financieel without the financial right"
+                            "name": "Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale"
                         }
                     ]
                 },
@@ -5085,13 +5097,13 @@
                             }
                         ],
                         "body": null,
-                        "description": ""
+                        "description": "Only types shown in the patient portal. Use `key` to find a system type, e.g. `financial` for invoices and order\nconfirmations; `label` can be renamed. Other types have `key` null."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":[{\"id\":2,\"label\":\"Verslagen\"},{\"id\":4,\"label\":\"Beelden\"}]}",
+                            "body": "{\"data\":[{\"id\":2,\"key\":\"report\",\"label\":\"Verslagen\"},{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},{\"id\":4,\"key\":null,\"label\":\"Beelden\"}]}",
                             "name": "Success"
                         },
                         {
@@ -5174,14 +5186,20 @@
                             }
                         ],
                         "body": null,
-                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
+                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type.\n\nFinancial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,\nthere are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type\n\"Financieel\", listed only once it is published to the patient.\n1. `GET document-types` and take the `id` of the type with `key` = `financial` (the label can be renamed, the key not).\n2. `GET documents?sale_id={saleId}&type={id}`: the financial documents on the sale and on all its orders. Order\n   confirmations are in the same list, recognisable by their `title`\/`file_name`. No document: `data` is empty.\n3. Download through `data[].download_url`.\nInvoice number, amount and credit status are only in the PDF, never separate fields. Payment status and\noutstanding amount of the dossier are in `GET sales\/{saleId}` (`payment_status`, `outstanding_amount`).\nPurchase invoices of clinics are never listed."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":[{\"id\":456,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"type\":{\"id\":2,\"label\":\"Verslagen\"},\"group\":\"Order MRI knie\",\"title\":\"MRI uitslag knie\",\"file_name\":\"mri-knie-uitslag.pdf\",\"mime_type\":\"application\/pdf\",\"size\":245678,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/456\/download\",\"created_at\":\"2025-01-20T10:15:30Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":42}}",
+                            "body": "{\"data\":[{\"id\":456,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"type\":{\"id\":2,\"key\":\"report\",\"label\":\"Verslagen\"},\"group\":\"Order MRI knie\",\"title\":\"MRI uitslag knie\",\"file_name\":\"mri-knie-uitslag.pdf\",\"mime_type\":\"application\/pdf\",\"size\":245678,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/456\/download\",\"created_at\":\"2025-01-20T10:15:30Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":42}}",
                             "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"id\":512,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":false,\"processing_status\":null,\"rejection_reason\":null,\"type\":{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},\"group\":\"Order Total Bodyscan Royal+\",\"title\":\"Factuur\",\"description\":\"\",\"file_name\":\"factuur-fictief.pdf\",\"mime_type\":\"application\/pdf\",\"size\":48211,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/512\/download\",\"created_at\":\"2026-12-29T09:00:00.000000Z\"},{\"id\":498,\"patient_id\":123,\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"is_read\":true,\"processing_status\":null,\"rejection_reason\":null,\"type\":{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},\"group\":\"Order Total Bodyscan Royal+\",\"title\":\"Orderbevestiging\",\"description\":\"\",\"file_name\":\"orderbevestiging-fictief.pdf\",\"mime_type\":\"application\/pdf\",\"size\":39022,\"download_url\":\"https:\/\/api.example.com\/api\/patient\/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d\/documents\/498\/download\",\"created_at\":\"2026-12-01T10:00:00.000000Z\"}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":2}}",
+                            "name": "Financial documents of a dossier (documents?sale_id=101&type=3)"
                         },
                         {
                             "header": [],
@@ -5402,7 +5420,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "28e4ea07-e12e-4b8c-9704-0c5b611a3b7a"
+                                    "value": "fbb07b82-a0cb-43a6-be61-4c040f4f6bc9"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5410,7 +5428,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "45"
+                                    "value": "28"
                                 }
                             ],
                             "code": 401,
@@ -5421,13 +5439,13 @@
                             "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
-                            "name": "Caller is not a patient (e.g. a clinic-portal account)"
+                            "name": "Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel"
                         },
                         {
                             "header": [],
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
-                            "name": "Not found, or for a delegate a document of type Financieel without the financial right"
+                            "name": "Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale"
                         }
                     ]
                 },
@@ -5460,13 +5478,13 @@
                             }
                         ],
                         "body": null,
-                        "description": ""
+                        "description": "Only types shown in the patient portal. Use `key` to find a system type, e.g. `financial` for invoices and order\nconfirmations; `label` can be renamed. Other types have `key` null."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":[{\"id\":2,\"label\":\"Verslagen\"},{\"id\":4,\"label\":\"Beelden\"}]}",
+                            "body": "{\"data\":[{\"id\":2,\"key\":\"report\",\"label\":\"Verslagen\"},{\"id\":3,\"key\":\"financial\",\"label\":\"Financieel\"},{\"id\":4,\"key\":null,\"label\":\"Beelden\"}]}",
                             "name": "Success"
                         },
                         {
@@ -6490,7 +6508,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "d9804bf6-65bd-405b-8813-fba2937a3ceb"
+                                    "value": "694edaa0-db3b-4a97-8622-8e0d68610e7d"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -6498,7 +6516,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "53"
+                                    "value": "36"
                                 }
                             ],
                             "code": 401,
@@ -8003,7 +8021,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "21d3d88d-eaea-42a7-a896-226094d577de"
+                                    "value": "d7af9a2e-5cea-43fe-8a69-68742b2a5ec0"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8011,7 +8029,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "48"
+                                    "value": "31"
                                 }
                             ],
                             "code": 401,
@@ -8278,7 +8296,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "40ec9c17-6a20-4ce2-9e7a-6ae42abaf862"
+                                    "value": "4b315cbb-2a95-4de7-af55-08f68581ee98"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8286,7 +8304,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "44"
+                                    "value": "27"
                                 }
                             ],
                             "code": 401,
@@ -8546,7 +8564,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "bd11cbb0-903f-40bb-bceb-c314f7ae6fe0"
+                                    "value": "b7277fa7-f5eb-4cca-bc96-9e238856e8d9"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8554,7 +8572,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "47"
+                                    "value": "30"
                                 }
                             ],
                             "code": 401,
@@ -8605,7 +8623,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:14:28\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:26:58\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -8680,7 +8698,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "ec900d0f-d97a-4112-9214-6c01b051ca5a"
+                                    "value": "1788e61f-dd10-40b3-a8f7-67eecb6386d1"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8688,7 +8706,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "43"
+                                    "value": "26"
                                 }
                             ],
                             "code": 401,
@@ -8739,7 +8757,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:14:28\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:26:58\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },

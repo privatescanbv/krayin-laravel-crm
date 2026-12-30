@@ -60,7 +60,7 @@ class PersonActivityController extends Controller
 
         $paginator = PatientMessage::query()
             ->where('person_id', $person->id)
-            ->with(['sender', 'person', 'delegatePerson', 'activity.patientMessageCategory', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files', 'attachmentActivity.documentType'])
+            ->with(['sender', 'person', 'delegatePerson', 'activity.patientMessageCategory', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files', 'attachmentActivity.documentType', 'attachmentActivity.purchaseInvoice'])
             ->when(isset($validated['sale_id']), fn ($q) => $q->where('sales_lead_id', $validated['sale_id']))
             ->when(isset($validated['conversation_id']), fn ($q) => $q->where('activity_id', $validated['conversation_id']))
             ->when(isset($validated['before']), fn ($q) => $q->where('id', '<', $validated['before']))
@@ -151,7 +151,7 @@ class PersonActivityController extends Controller
             'data' => $mandate !== null
                 ? new PatientMessageResource($patientMessage)
                 : new ActivityResource($patientMessage->activity->load('user', 'person')),
-            'attachments' => PatientMessageResource::attachmentsOf($patientMessage->load('attachmentActivity.files')),
+            'attachments' => PatientMessageResource::attachmentsOf($patientMessage->load('attachmentActivity.files', 'attachmentActivity.documentType', 'attachmentActivity.purchaseInvoice')),
         ], 201);
     }
 

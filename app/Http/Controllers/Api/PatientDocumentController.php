@@ -35,6 +35,17 @@ class PatientDocumentController extends Controller
      * A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
      * confirmations) only with both the documents and the financial right, also when asking for that type.
      *
+     * Financial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,
+     * there are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type
+     * "Financieel", listed only once it is published to the patient.
+     * 1. `GET document-types` and take the `id` of the type with `key` = `financial` (the label can be renamed, the key not).
+     * 2. `GET documents?sale_id={saleId}&type={id}`: the financial documents on the sale and on all its orders. Order
+     *    confirmations are in the same list, recognisable by their `title`/`file_name`. No document: `data` is empty.
+     * 3. Download through `data[].download_url`.
+     * Invoice number, amount and credit status are only in the PDF, never separate fields. Payment status and
+     * outstanding amount of the dossier are in `GET sales/{saleId}` (`payment_status`, `outstanding_amount`).
+     * Purchase invoices of clinics are never listed.
+     *
      * @group Patient documents
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
@@ -50,8 +61,10 @@ class PatientDocumentController extends Controller
      * @responseField data[].is_read boolean Whether the patient marked the document as read (POST documents/{documentId}/read).
      * @responseField data[].processing_status object|null For own uploads: `{id, label}`. Ids: received, in_review, accepted, rejected. Null for other documents.
      * @responseField data[].rejection_reason string|null For a rejected own upload: patient-facing reason.
+     * @responseField data[].type object|null Document type `{id, key, label}`. `key` is fixed for system types (e.g. `financial`, `report`, `own_upload`) and null for other types; `label` can be renamed.
      *
-     * @response 200 scenario="Success" {"data":[{"id":456,"patient_id":123,"sale":{"id":"101","label":"Total Bodyscan Royal+"},"is_read":false,"type":{"id":2,"label":"Verslagen"},"group":"Order MRI knie","title":"MRI uitslag knie","file_name":"mri-knie-uitslag.pdf","mime_type":"application/pdf","size":245678,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download","created_at":"2025-01-20T10:15:30Z"}],"meta":{"current_page":1,"per_page":15,"total":42}}
+     * @response 200 scenario="Success" {"data":[{"id":456,"patient_id":123,"sale":{"id":"101","label":"Total Bodyscan Royal+"},"is_read":false,"type":{"id":2,"key":"report","label":"Verslagen"},"group":"Order MRI knie","title":"MRI uitslag knie","file_name":"mri-knie-uitslag.pdf","mime_type":"application/pdf","size":245678,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download","created_at":"2025-01-20T10:15:30Z"}],"meta":{"current_page":1,"per_page":15,"total":42}}
+     * @response 200 scenario="Financial documents of a dossier (documents?sale_id=101&type=3)" {"data":[{"id":512,"patient_id":123,"sale":{"id":"101","label":"Total Bodyscan Royal+"},"is_read":false,"processing_status":null,"rejection_reason":null,"type":{"id":3,"key":"financial","label":"Financieel"},"group":"Order Total Bodyscan Royal+","title":"Factuur","description":"","file_name":"factuur-fictief.pdf","mime_type":"application/pdf","size":48211,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download","created_at":"2026-12-29T09:00:00.000000Z"},{"id":498,"patient_id":123,"sale":{"id":"101","label":"Total Bodyscan Royal+"},"is_read":true,"processing_status":null,"rejection_reason":null,"type":{"id":3,"key":"financial","label":"Financieel"},"group":"Order Total Bodyscan Royal+","title":"Orderbevestiging","description":"","file_name":"orderbevestiging-fictief.pdf","mime_type":"application/pdf","size":39022,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download","created_at":"2026-12-01T10:00:00.000000Z"}],"meta":{"current_page":1,"per_page":15,"total":2}}
      * @response 200 scenario="Success (empty)" {"data":[],"meta":{"current_page":1,"per_page":15,"total":0}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
@@ -117,11 +130,16 @@ class PatientDocumentController extends Controller
     /**
      * List document types a patient can filter their documents by.
      *
+     * Only types shown in the patient portal. Use `key` to find a system type, e.g. `financial` for invoices and order
+     * confirmations; `label` can be renamed. Other types have `key` null.
+     *
      * @group Patient documents
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
-     * @response 200 scenario="Success" {"data":[{"id":2,"label":"Verslagen"},{"id":4,"label":"Beelden"}]}
+     * @responseField data[].key string|null Fixed key of a system type (financial, report, own_upload, prescription), null otherwise.
+     *
+     * @response 200 scenario="Success" {"data":[{"id":2,"key":"report","label":"Verslagen"},{"id":3,"key":"financial","label":"Financieel"},{"id":4,"key":null,"label":"Beelden"}]}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Patient not found" {"message":"Not Found"}
      */
@@ -131,7 +149,7 @@ class PatientDocumentController extends Controller
             ->where('show_in_patient_portal', true)
             ->ordered()
             ->get()
-            ->map(fn (DocumentType $type) => ['id' => $type->id, 'label' => $type->name])
+            ->map(fn (DocumentType $type) => ['id' => $type->id, 'key' => $type->key, 'label' => $type->name])
             ->values();
 
         return response()->json(['data' => $types]);
@@ -171,8 +189,8 @@ class PatientDocumentController extends Controller
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      * @urlParam documentId integer required The activity_files id. Example: 456
      *
-     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
-     * @response 404 scenario="Not found, or for a delegate a document of type Financieel without the financial right" {"message":"Not Found"}
+     * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel" {"message":"Forbidden"}
+     * @response 404 scenario="Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale" {"message":"Not Found"}
      */
     public function download(Request $request, int $documentId): StreamedResponse
     {
@@ -182,7 +200,11 @@ class PatientDocumentController extends Controller
 
         $activity = $this->publishedDocumentActivityOrFail($documentId, $person);
         $mandate = AuthorizePatientMandate::mandate($request);
-        abort_if($mandate !== null && ! $this->isListedForSale($activity, $mandate->sales_lead_id, $mandate->access()->allowsFinancialDocuments()), 404);
+
+        if ($mandate !== null) {
+            abort_unless($this->isListedForSale($activity, $mandate->sales_lead_id), 404);
+            abort_if(! $mandate->access()->allowsFinancialDocuments() && $this->isFinancial($activity), 403);
+        }
 
         $disk = $file->resolveDisk();
 
@@ -210,24 +232,31 @@ class PatientDocumentController extends Controller
             ->whereKey($activityId)
             ->ofType(ActivityType::FILE)
             ->publishedToPortalForPerson($person)
+            ->visibleOrOwnUploadInPatientPortal()
             ->firstOrFail();
     }
 
     /**
-     * A delegate only downloads what the document list of the sale shows: published in the portal or an own upload, on
-     * the sale or one of its orders, and of type "Financieel" only with the financial right (ticket PatientPortaal 23).
+     * A delegate only downloads from the sale of the mandate: published in the portal or an own upload, on the sale or
+     * one of its orders (ticket PatientPortaal 23). Another sale gives 404, whatever the type.
      */
-    private function isListedForSale(Activity $activity, int $saleId, bool $withFinancial): bool
+    private function isListedForSale(Activity $activity, int $saleId): bool
     {
         return Activity::query()
             ->whereKey($activity->id)
-            ->when(! $withFinancial, fn (Builder $query) => $query->withoutFinancialDocuments())
-            ->where(fn (Builder $query) => $query
-                ->where(fn (Builder $visible) => $visible->visibleInPatientPortal())
-                ->orWhereHas('documentType', fn (Builder $type) => $type->where('key', DocumentType::KEY_OWN_UPLOAD)))
+            ->visibleOrOwnUploadInPatientPortal()
             ->where(fn (Builder $query) => $query
                 ->where('sales_lead_id', $saleId)
                 ->orWhereIn('order_id', Order::query()->where('sales_lead_id', $saleId)->select('id')))
             ->exists();
+    }
+
+    /**
+     * Of type "Financieel" (invoice, order confirmation): a delegate needs documents and the financial right; without
+     * that right a direct download is refused with 403, recorded as denied (ticket PatientPortaal 29).
+     */
+    private function isFinancial(Activity $activity): bool
+    {
+        return $activity->documentType?->key === DocumentType::KEY_FINANCIAL;
     }
 }

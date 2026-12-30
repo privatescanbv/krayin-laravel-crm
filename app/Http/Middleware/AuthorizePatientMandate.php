@@ -24,7 +24,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Usage: `patient.mandate`, `patient.mandate:documents`, `patient.mandate:documents,act`.
  *
  * Access history (ticket PatientPortaal 25): every successful GET is a `viewed` record (a document download a
- * `downloaded` record) and every 403 on the scopes or the act right a `denied` record, through
+ * `downloaded` record) and every 403 a `denied` record: on the scopes or the act right here, or from the controller
+ * (a document of type "Financieel" without the financial right, ticket PatientPortaal 29), through
  * {@see PatientMandateService::recordDelegateAccess()}. A 404, also of a missing file, records nothing. Changes are
  * logged by the controllers ({@see PatientMandateService::logDelegateAction()}).
  */
@@ -101,7 +102,9 @@ class AuthorizePatientMandate
 
         $response = $next($request);
 
-        if ($event !== PatientAccessEvent::Changed && $response->isSuccessful()) {
+        if ($response->getStatusCode() === Response::HTTP_FORBIDDEN) {
+            $this->mandates->recordDelegateAccess($mandate, $event, PatientAccessOutcome::Denied, $object);
+        } elseif ($event !== PatientAccessEvent::Changed && $response->isSuccessful()) {
             $this->mandates->recordDelegateAccess($mandate, $event, PatientAccessOutcome::Success, $object);
         }
 

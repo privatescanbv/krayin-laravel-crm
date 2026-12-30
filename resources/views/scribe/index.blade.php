@@ -1045,9 +1045,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 565f5139-4c60-4a69-aeb9-5fe0f3582e4b
+x-request-id: e68f489c-822e-4a31-b32a-862d1939051b
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 54
+x-ratelimit-remaining: 37
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -4010,9 +4010,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: cf4b1599-c0e6-454e-a633-58845959ccf4
+x-request-id: bdc5b4cd-f309-4e91-abe2-eec2b09cef7f
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 55
+x-ratelimit-remaining: 38
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -5577,9 +5577,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 701de6af-ec03-4a38-843c-ad67aab9e6a4
+x-request-id: 33a1ed1a-5da6-4acf-8f88-de418ea5cb87
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
+x-ratelimit-remaining: 42
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6604,9 +6604,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 94d96904-a2d0-46b5-87d0-75cfbb680654
+x-request-id: 76daff93-0bd3-4eed-801c-8c6a78d125bf
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 58
+x-ratelimit-remaining: 41
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6762,9 +6762,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: ed04089b-cc99-4bd9-8811-79058d563c26
+x-request-id: 1f6c98ca-9b52-4c1d-b28c-c9c68ad982c0
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 57
+x-ratelimit-remaining: 40
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7096,7 +7096,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/sales-leads/1/activities" \
+    --get "http://localhost/api/sales-leads/16/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -7104,7 +7104,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/1/activities"
+    "http://localhost/api/sales-leads/16/activities"
 );
 
 const headers = {
@@ -7131,9 +7131,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d99b8c25-202d-49d9-a0b4-a32702aeced9
+x-request-id: 79f8d290-cc3d-46f8-8d5b-8ab58ad2d3bd
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 56
+x-ratelimit-remaining: 39
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7233,10 +7233,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-sales-leads--id--activities"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>1</code></p>
+<p>The ID of the sales lead. Example: <code>16</code></p>
             </div>
                     </form>
 
@@ -7254,23 +7254,23 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/sales-leads/1/activities" \
+    "http://localhost/api/sales-leads/16/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"call\",
+    \"type\": \"meeting\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-30 01:14:28\"
+    \"schedule_to\": \"2026-12-30 01:26:58\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/1/activities"
+    "http://localhost/api/sales-leads/16/activities"
 );
 
 const headers = {
@@ -7280,11 +7280,11 @@ const headers = {
 };
 
 let body = {
-    "type": "call",
+    "type": "meeting",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-30 01:14:28"
+    "schedule_to": "2026-12-30 01:26:58"
 };
 
 fetch(url, {
@@ -7388,10 +7388,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>1</code></p>
+<p>The ID of the sales lead. Example: <code>16</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -7401,10 +7401,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="call"
+               value="meeting"
                data-component="body">
     <br>
-<p>Example: <code>call</code></p>
+<p>Example: <code>meeting</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7463,10 +7463,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-30 01:14:28"
+               value="2026-12-30 01:26:58"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 01:14:28</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 01:26:58</code></p>
         </div>
         </form>
 
@@ -14645,9 +14645,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 87a2f063-9093-4875-820d-8222e2783bd0
+x-request-id: 9e5dcf96-09ef-4c41-bee0-9b0eb384aae1
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 52
+x-ratelimit-remaining: 35
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15125,9 +15125,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 6c41ccc4-c3a4-455d-a9a4-c0a0cd9b0691
+x-request-id: eff3554b-1d09-44f8-b920-0077562f5674
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 50
+x-ratelimit-remaining: 33
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15873,9 +15873,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 2250c800-91b8-403c-be77-ed57ec5e85bd
+x-request-id: 44f118a9-1702-4fe1-b293-62d87bd451dc
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 46
+x-ratelimit-remaining: 29
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -17410,7 +17410,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"eigen\",
             \"is_default\": false
         }
     ],
@@ -17459,7 +17459,7 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "eigen",
             "is_default": false
         }
     ],
@@ -17788,10 +17788,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="anders"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18553,14 +18553,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
+            \"label\": \"anders\",
             \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"eigen\",
             \"is_default\": false
         }
     ],
@@ -18602,14 +18602,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "eigen",
+            "label": "anders",
             "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "eigen",
             "is_default": false
         }
     ],
@@ -18931,10 +18931,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="eigen"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18991,10 +18991,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="anders"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -19236,7 +19236,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"last_name\"
+        \"lastname_prefix\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -19256,7 +19256,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "last_name"
+        "lastname_prefix"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -19448,6 +19448,18 @@ Must be one of:
 
 <p>A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
 confirmations) only with both the documents and the financial right, also when asking for that type.</p>
+<p>Financial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,
+there are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type
+"Financieel", listed only once it is published to the patient.</p>
+<ol>
+<li><code>GET document-types</code> and take the <code>id</code> of the type with <code>key</code> = <code>financial</code> (the label can be renamed, the key not).</li>
+<li><code>GET documents?sale_id={saleId}&amp;type={id}</code>: the financial documents on the sale and on all its orders. Order
+confirmations are in the same list, recognisable by their <code>title</code>/<code>file_name</code>. No document: <code>data</code> is empty.</li>
+<li>Download through <code>data[].download_url</code>.
+Invoice number, amount and credit status are only in the PDF, never separate fields. Payment status and
+outstanding amount of the dossier are in <code>GET sales/{saleId}</code> (<code>payment_status</code>, <code>outstanding_amount</code>).
+Purchase invoices of clinics are never listed.</li>
+</ol>
 
 <span id="example-requests-GETapi-patient-me-mandates--mandateId--documents">
 <blockquote>Example request:</blockquote>
@@ -19509,6 +19521,7 @@ fetch(url, {
             &quot;is_read&quot;: false,
             &quot;type&quot;: {
                 &quot;id&quot;: 2,
+                &quot;key&quot;: &quot;report&quot;,
                 &quot;label&quot;: &quot;Verslagen&quot;
             },
             &quot;group&quot;: &quot;Order MRI knie&quot;,
@@ -19524,6 +19537,69 @@ fetch(url, {
         &quot;current_page&quot;: 1,
         &quot;per_page&quot;: 15,
         &quot;total&quot;: 42
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Financial documents of a dossier (documents?sale_id=101&amp;type=3)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 512,
+            &quot;patient_id&quot;: 123,
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;is_read&quot;: false,
+            &quot;processing_status&quot;: null,
+            &quot;rejection_reason&quot;: null,
+            &quot;type&quot;: {
+                &quot;id&quot;: 3,
+                &quot;key&quot;: &quot;financial&quot;,
+                &quot;label&quot;: &quot;Financieel&quot;
+            },
+            &quot;group&quot;: &quot;Order Total Bodyscan Royal+&quot;,
+            &quot;title&quot;: &quot;Factuur&quot;,
+            &quot;description&quot;: &quot;&quot;,
+            &quot;file_name&quot;: &quot;factuur-fictief.pdf&quot;,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;size&quot;: 48211,
+            &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download&quot;,
+            &quot;created_at&quot;: &quot;2026-12-29T09:00:00.000000Z&quot;
+        },
+        {
+            &quot;id&quot;: 498,
+            &quot;patient_id&quot;: 123,
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;is_read&quot;: true,
+            &quot;processing_status&quot;: null,
+            &quot;rejection_reason&quot;: null,
+            &quot;type&quot;: {
+                &quot;id&quot;: 3,
+                &quot;key&quot;: &quot;financial&quot;,
+                &quot;label&quot;: &quot;Financieel&quot;
+            },
+            &quot;group&quot;: &quot;Order Total Bodyscan Royal+&quot;,
+            &quot;title&quot;: &quot;Orderbevestiging&quot;,
+            &quot;description&quot;: &quot;&quot;,
+            &quot;file_name&quot;: &quot;orderbevestiging-fictief.pdf&quot;,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;size&quot;: 39022,
+            &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download&quot;,
+            &quot;created_at&quot;: &quot;2026-12-01T10:00:00.000000Z&quot;
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;total&quot;: 2
     }
 }</code>
  </pre>
@@ -19787,6 +19863,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <br>
 <p>For a rejected own upload: patient-facing reason.</p>
                     </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Document type <code>{id, key, label}</code>. <code>key</code> is fixed for system types (e.g. <code>financial</code>, <code>report</code>, <code>own_upload</code>) and null for other types; <code>label</code> can be renamed.</p>
+                    </div>
                                     </details>
         </div>
                         <h2 id="patient-documents-GETapi-patient-me-mandates--mandateId--documents--documentId--download">Download a patient document (activity file).</h2>
@@ -19838,9 +19922,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 23a6e6f8-c107-4c49-afe3-faa33e9c5386
+x-request-id: c3d946b4-e757-49bb-a6b5-425f33425d77
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 51
+x-ratelimit-remaining: 34
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -19849,7 +19933,7 @@ x-ratelimit-remaining: 51
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
+            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel):</p>
         </blockquote>
                 <pre>
 
@@ -19858,7 +19942,7 @@ x-ratelimit-remaining: 51
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (404, Not found, or for a delegate a document of type Financieel without the financial right):</p>
+            <p>Example response (404, Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale):</p>
         </blockquote>
                 <pre>
 
@@ -20011,7 +20095,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpt011la9don584TYyMcA" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpup5a16tnpskj9TyD7uS" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20227,7 +20311,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpt011la9don584TYyMcA</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpup5a16tnpskj9TyD7uS</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20263,6 +20347,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <p>A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
 confirmations) only with both the documents and the financial right, also when asking for that type.</p>
+<p>Financial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,
+there are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type
+"Financieel", listed only once it is published to the patient.</p>
+<ol>
+<li><code>GET document-types</code> and take the <code>id</code> of the type with <code>key</code> = <code>financial</code> (the label can be renamed, the key not).</li>
+<li><code>GET documents?sale_id={saleId}&amp;type={id}</code>: the financial documents on the sale and on all its orders. Order
+confirmations are in the same list, recognisable by their <code>title</code>/<code>file_name</code>. No document: <code>data</code> is empty.</li>
+<li>Download through <code>data[].download_url</code>.
+Invoice number, amount and credit status are only in the PDF, never separate fields. Payment status and
+outstanding amount of the dossier are in <code>GET sales/{saleId}</code> (<code>payment_status</code>, <code>outstanding_amount</code>).
+Purchase invoices of clinics are never listed.</li>
+</ol>
 
 <span id="example-requests-GETapi-patient-me-documents">
 <blockquote>Example request:</blockquote>
@@ -20324,6 +20420,7 @@ fetch(url, {
             &quot;is_read&quot;: false,
             &quot;type&quot;: {
                 &quot;id&quot;: 2,
+                &quot;key&quot;: &quot;report&quot;,
                 &quot;label&quot;: &quot;Verslagen&quot;
             },
             &quot;group&quot;: &quot;Order MRI knie&quot;,
@@ -20339,6 +20436,69 @@ fetch(url, {
         &quot;current_page&quot;: 1,
         &quot;per_page&quot;: 15,
         &quot;total&quot;: 42
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Financial documents of a dossier (documents?sale_id=101&amp;type=3)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 512,
+            &quot;patient_id&quot;: 123,
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;is_read&quot;: false,
+            &quot;processing_status&quot;: null,
+            &quot;rejection_reason&quot;: null,
+            &quot;type&quot;: {
+                &quot;id&quot;: 3,
+                &quot;key&quot;: &quot;financial&quot;,
+                &quot;label&quot;: &quot;Financieel&quot;
+            },
+            &quot;group&quot;: &quot;Order Total Bodyscan Royal+&quot;,
+            &quot;title&quot;: &quot;Factuur&quot;,
+            &quot;description&quot;: &quot;&quot;,
+            &quot;file_name&quot;: &quot;factuur-fictief.pdf&quot;,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;size&quot;: 48211,
+            &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download&quot;,
+            &quot;created_at&quot;: &quot;2026-12-29T09:00:00.000000Z&quot;
+        },
+        {
+            &quot;id&quot;: 498,
+            &quot;patient_id&quot;: 123,
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;is_read&quot;: true,
+            &quot;processing_status&quot;: null,
+            &quot;rejection_reason&quot;: null,
+            &quot;type&quot;: {
+                &quot;id&quot;: 3,
+                &quot;key&quot;: &quot;financial&quot;,
+                &quot;label&quot;: &quot;Financieel&quot;
+            },
+            &quot;group&quot;: &quot;Order Total Bodyscan Royal+&quot;,
+            &quot;title&quot;: &quot;Orderbevestiging&quot;,
+            &quot;description&quot;: &quot;&quot;,
+            &quot;file_name&quot;: &quot;orderbevestiging-fictief.pdf&quot;,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;size&quot;: 39022,
+            &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download&quot;,
+            &quot;created_at&quot;: &quot;2026-12-01T10:00:00.000000Z&quot;
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;total&quot;: 2
     }
 }</code>
  </pre>
@@ -20590,6 +20750,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <br>
 <p>For a rejected own upload: patient-facing reason.</p>
                     </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Document type <code>{id, key, label}</code>. <code>key</code> is fixed for system types (e.g. <code>financial</code>, <code>report</code>, <code>own_upload</code>) and null for other types; <code>label</code> can be renamed.</p>
+                    </div>
                                     </details>
         </div>
                         <h2 id="patient-documents-POSTapi-patient-me-documents">Upload a file and attach it as a FILE activity for the patient.</h2>
@@ -20614,7 +20782,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpgnk3nejs6vlpa3JNE76" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpet589emk9vo44NpfTxU" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20818,7 +20986,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpgnk3nejs6vlpa3JNE76</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpet589emk9vo44NpfTxU</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -21070,9 +21238,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 111c77ea-b5a9-469f-b556-fb5da1cbb052
+x-request-id: 52d2fc08-46dc-438f-add0-36cfae0dab34
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 49
+x-ratelimit-remaining: 32
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -21081,7 +21249,7 @@ x-ratelimit-remaining: 49
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
+            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel):</p>
         </blockquote>
                 <pre>
 
@@ -21090,7 +21258,7 @@ x-ratelimit-remaining: 49
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (404, Not found, or for a delegate a document of type Financieel without the financial right):</p>
+            <p>Example response (404, Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale):</p>
         </blockquote>
                 <pre>
 
@@ -21215,7 +21383,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-
+<p>Only types shown in the patient portal. Use <code>key</code> to find a system type, e.g. <code>financial</code> for invoices and order
+confirmations; <code>label</code> can be renamed. Other types have <code>key</code> null.</p>
 
 <span id="example-requests-GETapi-patient-me-document-types">
 <blockquote>Example request:</blockquote>
@@ -21258,10 +21427,17 @@ fetch(url, {
     &quot;data&quot;: [
         {
             &quot;id&quot;: 2,
+            &quot;key&quot;: &quot;report&quot;,
             &quot;label&quot;: &quot;Verslagen&quot;
         },
         {
+            &quot;id&quot;: 3,
+            &quot;key&quot;: &quot;financial&quot;,
+            &quot;label&quot;: &quot;Financieel&quot;
+        },
+        {
             &quot;id&quot;: 4,
+            &quot;key&quot;: null,
             &quot;label&quot;: &quot;Beelden&quot;
         }
     ]
@@ -21384,7 +21560,29 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                    <h2 id="patient-documents-GETapi-patient--id--documents">Get all documents for a patient (FILE activities published to their portal via pivot).</h2>
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>key</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Fixed key of a system type (financial, report, own_upload, prescription), null otherwise.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-documents-GETapi-patient--id--documents">Get all documents for a patient (FILE activities published to their portal via pivot).</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -21392,6 +21590,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <p>A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
 confirmations) only with both the documents and the financial right, also when asking for that type.</p>
+<p>Financial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,
+there are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type
+"Financieel", listed only once it is published to the patient.</p>
+<ol>
+<li><code>GET document-types</code> and take the <code>id</code> of the type with <code>key</code> = <code>financial</code> (the label can be renamed, the key not).</li>
+<li><code>GET documents?sale_id={saleId}&amp;type={id}</code>: the financial documents on the sale and on all its orders. Order
+confirmations are in the same list, recognisable by their <code>title</code>/<code>file_name</code>. No document: <code>data</code> is empty.</li>
+<li>Download through <code>data[].download_url</code>.
+Invoice number, amount and credit status are only in the PDF, never separate fields. Payment status and
+outstanding amount of the dossier are in <code>GET sales/{saleId}</code> (<code>payment_status</code>, <code>outstanding_amount</code>).
+Purchase invoices of clinics are never listed.</li>
+</ol>
 
 <span id="example-requests-GETapi-patient--id--documents">
 <blockquote>Example request:</blockquote>
@@ -21453,6 +21663,7 @@ fetch(url, {
             &quot;is_read&quot;: false,
             &quot;type&quot;: {
                 &quot;id&quot;: 2,
+                &quot;key&quot;: &quot;report&quot;,
                 &quot;label&quot;: &quot;Verslagen&quot;
             },
             &quot;group&quot;: &quot;Order MRI knie&quot;,
@@ -21468,6 +21679,69 @@ fetch(url, {
         &quot;current_page&quot;: 1,
         &quot;per_page&quot;: 15,
         &quot;total&quot;: 42
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Financial documents of a dossier (documents?sale_id=101&amp;type=3)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 512,
+            &quot;patient_id&quot;: 123,
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;is_read&quot;: false,
+            &quot;processing_status&quot;: null,
+            &quot;rejection_reason&quot;: null,
+            &quot;type&quot;: {
+                &quot;id&quot;: 3,
+                &quot;key&quot;: &quot;financial&quot;,
+                &quot;label&quot;: &quot;Financieel&quot;
+            },
+            &quot;group&quot;: &quot;Order Total Bodyscan Royal+&quot;,
+            &quot;title&quot;: &quot;Factuur&quot;,
+            &quot;description&quot;: &quot;&quot;,
+            &quot;file_name&quot;: &quot;factuur-fictief.pdf&quot;,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;size&quot;: 48211,
+            &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download&quot;,
+            &quot;created_at&quot;: &quot;2026-12-29T09:00:00.000000Z&quot;
+        },
+        {
+            &quot;id&quot;: 498,
+            &quot;patient_id&quot;: 123,
+            &quot;sale&quot;: {
+                &quot;id&quot;: &quot;101&quot;,
+                &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;
+            },
+            &quot;is_read&quot;: true,
+            &quot;processing_status&quot;: null,
+            &quot;rejection_reason&quot;: null,
+            &quot;type&quot;: {
+                &quot;id&quot;: 3,
+                &quot;key&quot;: &quot;financial&quot;,
+                &quot;label&quot;: &quot;Financieel&quot;
+            },
+            &quot;group&quot;: &quot;Order Total Bodyscan Royal+&quot;,
+            &quot;title&quot;: &quot;Orderbevestiging&quot;,
+            &quot;description&quot;: &quot;&quot;,
+            &quot;file_name&quot;: &quot;orderbevestiging-fictief.pdf&quot;,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;size&quot;: 39022,
+            &quot;download_url&quot;: &quot;https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download&quot;,
+            &quot;created_at&quot;: &quot;2026-12-01T10:00:00.000000Z&quot;
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;total&quot;: 2
     }
 }</code>
  </pre>
@@ -21719,6 +21993,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <br>
 <p>For a rejected own upload: patient-facing reason.</p>
                     </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>object|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Document type <code>{id, key, label}</code>. <code>key</code> is fixed for system types (e.g. <code>financial</code>, <code>report</code>, <code>own_upload</code>) and null for other types; <code>label</code> can be renamed.</p>
+                    </div>
                                     </details>
         </div>
                         <h2 id="patient-documents-POSTapi-patient--id--documents">Upload a file and attach it as a FILE activity for the patient.</h2>
@@ -21743,7 +22025,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpl07vevvmnlm7cezUmTw" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php67v6210h3tjv8RkrVEv" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21947,7 +22229,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpl07vevvmnlm7cezUmTw</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php67v6210h3tjv8RkrVEv</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -22199,9 +22481,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 28e4ea07-e12e-4b8c-9704-0c5b611a3b7a
+x-request-id: fbb07b82-a0cb-43a6-be61-4c040f4f6bc9
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 45
+x-ratelimit-remaining: 28
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -22210,7 +22492,7 @@ x-ratelimit-remaining: 45
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
+            <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel):</p>
         </blockquote>
                 <pre>
 
@@ -22219,7 +22501,7 @@ x-ratelimit-remaining: 45
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (404, Not found, or for a delegate a document of type Financieel without the financial right):</p>
+            <p>Example response (404, Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale):</p>
         </blockquote>
                 <pre>
 
@@ -22344,7 +22626,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-
+<p>Only types shown in the patient portal. Use <code>key</code> to find a system type, e.g. <code>financial</code> for invoices and order
+confirmations; <code>label</code> can be renamed. Other types have <code>key</code> null.</p>
 
 <span id="example-requests-GETapi-patient--id--document-types">
 <blockquote>Example request:</blockquote>
@@ -22387,10 +22670,17 @@ fetch(url, {
     &quot;data&quot;: [
         {
             &quot;id&quot;: 2,
+            &quot;key&quot;: &quot;report&quot;,
             &quot;label&quot;: &quot;Verslagen&quot;
         },
         {
+            &quot;id&quot;: 3,
+            &quot;key&quot;: &quot;financial&quot;,
+            &quot;label&quot;: &quot;Financieel&quot;
+        },
+        {
             &quot;id&quot;: 4,
+            &quot;key&quot;: null,
             &quot;label&quot;: &quot;Beelden&quot;
         }
     ]
@@ -22513,7 +22803,29 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                <h1 id="patient-forms">Patient forms</h1>
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>key</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Fixed key of a system type (financial, report, own_upload, prescription), null otherwise.</p>
+                    </div>
+                                    </details>
+        </div>
+                    <h1 id="patient-forms">Patient forms</h1>
 
     
 
@@ -26184,9 +26496,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d9804bf6-65bd-405b-8813-fba2937a3ceb
+x-request-id: 694edaa0-db3b-4a97-8622-8e0d68610e7d
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 53
+x-ratelimit-remaining: 36
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -31696,9 +32008,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 21d3d88d-eaea-42a7-a896-226094d577de
+x-request-id: d7af9a2e-5cea-43fe-8a69-68742b2a5ec0
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 48
+x-ratelimit-remaining: 31
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -32638,9 +32950,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 40ec9c17-6a20-4ce2-9e7a-6ae42abaf862
+x-request-id: 4b315cbb-2a95-4de7-af55-08f68581ee98
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 44
+x-ratelimit-remaining: 27
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33577,9 +33889,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: bd11cbb0-903f-40bb-bceb-c314f7ae6fe0
+x-request-id: b7277fa7-f5eb-4cca-bc96-9e238856e8d9
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 47
+x-ratelimit-remaining: 30
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33792,7 +34104,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T01:14:28\",
+        \"onboarding_completed_at\": \"2026-12-30T01:26:58\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -33815,7 +34127,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T01:14:28",
+        "onboarding_completed_at": "2026-12-30T01:26:58",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -33998,10 +34310,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient-me-preferences"
-               value="2026-12-30T01:14:28"
+               value="2026-12-30T01:26:58"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:14:28</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:26:58</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -34122,9 +34434,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: ec900d0f-d97a-4112-9214-6c01b051ca5a
+x-request-id: 1788e61f-dd10-40b3-a8f7-67eecb6386d1
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 43
+x-ratelimit-remaining: 26
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -34337,7 +34649,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T01:14:28\",
+        \"onboarding_completed_at\": \"2026-12-30T01:26:58\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -34360,7 +34672,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T01:14:28",
+        "onboarding_completed_at": "2026-12-30T01:26:58",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -34543,10 +34855,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-30T01:14:28"
+               value="2026-12-30T01:26:58"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:14:28</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:26:58</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;

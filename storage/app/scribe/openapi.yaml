@@ -2778,7 +2778,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: call
+                  example: meeting
                   enum:
                     - task
                     - meeting
@@ -2807,7 +2807,7 @@ paths:
                 schedule_to:
                   type: string
                   description: 'This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>.'
-                  example: '2026-12-30 01:14:28'
+                  example: '2026-12-30 01:26:58'
               required:
                 - type
     parameters:
@@ -2815,7 +2815,7 @@ paths:
         in: path
         name: id
         description: 'The ID of the sales lead.'
-        example: 1
+        example: 16
         required: true
         schema:
           type: integer
@@ -8447,7 +8447,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: anders
+                        example: eigen
                         enum:
                           - eigen
                           - relatie
@@ -9072,7 +9072,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: eigen
+                        example: anders
                         enum:
                           - eigen
                           - relatie
@@ -9100,7 +9100,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: anders
+                        example: eigen
                         enum:
                           - eigen
                           - relatie
@@ -9280,7 +9280,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - last_name
+                    - lastname_prefix
                   items:
                     type: string
                     enum:
@@ -9312,7 +9312,7 @@ paths:
     get:
       summary: 'Get all documents for a patient (FILE activities published to their portal via pivot).'
       operationId: getAllDocumentsForAPatientFILEActivitiesPublishedToTheirPortalViaPivot
-      description: "A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
+      description: "A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type.\n\nFinancial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,\nthere are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type\n\"Financieel\", listed only once it is published to the patient.\n1. `GET document-types` and take the `id` of the type with `key` = `financial` (the label can be renamed, the key not).\n2. `GET documents?sale_id={saleId}&type={id}`: the financial documents on the sale and on all its orders. Order\n   confirmations are in the same list, recognisable by their `title`/`file_name`. No document: `data` is empty.\n3. Download through `data[].download_url`.\nInvoice number, amount and credit status are only in the PDF, never separate fields. Payment status and\noutstanding amount of the dossier are in `GET sales/{saleId}` (`payment_status`, `outstanding_amount`).\nPurchase invoices of clinics are never listed."
       parameters:
         -
           in: query
@@ -9402,6 +9402,7 @@ paths:
                           is_read: false
                           type:
                             id: 2
+                            key: report
                             label: Verslagen
                           group: 'Order MRI knie'
                           title: 'MRI uitslag knie'
@@ -9427,6 +9428,7 @@ paths:
                             is_read: false
                             type:
                               id: 2
+                              key: report
                               label: Verslagen
                             group: 'Order MRI knie'
                             title: 'MRI uitslag knie'
@@ -9462,6 +9464,9 @@ paths:
                                 id:
                                   type: integer
                                   example: 2
+                                key:
+                                  type: string
+                                  example: report
                                 label:
                                   type: string
                                   example: Verslagen
@@ -9498,6 +9503,180 @@ paths:
                           total:
                             type: integer
                             example: 42
+                  -
+                    description: 'Financial documents of a dossier (documents?sale_id=101&type=3)'
+                    type: object
+                    example:
+                      data:
+                        -
+                          id: 512
+                          patient_id: 123
+                          sale:
+                            id: '101'
+                            label: 'Total Bodyscan Royal+'
+                          is_read: false
+                          processing_status: null
+                          rejection_reason: null
+                          type:
+                            id: 3
+                            key: financial
+                            label: Financieel
+                          group: 'Order Total Bodyscan Royal+'
+                          title: Factuur
+                          description: ''
+                          file_name: factuur-fictief.pdf
+                          mime_type: application/pdf
+                          size: 48211
+                          download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                          created_at: '2026-12-29T09:00:00.000000Z'
+                        -
+                          id: 498
+                          patient_id: 123
+                          sale:
+                            id: '101'
+                            label: 'Total Bodyscan Royal+'
+                          is_read: true
+                          processing_status: null
+                          rejection_reason: null
+                          type:
+                            id: 3
+                            key: financial
+                            label: Financieel
+                          group: 'Order Total Bodyscan Royal+'
+                          title: Orderbevestiging
+                          description: ''
+                          file_name: orderbevestiging-fictief.pdf
+                          mime_type: application/pdf
+                          size: 39022
+                          download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download'
+                          created_at: '2026-12-01T10:00:00.000000Z'
+                      meta:
+                        current_page: 1
+                        per_page: 15
+                        total: 2
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            id: 512
+                            patient_id: 123
+                            sale:
+                              id: '101'
+                              label: 'Total Bodyscan Royal+'
+                            is_read: false
+                            processing_status: null
+                            rejection_reason: null
+                            type:
+                              id: 3
+                              key: financial
+                              label: Financieel
+                            group: 'Order Total Bodyscan Royal+'
+                            title: Factuur
+                            description: ''
+                            file_name: factuur-fictief.pdf
+                            mime_type: application/pdf
+                            size: 48211
+                            download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                            created_at: '2026-12-29T09:00:00.000000Z'
+                          -
+                            id: 498
+                            patient_id: 123
+                            sale:
+                              id: '101'
+                              label: 'Total Bodyscan Royal+'
+                            is_read: true
+                            processing_status: null
+                            rejection_reason: null
+                            type:
+                              id: 3
+                              key: financial
+                              label: Financieel
+                            group: 'Order Total Bodyscan Royal+'
+                            title: Orderbevestiging
+                            description: ''
+                            file_name: orderbevestiging-fictief.pdf
+                            mime_type: application/pdf
+                            size: 39022
+                            download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download'
+                            created_at: '2026-12-01T10:00:00.000000Z'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 512
+                            patient_id:
+                              type: integer
+                              example: 123
+                            sale:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: '101'
+                                label:
+                                  type: string
+                                  example: 'Total Bodyscan Royal+'
+                            is_read:
+                              type: boolean
+                              example: false
+                            processing_status:
+                              type: string
+                              example: null
+                              nullable: true
+                            rejection_reason:
+                              type: string
+                              example: null
+                              nullable: true
+                            type:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  example: 3
+                                key:
+                                  type: string
+                                  example: financial
+                                label:
+                                  type: string
+                                  example: Financieel
+                            group:
+                              type: string
+                              example: 'Order Total Bodyscan Royal+'
+                            title:
+                              type: string
+                              example: Factuur
+                            description:
+                              type: string
+                              example: ''
+                            file_name:
+                              type: string
+                              example: factuur-fictief.pdf
+                            mime_type:
+                              type: string
+                              example: application/pdf
+                            size:
+                              type: integer
+                              example: 48211
+                            download_url:
+                              type: string
+                              example: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                            created_at:
+                              type: string
+                              example: '2026-12-29T09:00:00.000000Z'
+                      meta:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 15
+                          total:
+                            type: integer
+                            example: 2
                   -
                     description: 'Success (empty)'
                     type: object
@@ -9713,7 +9892,7 @@ paths:
                     type: string
                     example: 'The provided API key is not valid'
         403:
-          description: 'Caller is not a patient (e.g. a clinic-portal account)'
+          description: 'Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel'
           content:
             application/json:
               schema:
@@ -9725,7 +9904,7 @@ paths:
                     type: string
                     example: Forbidden
         404:
-          description: 'Not found, or for a delegate a document of type Financieel without the financial right'
+          description: 'Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale'
           content:
             application/json:
               schema:
@@ -9767,7 +9946,7 @@ paths:
     get:
       summary: 'Get all documents for a patient (FILE activities published to their portal via pivot).'
       operationId: getAllDocumentsForAPatientFILEActivitiesPublishedToTheirPortalViaPivot
-      description: "A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
+      description: "A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type.\n\nFinancial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,\nthere are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type\n\"Financieel\", listed only once it is published to the patient.\n1. `GET document-types` and take the `id` of the type with `key` = `financial` (the label can be renamed, the key not).\n2. `GET documents?sale_id={saleId}&type={id}`: the financial documents on the sale and on all its orders. Order\n   confirmations are in the same list, recognisable by their `title`/`file_name`. No document: `data` is empty.\n3. Download through `data[].download_url`.\nInvoice number, amount and credit status are only in the PDF, never separate fields. Payment status and\noutstanding amount of the dossier are in `GET sales/{saleId}` (`payment_status`, `outstanding_amount`).\nPurchase invoices of clinics are never listed."
       parameters:
         -
           in: query
@@ -9857,6 +10036,7 @@ paths:
                           is_read: false
                           type:
                             id: 2
+                            key: report
                             label: Verslagen
                           group: 'Order MRI knie'
                           title: 'MRI uitslag knie'
@@ -9882,6 +10062,7 @@ paths:
                             is_read: false
                             type:
                               id: 2
+                              key: report
                               label: Verslagen
                             group: 'Order MRI knie'
                             title: 'MRI uitslag knie'
@@ -9917,6 +10098,9 @@ paths:
                                 id:
                                   type: integer
                                   example: 2
+                                key:
+                                  type: string
+                                  example: report
                                 label:
                                   type: string
                                   example: Verslagen
@@ -9953,6 +10137,180 @@ paths:
                           total:
                             type: integer
                             example: 42
+                  -
+                    description: 'Financial documents of a dossier (documents?sale_id=101&type=3)'
+                    type: object
+                    example:
+                      data:
+                        -
+                          id: 512
+                          patient_id: 123
+                          sale:
+                            id: '101'
+                            label: 'Total Bodyscan Royal+'
+                          is_read: false
+                          processing_status: null
+                          rejection_reason: null
+                          type:
+                            id: 3
+                            key: financial
+                            label: Financieel
+                          group: 'Order Total Bodyscan Royal+'
+                          title: Factuur
+                          description: ''
+                          file_name: factuur-fictief.pdf
+                          mime_type: application/pdf
+                          size: 48211
+                          download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                          created_at: '2026-12-29T09:00:00.000000Z'
+                        -
+                          id: 498
+                          patient_id: 123
+                          sale:
+                            id: '101'
+                            label: 'Total Bodyscan Royal+'
+                          is_read: true
+                          processing_status: null
+                          rejection_reason: null
+                          type:
+                            id: 3
+                            key: financial
+                            label: Financieel
+                          group: 'Order Total Bodyscan Royal+'
+                          title: Orderbevestiging
+                          description: ''
+                          file_name: orderbevestiging-fictief.pdf
+                          mime_type: application/pdf
+                          size: 39022
+                          download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download'
+                          created_at: '2026-12-01T10:00:00.000000Z'
+                      meta:
+                        current_page: 1
+                        per_page: 15
+                        total: 2
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            id: 512
+                            patient_id: 123
+                            sale:
+                              id: '101'
+                              label: 'Total Bodyscan Royal+'
+                            is_read: false
+                            processing_status: null
+                            rejection_reason: null
+                            type:
+                              id: 3
+                              key: financial
+                              label: Financieel
+                            group: 'Order Total Bodyscan Royal+'
+                            title: Factuur
+                            description: ''
+                            file_name: factuur-fictief.pdf
+                            mime_type: application/pdf
+                            size: 48211
+                            download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                            created_at: '2026-12-29T09:00:00.000000Z'
+                          -
+                            id: 498
+                            patient_id: 123
+                            sale:
+                              id: '101'
+                              label: 'Total Bodyscan Royal+'
+                            is_read: true
+                            processing_status: null
+                            rejection_reason: null
+                            type:
+                              id: 3
+                              key: financial
+                              label: Financieel
+                            group: 'Order Total Bodyscan Royal+'
+                            title: Orderbevestiging
+                            description: ''
+                            file_name: orderbevestiging-fictief.pdf
+                            mime_type: application/pdf
+                            size: 39022
+                            download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download'
+                            created_at: '2026-12-01T10:00:00.000000Z'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 512
+                            patient_id:
+                              type: integer
+                              example: 123
+                            sale:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: '101'
+                                label:
+                                  type: string
+                                  example: 'Total Bodyscan Royal+'
+                            is_read:
+                              type: boolean
+                              example: false
+                            processing_status:
+                              type: string
+                              example: null
+                              nullable: true
+                            rejection_reason:
+                              type: string
+                              example: null
+                              nullable: true
+                            type:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  example: 3
+                                key:
+                                  type: string
+                                  example: financial
+                                label:
+                                  type: string
+                                  example: Financieel
+                            group:
+                              type: string
+                              example: 'Order Total Bodyscan Royal+'
+                            title:
+                              type: string
+                              example: Factuur
+                            description:
+                              type: string
+                              example: ''
+                            file_name:
+                              type: string
+                              example: factuur-fictief.pdf
+                            mime_type:
+                              type: string
+                              example: application/pdf
+                            size:
+                              type: integer
+                              example: 48211
+                            download_url:
+                              type: string
+                              example: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                            created_at:
+                              type: string
+                              example: '2026-12-29T09:00:00.000000Z'
+                      meta:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 15
+                          total:
+                            type: integer
+                            example: 2
                   -
                     description: 'Success (empty)'
                     type: object
@@ -10224,7 +10582,7 @@ paths:
                     type: string
                     example: 'The provided API key is not valid'
         403:
-          description: 'Caller is not a patient (e.g. a clinic-portal account)'
+          description: 'Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel'
           content:
             application/json:
               schema:
@@ -10236,7 +10594,7 @@ paths:
                     type: string
                     example: Forbidden
         404:
-          description: 'Not found, or for a delegate a document of type Financieel without the financial right'
+          description: 'Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale'
           content:
             application/json:
               schema:
@@ -10270,7 +10628,7 @@ paths:
     get:
       summary: 'List document types a patient can filter their documents by.'
       operationId: listDocumentTypesAPatientCanFilterTheirDocumentsBy
-      description: ''
+      description: "Only types shown in the patient portal. Use `key` to find a system type, e.g. `financial` for invoices and order\nconfirmations; `label` can be renamed. Other types have `key` null."
       parameters:
         -
           in: header
@@ -10290,9 +10648,15 @@ paths:
                   data:
                     -
                       id: 2
+                      key: report
                       label: Verslagen
                     -
+                      id: 3
+                      key: financial
+                      label: Financieel
+                    -
                       id: 4
+                      key: null
                       label: Beelden
                 properties:
                   data:
@@ -10300,9 +10664,15 @@ paths:
                     example:
                       -
                         id: 2
+                        key: report
                         label: Verslagen
                       -
+                        id: 3
+                        key: financial
+                        label: Financieel
+                      -
                         id: 4
+                        key: null
                         label: Beelden
                     items:
                       type: object
@@ -10310,6 +10680,9 @@ paths:
                         id:
                           type: integer
                           example: 2
+                        key:
+                          type: string
+                          example: report
                         label:
                           type: string
                           example: Verslagen
@@ -10352,7 +10725,7 @@ paths:
     get:
       summary: 'Get all documents for a patient (FILE activities published to their portal via pivot).'
       operationId: getAllDocumentsForAPatientFILEActivitiesPublishedToTheirPortalViaPivot
-      description: "A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
+      description: "A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type.\n\nFinancial documents of a dossier (invoices and offers, ticket PatientPortaal 29): an offer is the order itself,\nthere are no separate invoice or offer routes. An invoice is a PDF on an order of the sale with document type\n\"Financieel\", listed only once it is published to the patient.\n1. `GET document-types` and take the `id` of the type with `key` = `financial` (the label can be renamed, the key not).\n2. `GET documents?sale_id={saleId}&type={id}`: the financial documents on the sale and on all its orders. Order\n   confirmations are in the same list, recognisable by their `title`/`file_name`. No document: `data` is empty.\n3. Download through `data[].download_url`.\nInvoice number, amount and credit status are only in the PDF, never separate fields. Payment status and\noutstanding amount of the dossier are in `GET sales/{saleId}` (`payment_status`, `outstanding_amount`).\nPurchase invoices of clinics are never listed."
       parameters:
         -
           in: query
@@ -10442,6 +10815,7 @@ paths:
                           is_read: false
                           type:
                             id: 2
+                            key: report
                             label: Verslagen
                           group: 'Order MRI knie'
                           title: 'MRI uitslag knie'
@@ -10467,6 +10841,7 @@ paths:
                             is_read: false
                             type:
                               id: 2
+                              key: report
                               label: Verslagen
                             group: 'Order MRI knie'
                             title: 'MRI uitslag knie'
@@ -10502,6 +10877,9 @@ paths:
                                 id:
                                   type: integer
                                   example: 2
+                                key:
+                                  type: string
+                                  example: report
                                 label:
                                   type: string
                                   example: Verslagen
@@ -10538,6 +10916,180 @@ paths:
                           total:
                             type: integer
                             example: 42
+                  -
+                    description: 'Financial documents of a dossier (documents?sale_id=101&type=3)'
+                    type: object
+                    example:
+                      data:
+                        -
+                          id: 512
+                          patient_id: 123
+                          sale:
+                            id: '101'
+                            label: 'Total Bodyscan Royal+'
+                          is_read: false
+                          processing_status: null
+                          rejection_reason: null
+                          type:
+                            id: 3
+                            key: financial
+                            label: Financieel
+                          group: 'Order Total Bodyscan Royal+'
+                          title: Factuur
+                          description: ''
+                          file_name: factuur-fictief.pdf
+                          mime_type: application/pdf
+                          size: 48211
+                          download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                          created_at: '2026-12-29T09:00:00.000000Z'
+                        -
+                          id: 498
+                          patient_id: 123
+                          sale:
+                            id: '101'
+                            label: 'Total Bodyscan Royal+'
+                          is_read: true
+                          processing_status: null
+                          rejection_reason: null
+                          type:
+                            id: 3
+                            key: financial
+                            label: Financieel
+                          group: 'Order Total Bodyscan Royal+'
+                          title: Orderbevestiging
+                          description: ''
+                          file_name: orderbevestiging-fictief.pdf
+                          mime_type: application/pdf
+                          size: 39022
+                          download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download'
+                          created_at: '2026-12-01T10:00:00.000000Z'
+                      meta:
+                        current_page: 1
+                        per_page: 15
+                        total: 2
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            id: 512
+                            patient_id: 123
+                            sale:
+                              id: '101'
+                              label: 'Total Bodyscan Royal+'
+                            is_read: false
+                            processing_status: null
+                            rejection_reason: null
+                            type:
+                              id: 3
+                              key: financial
+                              label: Financieel
+                            group: 'Order Total Bodyscan Royal+'
+                            title: Factuur
+                            description: ''
+                            file_name: factuur-fictief.pdf
+                            mime_type: application/pdf
+                            size: 48211
+                            download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                            created_at: '2026-12-29T09:00:00.000000Z'
+                          -
+                            id: 498
+                            patient_id: 123
+                            sale:
+                              id: '101'
+                              label: 'Total Bodyscan Royal+'
+                            is_read: true
+                            processing_status: null
+                            rejection_reason: null
+                            type:
+                              id: 3
+                              key: financial
+                              label: Financieel
+                            group: 'Order Total Bodyscan Royal+'
+                            title: Orderbevestiging
+                            description: ''
+                            file_name: orderbevestiging-fictief.pdf
+                            mime_type: application/pdf
+                            size: 39022
+                            download_url: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/498/download'
+                            created_at: '2026-12-01T10:00:00.000000Z'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 512
+                            patient_id:
+                              type: integer
+                              example: 123
+                            sale:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                  example: '101'
+                                label:
+                                  type: string
+                                  example: 'Total Bodyscan Royal+'
+                            is_read:
+                              type: boolean
+                              example: false
+                            processing_status:
+                              type: string
+                              example: null
+                              nullable: true
+                            rejection_reason:
+                              type: string
+                              example: null
+                              nullable: true
+                            type:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  example: 3
+                                key:
+                                  type: string
+                                  example: financial
+                                label:
+                                  type: string
+                                  example: Financieel
+                            group:
+                              type: string
+                              example: 'Order Total Bodyscan Royal+'
+                            title:
+                              type: string
+                              example: Factuur
+                            description:
+                              type: string
+                              example: ''
+                            file_name:
+                              type: string
+                              example: factuur-fictief.pdf
+                            mime_type:
+                              type: string
+                              example: application/pdf
+                            size:
+                              type: integer
+                              example: 48211
+                            download_url:
+                              type: string
+                              example: 'https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/512/download'
+                            created_at:
+                              type: string
+                              example: '2026-12-29T09:00:00.000000Z'
+                      meta:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 15
+                          total:
+                            type: integer
+                            example: 2
                   -
                     description: 'Success (empty)'
                     type: object
@@ -10809,7 +11361,7 @@ paths:
                     type: string
                     example: 'The provided API key is not valid'
         403:
-          description: 'Caller is not a patient (e.g. a clinic-portal account)'
+          description: 'Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel'
           content:
             application/json:
               schema:
@@ -10821,7 +11373,7 @@ paths:
                     type: string
                     example: Forbidden
         404:
-          description: 'Not found, or for a delegate a document of type Financieel without the financial right'
+          description: 'Not found, not published to this patient, of a type not shown in the portal, a purchase invoice, or for a delegate a document of another sale'
           content:
             application/json:
               schema:
@@ -10855,7 +11407,7 @@ paths:
     get:
       summary: 'List document types a patient can filter their documents by.'
       operationId: listDocumentTypesAPatientCanFilterTheirDocumentsBy
-      description: ''
+      description: "Only types shown in the patient portal. Use `key` to find a system type, e.g. `financial` for invoices and order\nconfirmations; `label` can be renamed. Other types have `key` null."
       parameters:
         -
           in: header
@@ -10875,9 +11427,15 @@ paths:
                   data:
                     -
                       id: 2
+                      key: report
                       label: Verslagen
                     -
+                      id: 3
+                      key: financial
+                      label: Financieel
+                    -
                       id: 4
+                      key: null
                       label: Beelden
                 properties:
                   data:
@@ -10885,9 +11443,15 @@ paths:
                     example:
                       -
                         id: 2
+                        key: report
                         label: Verslagen
                       -
+                        id: 3
+                        key: financial
+                        label: Financieel
+                      -
                         id: 4
+                        key: null
                         label: Beelden
                     items:
                       type: object
@@ -10895,6 +11459,9 @@ paths:
                         id:
                           type: integer
                           example: 2
+                        key:
+                          type: string
+                          example: report
                         label:
                           type: string
                           example: Verslagen
@@ -17135,7 +17702,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T01:14:28'
+                      example: '2026-12-30T01:26:58'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -17312,7 +17879,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T01:14:28'
+                      example: '2026-12-30T01:26:58'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean

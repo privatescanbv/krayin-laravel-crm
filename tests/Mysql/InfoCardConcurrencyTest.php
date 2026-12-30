@@ -1,0 +1,100 @@
+<?php
+
+use App\Enums\ActivityType;
+use App\Models\InfoCard;
+use App\Models\InfoCardVariant;
+use App\Models\InfoCardVersion;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Services\InfoCards\InfoCardService;
+use Database\Seeders\TestSeeder;
+use Illuminate\Support\Facades\DB;
+use Tests\MysqlTestCase;
+use Webkul\Activity\Models\Activity;
+use Webkul\Contact\Models\Person;
+use Webkul\Product\Models\Product;
+use Webkul\Product\Models\ProductGroup;
+use Webkul\User\Models\User;
+
+uses(MysqlTestCase::class);
+
+/*
+ * Ticket #282, criteria 6 and 16 on real MySQL with separate processes: publishing one language at the same moment
+ * never gives a double version number or an error, and two confirmations at the same moment give one link per card
+ * and one logbook line. See PrivatescanSalesConcurrencyTest for the command.
+ */
+
+/**
+ * @return list<array{status: int}>
+ */
+function runInfoCardRace(string $script, array $arguments, array $env): array
+{
+    $startSignal = sys_get_temp_dir().'/ic282-start-'.uniqid();
+    $processes = [];
+
+    foreach ([1, 2] as $ignored) {
+        $process = proc_open([PHP_BINARY, $script, $startSignal, ...$arguments], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, base_path(), $env);
+        $processes[] = [$process, $pipes];
+    }
+
+    usleep(1_500_000);
+    touch($startSignal);
+
+    $results = [];
+
+    foreach ($processes as [$process, $pipes]) {
+        $output = stream_get_contents($pipes[1]);
+        $errors = stream_get_contents($pipes[2]);
+        expect(proc_close($process))->toBe(0, $output.$errors);
+        $results[] = json_decode($output, true) + ['errors' => $errors];
+    }
+
+    @unlink($startSignal);
+
+    return $results;
+}
+
+test('two simultaneous publications of one language give versions 1 and 2, never a double number or an error', function () {
+    $this->seed(TestSeeder::class);
+    $user = User::query()->firstOrFail();
+    $script = base_path('tests/fixtures/publish-info-card-concurrently.php');
+
+    foreach (range(1, 3) as $round) {
+        $card = InfoCard::factory()->create(['name' => "Fictieve kaart {$round}"]);
+        $variant = InfoCardVariant::factory()->create(['info_card_id' => $card->id, 'language' => 'nl']);
+
+        $results = runInfoCardRace($script, [(string) $variant->id, (string) $user->id], $this->childProcessEnvironment());
+
+        expect(collect($results)->pluck('status')->all())->toBe([200, 200], json_encode($results))
+            ->and(collect($results)->pluck('version')->sort()->values()->all())->toBe([1, 2])
+            ->and(InfoCardVersion::where('info_card_variant_id', $variant->id)->orderBy('version')->pluck('version')->all())->toBe([1, 2]);
+    }
+});
+
+test('two simultaneous confirmations give one link per card and one logbook line each', function () {
+    $this->seed(TestSeeder::class);
+    $user = User::query()->firstOrFail();
+    $script = base_path('tests/fixtures/attach-info-cards-concurrently.php');
+    $group = ProductGroup::factory()->create(['name' => 'MRI']);
+
+    foreach (range(1, 3) as $round) {
+        $product = Product::factory()->create(['product_group_id' => $group->id]);
+        $productCard = InfoCard::factory()->create(['name' => "Productkaart {$round}"]);
+        $productCard->products()->attach($product->id);
+        $variant = InfoCardVariant::factory()->create(['info_card_id' => $productCard->id, 'language' => 'nl']);
+        app(InfoCardService::class)->publish($variant, null, $user);
+
+        $order = Order::factory()->create();
+        foreach ([1, 2] as $ignored) {
+            OrderItem::factory()->create(['order_id' => $order->id, 'product_id' => $product->id, 'person_id' => Person::factory()->create()->id]);
+        }
+
+        $results = runInfoCardRace($script, [(string) $order->id, (string) $user->id], $this->childProcessEnvironment());
+
+        expect(collect($results)->pluck('status')->all())->toBe([200, 200], json_encode($results))
+            ->and(DB::table('order_info_cards')->where('order_id', $order->id)->pluck('info_card_id')->map(fn ($id) => (int) $id)->all())->toBe([$productCard->id])
+            ->and(DB::table('order_info_card_selections')->where('order_id', $order->id)->count())->toBe(1)
+            ->and(Activity::where('order_id', $order->id)->where('type', ActivityType::SYSTEM)->pluck('title')->all())
+            ->toBe(["Infokaart toegevoegd: Productkaart {$round}"]);
+    }
+});

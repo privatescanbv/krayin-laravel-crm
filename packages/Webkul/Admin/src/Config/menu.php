@@ -112,6 +112,13 @@ return [
         'sort'       => 11,
         'icon-class' => 'icon-product',
     ], [
+        'key'        => 'info_cards',
+        'name'       => 'Infokaarten',
+        'acl'        => 'info_cards',
+        'route'      => 'admin.info_cards.index',
+        'sort'       => 11,
+        'icon-class' => 'icon-note',
+    ], [
         'key'        => 'resource_planning',
         'name'       => 'Monitor resource planning',
         'route'      => 'admin.planning.monitor.index',

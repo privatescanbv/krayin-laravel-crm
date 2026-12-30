@@ -43,6 +43,31 @@ return [
         'icon-class'    => 'products-icon',
         'parent'        => null,
     ], [
+        'key'   => 'info_cards',
+        'name'  => 'Infokaarten',
+        'route' => 'admin.info_cards.index',
+        'sort'  => 5,
+    ], [
+        'key'   => 'info_cards.view',
+        'name'  => 'Bekijken',
+        'route' => ['admin.info_cards.show', 'admin.info_cards.preview', 'admin.info_cards.pdf', 'admin.info_cards.version'],
+        'sort'  => 1,
+    ], [
+        'key'   => 'info_cards.create',
+        'name'  => 'Aanmaken',
+        'route' => ['admin.info_cards.create', 'admin.info_cards.store'],
+        'sort'  => 2,
+    ], [
+        'key'   => 'info_cards.edit',
+        'name'  => 'Bewerken',
+        'route' => ['admin.info_cards.edit', 'admin.info_cards.update', 'admin.info_cards.variants.store', 'admin.info_cards.variants.edit', 'admin.info_cards.variants.update'],
+        'sort'  => 3,
+    ], [
+        'key'   => 'info_cards.publish',
+        'name'  => 'Publiceren',
+        'route' => 'admin.info_cards.publish',
+        'sort'  => 4,
+    ], [
         'key'   => 'mail',
         'name'  => 'admin::app.acl.mail',
         'route' => 'admin.mail.index',
@@ -757,7 +782,7 @@ return [
     ], [
         'key'   => 'orders.edit',
         'name'  => 'admin::app.acl.edit',
-        'route' => ['admin.orders.edit', 'admin.orders.update', 'admin.orders.stage.update'],
+        'route' => ['admin.orders.edit', 'admin.orders.update', 'admin.orders.stage.update', 'admin.orders.info_cards.store', 'admin.orders.info_cards.destroy'],
         'sort'  => 3,
     ], [
         'key'   => 'orders.delete',

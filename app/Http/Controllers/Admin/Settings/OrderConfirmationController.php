@@ -10,6 +10,8 @@ use App\Models\DocumentType;
 use App\Models\Order;
 use App\Models\OrderPersonConfirmation;
 use App\Repositories\OrderRepository;
+use App\Services\InfoCards\InfoCardSelector;
+use App\Services\InfoCards\OrderInfoCardService;
 use App\Services\Mail\CrmMailService;
 use App\Services\OrderMailService;
 use App\Services\Storage\DocumentStorage;
@@ -39,6 +41,8 @@ class OrderConfirmationController extends Controller
         protected OrderRepository $orderRepository,
         private readonly OrderMailService $orderMailService,
         private readonly CrmMailService $crmMailService,
+        private readonly InfoCardSelector $infoCardSelector,
+        private readonly OrderInfoCardService $orderInfoCards,
     ) {}
 
     public function confirm(int $orderId): View
@@ -64,11 +68,16 @@ class OrderConfirmationController extends Controller
             $personsStatus = $this->buildPersonsConfirmationStatus($order)->all();
         }
 
+        // Ticket #282: which info cards the confirmation adds (warnings never block), or which are linked already.
+        $infoCardsSelected = $this->orderInfoCards->hasAutomaticSelection($order);
+
         return view('admin::orders.confirm', [
             'orders'            => $order,
             'orderEmailOptions' => $orderEmailOptions,
             'combineOrder'      => $combineOrder,
             'personsStatus'     => $personsStatus,
+            'infoCardSelection' => $infoCardsSelected ? null : $this->infoCardSelector->forOrder($order),
+            'linkedInfoCards'   => $infoCardsSelected ? $order->infoCards()->get() : null,
         ]);
     }
 

@@ -190,6 +190,10 @@ Vier begrippen, niet door elkaar gebruiken: een **uitnodiging** is de fase vóó
 
 Een **share** geeft een zelfgekozen ontvanger zonder account alleen bekijken/downloaden van losse gepubliceerde documenten; geen dossiertoegang. Regels staan in `PatientShareService`; wat deelbaar is staat op één plek (`shareableFiles()`): gepubliceerd aan de patiënt, zichtbaar in het portaal en van een type in de allowlist `config('patient_portal.shares.document_types')` (nu alleen `report`, default deny). Nieuwe types alleen via die config na een productbesluit, geen tweede deellogica. De ontvanger komt binnen via `share-links/*` (alleen API-key, link-token + eenmalige code, alles in de POST-body, alleen gehasht opgeslagen); elke aanroep controleert share, publicatie, type en acties opnieuw. Inzage door de ontvanger is afgeschermde audit `share_access` (altijd vastgelegd, zoals `mandate_access`, via `PatientShareService::recordAccess()`).
 
+### Infokaarten
+
+Een infokaart (`InfoCard`) is een vaste identiteit met naam, template (Privatescan of Herniapoli) en koppelingen aan producten en productgroepen; inhoud, status en versies staan per taal in `InfoCardVariant` (concept) en `InfoCardVersion` (gepubliceerd, nooit te wijzigen). Een kaart telt mee zodra minstens één taal gepubliceerd is; concepten gaan nooit naar een order of patiënt. De keuze per order staat op één plek: `InfoCardSelector` (product, dan productgroep en steeds de bovenliggende groep, stop op het eerste niveau met een gepubliceerde kaart). Een order bewaart alleen de relatie (`order_info_cards`), nooit een versie of taal; automatisch koppelen gebeurt één keer per order bij `OrderMarkedAsSent`. Patiëntportaal-API, leesregistratie en wijzigingsindicatie (#789) gebruiken `InfoCardSource` (laatste publicatie per taal, historie, HTML en pdf) en kiezen niet zelf. De link naar de algemene voorwaarden staat in één config-sleutel: `config('info_cards.terms_url')` (`GeneralTermsLink`).
+
 ### Audit en logboek
 
 Wie wat wanneer wijzigde, staat in het logboek: activities met `type = system` (Activiteiten → Wijzigingslogboek).

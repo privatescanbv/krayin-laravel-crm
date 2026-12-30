@@ -35,7 +35,7 @@
         <div class="footer-content">
             <div class="text-sm">
                 <span>© {{ now()->year }} Privatescan</span>
-                | <a href="https://www.privatescan.nl/algemene-voorwaarden/" target="_blank">Algemene voorwaarden</a>
+                | <a href="{{ \App\Support\GeneralTermsLink::url() }}" target="_blank">Algemene voorwaarden</a>
                 - <a href="https://www.privatescan.nl/privacy-statement/" target="_blank">Privacy policy</a>
                 - <a href="https://www.privatescan.nl/disclaimer/" target="_blank">Disclaimer</a>
             </div>

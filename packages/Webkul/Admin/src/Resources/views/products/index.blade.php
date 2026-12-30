@@ -29,6 +29,10 @@
                     </div>
                 @endif
 
+                @if (bouncer()->hasPermission('info_cards'))
+                    <a href="{{ route('admin.info_cards.index') }}" class="secondary-button">Infokaarten</a>
+                @endif
+
                 <!-- Create button for Product -->
                 @if (bouncer()->hasPermission('products.create'))
                     <div class="flex items-center gap-x-2.5">

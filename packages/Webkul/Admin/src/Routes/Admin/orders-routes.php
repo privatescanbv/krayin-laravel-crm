@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderInfoCardController;
 use App\Http\Controllers\Admin\Planning\ResourcePlanningMonitorController;
 use App\Http\Controllers\Admin\Settings\OrderAfbController;
 use App\Http\Controllers\Admin\Settings\OrderConfirmationController;
@@ -80,6 +81,17 @@ Route::controller(OrderConfirmationController::class)->prefix('orders')->group(f
     Route::post('{orderId}/confirmation/person/{personId}/sent', 'markPersonAsSent')->name('admin.orders.confirmation.person.sent');
     Route::get('{orderId}/confirmation/person/{personId}/mail-preview', 'personMailPreview')->name('admin.orders.confirmation.person.mail-preview');
 });
+
+/**
+ * Info cards on an order (ticket #282), under the ACL key orders.edit.
+ */
+Route::controller(OrderInfoCardController::class)
+    ->prefix('orders/{orderId}/info-cards')
+    ->where(['orderId' => '[0-9]{1,18}', 'infoCardId' => '[0-9]{1,18}'])
+    ->group(function () {
+        Route::post('', 'store')->name('admin.orders.info_cards.store');
+        Route::delete('{infoCardId}', 'destroy')->name('admin.orders.info_cards.destroy');
+    });
 
 /**
  * Order payment routes.

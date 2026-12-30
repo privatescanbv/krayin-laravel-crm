@@ -32,6 +32,8 @@
             </a>
         </div>
 
+        @include('adminc.info_cards.confirm-block', ['order' => $orders])
+
         {{-- Wizard --}}
         <div class="rounded-lg border bg-white dark:border-gray-800 dark:bg-gray-900">
             <v-appointment-wizard
@@ -1123,6 +1125,8 @@
                         const formData = new FormData();
                         formData.append('type', 'email');
                         formData.append('order_id', this.orderId);
+                        // Ticket #282: the server makes sure the mail holds exactly one link to the general terms.
+                        formData.append('order_acknowledgement', '1');
                         formData.append('reply_to[]', this.emailTo);
                         formData.append('subject', this.emailSubject);
                         formData.append('reply', body);

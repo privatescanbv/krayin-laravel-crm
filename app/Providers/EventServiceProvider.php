@@ -6,6 +6,7 @@ use App\Events\OrderMarkedAsSent;
 use App\Events\PatientFormCompletedEvent;
 use App\Events\PatientFormStatusUpdatedEvent;
 use App\Events\PatientNotifyEvent;
+use App\Listeners\AttachInfoCardsToOrder;
 use App\Listeners\CreateFormReviewTask;
 use App\Listeners\CreatePatientNotification;
 use App\Listeners\LogGvlFormCompleted;
@@ -34,6 +35,7 @@ class EventServiceProvider extends ServiceProvider
         ],
         OrderMarkedAsSent::class => [
             StoreOrderConfirmationPdf::class,
+            AttachInfoCardsToOrder::class,
         ],
         PatientNotifyEvent::class => [
             CreatePatientNotification::class,

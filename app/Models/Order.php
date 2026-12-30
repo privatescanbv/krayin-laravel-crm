@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -406,6 +407,16 @@ class Order extends Model
     public function personConfirmations(): HasMany
     {
         return $this->hasMany(OrderPersonConfirmation::class);
+    }
+
+    /**
+     * Info cards linked to this order (ticket #282): only the relation, never a version or language.
+     */
+    public function infoCards(): BelongsToMany
+    {
+        return $this->belongsToMany(InfoCard::class, 'order_info_cards')
+            ->withPivot(['source', 'added_by', 'created_at'])
+            ->orderBy('info_cards.name');
     }
 
     /**

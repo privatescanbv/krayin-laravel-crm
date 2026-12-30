@@ -1,0 +1,56 @@
+[[infokaarten]]
+== Infokaarten
+
+Een infokaart is een korte uitleg voor de patiënt over een onderzoek en de voorbereiding, in de huisstijl van Privatescan of Herniapoli. Bij het bevestigen van een order koppelt het CRM automatisch de juiste infokaarten aan de order, op basis van de producten. De patiënt ziet altijd de laatst gepubliceerde versie, in de taal die hij of zij in het patiëntportaal heeft gekozen.
+
+[[infokaart-maken-en-publiceren]]
+=== Een infokaart maken en publiceren
+
+Voor: medewerkers met de rechten *Infokaarten* → *Aanmaken*, *Bewerken* en *Publiceren*.
+
+. Open *Infokaarten* in het menu (direct onder *Producten*) en klik op *Nieuwe infokaart*.
+. Vul de *Naam* in en eventueel een *Korte omschrijving*.
+. Kies de *Template*: *Privatescan* of *Herniapoli*. De template bepaalt logo, kleuren, contactgegevens en de link naar de algemene voorwaarden.
+. Kies bij *Producten* en/of *Productgroepen* waar de kaart bij hoort. Houd Ctrl (Windows) of Cmd (Mac) ingedrukt om er meer te kiezen.
+. Kies de *Taal* en schrijf de *Inhoud* in de editor.
+. Klik op *Opslaan als concept*.
+. Controleer de kaart met *Voorbeeld concept*. Het voorbeeld is gemarkeerd als _CONCEPT – niet gepubliceerd_.
+. Klik op *Publiceer concept als versie 1*.
+
+Resultaat: in het overzicht staat bij de taal *Gepubliceerd v1*. Vanaf nu kan de kaart aan orders worden gekoppeld.
+
+*Een andere taal toevoegen?* Open de kaart, kies onder *Taal toevoegen* Nederlands, Duits of Engels, vul de inhoud in en klik op *Taal toevoegen als concept*. Publiceer die taal daarna apart.
+
+*Een gepubliceerde kaart wijzigen?* Klik bij de taal op *Concept bewerken*, pas de inhoud aan en klik op *Opslaan als concept*. Patiënten zien de vorige versie tot je opnieuw publiceert; in het overzicht staat dan *+ wijziging in concept*. Kies bij het publiceren of de wijziging *inhoudelijk relevant* is (de patiënt moet de kaart opnieuw lezen) of *alleen redactioneel* (bijvoorbeeld een typfout), en klik op *Publiceer concept als versie 2*. Eerdere versies blijven te bekijken via *Bekijk versie …*.
+
+Concepten worden nooit aan een order toegevoegd en nooit aan een patiënt getoond.
+
+*Lukt het niet?*
+
+* _Vul een naam in._, _De naam mag maximaal 255 tekens zijn._ of _De omschrijving mag maximaal 500 tekens zijn._: pas het veld aan. De omschrijving en de inhoud worden na een foutmelding niet onthouden; vul ze opnieuw in.
+* _Deze infokaart heeft al een variant in deze taal._: de taal bestaat al. Open de kaart en kies bij die taal *Concept bewerken*.
+* _Geef aan of deze wijziging inhoudelijk relevant is voor de patiënt._: kies *Ja* of *Nee* boven de knop en publiceer opnieuw.
+* _Lege inhoud kan niet worden gepubliceerd._: schrijf eerst inhoud bij *Concept bewerken*.
+* _Inhoud niet leesbaar_: de opgeslagen tekst kan niet worden gelezen. Publiceren, voorbeeld en pdf zijn dan niet mogelijk; neem contact op met de beheerder.
+
+[[infokaarten-bij-een-order]]
+=== Infokaarten bij een order beheren
+
+Voor: medewerkers die de order mogen bewerken.
+
+*Bij het bevestigen.* Op het scherm *Afspraak bevestigen* staat het blok *Infokaarten*: welke kaarten worden toegevoegd en waar ze zijn gevonden. Het CRM zoekt per orderregel eerst een kaart bij het product, dan bij de productgroep en daarna steeds een groep hoger; het stopt bij het eerste niveau met een gepubliceerde kaart. Een kaart die via meerdere orderregels wordt gevonden, wordt één keer gekoppeld. Een waarschuwing (geen kaart gevonden, alleen een concept beschikbaar, of de taal van de patiënt ontbreekt) houdt de bevestiging niet tegen. De bevestigingsmail bevat altijd één link naar de algemene voorwaarden op de website.
+
+Na het bevestigen staan de kaarten bij de order. Opnieuw bevestigen voegt geen kaarten meer toe, ook geen kaart die je hebt verwijderd.
+
+*Een kaart toevoegen of verwijderen:*
+
+. Open de order en ga naar het tabblad *Algemeen*, onderdeel *Infokaarten*.
+. Kies bij *Infokaart toevoegen* een kaart en klik op *Toevoegen*. Of klik naast een gekoppelde kaart op *Verwijderen*.
+
+Resultaat: de kaart staat bij de order of is weg. In het logboek van de order staat _Infokaart toegevoegd: <naam>_ of _Infokaart verwijderd: <naam>_, met wie het deed en wanneer.
+
+*Lukt het niet?*
+
+* _Deze infokaart is al aan de order gekoppeld._: de kaart staat er al.
+* _Deze infokaart heeft nog geen gepubliceerde taal en kan niet worden toegevoegd._: publiceer eerst een taal van de kaart.
+* Geen knop *Toevoegen* of *Verwijderen*: je mag deze order niet bewerken.

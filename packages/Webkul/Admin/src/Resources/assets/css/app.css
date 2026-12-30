@@ -75,8 +75,8 @@
         @apply text-brand-privatescan-accent;
     }
 
-    /* Form elements */
-    input,
+    /* Form elements. Keuzerondjes en vinkvakjes houden de stijl van @tailwindcss/forms (geen breed invoervak). */
+    input:where(:not([type="radio"], [type="checkbox"])),
     textarea,
     select:not(.flatpickr-monthDropdown-months),
     [type="text"],

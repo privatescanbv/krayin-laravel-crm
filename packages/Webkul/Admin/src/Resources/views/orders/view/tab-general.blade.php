@@ -540,6 +540,8 @@
         </div>
     @endif
 
+    @include('adminc.info_cards.order-section', ['order' => $order])
+
     <!-- Persons Card -->
     @if($order->salesLead && $order->salesLead->persons && $order->salesLead->persons->count() > 0)
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2">

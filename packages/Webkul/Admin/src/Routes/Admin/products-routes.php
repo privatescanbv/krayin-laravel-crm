@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\InfoCardController;
 use Illuminate\Support\Facades\Route;
 use Webkul\Admin\Http\Controllers\Products\ActivityController;
 use Webkul\Admin\Http\Controllers\Products\ProductController;
@@ -41,5 +42,27 @@ Route::group(['middleware' => ['user']], function () {
         Route::put('edit/{id}', 'update')->name('admin.productgroups.update');
         Route::get('search', 'search')->name('admin.productgroups.search');
         Route::delete('{id}', 'destroy')->name('admin.productgroups.delete');
+    });
+
+    /**
+     * Info cards (ticket #282). No delete: cards are never removed.
+     */
+    Route::controller(InfoCardController::class)->prefix('info-cards')->group(function () {
+        Route::get('', 'index')->name('admin.info_cards.index');
+        Route::get('create', 'create')->name('admin.info_cards.create');
+        Route::post('create', 'store')->name('admin.info_cards.store');
+
+        Route::where(['id' => '[0-9]{1,18}', 'versionId' => '[0-9]{1,18}', 'language' => 'nl|de|en'])->group(function () {
+            Route::get('{id}', 'show')->name('admin.info_cards.show');
+            Route::get('{id}/edit', 'edit')->name('admin.info_cards.edit');
+            Route::put('{id}/edit', 'update')->name('admin.info_cards.update');
+            Route::post('{id}/languages', 'storeVariant')->name('admin.info_cards.variants.store');
+            Route::get('{id}/languages/{language}/edit', 'editVariant')->name('admin.info_cards.variants.edit');
+            Route::put('{id}/languages/{language}/edit', 'updateVariant')->name('admin.info_cards.variants.update');
+            Route::post('{id}/languages/{language}/publish', 'publish')->name('admin.info_cards.publish');
+            Route::get('{id}/languages/{language}/preview', 'preview')->name('admin.info_cards.preview');
+            Route::get('{id}/languages/{language}/pdf', 'pdf')->name('admin.info_cards.pdf');
+            Route::get('{id}/versions/{versionId}', 'version')->name('admin.info_cards.version');
+        });
     });
 });

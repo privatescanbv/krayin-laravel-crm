@@ -18,5 +18,8 @@ final class EncryptedColumns
         'patient_mandates'       => ['purpose'],
         'patient_shares'         => ['purpose'],
         'orders'                 => ['insurance_reimbursement'],
+        'info_cards'             => ['description'],
+        'info_card_variants'     => ['draft_content'],
+        'info_card_versions'     => ['content'],
     ];
 }

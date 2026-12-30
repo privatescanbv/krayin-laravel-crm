@@ -192,6 +192,24 @@ Breadcrumbs::for('products.edit', function (BreadcrumbTrail $trail, $product) {
     $trail->push(trans('admin::app.products.edit.title'), route('admin.products.edit', $product->id));
 });
 
+// Products > Info cards (ticket #282)
+Breadcrumbs::for('info_cards', function (BreadcrumbTrail $trail) {
+    $trail->parent('products');
+    $trail->push('Infokaarten', route('admin.info_cards.index'));
+});
+Breadcrumbs::for('info_cards.create', function (BreadcrumbTrail $trail) {
+    $trail->parent('info_cards');
+    $trail->push('Nieuwe infokaart', route('admin.info_cards.create'));
+});
+Breadcrumbs::for('info_cards.show', function (BreadcrumbTrail $trail, $card) {
+    $trail->parent('info_cards');
+    $trail->push($card->name, route('admin.info_cards.show', $card->id));
+});
+Breadcrumbs::for('info_cards.edit', function (BreadcrumbTrail $trail, $card) {
+    $trail->parent('info_cards.show', $card);
+    $trail->push('Bewerken', route('admin.info_cards.edit', $card->id));
+});
+
 // Orders (top-level)
 Breadcrumbs::for('orders', function (BreadcrumbTrail $trail) {
     $trail->push('Orders', route('admin.orders.index'));

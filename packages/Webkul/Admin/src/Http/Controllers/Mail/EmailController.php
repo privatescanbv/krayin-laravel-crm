@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Mail;
 
+use App\Support\GeneralTermsLink;
 use App\Enums\EmailTemplateType;
 use App\Services\Mail\CrmMailService;
 use App\Services\Mail\EmailTemplateRenderingService;
@@ -188,6 +189,12 @@ class EmailController extends Controller
         // Get all request data including activity_id if provided
         $data = request()->all();
         $data['mailbox_key'] = $this->resolveOutboundMailboxKey($data);
+
+        // Ticket #282: the order confirmation mail from the confirm page always holds exactly one link to the terms.
+        if (request()->boolean('order_acknowledgement') && ! empty($data['order_id']) && is_string($data['reply'] ?? null)) {
+            $data['reply'] = GeneralTermsLink::ensureExactlyOnce($data['reply']);
+        }
+        unset($data['order_acknowledgement']);
 
         // Ensure the from address matches the resolved mailbox so Graph doesn't
         // reject the send with ErrorSendAsDenied (from ≠ authenticated account).

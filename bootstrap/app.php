@@ -114,6 +114,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $schedule->command('activities:release-overdue')->hourly();
         $schedule->command('activities:sync-statuses')->hourly();
         $schedule->command('patient-portal:email-change-requests')->hourly()->withoutOverlapping();
+        $schedule->command('patient-portal:mandate-reminders')->dailyAt('09:00')->withoutOverlapping();
         // The index is what the duplicate counters and the persons list read, so it is rebuilt
         // hourly now that a rebuild is one pass instead of a detection per person.
         $schedule->command('duplicates:refresh-cache --index')->hourly()->withoutOverlapping()->runInBackground();

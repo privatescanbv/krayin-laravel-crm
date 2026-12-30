@@ -32,6 +32,9 @@ class PatientDocumentController extends Controller
     /**
      * Get all documents for a patient (FILE activities published to their portal via pivot).
      *
+     * A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
+     * confirmations) only with both the documents and the financial right, also when asking for that type.
+     *
      * @group Patient documents
      *
      * @urlParam id string required The Keycloak user ID of the patient. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
@@ -70,7 +73,8 @@ class PatientDocumentController extends Controller
         }
 
         $paginator = $this->activityRepository
-            ->paginateDocumentFilesForPerson($person, $perPage, $documentTypeIds, $orderIdFilter, $saleIdFilter, ($validated['source'] ?? null) === 'own')
+            ->paginateDocumentFilesForPerson($person, $perPage, $documentTypeIds, $orderIdFilter, $saleIdFilter, ($validated['source'] ?? null) === 'own',
+                AuthorizePatientMandate::access($request)->allowsFinancialDocuments())
             ->appends($request->query());
 
         // Build order title map lazily from the current page results.
@@ -168,7 +172,7 @@ class PatientDocumentController extends Controller
      * @urlParam documentId integer required The activity_files id. Example: 456
      *
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
-     * @response 404 scenario="Not found" {"message":"Not Found"}
+     * @response 404 scenario="Not found, or for a delegate a document of type Financieel without the financial right" {"message":"Not Found"}
      */
     public function download(Request $request, int $documentId): StreamedResponse
     {
@@ -178,7 +182,7 @@ class PatientDocumentController extends Controller
 
         $activity = $this->publishedDocumentActivityOrFail($documentId, $person);
         $mandate = AuthorizePatientMandate::mandate($request);
-        abort_if($mandate !== null && ! $this->isListedForSale($activity, $mandate->sales_lead_id), 404);
+        abort_if($mandate !== null && ! $this->isListedForSale($activity, $mandate->sales_lead_id, $mandate->access()->allowsFinancialDocuments()), 404);
 
         $disk = $file->resolveDisk();
 
@@ -211,12 +215,13 @@ class PatientDocumentController extends Controller
 
     /**
      * A delegate only downloads what the document list of the sale shows: published in the portal or an own upload, on
-     * the sale or one of its orders.
+     * the sale or one of its orders, and of type "Financieel" only with the financial right (ticket PatientPortaal 23).
      */
-    private function isListedForSale(Activity $activity, int $saleId): bool
+    private function isListedForSale(Activity $activity, int $saleId, bool $withFinancial): bool
     {
         return Activity::query()
             ->whereKey($activity->id)
+            ->when(! $withFinancial, fn (Builder $query) => $query->withoutFinancialDocuments())
             ->where(fn (Builder $query) => $query
                 ->where(fn (Builder $visible) => $visible->visibleInPatientPortal())
                 ->orWhereHas('documentType', fn (Builder $type) => $type->where('key', DocumentType::KEY_OWN_UPLOAD)))

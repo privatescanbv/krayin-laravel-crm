@@ -60,7 +60,7 @@ class PersonActivityController extends Controller
 
         $paginator = PatientMessage::query()
             ->where('person_id', $person->id)
-            ->with(['sender', 'person', 'delegatePerson', 'activity.patientMessageCategory', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files'])
+            ->with(['sender', 'person', 'delegatePerson', 'activity.patientMessageCategory', 'salesLead.department', 'salesLead.lead.department', 'attachmentActivity.files', 'attachmentActivity.documentType'])
             ->when(isset($validated['sale_id']), fn ($q) => $q->where('sales_lead_id', $validated['sale_id']))
             ->when(isset($validated['conversation_id']), fn ($q) => $q->where('activity_id', $validated['conversation_id']))
             ->when(isset($validated['before']), fn ($q) => $q->where('id', '<', $validated['before']))

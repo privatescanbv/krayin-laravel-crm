@@ -532,6 +532,9 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
                                                                                 <li class="tocify-item level-2" data-unique="patient-mandates-GETapi-patient-me-mandates--mandateId-">
                                 <a href="#patient-mandates-GETapi-patient-me-mandates--mandateId-">One mandate the patient gave or accepted.</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-mandates-PATCHapi-patient-me-mandates--mandateId-">
+                                <a href="#patient-mandates-PATCHapi-patient-me-mandates--mandateId-">Switch the financial right of a mandate on or off, only by the patient who gave it.</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="patient-mandates-POSTapi-patient-me-mandates--mandateId--revoke">
                                 <a href="#patient-mandates-POSTapi-patient-me-mandates--mandateId--revoke">End an accepted mandate at once, as the patient or as the delegate. Repeating gives the same answer.</a>
                             </li>
@@ -714,7 +717,7 @@ them from the status or department yourself. A dossier is a sale: the list is GE
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: December 29, 2026</li>
+        <li>Last updated: December 30, 2026</li>
     </ul>
 </div>
 
@@ -1042,9 +1045,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 978ca90d-ef3d-4e65-ad76-06fe428c8598
+x-request-id: 565f5139-4c60-4a69-aeb9-5fe0f3582e4b
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 20
+x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -4007,9 +4010,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 3dceea85-93d6-4334-9ade-23717d42a52a
+x-request-id: cf4b1599-c0e6-454e-a633-58845959ccf4
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 21
+x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -4184,7 +4187,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"salutation\": \"Dhr.\",
     \"first_name\": \"architecto\",
     \"last_name\": \"architecto\",
-    \"birthdate\": \"2026-12-29\",
+    \"birthdate\": \"2026-12-30\",
     \"email1\": \"zbailey@example.net\",
     \"phone_mobile\": \"0612345678\",
     \"primary_huisnr_c\": \"12\",
@@ -4233,7 +4236,7 @@ let body = {
     "salutation": "Dhr.",
     "first_name": "architecto",
     "last_name": "architecto",
-    "birthdate": "2026-12-29",
+    "birthdate": "2026-12-30",
     "email1": "zbailey@example.net",
     "phone_mobile": "0612345678",
     "primary_huisnr_c": "12",
@@ -4459,10 +4462,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="birthdate"                data-endpoint="POSTapi-leads-hernia"
-               value="2026-12-29"
+               value="2026-12-30"
                data-component="body">
     <br>
-<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-12-29</code></p>
+<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-12-30</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email1</code></b>&nbsp;&nbsp;
@@ -5574,9 +5577,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 89b60cfd-ef70-4442-9407-a87d7fc1371f
+x-request-id: 701de6af-ec03-4a38-843c-ad67aab9e6a4
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 25
+x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6601,9 +6604,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: fef1e4c1-3fe7-4327-8c32-e2de5f8f386e
+x-request-id: 94d96904-a2d0-46b5-87d0-75cfbb680654
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 24
+x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6759,9 +6762,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 844032b9-e912-47e3-9d63-d74245227b3d
+x-request-id: ed04089b-cc99-4bd9-8811-79058d563c26
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 23
+x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7093,7 +7096,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/sales-leads/16/activities" \
+    --get "http://localhost/api/sales-leads/1/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -7101,7 +7104,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/16/activities"
+    "http://localhost/api/sales-leads/1/activities"
 );
 
 const headers = {
@@ -7128,9 +7131,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 62150774-e6ce-45db-8114-a5af23d7706a
+x-request-id: d99b8c25-202d-49d9-a0b4-a32702aeced9
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 22
+x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7230,10 +7233,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-sales-leads--id--activities"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>16</code></p>
+<p>The ID of the sales lead. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -7251,23 +7254,23 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/sales-leads/16/activities" \
+    "http://localhost/api/sales-leads/1/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"meeting\",
+    \"type\": \"call\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-29 23:57:15\"
+    \"schedule_to\": \"2026-12-30 01:14:28\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/16/activities"
+    "http://localhost/api/sales-leads/1/activities"
 );
 
 const headers = {
@@ -7277,11 +7280,11 @@ const headers = {
 };
 
 let body = {
-    "type": "meeting",
+    "type": "call",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-29 23:57:15"
+    "schedule_to": "2026-12-30 01:14:28"
 };
 
 fetch(url, {
@@ -7385,10 +7388,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>16</code></p>
+<p>The ID of the sales lead. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -7398,10 +7401,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="meeting"
+               value="call"
                data-component="body">
     <br>
-<p>Example: <code>meeting</code></p>
+<p>Example: <code>call</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7460,10 +7463,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-29 23:57:15"
+               value="2026-12-30 01:14:28"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-29 23:57:15</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 01:14:28</code></p>
         </div>
         </form>
 
@@ -8160,7 +8163,7 @@ addresses or content.</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"level\": \"warning\",
+    \"level\": \"critical\",
     \"count\": 27,
     \"app\": \"n\"
 }"
@@ -8179,7 +8182,7 @@ const headers = {
 };
 
 let body = {
-    "level": "warning",
+    "level": "critical",
     "count": 27,
     "app": "n"
 };
@@ -8285,10 +8288,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="level"                data-endpoint="POSTapi-failed-jobs-alert"
-               value="warning"
+               value="critical"
                data-component="body">
     <br>
-<p>Example: <code>warning</code></p>
+<p>Example: <code>critical</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>warning</code></li> <li><code>critical</code></li></ul>
         </div>
@@ -12510,9 +12513,9 @@ Must be one of:
                value="viewed"
                data-component="query">
     <br>
-<p>Optional: invitation, mandate_granted, mandate_revoked, viewed, downloaded, changed, impersonation. Example: <code>viewed</code></p>
+<p>Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation. Example: <code>viewed</code></p>
 Must be one of:
-<ul style="list-style-type: square;"><li><code>invitation</code></li> <li><code>mandate_granted</code></li> <li><code>mandate_revoked</code></li> <li><code>viewed</code></li> <li><code>downloaded</code></li> <li><code>changed</code></li> <li><code>impersonation</code></li></ul>
+<ul style="list-style-type: square;"><li><code>invitation</code></li> <li><code>mandate_granted</code></li> <li><code>mandate_revoked</code></li> <li><code>mandate_changed</code></li> <li><code>viewed</code></li> <li><code>downloaded</code></li> <li><code>changed</code></li> <li><code>impersonation</code></li></ul>
             </div>
                                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>outcome</code></b>&nbsp;&nbsp;
@@ -14642,9 +14645,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 2225adaa-6fef-4d8d-bb35-28b35513ff87
+x-request-id: 87a2f063-9093-4875-820d-8222e2783bd0
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 18
+x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15122,9 +15125,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 7594e4da-7122-4ab8-8870-9872eba14369
+x-request-id: 6c41ccc4-c3a4-455d-a9a4-c0a0cd9b0691
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 16
+x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15870,9 +15873,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d2a332ea-10ea-4f81-b14b-623832d9b397
+x-request-id: 2250c800-91b8-403c-be77-ed57ec5e85bd
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 12
+x-ratelimit-remaining: 46
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -17407,14 +17410,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
-            \"is_default\": true
+            \"label\": \"anders\",
+            \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"eigen\",
             \"is_default\": false
         }
     ],
@@ -17456,14 +17459,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "eigen",
-            "is_default": true
+            "label": "anders",
+            "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "eigen",
             "is_default": false
         }
     ],
@@ -17785,10 +17788,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="eigen"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -17812,7 +17815,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>true</code></p>
+<p>Example: <code>false</code></p>
                     </div>
                                     </details>
         </div>
@@ -17845,10 +17848,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="anders"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18090,7 +18093,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"married_name_prefix\"
+        \"married_name\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -18110,7 +18113,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "married_name_prefix"
+        "married_name"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -18550,7 +18553,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"relatie\",
+            \"label\": \"eigen\",
             \"is_default\": false
         }
     ],
@@ -18599,7 +18602,7 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "relatie",
+            "label": "eigen",
             "is_default": false
         }
     ],
@@ -18928,10 +18931,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="relatie"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>relatie</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -19233,7 +19236,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"married_name_prefix\"
+        \"last_name\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -19253,7 +19256,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "married_name_prefix"
+        "last_name"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -19443,7 +19446,8 @@ Must be one of:
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-
+<p>A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
+confirmations) only with both the documents and the financial right, also when asking for that type.</p>
 
 <span id="example-requests-GETapi-patient-me-mandates--mandateId--documents">
 <blockquote>Example request:</blockquote>
@@ -19834,9 +19838,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: f3f9fda2-04d8-4803-91d3-e07e1c1cb5ac
+x-request-id: 23a6e6f8-c107-4c49-afe3-faa33e9c5386
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 17
+x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -19854,7 +19858,7 @@ x-ratelimit-remaining: 17
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (404, Not found):</p>
+            <p>Example response (404, Not found, or for a delegate a document of type Financieel without the financial right):</p>
         </blockquote>
                 <pre>
 
@@ -20007,7 +20011,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0otsj70l3c3561l5ctv" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpt011la9don584TYyMcA" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20223,7 +20227,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0otsj70l3c3561l5ctv</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpt011la9don584TYyMcA</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20257,7 +20261,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-
+<p>A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
+confirmations) only with both the documents and the financial right, also when asking for that type.</p>
 
 <span id="example-requests-GETapi-patient-me-documents">
 <blockquote>Example request:</blockquote>
@@ -20609,7 +20614,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpiulqtl97i15h8BbZJ4H" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpgnk3nejs6vlpa3JNE76" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20813,7 +20818,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpiulqtl97i15h8BbZJ4H</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpgnk3nejs6vlpa3JNE76</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -21065,9 +21070,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 15d437cd-9d64-4533-84d5-1b5a0c8874f5
+x-request-id: 111c77ea-b5a9-469f-b556-fb5da1cbb052
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 15
+x-ratelimit-remaining: 49
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -21085,7 +21090,7 @@ x-ratelimit-remaining: 15
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (404, Not found):</p>
+            <p>Example response (404, Not found, or for a delegate a document of type Financieel without the financial right):</p>
         </blockquote>
                 <pre>
 
@@ -21385,7 +21390,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-
+<p>A delegate (patient/me/mandates/{mandateId}/documents) sees documents of type "Financieel" (invoices, order
+confirmations) only with both the documents and the financial right, also when asking for that type.</p>
 
 <span id="example-requests-GETapi-patient--id--documents">
 <blockquote>Example request:</blockquote>
@@ -21737,7 +21743,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php8d9ohibe0lae3i92Ble" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpl07vevvmnlm7cezUmTw" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21941,7 +21947,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php8d9ohibe0lae3i92Ble</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpl07vevvmnlm7cezUmTw</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -22193,9 +22199,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 862165a9-b5a9-4885-b42f-d810249efb8c
+x-request-id: 28e4ea07-e12e-4b8c-9704-0c5b611a3b7a
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 11
+x-ratelimit-remaining: 45
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -22213,7 +22219,7 @@ x-ratelimit-remaining: 11
 }</code>
  </pre>
             <blockquote>
-            <p>Example response (404, Not found):</p>
+            <p>Example response (404, Not found, or for a delegate a document of type Financieel without the financial right):</p>
         </blockquote>
                 <pre>
 
@@ -25318,7 +25324,7 @@ fetch(url, {
             &quot;status_label&quot;: &quot;Actief&quot;,
             &quot;invitation_expires_at&quot;: null,
             &quot;since&quot;: &quot;2026-12-30T10:00:00+01:00&quot;,
-            &quot;valid_until&quot;: &quot;2027-12-30T23:59:59+01:00&quot;
+            &quot;valid_until&quot;: null
         }
     ]
 }</code>
@@ -25461,6 +25467,22 @@ Must be one of:
 <br>
 <p>pending, active, declined, cancelled, revoked or expired.</p>
                     </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>permissions</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Subset of dossier, documents, messages, financial. <code>financial</code>: payment status, outstanding amount and documents of type "Financieel" (with documents); read only.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>valid_until</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Optional end of the mandate (ISO 8601, Europe/Amsterdam). Null: until revoked.</p>
+                    </div>
                                     </details>
         </div>
                         <h2 id="patient-mandates-POSTapi-patient-me-mandates-invitations">Invite someone by mail for access to one sale.</h2>
@@ -25469,8 +25491,17 @@ Must be one of:
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>No access until the invited person accepts, logged in with the invited address. The answer never tells whether the
-address has an account. The same request again returns the open mandate (200) without a second mail.</p>
+<p>No access until the invited person accepts, logged in with the invited address. The CRM asks Keycloak whether the
+address has a portal account:</p>
+<ul>
+<li>with an account: the invitation mail; the recipient logs in with that account and accepts;</li>
+<li>without one: the CRM creates an account through the activation flow (no own dossier, no sales) and sends one
+mail with the activation link and the invitation link; the recipient activates, logs in and accepts.</li>
+</ul>
+<p>The answer (status and content) is the same for both, so it never tells whether the address has an account. The
+same request again returns the open mandate (200) without a second mail or account. No age check. Without
+<code>valid_until</code> the mandate runs until it is revoked; the patient gets a reminder every 6 months (configurable).
+Keycloak or the portal unreachable: 503 and nothing stored or mailed; send the same request again later.</p>
 
 <span id="example-requests-POSTapi-patient-me-mandates-invitations">
 <blockquote>Example request:</blockquote>
@@ -25527,7 +25558,7 @@ fetch(url, {
 
 <span id="example-responses-POSTapi-patient-me-mandates-invitations">
             <blockquote>
-            <p>Example response (201, Invited):</p>
+            <p>Example response (201, Invited (with or without an existing account: the same answer)):</p>
         </blockquote>
                 <pre>
 
@@ -25552,7 +25583,7 @@ fetch(url, {
         &quot;status_label&quot;: &quot;In afwachting&quot;,
         &quot;invitation_expires_at&quot;: &quot;2027-01-06T10:00:00+01:00&quot;,
         &quot;since&quot;: null,
-        &quot;valid_until&quot;: &quot;2027-12-30T23:59:59+01:00&quot;
+        &quot;valid_until&quot;: null
     }
 }</code>
  </pre>
@@ -25580,12 +25611,35 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
+            <p>Example response (422, financial without dossier):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Financi&euml;le gegevens kunnen alleen samen met het dossier worden gedeeld.&quot;,
+    &quot;errors&quot;: {
+        &quot;permissions&quot;: [
+            &quot;Financi&euml;le gegevens kunnen alleen samen met het dossier worden gedeeld.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
             <p>Example response (429, Too many invitations today):</p>
         </blockquote>
                 <pre>
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;U hebt vandaag het maximale aantal uitnodigingen verstuurd.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Keycloak or the portal unreachable; nothing stored):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Uitnodigen lukt nu niet. Probeer het later opnieuw.&quot;
 }</code>
  </pre>
     </span>
@@ -25719,7 +25773,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="gemachtigde@example.com"
                data-component="body">
     <br>
-<p>Address of the recipient; the same as the address of their portal account. This field is required when <code>contact_id</code> is not present. Het veld value moet een geldig e-mailadres zijn. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>gemachtigde@example.com</code></p>
+<p>Address of the recipient. With a portal account: the address of that account. Without one the CRM creates an account for it and mails the activation link with the invitation; the answer is the same in both cases. This field is required when <code>contact_id</code> is not present. Het veld value moet een geldig e-mailadres zijn. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>gemachtigde@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
@@ -25745,9 +25799,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
                name="permissions[1]"                data-endpoint="POSTapi-patient-me-mandates-invitations"
                data-component="body">
     <br>
-<p>dossier, documents or messages.</p>
+<p>dossier, documents, messages or financial.</p>
 Must be one of:
-<ul style="list-style-type: square;"><li><code>dossier</code></li> <li><code>documents</code></li> <li><code>messages</code></li></ul>
+<ul style="list-style-type: square;"><li><code>dossier</code></li> <li><code>documents</code></li> <li><code>messages</code></li> <li><code>financial</code></li></ul>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>can_act</code></b>&nbsp;&nbsp;
@@ -25781,7 +25835,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Last day of the mandate (Y-m-d), at most and by default 12 months ahead. Must be a valid date in the format <code>Y-m-d</code>. Het veld value moet een datum zijn na <code>today</code>. Het veld value moet een datum zijn op of vóór <code>2027-12-29</code>.</p>
+<p>Optional last day of the mandate (Y-m-d, after today, no maximum); it ends at the end of that day in Europe/Amsterdam. Leave out for a mandate until it is revoked. Must be a valid date in the format <code>Y-m-d</code>. Het veld value moet een datum zijn na <code>today</code>.</p>
         </div>
         </form>
 
@@ -26130,9 +26184,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: dd7f9cf6-0452-42fc-849b-7cf1931f394c
+x-request-id: d9804bf6-65bd-405b-8813-fba2937a3ceb
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 19
+x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -26247,6 +26301,250 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Example: <code>7</code></p>
             </div>
                     </form>
+
+                    <h2 id="patient-mandates-PATCHapi-patient-me-mandates--mandateId-">Switch the financial right of a mandate on or off, only by the patient who gave it.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Read only: the delegate sees the payment status and outstanding amount in GET sales/{saleId}, the payments module
+in the context and (with <code>documents</code>) documents of type "Financieel". Off again: from the next call. Other rights
+cannot be changed: revoke and invite again. The same value again: 200 without a change in the logbook.</p>
+
+<span id="example-requests-PATCHapi-patient-me-mandates--mandateId-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PATCH \
+    "http://localhost/api/patient/me/mandates/7" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"financial\": true
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/mandates/7"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "financial": true
+};
+
+fetch(url, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PATCHapi-patient-me-mandates--mandateId-">
+            <blockquote>
+            <p>Example response (200, Changed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 7,
+        &quot;direction&quot;: &quot;outgoing&quot;,
+        &quot;name&quot;: &quot;Fictieve Gemachtigde&quot;,
+        &quot;email&quot;: &quot;gemachtigde@example.com&quot;,
+        &quot;contact_id&quot;: null,
+        &quot;purpose&quot;: &quot;Meekijken met mijn onderzoek&quot;,
+        &quot;sale&quot;: {
+            &quot;id&quot;: &quot;101&quot;,
+            &quot;label&quot;: &quot;Privatescan&quot;
+        },
+        &quot;permissions&quot;: [
+            &quot;dossier&quot;,
+            &quot;documents&quot;,
+            &quot;financial&quot;
+        ],
+        &quot;can_act&quot;: false,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;status_label&quot;: &quot;Actief&quot;,
+        &quot;invitation_expires_at&quot;: null,
+        &quot;since&quot;: &quot;2026-12-30T10:00:00+01:00&quot;,
+        &quot;valid_until&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token (an API key is not accepted)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, or not given by this patient (also for the delegate)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, Not pending or active):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze machtiging is niet meer actief.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Mandate without dossier):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Financi&euml;le gegevens kunnen alleen samen met het dossier worden gedeeld.&quot;,
+    &quot;errors&quot;: {
+        &quot;financial&quot;: [
+            &quot;Financi&euml;le gegevens kunnen alleen samen met het dossier worden gedeeld.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PATCHapi-patient-me-mandates--mandateId-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PATCHapi-patient-me-mandates--mandateId-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PATCHapi-patient-me-mandates--mandateId-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PATCHapi-patient-me-mandates--mandateId-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PATCHapi-patient-me-mandates--mandateId-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PATCHapi-patient-me-mandates--mandateId-" data-method="PATCH"
+      data-path="api/patient/me/mandates/{mandateId}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PATCHapi-patient-me-mandates--mandateId-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PATCHapi-patient-me-mandates--mandateId-"
+                    onclick="tryItOut('PATCHapi-patient-me-mandates--mandateId-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PATCHapi-patient-me-mandates--mandateId-"
+                    onclick="cancelTryOut('PATCHapi-patient-me-mandates--mandateId-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PATCHapi-patient-me-mandates--mandateId-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/patient/me/mandates/{mandateId}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="PATCHapi-patient-me-mandates--mandateId-"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PATCHapi-patient-me-mandates--mandateId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PATCHapi-patient-me-mandates--mandateId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>mandateId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="mandateId"                data-endpoint="PATCHapi-patient-me-mandates--mandateId-"
+               value="7"
+               data-component="url">
+    <br>
+<p>Example: <code>7</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>financial</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="PATCHapi-patient-me-mandates--mandateId-" style="display: none">
+            <input type="radio" name="financial"
+                   value="true"
+                   data-endpoint="PATCHapi-patient-me-mandates--mandateId-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PATCHapi-patient-me-mandates--mandateId-" style="display: none">
+            <input type="radio" name="financial"
+                   value="false"
+                   data-endpoint="PATCHapi-patient-me-mandates--mandateId-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>True: the delegate also sees the payment status, the outstanding amount and (with <code>documents</code>) documents of type "Financieel"; read only. False: not any more, from the next call. Only for a mandate with <code>dossier</code>. Example: <code>true</code></p>
+        </div>
+        </form>
 
                     <h2 id="patient-mandates-POSTapi-patient-me-mandates--mandateId--revoke">End an accepted mandate at once, as the patient or as the delegate. Repeating gives the same answer.</h2>
 
@@ -26459,7 +26757,7 @@ fetch(url, {
         ],
         &quot;can_act&quot;: false,
         &quot;status&quot;: &quot;pending&quot;,
-        &quot;valid_until&quot;: &quot;2027-12-30T23:59:59+01:00&quot;
+        &quot;valid_until&quot;: null
     }
 }</code>
  </pre>
@@ -26470,6 +26768,15 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;Deze uitnodiging hoort bij een ander account.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Address of the account not verified):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Bevestig eerst het e-mailadres van uw account.&quot;
 }</code>
  </pre>
             <blockquote>
@@ -26580,13 +26887,37 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-                    <h2 id="patient-mandates-POSTapi-patient-me-mandate-invitations-accept">Accept the invitation; access starts now. Repeating by the same person gives the same answer.</h2>
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>valid_until</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Optional end (ISO 8601); null: until revoked.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-mandates-POSTapi-patient-me-mandate-invitations-accept">Accept the invitation; access starts now. Repeating by the same person gives the same answer.</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-
+<p>Two paths, one call: a recipient who already had an account logs in with it; a recipient for whom the CRM made an
+account first activates it with the link from the same mail (screen of the portal), then logs in and accepts. No
+age or date of birth is asked. Until this call the account gives no access to the dossier.</p>
 
 <span id="example-requests-POSTapi-patient-me-mandate-invitations-accept">
 <blockquote>Example request:</blockquote>
@@ -26629,6 +26960,36 @@ fetch(url, {
 
 <span id="example-responses-POSTapi-patient-me-mandate-invitations-accept">
             <blockquote>
+            <p>Example response (200, Accepted):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 7,
+        &quot;direction&quot;: &quot;incoming&quot;,
+        &quot;name&quot;: &quot;Fictieve Pati&euml;nt&quot;,
+        &quot;email&quot;: null,
+        &quot;contact_id&quot;: null,
+        &quot;purpose&quot;: &quot;Meekijken met mijn onderzoek&quot;,
+        &quot;sale&quot;: {
+            &quot;id&quot;: &quot;101&quot;,
+            &quot;label&quot;: &quot;Privatescan&quot;
+        },
+        &quot;permissions&quot;: [
+            &quot;dossier&quot;,
+            &quot;documents&quot;
+        ],
+        &quot;can_act&quot;: false,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;status_label&quot;: &quot;Actief&quot;,
+        &quot;invitation_expires_at&quot;: null,
+        &quot;since&quot;: &quot;2026-12-30T10:00:00+01:00&quot;,
+        &quot;valid_until&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
             <p>Example response (403, Logged in with another address):</p>
         </blockquote>
                 <pre>
@@ -26638,26 +26999,21 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
+            <p>Example response (403, Address of the account not verified):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Bevestig eerst het e-mailadres van uw account.&quot;
+}</code>
+ </pre>
+            <blockquote>
             <p>Example response (404, Unknown, used, cancelled or lapsed token):</p>
         </blockquote>
                 <pre>
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;Not Found&quot;
-}</code>
- </pre>
-            <blockquote>
-            <p>Example response (422, Minor or unknown date of birth):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Een machtiging kan alleen tussen personen van 18 jaar en ouder met een bekende geboortedatum. Neem contact met ons op.&quot;,
-    &quot;errors&quot;: {
-        &quot;person&quot;: [
-            &quot;Een machtiging kan alleen tussen personen van 18 jaar en ouder met een bekende geboortedatum. Neem contact met ons op.&quot;
-        ]
-    }
 }</code>
  </pre>
     </span>
@@ -31340,9 +31696,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 483710f5-0d7b-4bb5-8465-742387ffc461
+x-request-id: 21d3d88d-eaea-42a7-a896-226094d577de
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 14
+x-ratelimit-remaining: 48
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -32282,9 +32638,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 16ccc377-6911-4c57-b518-ab1eb658aa60
+x-request-id: 40ec9c17-6a20-4ce2-9e7a-6ae42abaf862
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 10
+x-ratelimit-remaining: 44
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33221,9 +33577,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 37abfbb4-f566-4f54-be2d-65603e150828
+x-request-id: bd11cbb0-903f-40bb-bceb-c314f7ae6fe0
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 13
+x-ratelimit-remaining: 47
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33436,7 +33792,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-29T23:57:15\",
+        \"onboarding_completed_at\": \"2026-12-30T01:14:28\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -33459,7 +33815,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-29T23:57:15",
+        "onboarding_completed_at": "2026-12-30T01:14:28",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -33642,10 +33998,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient-me-preferences"
-               value="2026-12-29T23:57:15"
+               value="2026-12-30T01:14:28"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-29T23:57:15</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:14:28</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -33766,9 +34122,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: fd321a4c-223b-46f7-b538-982bc49bdf1b
+x-request-id: ec900d0f-d97a-4112-9214-6c01b051ca5a
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 9
+x-ratelimit-remaining: 43
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33981,7 +34337,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-29T23:57:15\",
+        \"onboarding_completed_at\": \"2026-12-30T01:14:28\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -34004,7 +34360,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-29T23:57:15",
+        "onboarding_completed_at": "2026-12-30T01:14:28",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -34187,10 +34543,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-29T23:57:15"
+               value="2026-12-30T01:14:28"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-29T23:57:15</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:14:28</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -34281,7 +34637,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 <p>Values:</p>
 <ul>
 <li><code>access.relation</code>: <code>self</code> (the caller is a person on the sale) or <code>delegate</code> (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; <code>scopes</code> are those of the mandate and <code>actions</code> is empty for a read-only mandate).</li>
-<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, payments, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation).</li>
+<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
 <li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>; always in this order.</li>
 <li><code>actions[].id</code>: <code>upload_document</code> (POST documents), <code>start_conversation</code> (POST conversations); send <code>params</code> with the other fields of that endpoint.</li>
 </ul>
@@ -34349,7 +34705,8 @@ fetch(url, {
             &quot;scopes&quot;: [
                 &quot;dossier&quot;,
                 &quot;documents&quot;,
-                &quot;messages&quot;
+                &quot;messages&quot;,
+                &quot;financial&quot;
             ]
         },
         &quot;modules&quot;: [
@@ -34439,7 +34796,8 @@ fetch(url, {
             &quot;scopes&quot;: [
                 &quot;dossier&quot;,
                 &quot;documents&quot;,
-                &quot;messages&quot;
+                &quot;messages&quot;,
+                &quot;financial&quot;
             ]
         },
         &quot;modules&quot;: [
@@ -34731,7 +35089,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Effective access <code>{relation, scopes}</code>. relation: self, delegate. scopes: subset of dossier, documents, messages, in that order.</p>
+<p>Effective access <code>{relation, scopes}</code>. relation: self, delegate. scopes: subset of dossier, documents, messages, financial, in that order.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>modules</code></b>&nbsp;&nbsp;
@@ -34849,6 +35207,51 @@ fetch(url, {
         &quot;features&quot;: [
             &quot;forms&quot;,
             &quot;payments&quot;,
+            &quot;results&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Delegate with dossier but without the financial right (patient/me/mandates/{mandateId}/sales/{saleId})):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;101&quot;,
+        &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;,
+        &quot;description&quot;: &quot;Ingepland, afspraak op 12 jan 2027&quot;,
+        &quot;department&quot;: {
+            &quot;id&quot;: &quot;privatescan&quot;,
+            &quot;label&quot;: &quot;Privatescan&quot;
+        },
+        &quot;type&quot;: {
+            &quot;id&quot;: &quot;1&quot;,
+            &quot;label&quot;: &quot;Total Bodyscan&quot;
+        },
+        &quot;status&quot;: {
+            &quot;id&quot;: &quot;scheduled&quot;,
+            &quot;label&quot;: &quot;Ingepland&quot;
+        },
+        &quot;is_closed&quot;: false,
+        &quot;started_at&quot;: &quot;2026-11-02T10:00:00+01:00&quot;,
+        &quot;closed_at&quot;: null,
+        &quot;clinic&quot;: {
+            &quot;id&quot;: &quot;5&quot;,
+            &quot;label&quot;: &quot;Evidia Essen&quot;
+        },
+        &quot;next_appointment&quot;: {
+            &quot;id&quot;: &quot;order-77&quot;,
+            &quot;label&quot;: &quot;12 jan 2027, Evidia Essen&quot;,
+            &quot;start_at&quot;: &quot;2027-01-12T09:00:00+01:00&quot;
+        },
+        &quot;counts&quot;: {
+            &quot;documents&quot;: 1,
+            &quot;appointments&quot;: 1
+        },
+        &quot;features&quot;: [
+            &quot;forms&quot;,
             &quot;results&quot;
         ]
     }
@@ -35101,7 +35504,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Number of published <code>documents</code> and <code>appointments</code> in this sale.</p>
+<p>Number of published <code>documents</code> and <code>appointments</code> in this sale. For a delegate: <code>documents</code> null without the documents right, and without the financial right documents of type "Financieel" are not counted.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>payment_status</code></b>&nbsp;&nbsp;
@@ -35109,7 +35512,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay.</p>
+<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay. Left out (not null) for a delegate without the financial right.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>outstanding_amount</code></b>&nbsp;&nbsp;
@@ -35117,7 +35520,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Amount still to pay <code>{amount, currency}</code>; amount in cents (never below 0), currency EUR. Null when payment_status is null.</p>
+<p>Amount still to pay <code>{amount, currency}</code>; amount in cents (never below 0), currency EUR. Null when payment_status is null. Left out for a delegate without the financial right.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>features</code></b>&nbsp;&nbsp;
@@ -35125,7 +35528,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department.</p>
+<p>Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department. Without <code>payments</code> for a delegate without the financial right.</p>
                     </div>
                                     </details>
         </div>
@@ -35756,6 +36159,51 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
+            <p>Example response (200, Delegate with dossier but without the financial right (patient/me/mandates/{mandateId}/sales/{saleId})):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;101&quot;,
+        &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;,
+        &quot;description&quot;: &quot;Ingepland, afspraak op 12 jan 2027&quot;,
+        &quot;department&quot;: {
+            &quot;id&quot;: &quot;privatescan&quot;,
+            &quot;label&quot;: &quot;Privatescan&quot;
+        },
+        &quot;type&quot;: {
+            &quot;id&quot;: &quot;1&quot;,
+            &quot;label&quot;: &quot;Total Bodyscan&quot;
+        },
+        &quot;status&quot;: {
+            &quot;id&quot;: &quot;scheduled&quot;,
+            &quot;label&quot;: &quot;Ingepland&quot;
+        },
+        &quot;is_closed&quot;: false,
+        &quot;started_at&quot;: &quot;2026-11-02T10:00:00+01:00&quot;,
+        &quot;closed_at&quot;: null,
+        &quot;clinic&quot;: {
+            &quot;id&quot;: &quot;5&quot;,
+            &quot;label&quot;: &quot;Evidia Essen&quot;
+        },
+        &quot;next_appointment&quot;: {
+            &quot;id&quot;: &quot;order-77&quot;,
+            &quot;label&quot;: &quot;12 jan 2027, Evidia Essen&quot;,
+            &quot;start_at&quot;: &quot;2027-01-12T09:00:00+01:00&quot;
+        },
+        &quot;counts&quot;: {
+            &quot;documents&quot;: 1,
+            &quot;appointments&quot;: 1
+        },
+        &quot;features&quot;: [
+            &quot;forms&quot;,
+            &quot;results&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
                 <pre>
@@ -35990,7 +36438,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Number of published <code>documents</code> and <code>appointments</code> in this sale.</p>
+<p>Number of published <code>documents</code> and <code>appointments</code> in this sale. For a delegate: <code>documents</code> null without the documents right, and without the financial right documents of type "Financieel" are not counted.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>payment_status</code></b>&nbsp;&nbsp;
@@ -35998,7 +36446,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay.</p>
+<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay. Left out (not null) for a delegate without the financial right.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>outstanding_amount</code></b>&nbsp;&nbsp;
@@ -36006,7 +36454,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Amount still to pay <code>{amount, currency}</code>; amount in cents (never below 0), currency EUR. Null when payment_status is null.</p>
+<p>Amount still to pay <code>{amount, currency}</code>; amount in cents (never below 0), currency EUR. Null when payment_status is null. Left out for a delegate without the financial right.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>features</code></b>&nbsp;&nbsp;
@@ -36014,7 +36462,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department.</p>
+<p>Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department. Without <code>payments</code> for a delegate without the financial right.</p>
                     </div>
                                     </details>
         </div>
@@ -36290,7 +36738,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 <p>Values:</p>
 <ul>
 <li><code>access.relation</code>: <code>self</code> (the caller is a person on the sale) or <code>delegate</code> (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; <code>scopes</code> are those of the mandate and <code>actions</code> is empty for a read-only mandate).</li>
-<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, payments, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation).</li>
+<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
 <li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>; always in this order.</li>
 <li><code>actions[].id</code>: <code>upload_document</code> (POST documents), <code>start_conversation</code> (POST conversations); send <code>params</code> with the other fields of that endpoint.</li>
 </ul>
@@ -36358,7 +36806,8 @@ fetch(url, {
             &quot;scopes&quot;: [
                 &quot;dossier&quot;,
                 &quot;documents&quot;,
-                &quot;messages&quot;
+                &quot;messages&quot;,
+                &quot;financial&quot;
             ]
         },
         &quot;modules&quot;: [
@@ -36448,7 +36897,8 @@ fetch(url, {
             &quot;scopes&quot;: [
                 &quot;dossier&quot;,
                 &quot;documents&quot;,
-                &quot;messages&quot;
+                &quot;messages&quot;,
+                &quot;financial&quot;
             ]
         },
         &quot;modules&quot;: [
@@ -36728,7 +37178,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Effective access <code>{relation, scopes}</code>. relation: self, delegate. scopes: subset of dossier, documents, messages, in that order.</p>
+<p>Effective access <code>{relation, scopes}</code>. relation: self, delegate. scopes: subset of dossier, documents, messages, financial, in that order.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>modules</code></b>&nbsp;&nbsp;
@@ -37114,6 +37564,51 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
+            <p>Example response (200, Delegate with dossier but without the financial right (patient/me/mandates/{mandateId}/sales/{saleId})):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: &quot;101&quot;,
+        &quot;label&quot;: &quot;Total Bodyscan Royal+&quot;,
+        &quot;description&quot;: &quot;Ingepland, afspraak op 12 jan 2027&quot;,
+        &quot;department&quot;: {
+            &quot;id&quot;: &quot;privatescan&quot;,
+            &quot;label&quot;: &quot;Privatescan&quot;
+        },
+        &quot;type&quot;: {
+            &quot;id&quot;: &quot;1&quot;,
+            &quot;label&quot;: &quot;Total Bodyscan&quot;
+        },
+        &quot;status&quot;: {
+            &quot;id&quot;: &quot;scheduled&quot;,
+            &quot;label&quot;: &quot;Ingepland&quot;
+        },
+        &quot;is_closed&quot;: false,
+        &quot;started_at&quot;: &quot;2026-11-02T10:00:00+01:00&quot;,
+        &quot;closed_at&quot;: null,
+        &quot;clinic&quot;: {
+            &quot;id&quot;: &quot;5&quot;,
+            &quot;label&quot;: &quot;Evidia Essen&quot;
+        },
+        &quot;next_appointment&quot;: {
+            &quot;id&quot;: &quot;order-77&quot;,
+            &quot;label&quot;: &quot;12 jan 2027, Evidia Essen&quot;,
+            &quot;start_at&quot;: &quot;2027-01-12T09:00:00+01:00&quot;
+        },
+        &quot;counts&quot;: {
+            &quot;documents&quot;: 1,
+            &quot;appointments&quot;: 1
+        },
+        &quot;features&quot;: [
+            &quot;forms&quot;,
+            &quot;results&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
                 <pre>
@@ -37348,7 +37843,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Number of published <code>documents</code> and <code>appointments</code> in this sale.</p>
+<p>Number of published <code>documents</code> and <code>appointments</code> in this sale. For a delegate: <code>documents</code> null without the documents right, and without the financial right documents of type "Financieel" are not counted.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>payment_status</code></b>&nbsp;&nbsp;
@@ -37356,7 +37851,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay.</p>
+<p>Payment status <code>{id, label}</code>. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay. Left out (not null) for a delegate without the financial right.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>outstanding_amount</code></b>&nbsp;&nbsp;
@@ -37364,7 +37859,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Amount still to pay <code>{amount, currency}</code>; amount in cents (never below 0), currency EUR. Null when payment_status is null.</p>
+<p>Amount still to pay <code>{amount, currency}</code>; amount in cents (never below 0), currency EUR. Null when payment_status is null. Left out for a delegate without the financial right.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>features</code></b>&nbsp;&nbsp;
@@ -37372,7 +37867,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department.</p>
+<p>Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department. Without <code>payments</code> for a delegate without the financial right.</p>
                     </div>
                                     </details>
         </div>
@@ -37648,7 +38143,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 <p>Values:</p>
 <ul>
 <li><code>access.relation</code>: <code>self</code> (the caller is a person on the sale) or <code>delegate</code> (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; <code>scopes</code> are those of the mandate and <code>actions</code> is empty for a read-only mandate).</li>
-<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, payments, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation).</li>
+<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
 <li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>; always in this order.</li>
 <li><code>actions[].id</code>: <code>upload_document</code> (POST documents), <code>start_conversation</code> (POST conversations); send <code>params</code> with the other fields of that endpoint.</li>
 </ul>
@@ -37716,7 +38211,8 @@ fetch(url, {
             &quot;scopes&quot;: [
                 &quot;dossier&quot;,
                 &quot;documents&quot;,
-                &quot;messages&quot;
+                &quot;messages&quot;,
+                &quot;financial&quot;
             ]
         },
         &quot;modules&quot;: [
@@ -37806,7 +38302,8 @@ fetch(url, {
             &quot;scopes&quot;: [
                 &quot;dossier&quot;,
                 &quot;documents&quot;,
-                &quot;messages&quot;
+                &quot;messages&quot;,
+                &quot;financial&quot;
             ]
         },
         &quot;modules&quot;: [
@@ -38086,7 +38583,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Effective access <code>{relation, scopes}</code>. relation: self, delegate. scopes: subset of dossier, documents, messages, in that order.</p>
+<p>Effective access <code>{relation, scopes}</code>. relation: self, delegate. scopes: subset of dossier, documents, messages, financial, in that order.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>modules</code></b>&nbsp;&nbsp;

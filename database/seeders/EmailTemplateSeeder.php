@@ -229,6 +229,42 @@ HTML,
 HTML,
             ],
 
+            // ── Patiënt: uitnodiging voor een machtiging, ontvanger zonder account ─
+            // Variables: recipient_name, holder_name, activation_url, accept_url, link_valid_days
+            [
+                'name'        => 'Patiënt uitnodiging machtiging met nieuw account',
+                'code'        => EmailTemplateCode::PATIENT_MANDATE_INVITATION_NEW_ACCOUNT->value,
+                'type'        => $patient,
+                'language'    => $nl,
+                'departments' => $allDepartments,
+                'subject'     => 'Uitnodiging voor het patiëntportaal',
+                'content'     => <<<'HTML'
+<p>Beste {{ recipient_name }},</p>
+<p>{{ holder_name }} nodigt u uit om mee te kijken in het patiëntportaal. Daarvoor hebben we een account voor u aangemaakt.</p>
+<p>1. <a href="{{ activation_url }}">Activeer uw account</a> en kies een wachtwoord.</p>
+<p>2. <a href="{{ accept_url }}">Bekijk de uitnodiging</a> en kies of u die accepteert.</p>
+<p>U ziet pas iets als u de uitnodiging accepteert. De uitnodiging is <strong>{{ link_valid_days }} dagen</strong> geldig en alleen voor u bedoeld. Kent u de afzender niet? Dan kunt u deze e-mail negeren.</p>
+<p>Met vriendelijke groet,<br>Privatescan / Herniapoli</p>
+HTML,
+            ],
+
+            // ── Patiënt: herinnering aan een actieve machtiging (neutraal) ─────────
+            // Variables: holder_name, recipient_name, since, portal_url. Bewust zonder dossier, product, doel of document.
+            [
+                'name'        => 'Patiënt herinnering machtiging',
+                'code'        => EmailTemplateCode::PATIENT_MANDATE_REMINDER->value,
+                'type'        => $patient,
+                'language'    => $nl,
+                'departments' => $allDepartments,
+                'subject'     => 'Herinnering: wie kan meekijken in uw patiëntportaal',
+                'content'     => <<<'HTML'
+<p>Beste {{ holder_name }},</p>
+<p>{{ recipient_name }} kan sinds {{ since }} met uw machtiging meekijken in het patiëntportaal.</p>
+<p>Is dat nog steeds de bedoeling? Dan hoeft u niets te doen. Wilt u dat niet meer? <a href="{{ portal_url }}">Trek de machtiging in</a>.</p>
+<p>Met vriendelijke groet,<br>Privatescan / Herniapoli</p>
+HTML,
+            ],
+
             // ── Patiënt: nieuw loginadres bevestigen (naar het nieuwe adres) ───────
             // Variables: person_name, verify_url, link_valid_hours
             [

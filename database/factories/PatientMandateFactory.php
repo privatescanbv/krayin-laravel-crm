@@ -29,7 +29,8 @@ class PatientMandateFactory extends Factory
             'can_act'               => false,
             'token_hash'            => hash('sha256', Str::random(64)),
             'invitation_expires_at' => now()->addDays(7),
-            'valid_until'           => now()->addMonths(6),
+            // Until revoked, the default since the decisions of 29-12.
+            'valid_until'           => null,
         ];
     }
 

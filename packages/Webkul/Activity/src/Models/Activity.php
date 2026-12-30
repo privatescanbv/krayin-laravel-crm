@@ -520,6 +520,15 @@ class Activity extends Model implements ActivityContract
     }
 
     /**
+     * Without documents of type "Financieel" (invoices, order confirmations): for a delegate without the financial right
+     * (ticket PatientPortaal 23). Activities without a type stay.
+     */
+    public function scopeWithoutFinancialDocuments(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('documentType', fn (Builder $q) => $q->where('key', DocumentType::KEY_FINANCIAL));
+    }
+
+    /**
      * Same rule as {@see scopeVisibleInPatientPortal()} for the clinic portal.
      */
     public function scopeVisibleInClinicPortal(Builder $query): Builder

@@ -175,6 +175,7 @@ Route::prefix('patient/me')
         Route::post('mandates/invitations/{mandateId}/resend', [PatientMandateController::class, 'resend'])->name('mandates.invitations.resend');
         Route::post('mandates/invitations/{mandateId}/cancel', [PatientMandateController::class, 'cancel'])->name('mandates.invitations.cancel');
         Route::get('mandates/{mandateId}', [PatientMandateController::class, 'show'])->name('mandates.show');
+        Route::patch('mandates/{mandateId}', [PatientMandateController::class, 'update'])->name('mandates.update');
         Route::post('mandates/{mandateId}/revoke', [PatientMandateController::class, 'revoke'])->name('mandates.revoke');
 
         // POST, also to view: the token stays out of URLs and logs.
@@ -194,6 +195,7 @@ Route::prefix('patient/me')
         Route::prefix('mandates/{mandateId}')->name('mandate-access.')->group(function (): void {
             Route::get('sales/{saleId}/context', [PatientSalesController::class, 'context'])->middleware('patient.mandate')->name('sales.context');
 
+            // Payment status and outstanding amount in sales/{saleId} only with the financial right (read only); no payment routes.
             Route::middleware('patient.mandate:dossier')->group(function (): void {
                 Route::get('sales/{saleId}', [PatientSalesController::class, 'show'])->name('sales.show');
                 Route::get('sales/{saleId}/timeline', [PatientSalesController::class, 'timeline'])->name('sales.timeline');

@@ -2,6 +2,7 @@
 
 use App\Actions\Persons\DeletePortalAccountAction;
 use App\Enums\PortalRevocationReason;
+use App\Services\PatientPortal\PatientMandateService;
 use App\Services\PersonKeycloakService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\Config;
@@ -43,7 +44,7 @@ test('deleting portal account deactivates person, clears keycloak id and passwor
         ]);
 
     $activityRepository = app(ActivityRepository::class);
-    $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository);
+    $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository, app(PatientMandateService::class));
 
     $result = $action->execute($person);
 
@@ -73,7 +74,7 @@ test('deleting portal account with reason creates audit activity', function () {
         ->andReturn(['success' => true]);
 
     $activityRepository = app(ActivityRepository::class);
-    $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository);
+    $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository, app(PatientMandateService::class));
 
     $result = $action->execute(
         $person,
@@ -114,7 +115,7 @@ test('deleting portal account with deactivatePerson false keeps person active', 
         ->andReturn(['success' => true]);
 
     $activityRepository = app(ActivityRepository::class);
-    $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository);
+    $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository, app(PatientMandateService::class));
 
     $result = $action->execute($person, null, null, false);
 
@@ -140,7 +141,7 @@ test('a user that is missing in keycloak is unlinked but still reported as error
         'user_missing' => true,
     ]);
 
-    $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class));
+    $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class), app(PatientMandateService::class));
 
     $result = $action->execute($person, null, null, false);
 
@@ -158,7 +159,7 @@ test('another keycloak error keeps the link', function () {
         'message' => 'Kon niet authenticeren met Keycloak admin.',
     ]);
 
-    $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class));
+    $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class), app(PatientMandateService::class));
 
     expect($action->execute($person)['success'])->toBeFalse()
         ->and($person->fresh()->keycloak_user_id)->toBe('kc-user-1');

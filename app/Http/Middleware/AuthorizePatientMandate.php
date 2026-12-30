@@ -6,6 +6,7 @@ use App\Enums\PatientAccessEvent;
 use App\Enums\PatientAccessOutcome;
 use App\Models\PatientMandate;
 use App\Services\PatientPortal\PatientMandateService;
+use App\Services\PatientPortal\PatientSaleAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -59,6 +60,14 @@ class AuthorizePatientMandate
     public static function mandate(Request $request): ?PatientMandate
     {
         return $request->attributes->get(self::ATTRIBUTE);
+    }
+
+    /**
+     * The effective access of this request: that of the mandate, or full access when the patient calls for themselves.
+     */
+    public static function access(Request $request): PatientSaleAccess
+    {
+        return self::mandate($request)?->access() ?? PatientSaleAccess::self();
     }
 
     public function handle(Request $request, Closure $next, ?string $scope = null, ?string $act = null): Response

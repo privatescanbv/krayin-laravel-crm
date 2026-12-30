@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Log;
 use Webkul\Contact\Models\Person;
 
 /**
- * Keycloak admin calls for the login address of a portal account (ticket PatientPortaal 30).
+ * Keycloak admin calls for the login address of a portal account (ticket PatientPortaal 30), and the account lookup
+ * for a mandate invitation (ticket PatientPortaal 23).
  *
  * Unlike {@see KeycloakService::getUserByEmail()} every outage or error answer is an exception, never "not found":
  * an address only counts as free when Keycloak answered. Nothing here logs an address or URL with an address; log
@@ -80,6 +81,35 @@ class PatientLoginKeycloakClient
         }
 
         return false;
+    }
+
+    /**
+     * The id of the Keycloak account with this address as e-mail or username, or null when Keycloak answered that there
+     * is none. An outage or error answer is an exception, never "no account".
+     *
+     * @throws PatientEmailChangeUnavailableException
+     */
+    public function accountIdByEmail(string $email): ?string
+    {
+        foreach (['email', 'username'] as $field) {
+            $response = $this->send(null, "{$field} search", fn (PendingRequest $http) => $http->get($this->usersUrl(), [
+                $field                => $email,
+                'exact'               => 'true',
+                'briefRepresentation' => 'true',
+            ]));
+
+            if (! $response->successful() || ! is_array($response->json())) {
+                $this->unavailable(null, "{$field} search failed with HTTP ".$response->status());
+            }
+
+            $id = $response->json('0.id');
+
+            if (is_string($id) && $id !== '') {
+                return $id;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -163,7 +193,7 @@ class PatientLoginKeycloakClient
      *
      * @throws PatientEmailChangeUnavailableException
      */
-    private function send(Person $person, string $what, Closure $request): Response
+    private function send(?Person $person, string $what, Closure $request): Response
     {
         try {
             return $request($this->http($person));
@@ -172,7 +202,7 @@ class PatientLoginKeycloakClient
         }
     }
 
-    private function http(Person $person): PendingRequest
+    private function http(?Person $person): PendingRequest
     {
         $token = $this->keycloakService->getAdminToken() ?? $this->unavailable($person, 'admin token unavailable');
 
@@ -189,9 +219,9 @@ class PatientLoginKeycloakClient
         return $this->usersUrl().'/'.rawurlencode((string) $person->keycloak_user_id);
     }
 
-    private function unavailable(Person $person, string $reason): never
+    private function unavailable(?Person $person, string $reason): never
     {
-        Log::warning('Patient login address: Keycloak unavailable', ['person_id' => $person->id, 'reason' => $reason]);
+        Log::warning('Patient login address: Keycloak unavailable', ['person_id' => $person?->id, 'reason' => $reason]);
 
         throw new PatientEmailChangeUnavailableException($reason);
     }

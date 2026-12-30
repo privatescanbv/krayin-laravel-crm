@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\Log;
 use Webkul\Contact\Models\Person;
 
 /**
- * Fetches a one-time password-setup URL from the patient portal for CRM emails.
+ * Fetches a one-time password-setup URL from the patient portal for CRM emails. Log lines carry ids, never the address
+ * or the link (also used for delegates of a mandate, ticket PatientPortaal 23).
  *
  * The portal reset-password page lets the patient set a new password without
  * typing the temporary Keycloak password. CRM remains the only mail sender.
@@ -23,7 +24,6 @@ class PatientPortalPasswordSetupLinkService
         if (empty($person->keycloak_user_id)) {
             Log::error('Patient portal password-setup link request failed: person has no keycloak user', [
                 'person_id' => $person->id,
-                'email'     => $email,
             ]);
 
             throw new PatientPortalPasswordSetupLinkException(
@@ -48,7 +48,6 @@ class PatientPortalPasswordSetupLinkService
             Log::error('Patient portal password-setup link request failed', [
                 'person_id'        => $person->id,
                 'keycloak_user_id' => $person->keycloak_user_id,
-                'email'            => $email,
                 'status'           => $response->status(),
                 'body'             => $response->body(),
             ]);
@@ -64,7 +63,6 @@ class PatientPortalPasswordSetupLinkService
             Log::error('Patient portal password-setup response missing reset_url', [
                 'person_id'        => $person->id,
                 'keycloak_user_id' => $person->keycloak_user_id,
-                'email'            => $email,
                 'body'             => $response->body(),
             ]);
 
@@ -76,7 +74,6 @@ class PatientPortalPasswordSetupLinkService
         Log::info('Patient portal password-setup link requested for onboarding mail', [
             'person_id'        => $person->id,
             'keycloak_user_id' => $person->keycloak_user_id,
-            'email'            => $email,
         ]);
 
         return $setupUrl;

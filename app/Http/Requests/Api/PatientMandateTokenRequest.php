@@ -28,6 +28,15 @@ class PatientMandateTokenRequest extends FormRequest
     }
 
     /**
+     * False only when the token says the address of the account is not verified; a token without the claim counts as
+     * verified (accounts made by the CRM are created verified).
+     */
+    public function accountEmailVerified(): bool
+    {
+        return $this->attributes->get('keycloak_token_email_verified') !== false;
+    }
+
+    /**
      * @return array<string, array{description: string, example: mixed}>
      */
     public function bodyParameters(): array

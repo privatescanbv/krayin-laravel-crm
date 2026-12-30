@@ -11,6 +11,8 @@ enum PatientAccessEvent: string
     case Invitation = 'invitation';
     case MandateGranted = 'mandate_granted';
     case MandateRevoked = 'mandate_revoked';
+    /** The patient changed the rights of a mandate (now only the financial right, ticket PatientPortaal 23). */
+    case MandateChanged = 'mandate_changed';
     case Viewed = 'viewed';
     case Downloaded = 'downloaded';
     case Changed = 'changed';

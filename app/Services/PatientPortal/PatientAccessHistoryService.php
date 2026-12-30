@@ -231,9 +231,13 @@ class PatientAccessHistoryService
         $mandateId = isset($additional['mandate_id']) ? (int) $additional['mandate_id'] : null;
         $actorPersonId = $additional['actor']['person_id'] ?? null;
         $isPatient = ($additional['audit'] ?? null) !== Activity::AUDIT_MANDATE_ACCESS && (int) $actorPersonId === $patient->id;
-        $actor = $isPatient
-            ? [self::ACTOR_PATIENT, (string) $patient->name]
-            : [self::ACTOR_DELEGATE, (string) ($additional['recipient_name'] ?? $mandateNames[$mandateId] ?? $this->nameFromTitle($row->title))];
+        // Ended by staff or the system (the portal account of the patient was revoked): never with a name.
+        $byStaff = in_array($additional['actor']['type'] ?? null, [PatientMandateService::ACTOR_STAFF, PatientMandateService::ACTOR_SYSTEM], true);
+        $actor = match (true) {
+            $byStaff   => [self::ACTOR_STAFF, $staffLabel],
+            $isPatient => [self::ACTOR_PATIENT, (string) $patient->name],
+            default    => [self::ACTOR_DELEGATE, (string) ($additional['recipient_name'] ?? $mandateNames[$mandateId] ?? $this->nameFromTitle($row->title))],
+        };
 
         return $this->item($row, $patient, ($additional['audit'] ?? null) === Activity::AUDIT_MANDATE_ACCESS ? 'access_log' : 'mandate_log',
             $actor, $event, $outcome, $object, $sales[(int) ($additional['sales_lead_id'] ?? 0)] ?? null, [

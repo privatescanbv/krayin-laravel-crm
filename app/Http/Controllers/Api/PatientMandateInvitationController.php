@@ -23,13 +23,16 @@ class PatientMandateInvitationController extends Controller
      *
      * @group Patient mandates
      *
-     * @response 200 scenario="Success" {"data":{"name":"Fictieve Patiënt","purpose":"Meekijken met mijn onderzoek","permissions":["dossier","documents"],"can_act":false,"status":"pending","valid_until":"2027-12-30T23:59:59+01:00"}}
+     * @responseField data.valid_until string|null Optional end (ISO 8601); null: until revoked.
+     *
+     * @response 200 scenario="Success" {"data":{"name":"Fictieve Patiënt","purpose":"Meekijken met mijn onderzoek","permissions":["dossier","documents"],"can_act":false,"status":"pending","valid_until":null}}
      * @response 403 scenario="Logged in with another address" {"message":"Deze uitnodiging hoort bij een ander account."}
+     * @response 403 scenario="Address of the account not verified" {"message":"Bevestig eerst het e-mailadres van uw account."}
      * @response 404 scenario="Unknown, used, cancelled or lapsed token" {"message":"Not Found"}
      */
     public function show(PatientMandateTokenRequest $request): JsonResponse
     {
-        $mandate = $this->mandates->invitationFor(ResolvePatientPerson::person($request), $request->accountEmail(), $request->validated('token'));
+        $mandate = $this->mandates->invitationFor(ResolvePatientPerson::person($request), $request->accountEmail(), $request->validated('token'), $request->accountEmailVerified());
 
         return response()->json(['data' => [
             'name'        => $mandate->person?->name,
@@ -37,23 +40,28 @@ class PatientMandateInvitationController extends Controller
             'permissions' => $mandate->permissions,
             'can_act'     => $mandate->can_act,
             'status'      => $mandate->status()->value,
-            'valid_until' => $mandate->valid_until->toIso8601String(),
+            'valid_until' => $mandate->valid_until?->setTimezone(config('app.timezone'))->toIso8601String(),
         ]]);
     }
 
     /**
      * Accept the invitation; access starts now. Repeating by the same person gives the same answer.
      *
+     * Two paths, one call: a recipient who already had an account logs in with it; a recipient for whom the CRM made an
+     * account first activates it with the link from the same mail (screen of the portal), then logs in and accepts. No
+     * age or date of birth is asked. Until this call the account gives no access to the dossier.
+     *
      * @group Patient mandates
      *
+     * @response 200 scenario="Accepted" {"data":{"id":7,"direction":"incoming","name":"Fictieve Patiënt","email":null,"contact_id":null,"purpose":"Meekijken met mijn onderzoek","sale":{"id":"101","label":"Privatescan"},"permissions":["dossier","documents"],"can_act":false,"status":"active","status_label":"Actief","invitation_expires_at":null,"since":"2026-12-30T10:00:00+01:00","valid_until":null}}
      * @response 403 scenario="Logged in with another address" {"message":"Deze uitnodiging hoort bij een ander account."}
+     * @response 403 scenario="Address of the account not verified" {"message":"Bevestig eerst het e-mailadres van uw account."}
      * @response 404 scenario="Unknown, used, cancelled or lapsed token" {"message":"Not Found"}
-     * @response 422 scenario="Minor or unknown date of birth" {"message":"Een machtiging kan alleen tussen personen van 18 jaar en ouder met een bekende geboortedatum. Neem contact met ons op.","errors":{"person":["Een machtiging kan alleen tussen personen van 18 jaar en ouder met een bekende geboortedatum. Neem contact met ons op."]}}
      */
     public function accept(PatientMandateTokenRequest $request): PatientMandateResource
     {
         return new PatientMandateResource(
-            $this->mandates->accept(ResolvePatientPerson::person($request), $request->accountEmail(), $request->validated('token')),
+            $this->mandates->accept(ResolvePatientPerson::person($request), $request->accountEmail(), $request->validated('token'), $request->accountEmailVerified()),
         );
     }
 
@@ -67,7 +75,7 @@ class PatientMandateInvitationController extends Controller
      */
     public function decline(PatientMandateTokenRequest $request): Response
     {
-        $this->mandates->decline(ResolvePatientPerson::person($request), $request->accountEmail(), $request->validated('token'));
+        $this->mandates->decline(ResolvePatientPerson::person($request), $request->accountEmail(), $request->validated('token'), $request->accountEmailVerified());
 
         return response()->noContent();
     }

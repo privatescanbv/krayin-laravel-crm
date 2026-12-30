@@ -39,7 +39,8 @@ class PatientMandateResource extends JsonResource
             'status_label'          => $status->label(),
             'invitation_expires_at' => $outgoing && $status === PatientMandateStatus::Pending ? $this->invitation_expires_at->toIso8601String() : null,
             'since'                 => $this->accepted_at?->toIso8601String(),
-            'valid_until'           => $this->valid_until->toIso8601String(),
+            // Null: until revoked.
+            'valid_until'           => $this->valid_until?->setTimezone(config('app.timezone'))->toIso8601String(),
         ];
     }
 }

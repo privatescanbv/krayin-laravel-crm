@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Privatescan CRM API Documentation",
-        "_postman_id": "617a544e-8f69-4f0a-bb1a-e8db580ae599",
+        "_postman_id": "0771c268-b4ed-493e-a0ba-a81b9bc2599d",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -116,7 +116,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "978ca90d-ef3d-4e65-ad76-06fe428c8598"
+                                    "value": "565f5139-4c60-4a69-aeb9-5fe0f3582e4b"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -124,7 +124,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "20"
+                                    "value": "54"
                                 }
                             ],
                             "code": 401,
@@ -1040,7 +1040,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "3dceea85-93d6-4334-9ade-23717d42a52a"
+                                    "value": "cf4b1599-c0e6-454e-a633-58845959ccf4"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1048,7 +1048,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "21"
+                                    "value": "55"
                                 }
                             ],
                             "code": 401,
@@ -1097,7 +1097,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"campaign_id\":\"69b238c0-e630-b733-2bb3-4fd85ff554da\",\"lead_source\":\"Herniapoli.nl\",\"kanaal_c\":\"website\",\"soort_aanvraag_c\":\"operatie\",\"salutation\":\"Dhr.\",\"first_name\":\"architecto\",\"last_name\":\"architecto\",\"birthdate\":\"2026-12-29\",\"email1\":\"zbailey@example.net\",\"phone_mobile\":\"0612345678\",\"primary_huisnr_c\":\"12\",\"primary_huisnr_toevoeging_c\":\"architecto\",\"primary_address_postalcode\":\"1234AB\",\"description\":\"Eius et animi quos velit et.\",\"diagnoseform_pdf_url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\",\"origin_form\":\"architecto\",\"source\":\"architecto\",\"medium\":\"architecto\",\"campaign\":\"architecto\",\"adgroup\":\"architecto\",\"utm_term\":\"architecto\",\"utm_content\":\"architecto\",\"utm_id\":\"architecto\",\"gclid\":\"architecto\",\"gbraid\":\"architecto\",\"wbraid\":\"architecto\",\"gad_source\":\"architecto\",\"gad_campaignid\":\"architecto\",\"landing_page\":\"architecto\",\"referrer\":\"architecto\",\"first_visit_at\":\"architecto\",\"last_visit_at\":\"architecto\",\"attribution_url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"}"
+                            "raw": "{\"campaign_id\":\"69b238c0-e630-b733-2bb3-4fd85ff554da\",\"lead_source\":\"Herniapoli.nl\",\"kanaal_c\":\"website\",\"soort_aanvraag_c\":\"operatie\",\"salutation\":\"Dhr.\",\"first_name\":\"architecto\",\"last_name\":\"architecto\",\"birthdate\":\"2026-12-30\",\"email1\":\"zbailey@example.net\",\"phone_mobile\":\"0612345678\",\"primary_huisnr_c\":\"12\",\"primary_huisnr_toevoeging_c\":\"architecto\",\"primary_address_postalcode\":\"1234AB\",\"description\":\"Eius et animi quos velit et.\",\"diagnoseform_pdf_url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\",\"origin_form\":\"architecto\",\"source\":\"architecto\",\"medium\":\"architecto\",\"campaign\":\"architecto\",\"adgroup\":\"architecto\",\"utm_term\":\"architecto\",\"utm_content\":\"architecto\",\"utm_id\":\"architecto\",\"gclid\":\"architecto\",\"gbraid\":\"architecto\",\"wbraid\":\"architecto\",\"gad_source\":\"architecto\",\"gad_campaignid\":\"architecto\",\"landing_page\":\"architecto\",\"referrer\":\"architecto\",\"first_visit_at\":\"architecto\",\"last_visit_at\":\"architecto\",\"attribution_url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"}"
                         },
                         "description": ""
                     },
@@ -1224,7 +1224,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "89b60cfd-ef70-4442-9407-a87d7fc1371f"
+                                    "value": "701de6af-ec03-4a38-843c-ad67aab9e6a4"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1232,7 +1232,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "25"
+                                    "value": "59"
                                 }
                             ],
                             "code": 401,
@@ -1489,7 +1489,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "fef1e4c1-3fe7-4327-8c32-e2de5f8f386e"
+                                    "value": "94d96904-a2d0-46b5-87d0-75cfbb680654"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1497,7 +1497,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "24"
+                                    "value": "58"
                                 }
                             ],
                             "code": 401,
@@ -1550,7 +1550,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "844032b9-e912-47e3-9d63-d74245227b3d"
+                                    "value": "ed04089b-cc99-4bd9-8811-79058d563c26"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1558,7 +1558,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "23"
+                                    "value": "57"
                                 }
                             ],
                             "code": 401,
@@ -1607,7 +1607,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1639,7 +1639,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "62150774-e6ce-45db-8114-a5af23d7706a"
+                                    "value": "d99b8c25-202d-49d9-a0b4-a32702aeced9"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1647,7 +1647,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "22"
+                                    "value": "56"
                                 }
                             ],
                             "code": 401,
@@ -1668,7 +1668,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 16,
+                                    "value": 1,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1686,7 +1686,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"type\":\"meeting\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-29 23:57:15\"}"
+                            "raw": "{\"type\":\"call\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 01:14:28\"}"
                         },
                         "description": ""
                     },
@@ -1850,7 +1850,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"level\":\"warning\",\"count\":27,\"app\":\"n\"}"
+                            "raw": "{\"level\":\"critical\",\"count\":27,\"app\":\"n\"}"
                         },
                         "description": "Recipients come from this app's FAILED_JOBS_ALERT_EMAIL, so callers cannot choose\naddresses or content.\n\nProtected by X-API-KEY (service-to-service)."
                     },
@@ -2732,7 +2732,7 @@
                                 {
                                     "key": "action",
                                     "value": "viewed",
-                                    "description": "Optional: invitation, mandate_granted, mandate_revoked, viewed, downloaded, changed, impersonation.",
+                                    "description": "Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation.",
                                     "disabled": false
                                 },
                                 {
@@ -3353,7 +3353,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "2225adaa-6fef-4d8d-bb35-28b35513ff87"
+                                    "value": "87a2f063-9093-4875-820d-8222e2783bd0"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3361,7 +3361,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "18"
+                                    "value": "52"
                                 }
                             ],
                             "code": 401,
@@ -3515,7 +3515,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "7594e4da-7122-4ab8-8870-9872eba14369"
+                                    "value": "6c41ccc4-c3a4-455d-a9a4-c0a0cd9b0691"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3523,7 +3523,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "16"
+                                    "value": "50"
                                 }
                             ],
                             "code": 401,
@@ -3756,7 +3756,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "d2a332ea-10ea-4f81-b14b-623832d9b397"
+                                    "value": "2250c800-91b8-403c-be77-ed57ec5e85bd"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3764,7 +3764,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "12"
+                                    "value": "46"
                                 }
                             ],
                             "code": 401,
@@ -4166,7 +4166,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4233,7 +4233,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"married_name_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"married_name\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4346,7 +4346,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4413,7 +4413,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"married_name_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"last_name\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4522,7 +4522,7 @@
                             }
                         ],
                         "body": null,
-                        "description": ""
+                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
                     },
                     "response": [
                         {
@@ -4607,7 +4607,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "f3f9fda2-04d8-4803-91d3-e07e1c1cb5ac"
+                                    "value": "23a6e6f8-c107-4c49-afe3-faa33e9c5386"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -4615,7 +4615,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "17"
+                                    "value": "51"
                                 }
                             ],
                             "code": 401,
@@ -4632,7 +4632,7 @@
                             "header": [],
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
-                            "name": "Not found"
+                            "name": "Not found, or for a delegate a document of type Financieel without the financial right"
                         }
                     ]
                 },
@@ -4799,7 +4799,7 @@
                             }
                         ],
                         "body": null,
-                        "description": ""
+                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
                     },
                     "response": [
                         {
@@ -5027,7 +5027,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "15d437cd-9d64-4533-84d5-1b5a0c8874f5"
+                                    "value": "111c77ea-b5a9-469f-b556-fb5da1cbb052"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5035,7 +5035,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "15"
+                                    "value": "49"
                                 }
                             ],
                             "code": 401,
@@ -5052,7 +5052,7 @@
                             "header": [],
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
-                            "name": "Not found"
+                            "name": "Not found, or for a delegate a document of type Financieel without the financial right"
                         }
                     ]
                 },
@@ -5174,7 +5174,7 @@
                             }
                         ],
                         "body": null,
-                        "description": ""
+                        "description": "A delegate (patient\/me\/mandates\/{mandateId}\/documents) sees documents of type \"Financieel\" (invoices, order\nconfirmations) only with both the documents and the financial right, also when asking for that type."
                     },
                     "response": [
                         {
@@ -5402,7 +5402,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "862165a9-b5a9-4885-b42f-d810249efb8c"
+                                    "value": "28e4ea07-e12e-4b8c-9704-0c5b611a3b7a"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5410,7 +5410,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "11"
+                                    "value": "45"
                                 }
                             ],
                             "code": 401,
@@ -5427,7 +5427,7 @@
                             "header": [],
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
-                            "name": "Not found"
+                            "name": "Not found, or for a delegate a document of type Financieel without the financial right"
                         }
                     ]
                 },
@@ -6290,7 +6290,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":[{\"id\":7,\"direction\":\"outgoing\",\"name\":\"Fictieve Gemachtigde\",\"email\":\"gemachtigde@example.com\",\"contact_id\":null,\"purpose\":\"Meekijken met mijn onderzoek\",\"sale\":{\"id\":\"101\",\"label\":\"Privatescan\"},\"permissions\":[\"dossier\",\"documents\"],\"can_act\":false,\"status\":\"active\",\"status_label\":\"Actief\",\"invitation_expires_at\":null,\"since\":\"2026-12-30T10:00:00+01:00\",\"valid_until\":\"2027-12-30T23:59:59+01:00\"}]}",
+                            "body": "{\"data\":[{\"id\":7,\"direction\":\"outgoing\",\"name\":\"Fictieve Gemachtigde\",\"email\":\"gemachtigde@example.com\",\"contact_id\":null,\"purpose\":\"Meekijken met mijn onderzoek\",\"sale\":{\"id\":\"101\",\"label\":\"Privatescan\"},\"permissions\":[\"dossier\",\"documents\"],\"can_act\":false,\"status\":\"active\",\"status_label\":\"Actief\",\"invitation_expires_at\":null,\"since\":\"2026-12-30T10:00:00+01:00\",\"valid_until\":null}]}",
                             "name": "Success"
                         },
                         {
@@ -6325,14 +6325,14 @@
                             "mode": "raw",
                             "raw": "{\"sale_id\":101,\"name\":\"Fictieve Gemachtigde\",\"email\":\"gemachtigde@example.com\",\"purpose\":\"Meekijken met mijn onderzoek\",\"permissions\":[\"dossier\"],\"can_act\":false}"
                         },
-                        "description": "No access until the invited person accepts, logged in with the invited address. The answer never tells whether the\naddress has an account. The same request again returns the open mandate (200) without a second mail."
+                        "description": "No access until the invited person accepts, logged in with the invited address. The CRM asks Keycloak whether the\naddress has a portal account:\n- with an account: the invitation mail; the recipient logs in with that account and accepts;\n- without one: the CRM creates an account through the activation flow (no own dossier, no sales) and sends one\n  mail with the activation link and the invitation link; the recipient activates, logs in and accepts.\n\nThe answer (status and content) is the same for both, so it never tells whether the address has an account. The\nsame request again returns the open mandate (200) without a second mail or account. No age check. Without\n`valid_until` the mandate runs until it is revoked; the patient gets a reminder every 6 months (configurable).\nKeycloak or the portal unreachable: 503 and nothing stored or mailed; send the same request again later."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 201,
-                            "body": "{\"data\":{\"id\":7,\"direction\":\"outgoing\",\"name\":\"Fictieve Gemachtigde\",\"email\":\"gemachtigde@example.com\",\"contact_id\":null,\"purpose\":\"Meekijken met mijn onderzoek\",\"sale\":{\"id\":\"101\",\"label\":\"Privatescan\"},\"permissions\":[\"dossier\",\"documents\"],\"can_act\":false,\"status\":\"pending\",\"status_label\":\"In afwachting\",\"invitation_expires_at\":\"2027-01-06T10:00:00+01:00\",\"since\":null,\"valid_until\":\"2027-12-30T23:59:59+01:00\"}}",
-                            "name": "Invited"
+                            "body": "{\"data\":{\"id\":7,\"direction\":\"outgoing\",\"name\":\"Fictieve Gemachtigde\",\"email\":\"gemachtigde@example.com\",\"contact_id\":null,\"purpose\":\"Meekijken met mijn onderzoek\",\"sale\":{\"id\":\"101\",\"label\":\"Privatescan\"},\"permissions\":[\"dossier\",\"documents\"],\"can_act\":false,\"status\":\"pending\",\"status_label\":\"In afwachting\",\"invitation_expires_at\":\"2027-01-06T10:00:00+01:00\",\"since\":null,\"valid_until\":null}}",
+                            "name": "Invited (with or without an existing account: the same answer)"
                         },
                         {
                             "header": [],
@@ -6348,9 +6348,21 @@
                         },
                         {
                             "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Financi\u00eble gegevens kunnen alleen samen met het dossier worden gedeeld.\",\"errors\":{\"permissions\":[\"Financi\u00eble gegevens kunnen alleen samen met het dossier worden gedeeld.\"]}}",
+                            "name": "financial without dossier"
+                        },
+                        {
+                            "header": [],
                             "code": 429,
                             "body": "{\"message\":\"U hebt vandaag het maximale aantal uitnodigingen verstuurd.\"}",
                             "name": "Too many invitations today"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"message\":\"Uitnodigen lukt nu niet. Probeer het later opnieuw.\"}",
+                            "name": "Keycloak or the portal unreachable; nothing stored"
                         }
                     ]
                 },
@@ -6478,7 +6490,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "dd7f9cf6-0452-42fc-849b-7cf1931f394c"
+                                    "value": "d9804bf6-65bd-405b-8813-fba2937a3ceb"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -6486,7 +6498,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "19"
+                                    "value": "53"
                                 }
                             ],
                             "code": 401,
@@ -6498,6 +6510,73 @@
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
                             "name": "Unknown, or a mandate of others"
+                        }
+                    ]
+                },
+                {
+                    "name": "Switch the financial right of a mandate on or off, only by the patient who gave it.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/mandates\/:mandateId",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/mandates\/:mandateId",
+                            "variable": [
+                                {
+                                    "id": "mandateId",
+                                    "key": "mandateId",
+                                    "value": 7,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"financial\":true}"
+                        },
+                        "description": "Read only: the delegate sees the payment status and outstanding amount in GET sales\/{saleId}, the payments module\nin the context and (with `documents`) documents of type \"Financieel\". Off again: from the next call. Other rights\ncannot be changed: revoke and invite again. The same value again: 200 without a change in the logbook."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":7,\"direction\":\"outgoing\",\"name\":\"Fictieve Gemachtigde\",\"email\":\"gemachtigde@example.com\",\"contact_id\":null,\"purpose\":\"Meekijken met mijn onderzoek\",\"sale\":{\"id\":\"101\",\"label\":\"Privatescan\"},\"permissions\":[\"dossier\",\"documents\",\"financial\"],\"can_act\":false,\"status\":\"active\",\"status_label\":\"Actief\",\"invitation_expires_at\":null,\"since\":\"2026-12-30T10:00:00+01:00\",\"valid_until\":null}}",
+                            "name": "Changed"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\"}",
+                            "name": "No bearer token (an API key is not accepted)"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, or not given by this patient (also for the delegate)"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Deze machtiging is niet meer actief.\"}",
+                            "name": "Not pending or active"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Financi\u00eble gegevens kunnen alleen samen met het dossier worden gedeeld.\",\"errors\":{\"financial\":[\"Financi\u00eble gegevens kunnen alleen samen met het dossier worden gedeeld.\"]}}",
+                            "name": "Mandate without dossier"
                         }
                     ]
                 },
@@ -6571,7 +6650,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"name\":\"Fictieve Pati\u00ebnt\",\"purpose\":\"Meekijken met mijn onderzoek\",\"permissions\":[\"dossier\",\"documents\"],\"can_act\":false,\"status\":\"pending\",\"valid_until\":\"2027-12-30T23:59:59+01:00\"}}",
+                            "body": "{\"data\":{\"name\":\"Fictieve Pati\u00ebnt\",\"purpose\":\"Meekijken met mijn onderzoek\",\"permissions\":[\"dossier\",\"documents\"],\"can_act\":false,\"status\":\"pending\",\"valid_until\":null}}",
                             "name": "Success"
                         },
                         {
@@ -6579,6 +6658,12 @@
                             "code": 403,
                             "body": "{\"message\":\"Deze uitnodiging hoort bij een ander account.\"}",
                             "name": "Logged in with another address"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Bevestig eerst het e-mailadres van uw account.\"}",
+                            "name": "Address of the account not verified"
                         },
                         {
                             "header": [],
@@ -6612,9 +6697,15 @@
                             "mode": "raw",
                             "raw": "{\"token\":\"fictief-token\"}"
                         },
-                        "description": ""
+                        "description": "Two paths, one call: a recipient who already had an account logs in with it; a recipient for whom the CRM made an\naccount first activates it with the link from the same mail (screen of the portal), then logs in and accepts. No\nage or date of birth is asked. Until this call the account gives no access to the dossier."
                     },
                     "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":7,\"direction\":\"incoming\",\"name\":\"Fictieve Pati\u00ebnt\",\"email\":null,\"contact_id\":null,\"purpose\":\"Meekijken met mijn onderzoek\",\"sale\":{\"id\":\"101\",\"label\":\"Privatescan\"},\"permissions\":[\"dossier\",\"documents\"],\"can_act\":false,\"status\":\"active\",\"status_label\":\"Actief\",\"invitation_expires_at\":null,\"since\":\"2026-12-30T10:00:00+01:00\",\"valid_until\":null}}",
+                            "name": "Accepted"
+                        },
                         {
                             "header": [],
                             "code": 403,
@@ -6623,15 +6714,15 @@
                         },
                         {
                             "header": [],
-                            "code": 404,
-                            "body": "{\"message\":\"Not Found\"}",
-                            "name": "Unknown, used, cancelled or lapsed token"
+                            "code": 403,
+                            "body": "{\"message\":\"Bevestig eerst het e-mailadres van uw account.\"}",
+                            "name": "Address of the account not verified"
                         },
                         {
                             "header": [],
-                            "code": 422,
-                            "body": "{\"message\":\"Een machtiging kan alleen tussen personen van 18 jaar en ouder met een bekende geboortedatum. Neem contact met ons op.\",\"errors\":{\"person\":[\"Een machtiging kan alleen tussen personen van 18 jaar en ouder met een bekende geboortedatum. Neem contact met ons op.\"]}}",
-                            "name": "Minor or unknown date of birth"
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, used, cancelled or lapsed token"
                         }
                     ]
                 },
@@ -7912,7 +8003,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "483710f5-0d7b-4bb5-8465-742387ffc461"
+                                    "value": "21d3d88d-eaea-42a7-a896-226094d577de"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -7920,7 +8011,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "14"
+                                    "value": "48"
                                 }
                             ],
                             "code": 401,
@@ -8187,7 +8278,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "16ccc377-6911-4c57-b518-ab1eb658aa60"
+                                    "value": "40ec9c17-6a20-4ce2-9e7a-6ae42abaf862"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8195,7 +8286,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "10"
+                                    "value": "44"
                                 }
                             ],
                             "code": 401,
@@ -8455,7 +8546,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "37abfbb4-f566-4f54-be2d-65603e150828"
+                                    "value": "bd11cbb0-903f-40bb-bceb-c314f7ae6fe0"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8463,7 +8554,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "13"
+                                    "value": "47"
                                 }
                             ],
                             "code": 401,
@@ -8514,7 +8605,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-29T23:57:15\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:14:28\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -8589,7 +8680,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "fd321a4c-223b-46f7-b538-982bc49bdf1b"
+                                    "value": "ec900d0f-d97a-4112-9214-6c01b051ca5a"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8597,7 +8688,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "9"
+                                    "value": "43"
                                 }
                             ],
                             "code": 401,
@@ -8648,7 +8739,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-29T23:57:15\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:14:28\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -8726,19 +8817,19 @@
                             }
                         ],
                         "body": null,
-                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, payments, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation).\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
                             "name": "Privatescan sale of the patient"
                         },
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
                             "name": "Closed Herniapoli sale"
                         },
                         {
@@ -8810,6 +8901,12 @@
                             "code": 200,
                             "body": "{\"data\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\",\"description\":\"Ingepland, afspraak op 12 jan 2027\",\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"clinic\":{\"id\":\"5\",\"label\":\"Evidia Essen\"},\"next_appointment\":{\"id\":\"order-77\",\"label\":\"12 jan 2027, Evidia Essen\",\"start_at\":\"2027-01-12T09:00:00+01:00\"},\"counts\":{\"documents\":2,\"appointments\":1},\"payment_status\":{\"id\":\"partially_paid\",\"label\":\"Gedeeltelijk betaald\"},\"outstanding_amount\":{\"amount\":99500,\"currency\":\"EUR\"},\"features\":[\"forms\",\"payments\",\"results\"]}}",
                             "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\",\"description\":\"Ingepland, afspraak op 12 jan 2027\",\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"clinic\":{\"id\":\"5\",\"label\":\"Evidia Essen\"},\"next_appointment\":{\"id\":\"order-77\",\"label\":\"12 jan 2027, Evidia Essen\",\"start_at\":\"2027-01-12T09:00:00+01:00\"},\"counts\":{\"documents\":1,\"appointments\":1},\"features\":[\"forms\",\"results\"]}}",
+                            "name": "Delegate with dossier but without the financial right (patient\/me\/mandates\/{mandateId}\/sales\/{saleId})"
                         },
                         {
                             "header": [],
@@ -9006,6 +9103,12 @@
                         },
                         {
                             "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\",\"description\":\"Ingepland, afspraak op 12 jan 2027\",\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"clinic\":{\"id\":\"5\",\"label\":\"Evidia Essen\"},\"next_appointment\":{\"id\":\"order-77\",\"label\":\"12 jan 2027, Evidia Essen\",\"start_at\":\"2027-01-12T09:00:00+01:00\"},\"counts\":{\"documents\":1,\"appointments\":1},\"features\":[\"forms\",\"results\"]}}",
+                            "name": "Delegate with dossier but without the financial right (patient\/me\/mandates\/{mandateId}\/sales\/{saleId})"
+                        },
+                        {
+                            "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
                             "name": "Caller is not a patient (e.g. a clinic-portal account)"
@@ -9111,19 +9214,19 @@
                             }
                         ],
                         "body": null,
-                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, payments, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation).\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
                             "name": "Privatescan sale of the patient"
                         },
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
                             "name": "Closed Herniapoli sale"
                         },
                         {
@@ -9263,6 +9366,12 @@
                         },
                         {
                             "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\",\"description\":\"Ingepland, afspraak op 12 jan 2027\",\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"clinic\":{\"id\":\"5\",\"label\":\"Evidia Essen\"},\"next_appointment\":{\"id\":\"order-77\",\"label\":\"12 jan 2027, Evidia Essen\",\"start_at\":\"2027-01-12T09:00:00+01:00\"},\"counts\":{\"documents\":1,\"appointments\":1},\"features\":[\"forms\",\"results\"]}}",
+                            "name": "Delegate with dossier but without the financial right (patient\/me\/mandates\/{mandateId}\/sales\/{saleId})"
+                        },
+                        {
+                            "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
                             "name": "Caller is not a patient (e.g. a clinic-portal account)"
@@ -9368,19 +9477,19 @@
                             }
                         ],
                         "body": null,
-                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, payments, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation).\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
+                        "description": "Derived on the server from the caller, the persons on the sale, the department and the published data. A\nswitched-on feature (ticket 18) is no right: a module or action only appears within the scopes of `access`.\nNo counters, amounts or payment fields: those are in GET dashboard and GET sales\/{saleId}. Reading has no side\neffects. Links are paths in the route group of the request (patient\/me or patient\/{id}).\n\nValues:\n- `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient\/me\/mandates\/{mandateId}\/sales\/{saleId}\/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).\n- `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type \"Financieel\"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.\n- `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.\n- `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"101\",\"label\":\"Total Bodyscan Royal+\"},\"department\":{\"id\":\"privatescan\",\"label\":\"Privatescan\"},\"type\":{\"id\":\"1\",\"label\":\"Total Bodyscan\"},\"status\":{\"id\":\"scheduled\",\"label\":\"Ingepland\"},\"is_closed\":false,\"started_at\":\"2026-11-02T10:00:00+01:00\",\"closed_at\":null,\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=101\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=101\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=101\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/101\"},{\"id\":\"results\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":101}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":101}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"101\"}}}",
                             "name": "Privatescan sale of the patient"
                         },
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
+                            "body": "{\"data\":{\"sale\":{\"id\":\"102\",\"label\":\"Operatie\"},\"department\":{\"id\":\"herniapoli\",\"label\":\"Herniapoli\"},\"type\":{\"id\":\"4\",\"label\":\"Operaties\"},\"status\":{\"id\":\"completed\",\"label\":\"Afgerond\"},\"is_closed\":true,\"started_at\":\"2026-03-02T10:00:00+01:00\",\"closed_at\":\"2026-06-15T16:00:00+02:00\",\"access\":{\"relation\":\"self\",\"scopes\":[\"dossier\",\"documents\",\"messages\",\"financial\"]},\"modules\":[{\"id\":\"timeline\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\/timeline\"},{\"id\":\"appointments\",\"endpoint\":\"\/api\/patient\/me\/appointments?sale_id=102\"},{\"id\":\"documents\",\"endpoint\":\"\/api\/patient\/me\/documents?sale_id=102\"},{\"id\":\"messages\",\"endpoint\":\"\/api\/patient\/me\/conversations\"},{\"id\":\"forms\",\"endpoint\":\"\/api\/patient\/me\/forms?sale_id=102\"},{\"id\":\"payments\",\"endpoint\":\"\/api\/patient\/me\/sales\/102\"},{\"id\":\"results\",\"endpoint\":null},{\"id\":\"insurance\",\"endpoint\":null},{\"id\":\"aftercare\",\"endpoint\":null}],\"actions\":[{\"id\":\"upload_document\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/documents\",\"params\":{\"sale_id\":102}},{\"id\":\"start_conversation\",\"method\":\"POST\",\"endpoint\":\"\/api\/patient\/me\/conversations\",\"params\":{\"sale_id\":102}}],\"source\":{\"system\":\"crm\",\"type\":\"sale\",\"id\":\"102\"}}}",
                             "name": "Closed Herniapoli sale"
                         },
                         {

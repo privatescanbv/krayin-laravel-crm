@@ -384,13 +384,8 @@ class KeycloakService
 
         $url = $this->resolveKeycloakUrl('/admin/realms/'.$this->getRealm().'/users');
 
-        // Log user data being sent to Keycloak for debugging
-        Log::info('Creating user in Keycloak', [
-            'username'  => $userData['username'] ?? null,
-            'email'     => $userData['email'] ?? null,
-            'firstName' => $userData['firstName'] ?? null,
-            'lastName'  => $userData['lastName'] ?? null,
-        ]);
+        // No username, address or name in the log (personal data).
+        Log::info('Creating user in Keycloak');
 
         $response = $this->makeRequest('POST', $url, $accessToken, $userData);
 
@@ -401,8 +396,6 @@ class KeycloakService
             if ($userId) {
                 Log::info('User created successfully in Keycloak', [
                     'keycloak_user_id' => $userId,
-                    'username'         => $userData['username'] ?? null,
-                    'email'            => $userData['email'] ?? null,
                 ]);
             }
 
@@ -411,9 +404,8 @@ class KeycloakService
 
         if ($response) {
             Log::error('Failed to create user in Keycloak', [
-                'status'    => $response->status(),
-                'body'      => $response->body(),
-                'user_data' => $userData,
+                'status' => $response->status(),
+                'body'   => $response->body(),
             ]);
         }
 

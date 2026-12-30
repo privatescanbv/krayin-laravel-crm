@@ -12,15 +12,18 @@ return [
     // answer 501 unless this is on. Only for local/acceptance, never in production.
     'stubs_enabled' => (bool) env('PATIENT_PORTAL_STUBS', false),
 
-    // Mandates (ticket 23): a patient gives another portal user access to one sale.
+    // Mandates (ticket 23): a patient gives another portal user access to one sale, until revoked (or an optional end).
     'mandates' => [
+        // The invitation link stays temporary and single use.
         'invitation_valid_days' => 7,
-        // Longest and default duration of a mandate.
-        'max_months' => 12,
-        // Invitation mails (new and resent) per patient per day.
+        // Invitation mails (new and resent, also with a new account) per patient per day.
         'max_invitations_per_day' => 10,
+        // The patient gets a reminder of each active mandate every this many months after acceptance.
+        'reminder_interval_months' => (int) env('PATIENT_PORTAL_MANDATE_REMINDER_MONTHS', 6),
         // Page of the patient portal that handles the invitation; the token is added as query parameter.
         'accept_path' => env('PATIENT_PORTAL_MANDATE_ACCEPT_PATH', '/machtiging-accepteren'),
+        // Page of the patient portal with the own mandates, linked from the reminder.
+        'overview_path' => env('PATIENT_PORTAL_MANDATE_OVERVIEW_PATH', '/machtigingen'),
     ],
 
     // Changing the login address of the portal account (ticket 30): only after confirmation from the new address.

@@ -72,10 +72,10 @@ class PatientSalesController extends Controller
      * @responseField data.closed_at string|null ISO 8601 end of the sale, null while active.
      * @responseField data.clinic object|null Clinic `{id, label}` of the next appointment, null without a future appointment.
      * @responseField data.next_appointment object|null Next appointment `{id, label, start_at}`; id matches the appointments API.
-     * @responseField data.counts object Number of published `documents` and `appointments` in this sale.
-     * @responseField data.payment_status object|null Payment status `{id, label}`. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay.
-     * @responseField data.outstanding_amount object|null Amount still to pay `{amount, currency}`; amount in cents (never below 0), currency EUR. Null when payment_status is null.
-     * @responseField data.features string[] Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department.
+     * @responseField data.counts object Number of published `documents` and `appointments` in this sale. For a delegate: `documents` null without the documents right, and without the financial right documents of type "Financieel" are not counted.
+     * @responseField data.payment_status object|null Payment status `{id, label}`. Ids: open, partially_paid, paid, refunded. Over all orders of the sale; overpaid counts as paid. Null without an order or when there is nothing to pay. Left out (not null) for a delegate without the financial right.
+     * @responseField data.outstanding_amount object|null Amount still to pay `{amount, currency}`; amount in cents (never below 0), currency EUR. Null when payment_status is null. Left out for a delegate without the financial right.
+     * @responseField data.features string[] Portal blocks to show for this sale, in a fixed order. Values: forms, payments, results, insurance, aftercare. Determined by the department and, where configured, the product type; empty for a sale without department. Without `payments` for a delegate without the financial right.
      *
      * @group Patient sales
      *
@@ -83,6 +83,7 @@ class PatientSalesController extends Controller
      * @urlParam saleId string required The sale id, as returned by the list endpoint. Example: 101
      *
      * @response 200 scenario="Success" {"data":{"id":"101","label":"Total Bodyscan Royal+","description":"Ingepland, afspraak op 12 jan 2027","department":{"id":"privatescan","label":"Privatescan"},"type":{"id":"1","label":"Total Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":2,"appointments":1},"payment_status":{"id":"partially_paid","label":"Gedeeltelijk betaald"},"outstanding_amount":{"amount":99500,"currency":"EUR"},"features":["forms","payments","results"]}}
+     * @response 200 scenario="Delegate with dossier but without the financial right (patient/me/mandates/{mandateId}/sales/{saleId})" {"data":{"id":"101","label":"Total Bodyscan Royal+","description":"Ingepland, afspraak op 12 jan 2027","department":{"id":"privatescan","label":"Privatescan"},"type":{"id":"1","label":"Total Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"clinic":{"id":"5","label":"Evidia Essen"},"next_appointment":{"id":"order-77","label":"12 jan 2027, Evidia Essen","start_at":"2027-01-12T09:00:00+01:00"},"counts":{"documents":1,"appointments":1},"features":["forms","results"]}}
      * @response 403 scenario="Caller is not a patient (e.g. a clinic-portal account)" {"message":"Forbidden"}
      * @response 404 scenario="Unknown patient, or sale of another patient" {"message":"Not Found"}
      */
@@ -91,17 +92,12 @@ class PatientSalesController extends Controller
         $person = ResolvePatientPerson::person($request);
         $sale = $this->patientSaleService->findForPerson($person, $saleId) ?? abort(404);
 
-        $detail = $this->patientSaleService->detail(
+        return response()->json(['data' => $this->patientSaleService->detail(
             $sale,
             $person,
             $this->patientSaleService->nextAppointmentsBySale($person)->get($sale->id),
-        );
-
-        if (! $this->mayReadDocuments($request)) {
-            $detail['counts']['documents'] = null;
-        }
-
-        return response()->json(['data' => $detail]);
+            AuthorizePatientMandate::access($request),
+        )]);
     }
 
     /**
@@ -116,7 +112,7 @@ class PatientSalesController extends Controller
      *
      * Values:
      * - `access.relation`: `self` (the caller is a person on the sale) or `delegate` (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; `scopes` are those of the mandate and `actions` is empty for a read-only mandate).
-     * - `access.scopes`: `dossier` (timeline, appointments, forms, payments, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation).
+     * - `access.scopes`: `dossier` (timeline, appointments, forms, results, insurance, aftercare), `documents` (documents, upload_document), `messages` (messages, start_conversation), `financial` (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, `financial` only when the patient switched it on.
      * - `modules[].id`: `timeline`, `appointments`, `documents`, `messages` (every sale), then the switched-on features `forms`, `payments`, `results`, `insurance`, `aftercare`; always in this order.
      * - `actions[].id`: `upload_document` (POST documents), `start_conversation` (POST conversations); send `params` with the other fields of that endpoint.
      *
@@ -132,13 +128,13 @@ class PatientSalesController extends Controller
      * @responseField data.is_closed boolean True for completed or closed sales, as in GET sales/{saleId}.
      * @responseField data.started_at string ISO 8601 start of the sale in the app timezone.
      * @responseField data.closed_at string|null ISO 8601 end of the sale in the app timezone, null while active.
-     * @responseField data.access object Effective access `{relation, scopes}`. relation: self, delegate. scopes: subset of dossier, documents, messages, in that order.
+     * @responseField data.access object Effective access `{relation, scopes}`. relation: self, delegate. scopes: subset of dossier, documents, messages, financial, in that order.
      * @responseField data.modules object[] Modules to show `{id, endpoint}`, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.
      * @responseField data.actions object[] Actions allowed `{id, method, endpoint, params}`. ids: upload_document, start_conversation. params: body fields to send as given (`sale_id`).
      * @responseField data.source object Source reference `{system, type, id}`: system crm, type sale, id the sale id.
      *
-     * @response 200 scenario="Privatescan sale of the patient" {"data":{"sale":{"id":"101","label":"Total Bodyscan Royal+"},"department":{"id":"privatescan","label":"Privatescan"},"type":{"id":"1","label":"Total Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"access":{"relation":"self","scopes":["dossier","documents","messages"]},"modules":[{"id":"timeline","endpoint":"/api/patient/me/sales/101/timeline"},{"id":"appointments","endpoint":"/api/patient/me/appointments?sale_id=101"},{"id":"documents","endpoint":"/api/patient/me/documents?sale_id=101"},{"id":"messages","endpoint":"/api/patient/me/conversations"},{"id":"forms","endpoint":"/api/patient/me/forms?sale_id=101"},{"id":"payments","endpoint":"/api/patient/me/sales/101"},{"id":"results","endpoint":null}],"actions":[{"id":"upload_document","method":"POST","endpoint":"/api/patient/me/documents","params":{"sale_id":101}},{"id":"start_conversation","method":"POST","endpoint":"/api/patient/me/conversations","params":{"sale_id":101}}],"source":{"system":"crm","type":"sale","id":"101"}}}
-     * @response 200 scenario="Closed Herniapoli sale" {"data":{"sale":{"id":"102","label":"Operatie"},"department":{"id":"herniapoli","label":"Herniapoli"},"type":{"id":"4","label":"Operaties"},"status":{"id":"completed","label":"Afgerond"},"is_closed":true,"started_at":"2026-03-02T10:00:00+01:00","closed_at":"2026-06-15T16:00:00+02:00","access":{"relation":"self","scopes":["dossier","documents","messages"]},"modules":[{"id":"timeline","endpoint":"/api/patient/me/sales/102/timeline"},{"id":"appointments","endpoint":"/api/patient/me/appointments?sale_id=102"},{"id":"documents","endpoint":"/api/patient/me/documents?sale_id=102"},{"id":"messages","endpoint":"/api/patient/me/conversations"},{"id":"forms","endpoint":"/api/patient/me/forms?sale_id=102"},{"id":"payments","endpoint":"/api/patient/me/sales/102"},{"id":"results","endpoint":null},{"id":"insurance","endpoint":null},{"id":"aftercare","endpoint":null}],"actions":[{"id":"upload_document","method":"POST","endpoint":"/api/patient/me/documents","params":{"sale_id":102}},{"id":"start_conversation","method":"POST","endpoint":"/api/patient/me/conversations","params":{"sale_id":102}}],"source":{"system":"crm","type":"sale","id":"102"}}}
+     * @response 200 scenario="Privatescan sale of the patient" {"data":{"sale":{"id":"101","label":"Total Bodyscan Royal+"},"department":{"id":"privatescan","label":"Privatescan"},"type":{"id":"1","label":"Total Bodyscan"},"status":{"id":"scheduled","label":"Ingepland"},"is_closed":false,"started_at":"2026-11-02T10:00:00+01:00","closed_at":null,"access":{"relation":"self","scopes":["dossier","documents","messages","financial"]},"modules":[{"id":"timeline","endpoint":"/api/patient/me/sales/101/timeline"},{"id":"appointments","endpoint":"/api/patient/me/appointments?sale_id=101"},{"id":"documents","endpoint":"/api/patient/me/documents?sale_id=101"},{"id":"messages","endpoint":"/api/patient/me/conversations"},{"id":"forms","endpoint":"/api/patient/me/forms?sale_id=101"},{"id":"payments","endpoint":"/api/patient/me/sales/101"},{"id":"results","endpoint":null}],"actions":[{"id":"upload_document","method":"POST","endpoint":"/api/patient/me/documents","params":{"sale_id":101}},{"id":"start_conversation","method":"POST","endpoint":"/api/patient/me/conversations","params":{"sale_id":101}}],"source":{"system":"crm","type":"sale","id":"101"}}}
+     * @response 200 scenario="Closed Herniapoli sale" {"data":{"sale":{"id":"102","label":"Operatie"},"department":{"id":"herniapoli","label":"Herniapoli"},"type":{"id":"4","label":"Operaties"},"status":{"id":"completed","label":"Afgerond"},"is_closed":true,"started_at":"2026-03-02T10:00:00+01:00","closed_at":"2026-06-15T16:00:00+02:00","access":{"relation":"self","scopes":["dossier","documents","messages","financial"]},"modules":[{"id":"timeline","endpoint":"/api/patient/me/sales/102/timeline"},{"id":"appointments","endpoint":"/api/patient/me/appointments?sale_id=102"},{"id":"documents","endpoint":"/api/patient/me/documents?sale_id=102"},{"id":"messages","endpoint":"/api/patient/me/conversations"},{"id":"forms","endpoint":"/api/patient/me/forms?sale_id=102"},{"id":"payments","endpoint":"/api/patient/me/sales/102"},{"id":"results","endpoint":null},{"id":"insurance","endpoint":null},{"id":"aftercare","endpoint":null}],"actions":[{"id":"upload_document","method":"POST","endpoint":"/api/patient/me/documents","params":{"sale_id":102}},{"id":"start_conversation","method":"POST","endpoint":"/api/patient/me/conversations","params":{"sale_id":102}}],"source":{"system":"crm","type":"sale","id":"102"}}}
      * @response 401 scenario="No, invalid or expired token (or an API key on patient/me)" {"error":"Invalid Keycloak token","message":"The provided Keycloak access token is invalid or expired"}
      * @response 403 scenario="Token of another patient on patient/{id}, or a clinic/CRM account" {"message":"Forbidden"}
      * @response 404 scenario="Unknown or non-numeric sale, or a sale of another patient" {"message":"Not Found"}
@@ -191,18 +187,10 @@ class PatientSalesController extends Controller
         $items = $this->patientSaleTimelineService->forSale($sale, $person);
 
         // A result names a document, so a delegate needs the documents scope for it.
-        if (! $this->mayReadDocuments($request)) {
+        if (! AuthorizePatientMandate::access($request)->allows(PatientSaleAccess::SCOPE_DOCUMENTS)) {
             $items = array_values(array_filter($items, fn (array $item) => $item['kind'] !== PatientSaleTimelineService::KIND_RESULT));
         }
 
         return response()->json(['data' => $items]);
-    }
-
-    /**
-     * The patient always, a delegate only with the documents scope.
-     */
-    private function mayReadDocuments(Request $request): bool
-    {
-        return AuthorizePatientMandate::mandate($request)?->access()->allows(PatientSaleAccess::SCOPE_DOCUMENTS) ?? true;
     }
 }

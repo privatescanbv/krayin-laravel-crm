@@ -76,6 +76,7 @@ return [
         'api.patient.me.mandate-access.sales.show'           => ['payment_status', 'outstanding_amount'],
         'api.patient.me.mandates.index'                      => ['name', 'email', 'purpose'],
         'api.patient.me.mandates.show'                       => ['name', 'email', 'purpose'],
+        'api.patient.me.mandates.update'                     => ['name', 'email', 'purpose'],
         'api.patient.me.mandates.revoke'                     => ['name', 'email', 'purpose'],
         'api.patient.me.mandates.invitations.store'          => ['name', 'email', 'purpose'],
         'api.patient.me.mandates.invitations.resend'         => ['name', 'email', 'purpose'],

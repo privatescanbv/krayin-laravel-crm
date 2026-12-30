@@ -7,7 +7,7 @@ zijn van de leverancier; de API bepaalt rechten en toegestane acties.
 | | |
 |---|---|
 | Contractversie (`info.version`) | **2026.12.30** |
-| Contractcommit | de merge-commit van #792 op `development`: na de merge hier invullen, samen met de uitgerolde versie (een squash-merge maakt de hashes van de werkbranch ongeldig) |
+| Contractcommit | `bdb5d9ef5` (laatste contractwijziging, branch `factory/111-crm-patientportaal-31-api-releaseacceptatie-echte`); na de merge vervangen door de merge-commit op `development`, samen met de uitgerolde versie (een squash-merge maakt werkbranch-hashes ongeldig) |
 | Contract | [`storage/app/scribe/openapi.yaml`](../../storage/app/scribe/openapi.yaml) (OpenAPI 3.0.3) en [`collection.json`](../../storage/app/scribe/collection.json) (Postman); als pagina op `/admin/apidocs` |
 | Contracttest | [`tests/fixtures/patient-portal-api/contract.json`](../../tests/fixtures/patient-portal-api/contract.json): velden per Must-endpoint |
 | Testomgeving | acceptatie, met alleen de synthetische dataset (§7); nooit echte patiëntgegevens |

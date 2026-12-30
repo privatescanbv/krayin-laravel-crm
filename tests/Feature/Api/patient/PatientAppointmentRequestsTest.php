@@ -29,7 +29,7 @@ use function Pest\Laravel\get;
 
 beforeEach(function () {
     $this->seed(TestSeeder::class);
-    config(['api.keys' => ['test-api-key'], 'patient_portal.stubs_enabled' => false]);
+    config(['api.keys' => ['test-api-key']]);
     $this->headers = ['X-API-KEY' => 'test-api-key'];
     $this->travelTo(Carbon::parse('2027-01-12 09:15:00', 'Europe/Amsterdam'));
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-appt-req']);

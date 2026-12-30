@@ -8,10 +8,6 @@
 */
 
 return [
-    // Endpoints that still return fixed example data (sale timeline, actions, appointment requests)
-    // answer 501 unless this is on. Only for local/acceptance, never in production.
-    'stubs_enabled' => (bool) env('PATIENT_PORTAL_STUBS', false),
-
     // Mandates (ticket 23): a patient gives another portal user access to one sale, until revoked (or an optional end).
     'mandates' => [
         // The invitation link stays temporary and single use.

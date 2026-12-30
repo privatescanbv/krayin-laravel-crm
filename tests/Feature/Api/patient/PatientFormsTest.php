@@ -157,8 +157,7 @@ it('rejects invalid filters', function (string $query, string $field) {
         ->assertJsonValidationErrors($field);
 })->with([['sale_id=abc', 'sale_id'], ['status=x', 'status']]);
 
-it('answers 404 for an unknown patient and no 501 without stubs', function () {
-    config(['patient_portal.stubs_enabled' => false]);
+it('answers 404 for an unknown patient and never 501', function () {
 
     $this->getJson('/api/patient/kc-forms/forms', $this->headers)->assertOk();
     $this->getJson('/api/patient/kc-unknown/forms', $this->headers)->assertNotFound();

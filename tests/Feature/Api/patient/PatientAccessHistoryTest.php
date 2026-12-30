@@ -39,7 +39,7 @@ use Webkul\User\Models\User;
 beforeEach(function () {
     $this->seed(TestSeeder::class);
     config([
-        'api.keys'                    => ['test-api-key'], 'patient_portal.stubs_enabled' => false,
+        'api.keys'                    => ['test-api-key'],
         'services.keycloak.client_id' => 'crm-app', 'services.keycloak.admin_password' => 'fictief-admin', 'services.keycloak.realm' => 'patients', 'services.keycloak.base_url_internal' => 'http://keycloak.test',
     ]);
     // Keycloak knows every invited address (ticket 23: the invitation asks Keycloak for the account).

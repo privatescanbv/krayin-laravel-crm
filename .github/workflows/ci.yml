@@ -67,6 +67,16 @@ jobs:
           set -o pipefail
           vendor/bin/phpstan analyse --memory-limit=2G --no-progress |& tee -a ci_error.txt
 
+      # Ticket #792: the API contract in storage/app/scribe must be what the code generates (no drift).
+      - name: Check API contract (Scribe/OpenAPI) is up to date
+        run: |
+          set -o pipefail
+          php artisan api-contract:generate |& tee -a ci_error.txt
+          if ! git diff --exit-code storage/app/scribe; then
+            echo "storage/app/scribe wijkt af van de code: draai php artisan api-contract:generate en commit het resultaat." |& tee -a ci_error.txt
+            exit 1
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

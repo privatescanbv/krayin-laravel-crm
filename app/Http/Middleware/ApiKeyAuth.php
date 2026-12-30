@@ -2,11 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Scribe\RouteGroupSecurity;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\AbstractProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -14,6 +16,37 @@ use Throwable;
 
 class ApiKeyAuth
 {
+    /**
+     * Whether a Keycloak Bearer token may stand in for the API key on this path. Also read by the OpenAPI contract
+     * ({@see RouteGroupSecurity}), so the documented security cannot drift from what is enforced.
+     */
+    public static function acceptsKeycloakBearer(string $method, string $path): bool
+    {
+        $path = trim($path, '/');
+
+        return Str::is([
+            'api/patient/*',
+            'api/keycloak/persons/*',
+            'api/clinic/*/naw',
+            'api/clinic/*/password',
+            'api/clinic/*/sales-stages',
+            'api/clinic/*/sales-leads',
+        ], $path) || self::isClinicSaleRoute($method, $path);
+    }
+
+    /**
+     * Exact sale routes of the clinic portal (the wildcard `*` would also match deeper paths).
+     */
+    private static function isClinicSaleRoute(string $method, string $path): bool
+    {
+        return match (strtoupper($method)) {
+            'GET'   => (bool) preg_match('#^api/clinic/[^/]+/(sales-leads/\d+(/notes|/messages|/appointments/\d+|/documents|/documents/\d+/download)?|appointments/[^/]+)$#', $path),
+            'POST'  => (bool) preg_match('#^api/clinic/[^/]+/sales-leads/\d+/(notes|messages)$#', $path),
+            'PUT'   => (bool) preg_match('#^api/clinic/[^/]+/sales-leads/\d+/stage$#', $path),
+            default => false,
+        };
+    }
+
     /**
      * Handle an incoming request.
      *
@@ -42,7 +75,8 @@ class ApiKeyAuth
                 return $next($request);
             }
 
-            Log::warning('ApiKeyAuth: invalid API key', ['provided_api_key' => $apiKey]);
+            // Never the key itself, not even partly: a mistyped key is often a real key of another environment.
+            Log::warning('ApiKeyAuth: invalid API key', ['path' => $request->path()]);
 
             return response()->json([
                 'error'   => 'Invalid API key',
@@ -131,27 +165,6 @@ class ApiKeyAuth
      */
     private function allowsKeycloakBearerFallback(Request $request): bool
     {
-        return $request->is('api/patient/*')
-            || $request->is('api/keycloak/persons/*')
-            || $request->is('api/clinic/*/naw')
-            || $request->is('api/clinic/*/password')
-            || $request->is('api/clinic/*/sales-stages')
-            || $request->is('api/clinic/*/sales-leads')
-            || $this->isClinicSaleRoute($request);
-    }
-
-    /**
-     * Exact sale routes of the clinic portal (the wildcard `*` would also match deeper paths).
-     */
-    private function isClinicSaleRoute(Request $request): bool
-    {
-        $path = $request->path();
-
-        return match ($request->method()) {
-            'GET'   => (bool) preg_match('#^api/clinic/[^/]+/(sales-leads/\d+(/notes|/messages|/appointments/\d+|/documents|/documents/\d+/download)?|appointments/[^/]+)$#', $path),
-            'POST'  => (bool) preg_match('#^api/clinic/[^/]+/sales-leads/\d+/(notes|messages)$#', $path),
-            'PUT'   => (bool) preg_match('#^api/clinic/[^/]+/sales-leads/\d+/stage$#', $path),
-            default => false,
-        };
+        return self::acceptsKeycloakBearer($request->method(), $request->path());
     }
 }

@@ -212,8 +212,7 @@ test('counters keep exactly the three keys of the current portal', function () {
     expect(array_keys($json))->toBe(['new_messages_count', 'new_appointments_count', 'new_docs_count']);
 });
 
-test('dashboard returns the new fields, with real (empty) open actions while stubs are off', function () {
-    config(['patient_portal.stubs_enabled' => false]);
+test('dashboard returns the new fields, with real (empty) open actions', function () {
     $keycloakUserId = (string) Str::uuid();
     Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
 
@@ -229,8 +228,7 @@ test('dashboard returns the new fields, with real (empty) open actions while stu
         ]]);
 });
 
-test('dashboard never shows example actions, also when stubs are on (ticket 15 is built)', function () {
-    config(['patient_portal.stubs_enabled' => true]);
+test('dashboard never shows example actions (ticket 15 is built)', function () {
     $keycloakUserId = (string) Str::uuid();
     Person::factory()->create(['keycloak_user_id' => $keycloakUserId]);
 

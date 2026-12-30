@@ -21,7 +21,7 @@ use Webkul\Contact\Models\Person;
 
 beforeEach(function () {
     $this->seed(TestSeeder::class);
-    config(['api.keys' => ['test-api-key'], 'patient_portal.stubs_enabled' => false]);
+    config(['api.keys' => ['test-api-key']]);
     $this->headers = ['X-API-KEY' => 'test-api-key'];
     $this->person = Person::factory()->create(['keycloak_user_id' => 'kc-timeline']);
     $this->travelTo(Carbon::parse('2026-11-02 10:00:00'));

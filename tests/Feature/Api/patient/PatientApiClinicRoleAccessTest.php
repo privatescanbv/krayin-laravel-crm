@@ -32,7 +32,6 @@ function clinicPortalUser(string $keycloakUserId, RoleCode $roleCode): User
 function asClinicPortalBearer(string $keycloakUserId): void
 {
     config(['api.keys' => []]);
-    config(['patient_portal.stubs_enabled' => true]);
 
     $socialiteUser = new SocialiteUser;
     $socialiteUser->setRaw(['sub' => $keycloakUserId]);
@@ -109,7 +108,7 @@ function expectClinicUserForbiddenEverywhere(string $base, array $headers): void
 it('forbids a clinic-portal user on patient/{id} with the API key, also the password reset', function () {
     $keycloakUserId = (string) Str::uuid();
     clinicPortalUser($keycloakUserId, RoleCode::ARTS);
-    config(['api.keys' => ['test-api-key'], 'patient_portal.stubs_enabled' => true]);
+    config(['api.keys' => ['test-api-key']]);
     $headers = ['X-API-KEY' => 'test-api-key'];
     // A valid reset token: before ticket 04 this reset answered 404 for a CRM user, now 403 like every other endpoint.
     $this->mock(PatientPortalPasswordResetTokenVerifier::class)->shouldReceive('verify')->andReturnTrue();

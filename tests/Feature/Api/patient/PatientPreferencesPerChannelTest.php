@@ -31,7 +31,6 @@ beforeEach(function () {
     Storage::fake();
     config([
         'api.keys'                     => ['test-api-key'],
-        'patient_portal.stubs_enabled' => false,
         'mail.send_only_accept'        => '*@example.com',
     ]);
     $this->headers = ['X-API-KEY' => 'test-api-key'];

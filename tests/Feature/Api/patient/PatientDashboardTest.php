@@ -24,7 +24,7 @@ use Webkul\Contact\Models\Person;
 beforeEach(function () {
     $this->seed(TestSeeder::class);
     Carbon::setTestNow(Carbon::parse('2026-12-29 10:00:00', 'Europe/Amsterdam'));
-    config(['api.keys' => ['test-api-key'], 'patient_portal.stubs_enabled' => false]);
+    config(['api.keys' => ['test-api-key']]);
     $this->headers = ['X-API-KEY' => 'test-api-key'];
     $this->mock(FormService::class, fn ($mock) => $mock->shouldReceive('getOpenForms')->andReturn(0));
 

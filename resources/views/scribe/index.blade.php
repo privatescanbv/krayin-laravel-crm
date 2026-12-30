@@ -481,6 +481,70 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-patient-info-cards" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="patient-info-cards">
+                    <a href="#patient-info-cards">Patient info cards</a>
+                </li>
+                                    <ul id="tocify-subheader-patient-info-cards" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards">
+                                <a href="#patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards">List the info cards of a sale: the published cards linked to its orders, each once with every linking order.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards--cardId-">
+                                <a href="#patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards--cardId-">One info card of a sale with its content: the same fields as the list plus the HTML content of the published
+version. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is
+null with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf">
+                                <a href="#patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf">PDF of the published version of one info card, in the layout of the CRM (template and the link to the general
+terms). The same language choice as the list. Does not register reading.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read">
+                                <a href="#patient-info-cards-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read">Register that the current published version of a card was read (opened and marked as read in the portal). Not
+proof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);
+earlier registrations stay. The same registration again gives 200 without a second one. Only the current version
+counts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a
+newer version is never marked as read by itself. Delegates need the dossier right and may act.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient-me-info-cards">
+                                <a href="#patient-info-cards-GETapi-patient-me-info-cards">List the info cards of a sale: the published cards linked to its orders, each once with every linking order.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient-me-info-cards--cardId-">
+                                <a href="#patient-info-cards-GETapi-patient-me-info-cards--cardId-">One info card of a sale with its content: the same fields as the list plus the HTML content of the published
+version. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is
+null with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient-me-info-cards--cardId--pdf">
+                                <a href="#patient-info-cards-GETapi-patient-me-info-cards--cardId--pdf">PDF of the published version of one info card, in the layout of the CRM (template and the link to the general
+terms). The same language choice as the list. Does not register reading.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-POSTapi-patient-me-info-cards--cardId--read">
+                                <a href="#patient-info-cards-POSTapi-patient-me-info-cards--cardId--read">Register that the current published version of a card was read (opened and marked as read in the portal). Not
+proof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);
+earlier registrations stay. The same registration again gives 200 without a second one. Only the current version
+counts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a
+newer version is never marked as read by itself. Delegates need the dossier right and may act.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient--id--info-cards">
+                                <a href="#patient-info-cards-GETapi-patient--id--info-cards">List the info cards of a sale: the published cards linked to its orders, each once with every linking order.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient--id--info-cards--cardId-">
+                                <a href="#patient-info-cards-GETapi-patient--id--info-cards--cardId-">One info card of a sale with its content: the same fields as the list plus the HTML content of the published
+version. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is
+null with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-GETapi-patient--id--info-cards--cardId--pdf">
+                                <a href="#patient-info-cards-GETapi-patient--id--info-cards--cardId--pdf">PDF of the published version of one info card, in the layout of the CRM (template and the link to the general
+terms). The same language choice as the list. Does not register reading.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-info-cards-POSTapi-patient--id--info-cards--cardId--read">
+                                <a href="#patient-info-cards-POSTapi-patient--id--info-cards--cardId--read">Register that the current published version of a card was read (opened and marked as read in the portal). Not
+proof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);
+earlier registrations stay. The same registration again gives 200 without a second one. Only the current version
+counts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a
+newer version is never marked as read by itself. Delegates need the dossier right and may act.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-patient-login-address" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="patient-login-address">
                     <a href="#patient-login-address">Patient login address</a>
@@ -1087,9 +1151,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: bd8fdf8f-85e2-4db1-b56e-1d4711b0e16a
+x-request-id: e69d4178-7cc4-4867-9dab-c1c4c95266e6
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 54
+x-ratelimit-remaining: 20
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -4052,9 +4116,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 0fc0336f-9275-4c05-a40e-41785888ee4d
+x-request-id: f8431f93-4560-447b-b547-e6b89300b704
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 55
+x-ratelimit-remaining: 21
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -5619,9 +5683,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 4d030a1d-9e10-469a-ba57-e970d10d7d33
+x-request-id: 82c4c5f5-cbb7-4ef0-9d62-fdb5e8e4c217
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
+x-ratelimit-remaining: 25
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6646,9 +6710,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 403ce884-2551-49ab-8f33-890de1bf693d
+x-request-id: 50c06437-8b75-4222-bd4a-b52e3e9c281a
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 58
+x-ratelimit-remaining: 24
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6804,9 +6868,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 830eda21-db40-48a6-898a-396843003517
+x-request-id: 201243fd-664d-4b54-92d2-35f1fe43fc27
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 57
+x-ratelimit-remaining: 23
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7138,7 +7202,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/sales-leads/16/activities" \
+    --get "http://localhost/api/sales-leads/1/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -7146,7 +7210,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/16/activities"
+    "http://localhost/api/sales-leads/1/activities"
 );
 
 const headers = {
@@ -7173,9 +7237,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 6e7e302d-b567-4a22-9fe2-be44a5d27534
+x-request-id: 7042b57b-98e1-43a8-b550-082efe9b33b0
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 56
+x-ratelimit-remaining: 22
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7275,10 +7339,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-sales-leads--id--activities"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>16</code></p>
+<p>The ID of the sales lead. Example: <code>1</code></p>
             </div>
                     </form>
 
@@ -7296,23 +7360,23 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/sales-leads/16/activities" \
+    "http://localhost/api/sales-leads/1/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"note\",
+    \"type\": \"task\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-30 02:19:08\"
+    \"schedule_to\": \"2026-12-30 03:55:42\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/16/activities"
+    "http://localhost/api/sales-leads/1/activities"
 );
 
 const headers = {
@@ -7322,11 +7386,11 @@ const headers = {
 };
 
 let body = {
-    "type": "note",
+    "type": "task",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-30 02:19:08"
+    "schedule_to": "2026-12-30 03:55:42"
 };
 
 fetch(url, {
@@ -7430,10 +7494,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="16"
+               value="1"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>16</code></p>
+<p>The ID of the sales lead. Example: <code>1</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -7443,10 +7507,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="note"
+               value="task"
                data-component="body">
     <br>
-<p>Example: <code>note</code></p>
+<p>Example: <code>task</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7505,10 +7569,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-30 02:19:08"
+               value="2026-12-30 03:55:42"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 02:19:08</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 03:55:42</code></p>
         </div>
         </form>
 
@@ -12673,7 +12737,7 @@ Must be one of:
  &nbsp;
  &nbsp;
 <br>
-<p><code>{category, id}</code>. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session, share. <code>id</code> is null for a list. For a download the document id of GET documents; for an upload the id of POST documents.</p>
+<p><code>{category, id}</code>. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session, share, info_card. <code>id</code> is null for a list. For a download the document id of GET documents; for an upload the id of POST documents; for an info card the card id of GET info-cards.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>sale</code></b>&nbsp;&nbsp;
@@ -14695,9 +14759,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 3d6ba057-80f4-4141-83b9-418531f4e1d4
+x-request-id: fa0b2a1a-bea7-4f74-80fc-00f3e66e6c3c
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 52
+x-ratelimit-remaining: 18
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15175,9 +15239,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 23c6f7ae-2c1b-4874-a2cc-de5a6786ffe2
+x-request-id: 8b223978-b602-4867-a449-6932b0077bf2
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 50
+x-ratelimit-remaining: 16
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15923,9 +15987,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: a7137b86-5134-4dd3-b463-a828c670b9f1
+x-request-id: 6176f8db-aad3-4599-9c58-17c86c42a506
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 46
+x-ratelimit-remaining: 12
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -17460,14 +17524,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"relatie\",
+            \"label\": \"anders\",
             \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"relatie\",
             \"is_default\": false
         }
     ],
@@ -17509,14 +17573,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "relatie",
+            "label": "anders",
             "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "relatie",
             "is_default": false
         }
     ],
@@ -17838,10 +17902,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="relatie"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>relatie</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -17898,10 +17962,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="anders"
+               value="relatie"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>relatie</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18143,7 +18207,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"date_of_birth\"
+        \"married_name_prefix\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -18163,7 +18227,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "date_of_birth"
+        "married_name_prefix"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -18603,14 +18667,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"relatie\",
+            \"label\": \"eigen\",
             \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"relatie\",
             \"is_default\": false
         }
     ],
@@ -18652,14 +18716,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "relatie",
+            "label": "eigen",
             "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "relatie",
             "is_default": false
         }
     ],
@@ -18981,10 +19045,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="relatie"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>relatie</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -19041,10 +19105,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="anders"
+               value="relatie"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>relatie</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -19286,7 +19350,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"date_of_birth\"
+        \"gender\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -19306,7 +19370,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "date_of_birth"
+        "gender"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -19980,9 +20044,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 9fe66e3c-5ce6-40a2-87ea-d7b607b3ec7a
+x-request-id: d44364bb-d2fc-4994-babd-4373b0e74b58
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 51
+x-ratelimit-remaining: 17
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -20153,7 +20217,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php9hnslf9l55vcdEQt0ye" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php7a4u5i4dij0ucnG9WqP" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20369,7 +20433,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php9hnslf9l55vcdEQt0ye</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php7a4u5i4dij0ucnG9WqP</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20848,7 +20912,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpsl92le49s97o3qtHB9S" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php86aguas65bls0qs94BP" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21052,7 +21116,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpsl92le49s97o3qtHB9S</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php86aguas65bls0qs94BP</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -21304,9 +21368,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 5994c53c-a96b-4e85-b7a7-309092672ac9
+x-request-id: 9b103dd3-04f7-44b7-b456-806e4e469769
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 49
+x-ratelimit-remaining: 15
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -22099,7 +22163,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpdnoljctfo51p9Gt9ps2" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpklbuvb1t4pn5b14vq1v" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22303,7 +22367,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpdnoljctfo51p9Gt9ps2</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpklbuvb1t4pn5b14vq1v</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -22555,9 +22619,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 90ec8eaa-1a25-405f-85aa-1cfb97494aa9
+x-request-id: f309a283-ef73-49b4-906e-6887f7a6dfb7
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 45
+x-ratelimit-remaining: 11
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -23929,7 +23993,3899 @@ Must be one of:
                     </div>
                                     </details>
         </div>
-                    <h1 id="patient-login-address">Patient login address</h1>
+                    <h1 id="patient-info-cards">Patient info cards</h1>
+
+    
+
+                                <h2 id="patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards">List the info cards of a sale: the published cards linked to its orders, each once with every linking order.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Language: <code>locale</code>, else the preferred language of the patient, else nl. Without a publication in that language
+the first published one of nl, en, de is given with <code>language_fallback</code> true. Drafts and earlier versions are never
+offered; a card without any publication, or no longer linked to an order of the sale, is left out.</p>
+<p>Delegates use patient/me/mandates/{mandateId}/info-cards (scope dossier); the sale of the mandate is used.</p>
+
+<span id="example-requests-GETapi-patient-me-mandates--mandateId--info-cards">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/mandates/architecto/info-cards?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/mandates/architecto/info-cards"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-mandates--mandateId--info-cards">
+            <blockquote>
+            <p>Example response (200, Two cards, one updated after reading):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;card_id&quot;: 12,
+            &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+            &quot;template&quot;: &quot;privatescan&quot;,
+            &quot;version_id&quot;: 9002,
+            &quot;version&quot;: 2,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;nl&quot;,
+            &quot;language_fallback&quot;: false,
+            &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+            &quot;orders&quot;: [
+                501,
+                502
+            ],
+            &quot;read_status&quot;: &quot;updated&quot;,
+            &quot;last_read_version&quot;: 1,
+            &quot;last_read_at&quot;: &quot;2026-11-20T08:15:00Z&quot;,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+        },
+        {
+            &quot;card_id&quot;: 14,
+            &quot;name&quot;: &quot;Na de operatie&quot;,
+            &quot;template&quot;: &quot;herniapoli&quot;,
+            &quot;version_id&quot;: 9010,
+            &quot;version&quot;: 1,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;nl&quot;,
+            &quot;language_fallback&quot;: false,
+            &quot;published_at&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+            &quot;orders&quot;: [
+                502
+            ],
+            &quot;read_status&quot;: &quot;unread&quot;,
+            &quot;last_read_version&quot;: null,
+            &quot;last_read_at&quot;: null,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/14/pdf?sale_id=101&amp;locale=nl&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, German requested, only Dutch published):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;card_id&quot;: 14,
+            &quot;name&quot;: &quot;Na de operatie&quot;,
+            &quot;template&quot;: &quot;herniapoli&quot;,
+            &quot;version_id&quot;: 9010,
+            &quot;version&quot;: 1,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;de&quot;,
+            &quot;language_fallback&quot;: true,
+            &quot;published_at&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+            &quot;orders&quot;: [
+                502
+            ],
+            &quot;read_status&quot;: &quot;unread&quot;,
+            &quot;last_read_version&quot;: null,
+            &quot;last_read_at&quot;: null,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/14/pdf?sale_id=101&amp;locale=nl&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No, invalid or expired token (or an API key on patient/me)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Invalid Keycloak token&quot;,
+    &quot;message&quot;: &quot;The provided Keycloak access token is invalid or expired&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown or non-numeric sale, a sale of another patient, or an ended mandate):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The locale field is invalid.&quot;,
+    &quot;errors&quot;: {
+        &quot;locale&quot;: [
+            &quot;The selected locale is invalid.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-mandates--mandateId--info-cards" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-mandates--mandateId--info-cards"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-mandates--mandateId--info-cards"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-mandates--mandateId--info-cards" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-mandates--mandateId--info-cards">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-mandates--mandateId--info-cards" data-method="GET"
+      data-path="api/patient/me/mandates/{mandateId}/info-cards"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-mandates--mandateId--info-cards', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-mandates--mandateId--info-cards"
+                    onclick="tryItOut('GETapi-patient-me-mandates--mandateId--info-cards');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-mandates--mandateId--info-cards"
+                    onclick="cancelTryOut('GETapi-patient-me-mandates--mandateId--info-cards');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-mandates--mandateId--info-cards"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/mandates/{mandateId}/info-cards</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>mandateId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mandateId"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>Example: <code>architecto</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}; on patient/me the token decides). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>card_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Stable id of the card; the same for every language and version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Title of the card (as on the pdf).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>template</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Layout: privatescan or herniapoli.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>version_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Id of the published version shown; send it with POST info-cards/{cardId}/read.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>version</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Version number within the language, from 1.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Language of the content: nl, en or de.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>requested_language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Language that was asked for (locale, preferred language or nl).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>language_fallback</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>True when the requested language has no publication and another language is shown.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>published_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 UTC (Z) moment of publication of this version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>orders</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Ids of the orders of this sale the card is linked to.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>read_status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>unread, read or updated.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>last_read_version</code></b>&nbsp;&nbsp;
+<small>integer|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Last version registered as read in this language; null when never read.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>last_read_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 UTC (Z) moment of the last registration of that version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>pdf_url</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Path of GET info-cards/{cardId}/pdf for this card, sale and language.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards--cardId-">One info card of a sale with its content: the same fields as the list plus the HTML content of the published
+version. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is
+null with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-patient-me-mandates--mandateId--info-cards--cardId-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/mandates/architecto/info-cards/12?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/mandates/architecto/info-cards/12"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-mandates--mandateId--info-cards--cardId-">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;updated&quot;,
+        &quot;last_read_version&quot;: 1,
+        &quot;last_read_at&quot;: &quot;2026-11-20T08:15:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;,
+        &quot;content&quot;: &quot;&lt;p&gt;Neem geen metalen voorwerpen mee.&lt;/p&gt;&quot;,
+        &quot;content_unreadable&quot;: false
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Content cannot be read):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501
+        ],
+        &quot;read_status&quot;: &quot;unread&quot;,
+        &quot;last_read_version&quot;: null,
+        &quot;last_read_at&quot;: null,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;,
+        &quot;content&quot;: null,
+        &quot;content_unreadable&quot;: true
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No, invalid or expired token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Invalid Keycloak token&quot;,
+    &quot;message&quot;: &quot;The provided Keycloak access token is invalid or expired&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The sale id field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;sale_id&quot;: [
+            &quot;The sale id field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-mandates--mandateId--info-cards--cardId-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-mandates--mandateId--info-cards--cardId-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-mandates--mandateId--info-cards--cardId-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-mandates--mandateId--info-cards--cardId-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-mandates--mandateId--info-cards--cardId-" data-method="GET"
+      data-path="api/patient/me/mandates/{mandateId}/info-cards/{cardId}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-mandates--mandateId--info-cards--cardId-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+                    onclick="tryItOut('GETapi-patient-me-mandates--mandateId--info-cards--cardId-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+                    onclick="cancelTryOut('GETapi-patient-me-mandates--mandateId--info-cards--cardId-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/mandates/{mandateId}/info-cards/{cardId}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>mandateId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mandateId"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>Example: <code>architecto</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId-"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>HTML of the published version (safe subset); null when content_unreadable.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>content_unreadable</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>True when the stored content cannot be read; show a general message.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-info-cards-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf">PDF of the published version of one info card, in the layout of the CRM (template and the link to the general
+terms). The same language choice as the list. Does not register reading.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/mandates/architecto/info-cards/12/pdf?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/mandates/architecto/info-cards/12/pdf"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf">
+            <blockquote>
+            <p>Example response (200, PDF (application/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">%PDF-1.7 ...</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked, only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The sale id field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;sale_id&quot;: [
+            &quot;The sale id field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Stored content cannot be read):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf" data-method="GET"
+      data-path="api/patient/me/mandates/{mandateId}/info-cards/{cardId}/pdf"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+                    onclick="tryItOut('GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+                    onclick="cancelTryOut('GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/mandates/{mandateId}/info-cards/{cardId}/pdf</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>mandateId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mandateId"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>Example: <code>architecto</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient-me-mandates--mandateId--info-cards--cardId--pdf"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+                    <h2 id="patient-info-cards-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read">Register that the current published version of a card was read (opened and marked as read in the portal). Not
+proof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);
+earlier registrations stay. The same registration again gives 200 without a second one. Only the current version
+counts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a
+newer version is never marked as read by itself. Delegates need the dossier right and may act.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/me/mandates/architecto/info-cards/12/read?sale_id=16&amp;locale=nl&amp;version_id=22" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/mandates/architecto/info-cards/12/read"
+);
+
+const params = {
+    "sale_id": "16",
+    "locale": "nl",
+    "version_id": "22",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read">
+            <blockquote>
+            <p>Example response (200, Already registered (no second registration)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;read&quot;,
+        &quot;last_read_version&quot;: 2,
+        &quot;last_read_at&quot;: &quot;2026-12-03T14:00:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (201, Registered):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;read&quot;,
+        &quot;last_read_version&quot;: 2,
+        &quot;last_read_at&quot;: &quot;2026-12-03T14:00:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right or without the right to act):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked, only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, version_id is not the current version):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.&quot;,
+    &quot;current&quot;: {
+        &quot;version_id&quot;: 9003,
+        &quot;version&quot;: 3,
+        &quot;language&quot;: &quot;nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, Stored content cannot be read; nothing registered):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, version_id of another card or language, sale_id or version_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze versie hoort niet bij deze infokaart in deze taal.&quot;,
+    &quot;errors&quot;: {
+        &quot;version_id&quot;: [
+            &quot;Deze versie hoort niet bij deze infokaart in deze taal.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read" data-method="POST"
+      data-path="api/patient/me/mandates/{mandateId}/info-cards/{cardId}/read"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+                    onclick="tryItOut('POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+                    onclick="cancelTryOut('POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/me/mandates/{mandateId}/info-cards/{cardId}/read</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>mandateId</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mandateId"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>Example: <code>architecto</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="16"
+               data-component="query">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="nl"
+               data-component="query">
+    <br>
+<p>Example: <code>nl</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>version_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="version_id"                data-endpoint="POSTapi-patient-me-mandates--mandateId--info-cards--cardId--read"
+               value="22"
+               data-component="query">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>22</code></p>
+            </div>
+                </form>
+
+                    <h2 id="patient-info-cards-GETapi-patient-me-info-cards">List the info cards of a sale: the published cards linked to its orders, each once with every linking order.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Language: <code>locale</code>, else the preferred language of the patient, else nl. Without a publication in that language
+the first published one of nl, en, de is given with <code>language_fallback</code> true. Drafts and earlier versions are never
+offered; a card without any publication, or no longer linked to an order of the sale, is left out.</p>
+<p>Delegates use patient/me/mandates/{mandateId}/info-cards (scope dossier); the sale of the mandate is used.</p>
+
+<span id="example-requests-GETapi-patient-me-info-cards">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/info-cards?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/info-cards"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-info-cards">
+            <blockquote>
+            <p>Example response (200, Two cards, one updated after reading):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;card_id&quot;: 12,
+            &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+            &quot;template&quot;: &quot;privatescan&quot;,
+            &quot;version_id&quot;: 9002,
+            &quot;version&quot;: 2,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;nl&quot;,
+            &quot;language_fallback&quot;: false,
+            &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+            &quot;orders&quot;: [
+                501,
+                502
+            ],
+            &quot;read_status&quot;: &quot;updated&quot;,
+            &quot;last_read_version&quot;: 1,
+            &quot;last_read_at&quot;: &quot;2026-11-20T08:15:00Z&quot;,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+        },
+        {
+            &quot;card_id&quot;: 14,
+            &quot;name&quot;: &quot;Na de operatie&quot;,
+            &quot;template&quot;: &quot;herniapoli&quot;,
+            &quot;version_id&quot;: 9010,
+            &quot;version&quot;: 1,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;nl&quot;,
+            &quot;language_fallback&quot;: false,
+            &quot;published_at&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+            &quot;orders&quot;: [
+                502
+            ],
+            &quot;read_status&quot;: &quot;unread&quot;,
+            &quot;last_read_version&quot;: null,
+            &quot;last_read_at&quot;: null,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/14/pdf?sale_id=101&amp;locale=nl&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, German requested, only Dutch published):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;card_id&quot;: 14,
+            &quot;name&quot;: &quot;Na de operatie&quot;,
+            &quot;template&quot;: &quot;herniapoli&quot;,
+            &quot;version_id&quot;: 9010,
+            &quot;version&quot;: 1,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;de&quot;,
+            &quot;language_fallback&quot;: true,
+            &quot;published_at&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+            &quot;orders&quot;: [
+                502
+            ],
+            &quot;read_status&quot;: &quot;unread&quot;,
+            &quot;last_read_version&quot;: null,
+            &quot;last_read_at&quot;: null,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/14/pdf?sale_id=101&amp;locale=nl&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No, invalid or expired token (or an API key on patient/me)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Invalid Keycloak token&quot;,
+    &quot;message&quot;: &quot;The provided Keycloak access token is invalid or expired&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown or non-numeric sale, a sale of another patient, or an ended mandate):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The locale field is invalid.&quot;,
+    &quot;errors&quot;: {
+        &quot;locale&quot;: [
+            &quot;The selected locale is invalid.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-info-cards" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-info-cards"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-info-cards"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-info-cards" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-info-cards">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-info-cards" data-method="GET"
+      data-path="api/patient/me/info-cards"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-info-cards', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-info-cards"
+                    onclick="tryItOut('GETapi-patient-me-info-cards');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-info-cards"
+                    onclick="cancelTryOut('GETapi-patient-me-info-cards');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-info-cards"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/info-cards</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-info-cards"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-info-cards"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-info-cards"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient-me-info-cards"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}; on patient/me the token decides). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient-me-info-cards"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient-me-info-cards"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>card_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Stable id of the card; the same for every language and version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Title of the card (as on the pdf).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>template</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Layout: privatescan or herniapoli.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>version_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Id of the published version shown; send it with POST info-cards/{cardId}/read.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>version</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Version number within the language, from 1.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Language of the content: nl, en or de.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>requested_language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Language that was asked for (locale, preferred language or nl).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>language_fallback</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>True when the requested language has no publication and another language is shown.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>published_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 UTC (Z) moment of publication of this version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>orders</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Ids of the orders of this sale the card is linked to.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>read_status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>unread, read or updated.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>last_read_version</code></b>&nbsp;&nbsp;
+<small>integer|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Last version registered as read in this language; null when never read.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>last_read_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 UTC (Z) moment of the last registration of that version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>pdf_url</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Path of GET info-cards/{cardId}/pdf for this card, sale and language.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-info-cards-GETapi-patient-me-info-cards--cardId-">One info card of a sale with its content: the same fields as the list plus the HTML content of the published
+version. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is
+null with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-patient-me-info-cards--cardId-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/info-cards/12?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/info-cards/12"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-info-cards--cardId-">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;updated&quot;,
+        &quot;last_read_version&quot;: 1,
+        &quot;last_read_at&quot;: &quot;2026-11-20T08:15:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;,
+        &quot;content&quot;: &quot;&lt;p&gt;Neem geen metalen voorwerpen mee.&lt;/p&gt;&quot;,
+        &quot;content_unreadable&quot;: false
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Content cannot be read):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501
+        ],
+        &quot;read_status&quot;: &quot;unread&quot;,
+        &quot;last_read_version&quot;: null,
+        &quot;last_read_at&quot;: null,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;,
+        &quot;content&quot;: null,
+        &quot;content_unreadable&quot;: true
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No, invalid or expired token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Invalid Keycloak token&quot;,
+    &quot;message&quot;: &quot;The provided Keycloak access token is invalid or expired&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The sale id field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;sale_id&quot;: [
+            &quot;The sale id field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-info-cards--cardId-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-info-cards--cardId-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-info-cards--cardId-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-info-cards--cardId-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-info-cards--cardId-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-info-cards--cardId-" data-method="GET"
+      data-path="api/patient/me/info-cards/{cardId}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-info-cards--cardId-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-info-cards--cardId-"
+                    onclick="tryItOut('GETapi-patient-me-info-cards--cardId-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-info-cards--cardId-"
+                    onclick="cancelTryOut('GETapi-patient-me-info-cards--cardId-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-info-cards--cardId-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/info-cards/{cardId}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-info-cards--cardId-"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-info-cards--cardId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-info-cards--cardId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="GETapi-patient-me-info-cards--cardId-"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient-me-info-cards--cardId-"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient-me-info-cards--cardId-"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient-me-info-cards--cardId-"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>HTML of the published version (safe subset); null when content_unreadable.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>content_unreadable</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>True when the stored content cannot be read; show a general message.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-info-cards-GETapi-patient-me-info-cards--cardId--pdf">PDF of the published version of one info card, in the layout of the CRM (template and the link to the general
+terms). The same language choice as the list. Does not register reading.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-patient-me-info-cards--cardId--pdf">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/info-cards/12/pdf"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-info-cards--cardId--pdf">
+            <blockquote>
+            <p>Example response (200, PDF (application/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">%PDF-1.7 ...</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked, only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The sale id field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;sale_id&quot;: [
+            &quot;The sale id field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Stored content cannot be read):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-info-cards--cardId--pdf" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-info-cards--cardId--pdf"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-info-cards--cardId--pdf"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-info-cards--cardId--pdf" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-info-cards--cardId--pdf">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-info-cards--cardId--pdf" data-method="GET"
+      data-path="api/patient/me/info-cards/{cardId}/pdf"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-info-cards--cardId--pdf', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-info-cards--cardId--pdf"
+                    onclick="tryItOut('GETapi-patient-me-info-cards--cardId--pdf');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-info-cards--cardId--pdf"
+                    onclick="cancelTryOut('GETapi-patient-me-info-cards--cardId--pdf');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-info-cards--cardId--pdf"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/info-cards/{cardId}/pdf</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-info-cards--cardId--pdf"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-info-cards--cardId--pdf"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-info-cards--cardId--pdf"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="GETapi-patient-me-info-cards--cardId--pdf"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient-me-info-cards--cardId--pdf"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient-me-info-cards--cardId--pdf"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient-me-info-cards--cardId--pdf"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+                    <h2 id="patient-info-cards-POSTapi-patient-me-info-cards--cardId--read">Register that the current published version of a card was read (opened and marked as read in the portal). Not
+proof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);
+earlier registrations stay. The same registration again gives 200 without a second one. Only the current version
+counts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a
+newer version is never marked as read by itself. Delegates need the dossier right and may act.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-patient-me-info-cards--cardId--read">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/me/info-cards/12/read?sale_id=16&amp;locale=en&amp;version_id=22" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/info-cards/12/read"
+);
+
+const params = {
+    "sale_id": "16",
+    "locale": "en",
+    "version_id": "22",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-me-info-cards--cardId--read">
+            <blockquote>
+            <p>Example response (200, Already registered (no second registration)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;read&quot;,
+        &quot;last_read_version&quot;: 2,
+        &quot;last_read_at&quot;: &quot;2026-12-03T14:00:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (201, Registered):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;read&quot;,
+        &quot;last_read_version&quot;: 2,
+        &quot;last_read_at&quot;: &quot;2026-12-03T14:00:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right or without the right to act):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked, only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, version_id is not the current version):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.&quot;,
+    &quot;current&quot;: {
+        &quot;version_id&quot;: 9003,
+        &quot;version&quot;: 3,
+        &quot;language&quot;: &quot;nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, Stored content cannot be read; nothing registered):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, version_id of another card or language, sale_id or version_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze versie hoort niet bij deze infokaart in deze taal.&quot;,
+    &quot;errors&quot;: {
+        &quot;version_id&quot;: [
+            &quot;Deze versie hoort niet bij deze infokaart in deze taal.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-me-info-cards--cardId--read" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-me-info-cards--cardId--read"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-me-info-cards--cardId--read"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-me-info-cards--cardId--read" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-me-info-cards--cardId--read">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-me-info-cards--cardId--read" data-method="POST"
+      data-path="api/patient/me/info-cards/{cardId}/read"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-me-info-cards--cardId--read', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-me-info-cards--cardId--read"
+                    onclick="tryItOut('POSTapi-patient-me-info-cards--cardId--read');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-me-info-cards--cardId--read"
+                    onclick="cancelTryOut('POSTapi-patient-me-info-cards--cardId--read');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-me-info-cards--cardId--read"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/me/info-cards/{cardId}/read</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="16"
+               data-component="query">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="en"
+               data-component="query">
+    <br>
+<p>Example: <code>en</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>version_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="version_id"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
+               value="22"
+               data-component="query">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>22</code></p>
+            </div>
+                </form>
+
+                    <h2 id="patient-info-cards-GETapi-patient--id--info-cards">List the info cards of a sale: the published cards linked to its orders, each once with every linking order.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Language: <code>locale</code>, else the preferred language of the patient, else nl. Without a publication in that language
+the first published one of nl, en, de is given with <code>language_fallback</code> true. Drafts and earlier versions are never
+offered; a card without any publication, or no longer linked to an order of the sale, is left out.</p>
+<p>Delegates use patient/me/mandates/{mandateId}/info-cards (scope dossier); the sale of the mandate is used.</p>
+
+<span id="example-requests-GETapi-patient--id--info-cards">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient--id--info-cards">
+            <blockquote>
+            <p>Example response (200, Two cards, one updated after reading):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;card_id&quot;: 12,
+            &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+            &quot;template&quot;: &quot;privatescan&quot;,
+            &quot;version_id&quot;: 9002,
+            &quot;version&quot;: 2,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;nl&quot;,
+            &quot;language_fallback&quot;: false,
+            &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+            &quot;orders&quot;: [
+                501,
+                502
+            ],
+            &quot;read_status&quot;: &quot;updated&quot;,
+            &quot;last_read_version&quot;: 1,
+            &quot;last_read_at&quot;: &quot;2026-11-20T08:15:00Z&quot;,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+        },
+        {
+            &quot;card_id&quot;: 14,
+            &quot;name&quot;: &quot;Na de operatie&quot;,
+            &quot;template&quot;: &quot;herniapoli&quot;,
+            &quot;version_id&quot;: 9010,
+            &quot;version&quot;: 1,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;nl&quot;,
+            &quot;language_fallback&quot;: false,
+            &quot;published_at&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+            &quot;orders&quot;: [
+                502
+            ],
+            &quot;read_status&quot;: &quot;unread&quot;,
+            &quot;last_read_version&quot;: null,
+            &quot;last_read_at&quot;: null,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/14/pdf?sale_id=101&amp;locale=nl&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, German requested, only Dutch published):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;card_id&quot;: 14,
+            &quot;name&quot;: &quot;Na de operatie&quot;,
+            &quot;template&quot;: &quot;herniapoli&quot;,
+            &quot;version_id&quot;: 9010,
+            &quot;version&quot;: 1,
+            &quot;language&quot;: &quot;nl&quot;,
+            &quot;requested_language&quot;: &quot;de&quot;,
+            &quot;language_fallback&quot;: true,
+            &quot;published_at&quot;: &quot;2026-12-01T10:00:00Z&quot;,
+            &quot;orders&quot;: [
+                502
+            ],
+            &quot;read_status&quot;: &quot;unread&quot;,
+            &quot;last_read_version&quot;: null,
+            &quot;last_read_at&quot;: null,
+            &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/14/pdf?sale_id=101&amp;locale=nl&quot;
+        }
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No, invalid or expired token (or an API key on patient/me)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Invalid Keycloak token&quot;,
+    &quot;message&quot;: &quot;The provided Keycloak access token is invalid or expired&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown or non-numeric sale, a sale of another patient, or an ended mandate):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The locale field is invalid.&quot;,
+    &quot;errors&quot;: {
+        &quot;locale&quot;: [
+            &quot;The selected locale is invalid.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient--id--info-cards" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient--id--info-cards"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient--id--info-cards"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient--id--info-cards" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient--id--info-cards">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient--id--info-cards" data-method="GET"
+      data-path="api/patient/{id}/info-cards"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient--id--info-cards', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient--id--info-cards"
+                    onclick="tryItOut('GETapi-patient--id--info-cards');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient--id--info-cards"
+                    onclick="cancelTryOut('GETapi-patient--id--info-cards');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient--id--info-cards"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/{id}/info-cards</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient--id--info-cards"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient--id--info-cards"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient--id--info-cards"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient--id--info-cards"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}; on patient/me the token decides). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient--id--info-cards"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient--id--info-cards"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>card_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Stable id of the card; the same for every language and version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Title of the card (as on the pdf).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>template</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Layout: privatescan or herniapoli.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>version_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Id of the published version shown; send it with POST info-cards/{cardId}/read.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>version</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Version number within the language, from 1.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Language of the content: nl, en or de.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>requested_language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Language that was asked for (locale, preferred language or nl).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>language_fallback</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>True when the requested language has no publication and another language is shown.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>published_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 UTC (Z) moment of publication of this version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>orders</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Ids of the orders of this sale the card is linked to.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>read_status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>unread, read or updated.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>last_read_version</code></b>&nbsp;&nbsp;
+<small>integer|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Last version registered as read in this language; null when never read.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>last_read_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601 UTC (Z) moment of the last registration of that version.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>pdf_url</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Path of GET info-cards/{cardId}/pdf for this card, sale and language.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-info-cards-GETapi-patient--id--info-cards--cardId-">One info card of a sale with its content: the same fields as the list plus the HTML content of the published
+version. Content is cleaned of scripts, event handlers and javascript: links. Content that cannot be decrypted is
+null with `content_unreadable` true, never empty. Reading has no side effects: register reading with POST read.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-patient--id--info-cards--cardId-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient--id--info-cards--cardId-">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;updated&quot;,
+        &quot;last_read_version&quot;: 1,
+        &quot;last_read_at&quot;: &quot;2026-11-20T08:15:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;,
+        &quot;content&quot;: &quot;&lt;p&gt;Neem geen metalen voorwerpen mee.&lt;/p&gt;&quot;,
+        &quot;content_unreadable&quot;: false
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Content cannot be read):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501
+        ],
+        &quot;read_status&quot;: &quot;unread&quot;,
+        &quot;last_read_version&quot;: null,
+        &quot;last_read_at&quot;: null,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;,
+        &quot;content&quot;: null,
+        &quot;content_unreadable&quot;: true
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No, invalid or expired token):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Invalid Keycloak token&quot;,
+    &quot;message&quot;: &quot;The provided Keycloak access token is invalid or expired&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked to an order of the sale (or unlinked), only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The sale id field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;sale_id&quot;: [
+            &quot;The sale id field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient--id--info-cards--cardId-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient--id--info-cards--cardId-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient--id--info-cards--cardId-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient--id--info-cards--cardId-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient--id--info-cards--cardId-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient--id--info-cards--cardId-" data-method="GET"
+      data-path="api/patient/{id}/info-cards/{cardId}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient--id--info-cards--cardId-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient--id--info-cards--cardId-"
+                    onclick="tryItOut('GETapi-patient--id--info-cards--cardId-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient--id--info-cards--cardId-"
+                    onclick="cancelTryOut('GETapi-patient--id--info-cards--cardId-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient--id--info-cards--cardId-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/{id}/info-cards/{cardId}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient--id--info-cards--cardId-"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient--id--info-cards--cardId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient--id--info-cards--cardId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient--id--info-cards--cardId-"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="GETapi-patient--id--info-cards--cardId-"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient--id--info-cards--cardId-"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient--id--info-cards--cardId-"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>content</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>HTML of the published version (safe subset); null when content_unreadable.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>content_unreadable</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>True when the stored content cannot be read; show a general message.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-info-cards-GETapi-patient--id--info-cards--cardId--pdf">PDF of the published version of one info card, in the layout of the CRM (template and the link to the general
+terms). The same language choice as the list. Does not register reading.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-patient--id--info-cards--cardId--pdf">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/pdf?sale_id=101&amp;locale=de" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/pdf"
+);
+
+const params = {
+    "sale_id": "101",
+    "locale": "de",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient--id--info-cards--cardId--pdf">
+            <blockquote>
+            <p>Example response (200, PDF (application/pdf, attachment infokaart-{cardId}-v{version}-{language}.pdf)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">%PDF-1.7 ...</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked, only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, sale_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The sale id field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;sale_id&quot;: [
+            &quot;The sale id field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Stored content cannot be read):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient--id--info-cards--cardId--pdf" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient--id--info-cards--cardId--pdf"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient--id--info-cards--cardId--pdf"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient--id--info-cards--cardId--pdf" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient--id--info-cards--cardId--pdf">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient--id--info-cards--cardId--pdf" data-method="GET"
+      data-path="api/patient/{id}/info-cards/{cardId}/pdf"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient--id--info-cards--cardId--pdf', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient--id--info-cards--cardId--pdf"
+                    onclick="tryItOut('GETapi-patient--id--info-cards--cardId--pdf');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient--id--info-cards--cardId--pdf"
+                    onclick="cancelTryOut('GETapi-patient--id--info-cards--cardId--pdf');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient--id--info-cards--cardId--pdf"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/{id}/info-cards/{cardId}/pdf</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient--id--info-cards--cardId--pdf"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient--id--info-cards--cardId--pdf"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient--id--info-cards--cardId--pdf"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-patient--id--info-cards--cardId--pdf"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="GETapi-patient--id--info-cards--cardId--pdf"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient--id--info-cards--cardId--pdf"
+               value="101"
+               data-component="query">
+    <br>
+<p>The sale (dossier) id, as in GET sales. Required on patient/me and patient/{id}; on patient/me/mandates/{mandateId} the sale of the mandate is used. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="GETapi-patient--id--info-cards--cardId--pdf"
+               value="de"
+               data-component="query">
+    <br>
+<p>Language: nl, en or de. Without it the preferred language of the patient (GET preferences), and nl when that is empty. Another value gives 422 on locale. Example: <code>de</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                </form>
+
+                    <h2 id="patient-info-cards-POSTapi-patient--id--info-cards--cardId--read">Register that the current published version of a card was read (opened and marked as read in the portal). Not
+proof of understanding or consent. Records patient, actor (patient or delegate), sale, version and moment (UTC);
+earlier registrations stay. The same registration again gives 200 without a second one. Only the current version
+counts: a version that was replaced in the meantime gives 409 with the current one and registers nothing, so a
+newer version is never marked as read by itself. Delegates need the dossier right and may act.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-patient--id--info-cards--cardId--read">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/read?sale_id=16&amp;locale=nl&amp;version_id=22" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/read"
+);
+
+const params = {
+    "sale_id": "16",
+    "locale": "nl",
+    "version_id": "22",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient--id--info-cards--cardId--read">
+            <blockquote>
+            <p>Example response (200, Already registered (no second registration)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;read&quot;,
+        &quot;last_read_version&quot;: 2,
+        &quot;last_read_at&quot;: &quot;2026-12-03T14:00:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (201, Registered):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;card_id&quot;: 12,
+        &quot;name&quot;: &quot;Voorbereiding MRI&quot;,
+        &quot;template&quot;: &quot;privatescan&quot;,
+        &quot;version_id&quot;: 9002,
+        &quot;version&quot;: 2,
+        &quot;language&quot;: &quot;nl&quot;,
+        &quot;requested_language&quot;: &quot;nl&quot;,
+        &quot;language_fallback&quot;: false,
+        &quot;published_at&quot;: &quot;2026-12-02T09:30:00Z&quot;,
+        &quot;orders&quot;: [
+            501,
+            502
+        ],
+        &quot;read_status&quot;: &quot;read&quot;,
+        &quot;last_read_version&quot;: 2,
+        &quot;last_read_at&quot;: &quot;2026-12-03T14:00:00Z&quot;,
+        &quot;pdf_url&quot;: &quot;/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, Clinic/CRM account, or a delegate without the dossier right or without the right to act):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown sale or sale of another patient; card not linked, only a draft, or unknown):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, version_id is not the current version):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Er is een nieuwere versie van deze infokaart. Open de actuele versie en registreer die als gelezen.&quot;,
+    &quot;current&quot;: {
+        &quot;version_id&quot;: 9003,
+        &quot;version&quot;: 3,
+        &quot;language&quot;: &quot;nl&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (409, Stored content cannot be read; nothing registered):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, version_id of another card or language, sale_id or version_id missing, or an unknown locale):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Deze versie hoort niet bij deze infokaart in deze taal.&quot;,
+    &quot;errors&quot;: {
+        &quot;version_id&quot;: [
+            &quot;Deze versie hoort niet bij deze infokaart in deze taal.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient--id--info-cards--cardId--read" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient--id--info-cards--cardId--read"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient--id--info-cards--cardId--read"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient--id--info-cards--cardId--read" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient--id--info-cards--cardId--read">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient--id--info-cards--cardId--read" data-method="POST"
+      data-path="api/patient/{id}/info-cards/{cardId}/read"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient--id--info-cards--cardId--read', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient--id--info-cards--cardId--read"
+                    onclick="tryItOut('POSTapi-patient--id--info-cards--cardId--read');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient--id--info-cards--cardId--read"
+                    onclick="cancelTryOut('POSTapi-patient--id--info-cards--cardId--read');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient--id--info-cards--cardId--read"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/{id}/info-cards/{cardId}/read</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d"
+               data-component="url">
+    <br>
+<p>The Keycloak user ID of the patient (route patient/{id}). Example: <code>3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>cardId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="cardId"                data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="12"
+               data-component="url">
+    <br>
+<p>The card_id of GET info-cards. Example: <code>12</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="16"
+               data-component="query">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>16</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="nl"
+               data-component="query">
+    <br>
+<p>Example: <code>nl</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>version_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="version_id"                data-endpoint="POSTapi-patient--id--info-cards--cardId--read"
+               value="22"
+               data-component="query">
+    <br>
+<p>Het veld value moet minimaal 1 zijn. Example: <code>22</code></p>
+            </div>
+                </form>
+
+                <h1 id="patient-login-address">Patient login address</h1>
 
     
 
@@ -26570,9 +30526,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 0fed925f-422a-44b3-8be1-da5788dc9d96
+x-request-id: d7a1ba95-49b8-4d72-8a0e-d3b0170fbff7
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 53
+x-ratelimit-remaining: 19
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -32082,9 +36038,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 03917d32-4f34-4ea7-b3e5-d11d8ec90518
+x-request-id: be8d5837-df81-40f3-96c2-e77645efcd9c
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 48
+x-ratelimit-remaining: 14
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33024,9 +36980,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: de54a49a-cd1e-4c2f-ae8f-94726a4f6811
+x-request-id: 1351846a-39ad-4c2c-899f-212855fc3f45
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 44
+x-ratelimit-remaining: 10
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33963,9 +37919,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 1b6ea5a7-f763-4cb9-bb8a-b346f81f8bab
+x-request-id: 4770a16f-60c9-4774-956c-803ad7a982c9
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 47
+x-ratelimit-remaining: 13
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -34178,7 +38134,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T02:19:08\",
+        \"onboarding_completed_at\": \"2026-12-30T03:55:42\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -34201,7 +38157,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T02:19:08",
+        "onboarding_completed_at": "2026-12-30T03:55:42",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -34384,10 +38340,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient-me-preferences"
-               value="2026-12-30T02:19:08"
+               value="2026-12-30T03:55:42"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T02:19:08</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T03:55:42</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -34508,9 +38464,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 79e57704-4f9b-4bfa-8d71-6ab1e81e278b
+x-request-id: 5e47ea73-f7bb-4ffc-ba31-828d5e842a4b
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 43
+x-ratelimit-remaining: 9
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -34723,7 +38679,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T02:19:08\",
+        \"onboarding_completed_at\": \"2026-12-30T03:55:42\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -34746,7 +38702,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T02:19:08",
+        "onboarding_completed_at": "2026-12-30T03:55:42",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -34929,10 +38885,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-30T02:19:08"
+               value="2026-12-30T03:55:42"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T02:19:08</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T03:55:42</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -35023,8 +38979,8 @@ effects. Links are paths in the route group of the request (patient/me or patien
 <p>Values:</p>
 <ul>
 <li><code>access.relation</code>: <code>self</code> (the caller is a person on the sale) or <code>delegate</code> (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; <code>scopes</code> are those of the mandate and <code>actions</code> is empty for a read-only mandate).</li>
-<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
-<li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>; always in this order.</li>
+<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare, info_cards), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
+<li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>, then <code>info_cards</code> (every sale, scope dossier: GET info-cards); always in this order.</li>
 <li><code>actions[].id</code>: <code>upload_document</code> (POST documents), <code>start_conversation</code> (POST conversations); send <code>params</code> with the other fields of that endpoint.</li>
 </ul>
 
@@ -35123,6 +39079,10 @@ fetch(url, {
             {
                 &quot;id&quot;: &quot;results&quot;,
                 &quot;endpoint&quot;: null
+            },
+            {
+                &quot;id&quot;: &quot;info_cards&quot;,
+                &quot;endpoint&quot;: &quot;/api/patient/me/info-cards?sale_id=101&quot;
             }
         ],
         &quot;actions&quot;: [
@@ -35222,6 +39182,10 @@ fetch(url, {
             {
                 &quot;id&quot;: &quot;aftercare&quot;,
                 &quot;endpoint&quot;: null
+            },
+            {
+                &quot;id&quot;: &quot;info_cards&quot;,
+                &quot;endpoint&quot;: &quot;/api/patient/me/info-cards?sale_id=102&quot;
             }
         ],
         &quot;actions&quot;: [
@@ -35483,7 +39447,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Modules to show <code>{id, endpoint}</code>, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.</p>
+<p>Modules to show <code>{id, endpoint}</code>, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>actions</code></b>&nbsp;&nbsp;
@@ -37124,8 +41088,8 @@ effects. Links are paths in the route group of the request (patient/me or patien
 <p>Values:</p>
 <ul>
 <li><code>access.relation</code>: <code>self</code> (the caller is a person on the sale) or <code>delegate</code> (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; <code>scopes</code> are those of the mandate and <code>actions</code> is empty for a read-only mandate).</li>
-<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
-<li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>; always in this order.</li>
+<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare, info_cards), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
+<li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>, then <code>info_cards</code> (every sale, scope dossier: GET info-cards); always in this order.</li>
 <li><code>actions[].id</code>: <code>upload_document</code> (POST documents), <code>start_conversation</code> (POST conversations); send <code>params</code> with the other fields of that endpoint.</li>
 </ul>
 
@@ -37224,6 +41188,10 @@ fetch(url, {
             {
                 &quot;id&quot;: &quot;results&quot;,
                 &quot;endpoint&quot;: null
+            },
+            {
+                &quot;id&quot;: &quot;info_cards&quot;,
+                &quot;endpoint&quot;: &quot;/api/patient/me/info-cards?sale_id=101&quot;
             }
         ],
         &quot;actions&quot;: [
@@ -37323,6 +41291,10 @@ fetch(url, {
             {
                 &quot;id&quot;: &quot;aftercare&quot;,
                 &quot;endpoint&quot;: null
+            },
+            {
+                &quot;id&quot;: &quot;info_cards&quot;,
+                &quot;endpoint&quot;: &quot;/api/patient/me/info-cards?sale_id=102&quot;
             }
         ],
         &quot;actions&quot;: [
@@ -37572,7 +41544,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Modules to show <code>{id, endpoint}</code>, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.</p>
+<p>Modules to show <code>{id, endpoint}</code>, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>actions</code></b>&nbsp;&nbsp;
@@ -38529,8 +42501,8 @@ effects. Links are paths in the route group of the request (patient/me or patien
 <p>Values:</p>
 <ul>
 <li><code>access.relation</code>: <code>self</code> (the caller is a person on the sale) or <code>delegate</code> (the caller holds a mandate, only on patient/me/mandates/{mandateId}/sales/{saleId}/context; <code>scopes</code> are those of the mandate and <code>actions</code> is empty for a read-only mandate).</li>
-<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
-<li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>; always in this order.</li>
+<li><code>access.scopes</code>: <code>dossier</code> (timeline, appointments, forms, results, insurance, aftercare, info_cards), <code>documents</code> (documents, upload_document), <code>messages</code> (messages, start_conversation), <code>financial</code> (payments: payment status and outstanding amount; with documents also documents of type "Financieel"). The patient always has all four; a delegate only what the mandate gives, <code>financial</code> only when the patient switched it on.</li>
+<li><code>modules[].id</code>: <code>timeline</code>, <code>appointments</code>, <code>documents</code>, <code>messages</code> (every sale), then the switched-on features <code>forms</code>, <code>payments</code>, <code>results</code>, <code>insurance</code>, <code>aftercare</code>, then <code>info_cards</code> (every sale, scope dossier: GET info-cards); always in this order.</li>
 <li><code>actions[].id</code>: <code>upload_document</code> (POST documents), <code>start_conversation</code> (POST conversations); send <code>params</code> with the other fields of that endpoint.</li>
 </ul>
 
@@ -38629,6 +42601,10 @@ fetch(url, {
             {
                 &quot;id&quot;: &quot;results&quot;,
                 &quot;endpoint&quot;: null
+            },
+            {
+                &quot;id&quot;: &quot;info_cards&quot;,
+                &quot;endpoint&quot;: &quot;/api/patient/me/info-cards?sale_id=101&quot;
             }
         ],
         &quot;actions&quot;: [
@@ -38728,6 +42704,10 @@ fetch(url, {
             {
                 &quot;id&quot;: &quot;aftercare&quot;,
                 &quot;endpoint&quot;: null
+            },
+            {
+                &quot;id&quot;: &quot;info_cards&quot;,
+                &quot;endpoint&quot;: &quot;/api/patient/me/info-cards?sale_id=102&quot;
             }
         ],
         &quot;actions&quot;: [
@@ -38977,7 +42957,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
  &nbsp;
 <br>
-<p>Modules to show <code>{id, endpoint}</code>, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.</p>
+<p>Modules to show <code>{id, endpoint}</code>, in a fixed order. ids: timeline, appointments, documents, messages, forms, payments, results, insurance, aftercare, info_cards. endpoint: path of the CRM call for this sale, or null when the module has no own call (results, insurance, aftercare). Empty when the scopes allow nothing.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>actions</code></b>&nbsp;&nbsp;

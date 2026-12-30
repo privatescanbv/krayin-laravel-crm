@@ -10,7 +10,7 @@ require_once __DIR__.'/helpers.php';
 
 /*
  * Ticket #282, criteria 10 (#789 part) and 19: the reusable CRM source. Always the latest publication in the requested
- * language, never a draft, no fallback to another language, and no new patient or API route.
+ * language, never a draft, no fallback in latestPublication. The patient routes on top of it are those of #789.
  */
 
 beforeEach(function () {
@@ -84,10 +84,23 @@ test('html and pdf come from the source with the terms url from one config key',
         ->and($this->source->pdf($card->id, 'nl'))->toStartWith('%PDF');
 });
 
-test('there is no new patient portal or API route for info cards', function () {
+test('outside the CRM the only info card routes are the read-only patient portal routes of #789 plus read registration', function () {
     $routes = collect(Route::getRoutes()->getRoutes())
-        ->filter(fn ($route) => str_contains($route->uri(), 'info-card') || str_contains((string) $route->getName(), 'info_card'));
+        ->filter(fn ($route) => str_contains($route->uri(), 'info-card') || str_contains((string) $route->getName(), 'info_card'))
+        ->reject(fn ($route) => str_starts_with($route->uri(), 'admin/'));
 
-    expect($routes)->not->toBeEmpty()
-        ->and($routes->filter(fn ($route) => ! str_starts_with($route->uri(), 'admin/'))->map->uri()->values()->all())->toBe([]);
+    expect($routes->map(fn ($route) => $route->methods()[0].' '.$route->uri())->sort()->values()->all())->toBe([
+        'GET api/patient/me/info-cards',
+        'GET api/patient/me/info-cards/{cardId}',
+        'GET api/patient/me/info-cards/{cardId}/pdf',
+        'GET api/patient/me/mandates/{mandateId}/info-cards',
+        'GET api/patient/me/mandates/{mandateId}/info-cards/{cardId}',
+        'GET api/patient/me/mandates/{mandateId}/info-cards/{cardId}/pdf',
+        'GET api/patient/{id}/info-cards',
+        'GET api/patient/{id}/info-cards/{cardId}',
+        'GET api/patient/{id}/info-cards/{cardId}/pdf',
+        'POST api/patient/me/info-cards/{cardId}/read',
+        'POST api/patient/me/mandates/{mandateId}/info-cards/{cardId}/read',
+        'POST api/patient/{id}/info-cards/{cardId}/read',
+    ]);
 });

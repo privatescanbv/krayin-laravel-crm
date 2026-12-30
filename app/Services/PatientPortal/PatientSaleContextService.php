@@ -2,8 +2,10 @@
 
 namespace App\Services\PatientPortal;
 
+use App\Http\Middleware\AuthorizePatientMandate;
 use App\Models\PatientMandate;
 use App\Models\SalesLead;
+use Illuminate\Http\Request;
 use Webkul\Contact\Models\Person;
 
 /**
@@ -18,13 +20,13 @@ use Webkul\Contact\Models\Person;
 class PatientSaleContextService
 {
     /** Every module, in the fixed order the context lists them. */
-    public const MODULES = ['timeline', 'appointments', 'documents', 'messages', 'forms', 'payments', 'results', 'insurance', 'aftercare'];
+    public const MODULES = ['timeline', 'appointments', 'documents', 'messages', 'forms', 'payments', 'results', 'insurance', 'aftercare', 'info_cards'];
 
     /** Every action, in the fixed order the context lists them. */
     public const ACTIONS = ['upload_document', 'start_conversation'];
 
     /** Modules every sale has, also without department; the others only when switched on as feature (ticket 18). */
-    private const BASE_MODULES = ['timeline', 'appointments', 'documents', 'messages'];
+    private const BASE_MODULES = ['timeline', 'appointments', 'documents', 'messages', 'info_cards'];
 
     /** Scope a module needs. */
     private const MODULE_SCOPES = [
@@ -37,11 +39,34 @@ class PatientSaleContextService
         'results'      => PatientSaleAccess::SCOPE_DOSSIER,
         'insurance'    => PatientSaleAccess::SCOPE_DOSSIER,
         'aftercare'    => PatientSaleAccess::SCOPE_DOSSIER,
+        'info_cards'   => PatientSaleAccess::SCOPE_DOSSIER,
     ];
 
     public function __construct(
         private readonly PatientSaleService $patientSaleService,
     ) {}
+
+    /**
+     * Route name prefix and parameters of the route group of $request, for links that stay in that group:
+     * `api.patient.me.mandate-access.` (delegate), `api.patient.me.` or `api.patient.` (with `id`). Parameters of the
+     * current route named in $without (e.g. its own saleId) are left out.
+     *
+     * @param  list<string>  $without
+     * @return array{0: string, 1: array<string, string>}
+     */
+    public static function routeGroup(Request $request, array $without = []): array
+    {
+        $route = $request->route();
+
+        return [
+            match (true) {
+                AuthorizePatientMandate::mandate($request) !== null            => 'api.patient.me.mandate-access.',
+                str_starts_with((string) $route->getName(), 'api.patient.me.') => 'api.patient.me.',
+                default                                                        => 'api.patient.',
+            },
+            array_diff_key($route->originalParameters(), array_flip($without)),
+        ];
+    }
 
     /**
      * The sale with the access of $actor, or null when the actor may not reach it: unknown id, not a number, or a sale
@@ -96,6 +121,7 @@ class PatientSaleContextService
             'messages'     => $link('conversations.index'),
             'forms'        => $link('forms.index', ['sale_id' => $sale->id]),
             'payments'     => $link('sales.show', ['saleId' => $sale->id]),
+            'info_cards'   => $link('info-cards.index', ['sale_id' => $sale->id]),
         ];
 
         return collect(self::MODULES)

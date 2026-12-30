@@ -23,8 +23,8 @@ use Symfony\Component\HttpFoundation\Response;
  * No active mandate, or another sale: the same 404 as an unknown sale. Outside the scopes of the mandate: 403.
  * Usage: `patient.mandate`, `patient.mandate:documents`, `patient.mandate:documents,act`.
  *
- * Access history (ticket PatientPortaal 25): every successful GET is a `viewed` record (a document download a
- * `downloaded` record) and every 403 a `denied` record: on the scopes or the act right here, or from the controller
+ * Access history (ticket PatientPortaal 25): every successful GET is a `viewed` record (a document download or info card
+ * pdf a `downloaded` record) and every 403 a `denied` record: on the scopes or the act right here, or from the controller
  * (a document of type "Financieel" without the financial right, ticket PatientPortaal 29), through
  * {@see PatientMandateService::recordDelegateAccess()}. A 404, also of a missing file, records nothing. Changes are
  * logged by the controllers ({@see PatientMandateService::logDelegateAction()}).
@@ -51,7 +51,14 @@ class AuthorizePatientMandate
         'conversations.store' => [PatientMandateService::OBJECT_CONVERSATION, null],
         'messages.index'      => [PatientMandateService::OBJECT_MESSAGE, null],
         'messages.store'      => [PatientMandateService::OBJECT_MESSAGE, null],
+        'info-cards.index'    => [PatientMandateService::OBJECT_INFO_CARD, null],
+        'info-cards.show'     => [PatientMandateService::OBJECT_INFO_CARD, 'cardId'],
+        'info-cards.pdf'      => [PatientMandateService::OBJECT_INFO_CARD, 'cardId'],
+        'info-cards.read'     => [PatientMandateService::OBJECT_INFO_CARD, 'cardId'],
     ];
+
+    /** Route names (after `api.patient.me.mandate-access.`) that are a download, recorded as `downloaded`. */
+    private const DOWNLOADS = ['documents.download', 'info-cards.pdf'];
 
     public function __construct(private readonly PatientMandateService $mandates) {}
 
@@ -82,7 +89,7 @@ class AuthorizePatientMandate
 
         $access = $mandate->access();
         $object = $this->object($route);
-        $download = str_ends_with((string) $route->getName(), '.documents.download');
+        $download = in_array(str_replace('api.patient.me.mandate-access.', '', (string) $route->getName()), self::DOWNLOADS, true);
         $event = match (true) {
             ! $request->isMethodSafe() => PatientAccessEvent::Changed,
             $download                  => PatientAccessEvent::Downloaded,

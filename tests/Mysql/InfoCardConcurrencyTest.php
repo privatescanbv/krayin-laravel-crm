@@ -2,11 +2,15 @@
 
 use App\Enums\ActivityType;
 use App\Models\InfoCard;
+use App\Models\InfoCardRead;
 use App\Models\InfoCardVariant;
 use App\Models\InfoCardVersion;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PatientMandate;
+use App\Models\SalesLead;
 use App\Services\InfoCards\InfoCardService;
+use App\Services\InfoCards\OrderInfoCardService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Support\Facades\DB;
 use Tests\MysqlTestCase;
@@ -96,5 +100,36 @@ test('two simultaneous confirmations give one link per card and one logbook line
             ->and(DB::table('order_info_card_selections')->where('order_id', $order->id)->count())->toBe(1)
             ->and(Activity::where('order_id', $order->id)->where('type', ActivityType::SYSTEM)->pluck('title')->all())
             ->toBe(["Infokaart toegevoegd: Productkaart {$round}"]);
+    }
+});
+
+test('two simultaneous read registrations of the same version give one row, 201 and 200, never an error (#789 criterion 12)', function () {
+    $this->seed(TestSeeder::class);
+    $user = User::query()->firstOrFail();
+    $script = base_path('tests/fixtures/register-info-card-read-concurrently.php');
+    $patient = Person::factory()->create(['keycloak_user_id' => 'kc-fictief-lezer']);
+    $delegate = Person::factory()->create(['keycloak_user_id' => 'kc-fictief-gemachtigde']);
+
+    foreach (range(1, 3) as $round) {
+        $sale = SalesLead::factory()->create();
+        $sale->persons()->attach($patient->id);
+        $order = Order::factory()->create(['sales_lead_id' => $sale->id]);
+        $card = InfoCard::factory()->create(['name' => "Leeskaart {$round}"]);
+        $variant = InfoCardVariant::factory()->create(['info_card_id' => $card->id, 'language' => 'nl']);
+        $version = app(InfoCardService::class)->publish($variant, null, $user);
+        app(OrderInfoCardService::class)->attach($order, $card, $user->id);
+        $mandate = PatientMandate::factory()->active($delegate)->create(['person_id' => $patient->id, 'sales_lead_id' => $sale->id, 'permissions' => ['dossier'], 'can_act' => true]);
+
+        $arguments = [(string) $patient->id, (string) $sale->id, (string) $card->id, (string) $version->id];
+        $self = runInfoCardRace($script, $arguments, $this->childProcessEnvironment());
+        $delegated = runInfoCardRace($script, [...$arguments, (string) $mandate->id], $this->childProcessEnvironment());
+
+        expect(collect($self)->pluck('status')->sort()->values()->all())->toBe([200, 201], json_encode($self))
+            ->and(collect($delegated)->pluck('status')->sort()->values()->all())->toBe([200, 201], json_encode($delegated))
+            ->and(InfoCardRead::where('sales_lead_id', $sale->id)->orderBy('relation')->get(['actor_person_id', 'relation'])->toArray())->toBe([
+                ['actor_person_id' => $delegate->id, 'relation' => 'delegate'],
+                ['actor_person_id' => $patient->id, 'relation' => 'self'],
+            ])
+            ->and(Activity::where('additional->mandate_id', $mandate->id)->where('additional->event', 'changed')->count())->toBe(1);
     }
 });

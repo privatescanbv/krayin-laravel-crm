@@ -63,6 +63,8 @@ class PatientMandateService
 
     public const OBJECT_PORTAL_SESSION = 'portal_session';
 
+    public const OBJECT_INFO_CARD = 'info_card';
+
     /**
      * What an event in the access history is about (`object.category`); with an id only, never a name.
      */
@@ -76,11 +78,13 @@ class PatientMandateService
         self::OBJECT_CONVERSATION   => 'gesprekken',
         self::OBJECT_MESSAGE        => 'berichten',
         self::OBJECT_PORTAL_SESSION => 'portaalsessie',
+        self::OBJECT_INFO_CARD      => 'infokaarten',
     ];
 
     public const OBJECT_CATEGORIES = [
         self::OBJECT_MANDATE, self::OBJECT_DOSSIER, self::OBJECT_APPOINTMENT, self::OBJECT_FORM, self::OBJECT_ACTION,
         self::OBJECT_DOCUMENT, self::OBJECT_CONVERSATION, self::OBJECT_MESSAGE, self::OBJECT_PORTAL_SESSION,
+        self::OBJECT_INFO_CARD,
     ];
 
     public const ACTOR_PATIENT = 'patient';

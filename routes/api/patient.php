@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\PatientEmailChangeController;
 use App\Http\Controllers\Api\PatientFileUploadController;
 use App\Http\Controllers\Api\PatientForgotPasswordController;
 use App\Http\Controllers\Api\PatientFormController;
+use App\Http\Controllers\Api\PatientInfoCardController;
 use App\Http\Controllers\Api\PatientMandateController;
 use App\Http\Controllers\Api\PatientMandateInvitationController;
 use App\Http\Controllers\Api\PatientNawController;
@@ -126,6 +127,19 @@ $patientRoutes = function (): void {
     Route::get('document-types', [PatientDocumentController::class, 'types'])
         ->name('document-types.index');
 
+    // Info cards of a sale (ticket #789): published cards linked to its orders, read status and read registration
+    Route::get('info-cards', [PatientInfoCardController::class, 'index'])
+        ->name('info-cards.index');
+    Route::get('info-cards/{cardId}', [PatientInfoCardController::class, 'show'])
+        ->whereNumber('cardId')
+        ->name('info-cards.show');
+    Route::get('info-cards/{cardId}/pdf', [PatientInfoCardController::class, 'pdf'])
+        ->whereNumber('cardId')
+        ->name('info-cards.pdf');
+    Route::post('info-cards/{cardId}/read', [PatientInfoCardController::class, 'read'])
+        ->whereNumber('cardId')
+        ->name('info-cards.read');
+
     // Patient notifications
     Route::get('notifications', [PatientNotificationController::class, 'index'])
         ->name('notifications.index');
@@ -226,6 +240,9 @@ Route::prefix('patient/me')
                 Route::get('appointments/{appointmentId}', [PatientAppointmentController::class, 'show'])->name('appointments.show');
                 Route::get('forms', [PatientFormController::class, 'index'])->name('forms.index');
                 Route::get('actions', [PatientActionController::class, 'index'])->name('actions.index');
+                Route::get('info-cards', [PatientInfoCardController::class, 'index'])->name('info-cards.index');
+                Route::get('info-cards/{cardId}', [PatientInfoCardController::class, 'show'])->whereNumber('cardId')->name('info-cards.show');
+                Route::get('info-cards/{cardId}/pdf', [PatientInfoCardController::class, 'pdf'])->whereNumber('cardId')->name('info-cards.pdf');
             });
 
             Route::get('documents', [PatientDocumentController::class, 'index'])->middleware('patient.mandate:documents')->name('documents.index');
@@ -236,6 +253,8 @@ Route::prefix('patient/me')
             Route::post('conversations', [PatientConversationController::class, 'store'])->middleware('patient.mandate:messages,act')->name('conversations.store');
             Route::get('messages', [PersonActivityController::class, 'index'])->middleware('patient.mandate:messages')->name('messages.index');
             Route::post('messages', [PersonActivityController::class, 'store'])->middleware('patient.mandate:messages,act')->name('messages.store');
+
+            Route::post('info-cards/{cardId}/read', [PatientInfoCardController::class, 'read'])->whereNumber('cardId')->middleware('patient.mandate:dossier,act')->name('info-cards.read');
         });
     });
 

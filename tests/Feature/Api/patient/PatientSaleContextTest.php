@@ -115,9 +115,9 @@ function ctxExpectNoObjectData(TestResponse $response): void
     }
 }
 
-const CTX_PRIVATESCAN_MODULES = ['timeline', 'appointments', 'documents', 'messages', 'forms', 'payments', 'results'];
-const CTX_HERNIAPOLI_MODULES = ['timeline', 'appointments', 'documents', 'messages', 'forms', 'payments', 'results', 'insurance', 'aftercare'];
-const CTX_BASE_MODULES = ['timeline', 'appointments', 'documents', 'messages'];
+const CTX_PRIVATESCAN_MODULES = ['timeline', 'appointments', 'documents', 'messages', 'forms', 'payments', 'results', 'info_cards'];
+const CTX_HERNIAPOLI_MODULES = ['timeline', 'appointments', 'documents', 'messages', 'forms', 'payments', 'results', 'insurance', 'aftercare', 'info_cards'];
+const CTX_BASE_MODULES = ['timeline', 'appointments', 'documents', 'messages', 'info_cards'];
 
 it('gives the context of an own active Privatescan sale with the bearer on patient/me (criterion 1)', function () {
     $sale = ctxSale($this->patientP, PipelineStage::SALES_IN_BEHANDELING, Department::findPrivateScanId());
@@ -147,6 +147,7 @@ it('gives the context of an own active Privatescan sale with the bearer on patie
             ['id' => 'forms', 'endpoint' => "/api/patient/me/forms?sale_id={$id}"],
             ['id' => 'payments', 'endpoint' => "/api/patient/me/sales/{$id}"],
             ['id' => 'results', 'endpoint' => null],
+            ['id' => 'info_cards', 'endpoint' => "/api/patient/me/info-cards?sale_id={$id}"],
         ])
         ->and($response->json('data.actions'))->toBe([
             ['id' => 'upload_document', 'method' => 'POST', 'endpoint' => '/api/patient/me/documents', 'params' => ['sale_id' => $id]],
@@ -254,7 +255,7 @@ it('gives a product type without own config the default features of the departme
     ctxOrder($mri, 'MRI scan');
 
     expect(ctxModuleIds(ctxGet("/api/patient/me/sales/{$ct->id}/context", ctxBearer('token-p'))->assertOk()))->toBe(CTX_PRIVATESCAN_MODULES)
-        ->and(ctxModuleIds(ctxGet("/api/patient/me/sales/{$mri->id}/context", ctxBearer('token-p'))->assertOk()))->toBe([...CTX_BASE_MODULES, 'results']);
+        ->and(ctxModuleIds(ctxGet("/api/patient/me/sales/{$mri->id}/context", ctxBearer('token-p'))->assertOk()))->toBe(['timeline', 'appointments', 'documents', 'messages', 'results', 'info_cards']);
 });
 
 it('grants no module or action outside the scopes, also when the feature is on (criterion 6)', function (array $scopes, array $modules, array $actions) {
@@ -268,9 +269,9 @@ it('grants no module or action outside the scopes, also when the feature is on (
         ->and(array_column($context['modules'], 'id'))->toBe($modules)
         ->and(array_column($context['actions'], 'id'))->toBe($actions);
 })->with([
-    'dossier only'   => [['dossier'], ['timeline', 'appointments', 'forms', 'results', 'insurance', 'aftercare'], []],
+    'dossier only'   => [['dossier'], ['timeline', 'appointments', 'forms', 'results', 'insurance', 'aftercare', 'info_cards'], []],
     // Ticket 23: payments needs the financial right on top of the dossier.
-    'dossier and financial' => [['dossier', 'financial'], ['timeline', 'appointments', 'forms', 'payments', 'results', 'insurance', 'aftercare'], []],
+    'dossier and financial' => [['dossier', 'financial'], ['timeline', 'appointments', 'forms', 'payments', 'results', 'insurance', 'aftercare', 'info_cards'], []],
     'documents only'        => [['documents'], ['documents'], ['upload_document']],
     'messages only'         => [['messages'], ['messages'], ['start_conversation']],
     'no scopes'             => [[], [], []],

@@ -11,7 +11,8 @@
       "meta.total"
     ],
     "GET sales/{saleA}": [
-      "data.clinic",
+      "data.clinic.id",
+      "data.clinic.label",
       "data.closed_at",
       "data.counts.appointments",
       "data.counts.documents",
@@ -30,7 +31,8 @@
       "data.started_at",
       "data.status.id",
       "data.status.label",
-      "data.type"
+      "data.type.id",
+      "data.type.label"
     ],
     "GET sales/{saleA}/context": [
       "data.access.relation",
@@ -53,7 +55,8 @@
       "data.started_at",
       "data.status.id",
       "data.status.label",
-      "data.type"
+      "data.type.id",
+      "data.type.label"
     ],
     "GET sales/{saleA}/timeline": [
       "data.*.at",
@@ -84,7 +87,9 @@
     ],
     "GET appointments?sale_id={saleA}": [
       "data.*.clinic_id",
-      "data.*.clinic_ref",
+      "data.*.clinic_ref.address",
+      "data.*.clinic_ref.id",
+      "data.*.clinic_ref.name",
       "data.*.created_at",
       "data.*.department",
       "data.*.end_at",
@@ -113,16 +118,19 @@
       "meta.total"
     ],
     "GET appointments/{appointment}": [
-      "data.clinic",
+      "data.clinic.address",
+      "data.clinic.id",
+      "data.clinic.label",
       "data.end_at",
       "data.id",
-      "data.items",
+      "data.items.*.label",
       "data.preparation",
       "data.registration_note",
       "data.sale.id",
       "data.sale.label",
       "data.start_at",
-      "data.type"
+      "data.type.id",
+      "data.type.label"
     ],
     "GET documents?sale_id={saleA}": [
       "data.*.created_at",
@@ -374,7 +382,8 @@
       "data.started_at",
       "data.status.id",
       "data.status.label",
-      "data.type"
+      "data.type.id",
+      "data.type.label"
     ],
     "GET delegate/documents": [
       "data.*.created_at",
@@ -414,7 +423,9 @@
     ],
     "GET delegate/appointments": [
       "data.*.clinic_id",
-      "data.*.clinic_ref",
+      "data.*.clinic_ref.address",
+      "data.*.clinic_ref.id",
+      "data.*.clinic_ref.name",
       "data.*.created_at",
       "data.*.department",
       "data.*.end_at",

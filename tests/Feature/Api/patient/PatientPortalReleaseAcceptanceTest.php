@@ -31,10 +31,12 @@ use Webkul\User\Models\User;
  * - criterion 6: mandate_access and share_access are recorded, the patient's own access is not;
  * - criterion 7: the documented error model, and a non-numeric id is 404, never 500.
  *
- * "Now" is Monday 2027-01-04 10:00 Europe/Amsterdam.
+ * "Now" is Monday 2027-01-04 10:00 Europe/Amsterdam. APP_DEBUG is off, as on acceptance and production: the error model
+ * (criterion 7) must hold there, not only with the debug rendering.
  */
 
 beforeEach(function () {
+    config(['app.debug' => false]);
     $this->seed(TestSeeder::class);
     config(['api.keys' => ['test-api-key'], 'services.portal.patient.web_url' => 'https://portaal.example.test']);
     Storage::fake('local');
@@ -44,7 +46,7 @@ beforeEach(function () {
     $this->set = app(SyntheticPatientPortalDataset::class)->build();
     $this->saleA = (string) $this->set['sale_a']->id;
     $this->saleB = (string) $this->set['sale_b']->id;
-    $this->appointment = 'order-'.$this->set['appointment']->id;
+    $this->appointment = (string) $this->set['booking']->id;
     $this->report = $this->set['report']->id;
     $this->mandate = $this->set['mandate']->id;
 
@@ -131,8 +133,24 @@ it('lets patient A follow the own sale, appointment and report end to end on pat
     asPatient('a', 'GET', "sales/{$this->saleA}/context")->assertOk()->assertJsonPath('data.access.relation', 'self');
     asPatient('a', 'GET', "sales/{$this->saleA}/timeline")->assertOk();
 
-    asPatient('a', 'GET', "appointments?sale_id={$this->saleA}")->assertOk()->assertJsonPath('data.0.id', $this->appointment);
-    asPatient('a', 'GET', "appointments/{$this->appointment}")->assertOk()->assertJsonPath('data.id', $this->appointment);
+    $start = $this->set['booking']->from->toIso8601String();
+    asPatient('a', 'GET', "appointments?sale_id={$this->saleA}")->assertOk()
+        ->assertJsonPath('data.0.id', $this->appointment)
+        ->assertJsonPath('data.0.start_at', $start);
+
+    // The detail carries everything the client needs for the appointment and its iCalendar (APPT-002/003).
+    $detail = fn (string $id) => asPatient('a', 'GET', "appointments/{$id}")->assertOk()
+        ->assertJsonPath('data.id', $this->appointment)
+        ->assertJsonPath('data.start_at', $start)
+        ->assertJsonPath('data.end_at', $this->set['booking']->to->toIso8601String())
+        ->assertJsonPath('data.type.label', 'MRI scan')
+        ->assertJsonPath('data.clinic.label', 'Synthetische kliniek (fictief)')
+        ->assertJsonPath('data.clinic.address', fn (?string $address) => str_contains((string) $address, 'Synthetische Laan'))
+        ->assertJsonPath('data.registration_note', 'Meld u bij de balie van Radiologie (fictief).')
+        ->assertJsonPath('data.items.0.label', 'MRI-scan (fictief) — Anna Synthetisch')
+        ->assertJsonPath('data.sale.label', 'Synthetisch dossier A (fictief) (Anna Synthetisch)');
+    $detail($this->appointment);
+    $detail('order-'.$this->set['appointment']->id);
 
     asPatient('a', 'GET', "documents?sale_id={$this->saleA}")->assertOk()
         ->assertJsonCount(1, 'data')

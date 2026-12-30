@@ -4,11 +4,21 @@ namespace App\Services\PatientPortal;
 
 use App\Enums\ContactLabel;
 use App\Enums\PipelineStage;
+use App\Enums\ProductType as ProductTypeEnum;
+use App\Enums\ResourceType as ResourceTypeEnum;
+use App\Models\Address;
+use App\Models\Clinic;
+use App\Models\ClinicDepartment;
 use App\Models\Department;
 use App\Models\DocumentType;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\PatientMandate;
 use App\Models\PatientShare;
+use App\Models\ProductType;
+use App\Models\Resource;
+use App\Models\ResourceOrderItem;
+use App\Models\ResourceType;
 use App\Models\SalesLead;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -17,11 +27,13 @@ use Illuminate\Support\Str;
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Models\File as ActivityFile;
 use Webkul\Contact\Models\Person;
+use Webkul\Lead\Models\Lead;
+use Webkul\Product\Models\Product;
 
 /**
  * Fictitious data for the API acceptance of the patient portal (ticket #792), for the supplier's test environment and the
- * release tests: patient A with a Privatescan sale (appointment and a published report), patient B with a Herniapoli
- * sale, a mandate of A for B on the sale of A (dossier and documents), and a share of the report of A.
+ * release tests: patient A with a Privatescan sale (an appointment with an order line for A, booked on a fictitious
+ * clinic, and a published report), patient B with a Herniapoli sale, both sales from a lead, a mandate of A for B on the sale of A (dossier and documents), and a share of the report of A.
  *
  * Idempotent: every record has a fixed marker (person external_id, names and titles) and is reused on a next run, so the
  * set never doubles. No Keycloak and no mail: the persons get the given (or placeholder) Keycloak subject, the mandate is
@@ -45,7 +57,7 @@ class SyntheticPatientPortalDataset
 
     /**
      * @param  array{a?: string|null, b?: string|null}  $keycloakIds  Keycloak subjects of test accounts; placeholders when empty
-     * @return array{patient_a: Person, patient_b: Person, sale_a: SalesLead, sale_b: SalesLead, appointment: Order, report: ActivityFile, mandate: PatientMandate, share: PatientShare, share_token: string|null}
+     * @return array{patient_a: Person, patient_b: Person, sale_a: SalesLead, sale_b: SalesLead, appointment: Order, booking: ResourceOrderItem, report: ActivityFile, mandate: PatientMandate, share: PatientShare, share_token: string|null}
      */
     public function build(array $keycloakIds = []): array
     {
@@ -53,8 +65,8 @@ class SyntheticPatientPortalDataset
             $patientA = $this->patient(self::PATIENT_A, 'Anna', 'Synthetisch', 'patient-a.synthetisch@example.com', $keycloakIds['a'] ?? null);
             $patientB = $this->patient(self::PATIENT_B, 'Bram', 'Synthetisch', 'patient-b.synthetisch@example.com', $keycloakIds['b'] ?? null);
 
-            $saleA = $this->sale($patientA, self::SALE_A, Department::findPrivateScanId());
-            $saleB = $this->sale($patientB, self::SALE_B, Department::findHerniaId());
+            $saleA = $this->sale($patientA, self::SALE_A, Department::findPrivateScanId(), PipelineStage::WON);
+            $saleB = $this->sale($patientB, self::SALE_B, Department::findHerniaId(), PipelineStage::WON_HERNIA);
 
             $appointment = Order::query()->firstOrCreate(
                 ['sales_lead_id' => $saleA->id, 'title' => self::APPOINTMENT],
@@ -65,6 +77,7 @@ class SyntheticPatientPortalDataset
                     'is_business'          => false,
                 ],
             );
+            $booking = $this->booking($appointment, $patientA);
 
             $report = $this->report($patientA, $saleA);
             $mandate = $this->mandate($patientA, $patientB, $saleA);
@@ -76,6 +89,7 @@ class SyntheticPatientPortalDataset
                 'sale_a'      => $saleA,
                 'sale_b'      => $saleB,
                 'appointment' => $appointment,
+                'booking'     => $booking,
                 'report'      => $report,
                 'mandate'     => $mandate,
                 'share'       => $share,
@@ -102,15 +116,81 @@ class SyntheticPatientPortalDataset
         return $person;
     }
 
-    private function sale(Person $patient, string $name, int $departmentId): SalesLead
+    /**
+     * The sale of the patient, from a won lead with the patient's name (as in the CRM), so the API label is
+     * "{sale} ({lead})" and never "(Geen lead)". Lead events are off: no webhook and no AI summary for test data.
+     */
+    private function sale(Person $patient, string $name, int $departmentId, PipelineStage $leadStage): SalesLead
     {
+        $lead = Lead::withoutEvents(fn () => Lead::query()->firstOrCreate(['external_id' => $patient->external_id], [
+            'first_name'             => $patient->first_name,
+            'last_name'              => $patient->last_name,
+            'emails'                 => $patient->emails,
+            'department_id'          => $departmentId,
+            'lead_pipeline_id'       => $leadStage->pipeline(),
+            'lead_pipeline_stage_id' => $leadStage->id(),
+        ]));
+
         $sale = SalesLead::query()->firstOrCreate(['name' => $name], [
             'pipeline_stage_id' => PipelineStage::SALES_IN_BEHANDELING->id(),
             'department_id'     => $departmentId,
+            'lead_id'           => $lead->id,
         ]);
+
+        // A set built before the sale had a lead gets it on the next run.
+        if ($sale->lead_id === null) {
+            $sale->update(['lead_id' => $lead->id]);
+        }
         $sale->persons()->syncWithoutDetaching([$patient->id]);
 
         return $sale;
+    }
+
+    /**
+     * One order line (MRI scan) for the patient, booked on a fictitious clinic at the first examination time of the order,
+     * so the appointment list and detail show time, type, clinic and line, as for a real planned order.
+     */
+    private function booking(Order $order, Person $patient): ResourceOrderItem
+    {
+        $address = Address::query()->firstOrCreate(
+            ['street' => 'Synthetische Laan (fictief)', 'house_number' => '1', 'postal_code' => '9999 ZZ'],
+            ['city' => 'Testdorp', 'country' => 'Nederland'],
+        );
+        $clinic = Clinic::query()->firstOrCreate(['name' => 'Synthetische kliniek (fictief)'], [
+            'is_active'        => true,
+            'website_url'      => 'https://kliniek.example.com',
+            'emails'           => [['value' => 'kliniek.synthetisch@example.com', 'is_default' => true]],
+            'phones'           => [],
+            'visit_address_id' => $address->id,
+        ]);
+        $department = ClinicDepartment::query()->firstOrCreate(
+            ['clinic_id' => $clinic->id, 'name' => 'Radiologie (fictief)'],
+            ['email' => 'radiologie.synthetisch@example.com', 'order_confirmation_note' => 'Meld u bij de balie van Radiologie (fictief).'],
+        );
+        $resourceType = ResourceType::query()->firstOrCreate(['name' => ResourceTypeEnum::MRI_SCANNER->label()]);
+        $resource = Resource::query()->firstOrCreate(
+            ['clinic_department_id' => $department->id, 'name' => 'Synthetische MRI (fictief)'],
+            ['resource_type_id' => $resourceType->id, 'is_active' => true],
+        );
+        $product = Product::query()->firstOrCreate(['external_id' => 'synthetic-792-mri'], [
+            'name'             => 'MRI-scan (fictief)',
+            'currency'         => 'EUR',
+            'price'            => 0,
+            'active'           => true,
+            'resource_type_id' => $resourceType->id,
+            'product_type_id'  => ProductType::query()->firstOrCreate(['name' => ProductTypeEnum::MRI_SCAN->label()])->id,
+        ]);
+
+        $item = OrderItem::query()->firstOrCreate(
+            ['order_id' => $order->id, 'person_id' => $patient->id, 'product_id' => $product->id],
+            ['quantity' => 1, 'total_price' => 0, 'currency' => 'EUR'],
+        );
+        $from = CarbonImmutable::parse($order->first_examination_at);
+
+        return ResourceOrderItem::query()->firstOrCreate(
+            ['orderitem_id' => $item->id],
+            ['resource_id' => $resource->id, 'from' => $from, 'to' => $from->addHour()],
+        );
     }
 
     private function report(Person $patient, SalesLead $sale): ActivityFile

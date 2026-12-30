@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\PatientMandate;
 use App\Models\PatientShare;
+use App\Models\ResourceOrderItem;
 use App\Models\SalesLead;
 use App\Services\PatientPortal\SyntheticPatientPortalDataset;
 use Database\Seeders\TestSeeder;
@@ -10,10 +12,11 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
+use Webkul\Lead\Models\Lead;
 
 /*
- * Ticket #792, criterion 11: `patient-portal:synthetic-dataset` makes the fictitious acceptance set (2 patients, 2 sales,
- * a mandate and a share), refuses in production and changes nothing when repeated.
+ * Ticket #792, criterion 11: `patient-portal:synthetic-dataset` makes the fictitious acceptance set (2 patients, 2 sales
+ * from a lead, a planned appointment with an order line and booking, a mandate and a share), refuses in production and changes nothing when repeated.
  */
 
 beforeEach(function () {
@@ -29,8 +32,11 @@ function syntheticCounts(): array
 {
     return [
         'persons'  => Person::query()->count(),
+        'leads'    => Lead::query()->count(),
         'sales'    => SalesLead::query()->count(),
         'orders'   => Order::query()->count(),
+        'lines'    => OrderItem::query()->count(),
+        'bookings' => ResourceOrderItem::query()->count(),
         'files'    => Activity::query()->where('type', 'file')->count(),
         'mandates' => PatientMandate::query()->count(),
         'shares'   => PatientShare::query()->count(),
@@ -46,8 +52,18 @@ it('creates two patients with a sale each, an active mandate of A for B and a sh
     $saleB = SalesLead::query()->where('name', SyntheticPatientPortalDataset::SALE_B)->sole();
     $mandate = PatientMandate::query()->sole();
     $share = PatientShare::query()->with('documents')->sole();
+    $line = OrderItem::query()->with(['order', 'product.productType', 'resourceOrderItems.resource.clinic'])->sole();
+    $booking = $line->resourceOrderItems->sole();
 
     expect($a->keycloak_user_id)->toBe(SyntheticPatientPortalDataset::PATIENT_A)
+        ->and($saleA->lead->name)->toBe('Anna Synthetisch')
+        ->and($saleB->lead->name)->toBe('Bram Synthetisch')
+        ->and([$line->order->sales_lead_id, $line->person_id])->toBe([$saleA->id, $a->id])
+        ->and($line->product->productType?->name)->not->toBeNull()
+        ->and($booking->from->equalTo($line->order->first_examination_at))->toBeTrue()
+        ->and($booking->to->diffInMinutes($booking->from, true))->toEqual(60)
+        ->and($booking->resource->clinic->name)->toBe('Synthetische kliniek (fictief)')
+        ->and($booking->resource->clinic->emails[0]['value'])->toEndWith('@example.com')
         ->and($saleA->persons()->pluck('persons.id')->all())->toBe([$a->id])
         ->and($saleB->persons()->pluck('persons.id')->all())->toBe([$b->id])
         ->and($mandate->status()->value)->toBe('active')

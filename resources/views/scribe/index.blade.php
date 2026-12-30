@@ -850,11 +850,15 @@ Each operation lists its accepted schemes under `security`.
 | Status | When | Body |
 |---|---|---|
 | 401 | No or invalid API key or token, or an API key on `patient/me/*` | `{"error": "...", "message": "..."}` |
-| 403 | Authenticated, but not allowed: a CRM user without patient record, a delegate outside the scope of the mandate | `{"message": "Forbidden"}` |
-| 404 | Unknown, not yours, or not visible to you (another patient's sale, an ended mandate, a non-numeric id). Never tells whether something exists. | `{"message": "Not Found"}` |
+| 403 | Authenticated, but not allowed: a CRM user without patient record, a delegate outside the scope of the mandate | `{"message": "..."}` |
+| 404 | Unknown, not yours, or not visible to you (another patient's sale, an ended mandate, a non-numeric id). Never tells whether something exists. | `{"message": "..."}` |
 | 409 | Conflicting state (e.g. an open invitation with other rights, an outdated info card version) | `{"message": "..."}` |
 | 422 | Validation failed | `{"message": "...", "errors": {"field": ["..."]}}` |
 | 429 | Rate limit (per patient 120/min on patient routes; stricter on codes and password resets) | `{"message": "Too Many Attempts."}` with `Retry-After` |
+
+The `message` is a human-readable text, translated (Dutch on the test and production environments) and not part of
+the contract: clients act on the status code (and on `errors` for 422). This error model holds with debugging off,
+as on the test and production environments; any other 5xx is `{"message": "..."}` without details.
 
 ## Pagination and filters
 
@@ -20066,7 +20070,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php6u06mu3aj9782lvSmIa" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0hpi5iqc9sl63bA7nsH" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20282,7 +20286,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php6u06mu3aj9782lvSmIa</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0hpi5iqc9sl63bA7nsH</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20761,7 +20765,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpkhduusnlt71789E2mIU" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php5hd24crtqjk93Oz5gwK" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20965,7 +20969,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpkhduusnlt71789E2mIU</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php5hd24crtqjk93Oz5gwK</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -21993,7 +21997,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phplv616vc02cp79RHHgGY" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpk7qrtoibcl008Dob7Ua" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22197,7 +22201,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phplv616vc02cp79RHHgGY</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpk7qrtoibcl008Dob7Ua</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;

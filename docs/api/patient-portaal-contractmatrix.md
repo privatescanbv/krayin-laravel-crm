@@ -7,7 +7,7 @@ zijn van de leverancier; de API bepaalt rechten en toegestane acties.
 | | |
 |---|---|
 | Contractversie (`info.version`) | **2026.12.30** |
-| Contractcommit | `52b217edc` (branch `factory/111-crm-patientportaal-31-api-releaseacceptatie-echte`) |
+| Contractcommit | de merge-commit van #792 op `development`: na de merge hier invullen, samen met de uitgerolde versie (een squash-merge maakt de hashes van de werkbranch ongeldig) |
 | Contract | [`storage/app/scribe/openapi.yaml`](../../storage/app/scribe/openapi.yaml) (OpenAPI 3.0.3) en [`collection.json`](../../storage/app/scribe/collection.json) (Postman); als pagina op `/admin/apidocs` |
 | Contracttest | [`tests/fixtures/patient-portal-api/contract.json`](../../tests/fixtures/patient-portal-api/contract.json): velden per Must-endpoint |
 | Testomgeving | acceptatie, met alleen de synthetische dataset (§7); nooit echte patiëntgegevens |
@@ -85,7 +85,7 @@ geen livegang.**
 | Gemachtigde na intrekken of einddatum | 404 | "refuses delegate B after the mandate is revoked or has ended" |
 | Share-ontvanger na intrekken of einde | 404 (code-aanvraag 202 zonder mail) | "refuses the share recipient after the share is revoked or has ended" |
 | Niet-numeriek document- of melding-id | 404, nooit 500 | "answers 404 (not 500) for a non-numeric document or notification id" |
-| Foutlichamen 401/403/404/422/429 | zoals in de OpenAPI-inleiding | "answers with the documented error bodies…" |
+| Foutlichamen 401/403/404/422/429 | zoals in de OpenAPI-inleiding; de `message`-tekst is vertaald, de client stuurt op de statuscode. Alle tests in dit bestand draaien met `APP_DEBUG=false`, zoals op acceptatie en productie (een 429 werd daar eerder een 500) | "answers with the documented error bodies…", `AdminExceptionHandlerClientErrorTest` |
 | Inzage door gemachtigde | afgeschermde audit `mandate_access` (viewed/downloaded/denied) | "records delegate and share access as restricted audit…" |
 | Inzage door share-ontvanger | afgeschermde audit `share_access` | idem |
 | Eigen inzage door de patiënt | geen audit | idem |
@@ -116,8 +116,10 @@ php artisan patient-portal:synthetic-dataset \
   --patient-a-keycloak=<subject testaccount A> --patient-b-keycloak=<subject testaccount B>
 ```
 
-Maakt (of hergebruikt) patiënt A met een Privatescan-sale, een afspraak en een gepubliceerd verslag; patiënt B met een
-Herniapoli-sale; een actieve machtiging van A voor B (dossier + documenten) en een share van het verslag. Alles fictief
+Maakt (of hergebruikt) patiënt A met een Privatescan-sale, een ingeplande afspraak (orderregel MRI-scan voor A, geboekt
+over twee weken in een fictieve kliniek met adres en meldinstructie, dus detail met tijd, type, kliniek en regel) en een
+gepubliceerd verslag; patiënt B met een Herniapoli-sale; beide sales komen uit een gewonnen lead (zonder webhook of
+AI-samenvatting); een actieve machtiging van A voor B (dossier + documenten) en een share van het verslag. Alles fictief
 (`@example.com`), geen Keycloak- of mailaanroep. Weigert in productie; nogmaals draaien verandert niets (alleen de
 Keycloak-subjects als die worden meegegeven). Het link-token van de share wordt alleen bij aanmaken getoond.
 

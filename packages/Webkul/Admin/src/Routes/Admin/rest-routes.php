@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ManualController;
 use Illuminate\Support\Facades\Route;
 use Webkul\Admin\Http\Controllers\DashboardController;
 use Webkul\Admin\Http\Controllers\DataGrid\SavedFilterController;
@@ -41,8 +42,6 @@ Route::prefix('datagrid')->group(function () {
     Route::get('datagrid/look-up', [DataGridController::class, 'lookUp'])->name('admin.datagrid.look_up');
 });
 
-
-
 /**
  * Tinymce file upload handler.
  */
@@ -56,3 +55,8 @@ Route::controller(AccountController::class)->prefix('account')->group(function (
 
     Route::put('update', 'update')->name('admin.user.account.update');
 });
+
+/**
+ * User manual, for every logged-in employee. Help links use its anchors.
+ */
+Route::get('handleiding/sales', [ManualController::class, 'sales'])->name('admin.manual.sales');

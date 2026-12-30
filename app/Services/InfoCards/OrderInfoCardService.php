@@ -4,6 +4,7 @@ namespace App\Services\InfoCards;
 
 use App\Models\InfoCard;
 use App\Models\Order;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -55,6 +56,29 @@ class OrderInfoCardService
     public function hasAutomaticSelection(Order $order): bool
     {
         return DB::table('order_info_card_selections')->where('order_id', $order->id)->exists();
+    }
+
+    /**
+     * What the order shows: the linked cards and, until the first confirmation, the cards the products select that are
+     * not linked yet, with the warnings.
+     *
+     * @return array{linked: Collection<int, InfoCard>, selected: list<array{card: InfoCard, found_via: list<string>}>, warnings: list<array{type: string, message: string}>, count: int}
+     */
+    public function overview(Order $order): array
+    {
+        $linked = $order->infoCards()->with('variants.latestVersion')->get();
+        $selection = $this->hasAutomaticSelection($order) ? null : $this->selector->forOrder($order);
+        $selected = collect($selection?->cards() ?? [])
+            ->reject(fn (array $selected) => $linked->contains('id', $selected['card']->id))
+            ->values()
+            ->all();
+
+        return [
+            'linked'   => $linked,
+            'selected' => $selected,
+            'warnings' => $selection?->warnings() ?? [],
+            'count'    => $linked->count() + count($selected),
+        ];
     }
 
     public function attach(Order $order, InfoCard $card, int $userId): void

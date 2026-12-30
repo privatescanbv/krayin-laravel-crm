@@ -934,7 +934,7 @@ it('ends every mandate of the patient for good when the portal account is revoke
     $token = mailedToken();
     $this->actingAs($admin = getDefaultAdmin(), 'user');
 
-    expect(app(DeletePortalAccountAction::class)->execute($this->patient->fresh(), deactivatePerson: false)['success'])->toBeTrue();
+    expect(app(DeletePortalAccountAction::class)->execute($this->patient->fresh(), PortalRevocationReason::Other, deactivatePerson: false)['success'])->toBeTrue();
 
     $statuses = PatientMandate::query()->orderBy('id')->get()->map(fn (PatientMandate $mandate) => $mandate->status()->value)->all();
     expect($statuses)->toBe(['revoked', 'cancelled']);

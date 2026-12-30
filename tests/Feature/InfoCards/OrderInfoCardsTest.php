@@ -144,7 +144,7 @@ test('the order view lists the cards and lets an editor add and remove them, wit
     $extra = infoCardWith('Extra kaart', ['de' => true]);
 
     $this->get(route('admin.orders.view', $order->id))->assertOk()
-        ->assertSee('Geen infokaarten gekoppeld.')->assertSee('Infokaart toevoegen')->assertSee('Extra kaart');
+        ->assertSee('Infokaart toevoegen')->assertSee('Extra kaart');
 
     $this->post(route('admin.orders.info_cards.store', $order->id), ['info_card_id' => $extra->id])
         ->assertRedirect(route('admin.orders.view', $order->id).'#infokaarten');
@@ -160,6 +160,54 @@ test('the order view lists the cards and lets an editor add and remove them, wit
     expect(linkedCardIds($order))->toBe([])
         ->and(orderLogbook($order))->toBe(['Infokaart toegevoegd: Extra kaart', 'Infokaart verwijderd: Extra kaart'])
         ->and(Activity::where('order_id', $order->id)->where('type', ActivityType::SYSTEM)->pluck('user_id')->unique()->all())->toBe([$this->admin->id]);
+});
+
+test('the order view shows the automatic selection until the order is confirmed, then the linked cards', function () {
+    $other = Product::factory()->create(['name' => 'Los product']);
+    $order = orderWithLines([[$this->product], [$other]]);
+    $selected = 'data-selected-info-card="'.$this->card->id.'"';
+    $linked = 'data-order-info-card="'.$this->card->id.'"';
+
+    $this->get(route('admin.orders.view', $order->id))->assertOk()
+        ->assertSeeInOrder(["setSection('algemeen')", "setSection('infokaarten')", "setSection('activiteiten')"], false)
+        ->assertSee('data-info-cards-count="1"', false)
+        ->assertSee("const validSections = ['algemeen', 'infokaarten'", false)
+        ->assertSee('Worden bij het bevestigen gekoppeld:')
+        ->assertSee($selected, false)->assertSee('gevonden via productgroep MRI hoofd')
+        ->assertSee('Geen infokaart gevonden voor Los product.')
+        ->assertDontSee($linked, false)->assertDontSee('Geen infokaarten gekoppeld.');
+
+    expect(linkedCardIds($order))->toBe([]);
+
+    OrderMarkedAsSent::dispatch($order, $this->admin->id);
+
+    $this->get(route('admin.orders.view', $order->id))->assertOk()
+        ->assertSee($linked, false)->assertSee('Automatisch bij orderbevestiging')
+        ->assertSee('data-info-cards-count="1"', false)
+        ->assertDontSee($selected, false)->assertDontSee('Worden bij het bevestigen gekoppeld:');
+});
+
+test('a card that was already added by hand is not listed again as automatic selection', function () {
+    $order = orderWithLines([[$this->product]]);
+    app(OrderInfoCardService::class)->attach($order, $this->card, $this->admin->id);
+
+    $this->get(route('admin.orders.view', $order->id))->assertOk()
+        ->assertSee('data-order-info-card="'.$this->card->id.'"', false)
+        ->assertDontSee('data-selected-info-card', false)
+        ->assertSee('data-info-cards-count="1"', false);
+});
+
+test('the explanation on the order links to an existing chapter of the manual, for logged-in users only', function () {
+    $order = orderWithLines([[$this->product]]);
+
+    $this->get(route('admin.orders.view', $order->id))->assertOk()
+        ->assertSee('href="'.route('admin.manual.sales').'#infokaart-nieuwe-versies"', false);
+
+    $manual = $this->get(route('admin.manual.sales'))->assertOk()->assertHeader('Content-Type', 'text/html; charset=UTF-8');
+    expect($manual->baseResponse->getFile()->getContent())->toContain('id="infokaart-nieuwe-versies"');
+
+    auth()->guard('user')->logout();
+    $this->get(route('admin.manual.sales'))->assertRedirect(route('admin.session.create'));
 });
 
 test('a card without a published language cannot be added', function () {
@@ -241,6 +289,6 @@ test('the confirm page sends the acknowledgement flag with the mail', function (
 test('an old order without cards shows that no cards are linked', function () {
     $order = Order::factory()->create();
 
-    $this->get(route('admin.orders.view', $order->id))->assertOk()->assertSee('Geen infokaarten gekoppeld.');
+    $this->get(route('admin.orders.view', $order->id))->assertOk()->assertSee('Geen infokaarten gekoppeld.')->assertSee('data-info-cards-count="0"', false);
     expect(InfoCard::count())->toBe(1);
 });

@@ -5,6 +5,7 @@
     use App\Enums\EmailTemplateType;use App\Enums\PipelineStage;
     use App\Services\Ai\AiSubjectRegistry;use Webkul\Admin\Http\Controllers\order\ActivityController;
 
+    $infoCards = app(\App\Services\InfoCards\OrderInfoCardService::class)->overview($order);
     $aiSummaryEnabled = app(AiSubjectRegistry::class)->isEnabled('orders');
 @endphp
 <x-admin::layouts>
@@ -79,6 +80,8 @@
                 :showAfletteren="true"
                 :showPayments="true"
                 :showGvl="false"
+                :showInfoCards="true"
+                :infoCardsCount="$infoCards['count']"
             />
 
             <!-- Footer with creation and modification dates -->
@@ -122,6 +125,10 @@
                     'afbSendUrl' => $afbSendUrl ?? null,
                     'avbDispatchReadiness' => $avbDispatchReadiness ?? ['is_ready' => false, 'is_late' => false, 'planned_at' => null, 'reasons' => []],
                 ])
+            </div>
+
+            <div v-else-if="leadDetailSection === 'infokaarten'" class="flex w-full flex-col gap-4 rounded-lg">
+                @include('adminc.info_cards.order-section', ['order' => $order, 'infoCards' => $infoCards])
             </div>
 
             <div v-else-if="leadDetailSection === 'activiteiten'" class="flex w-full flex-col gap-4 rounded-lg">
@@ -470,7 +477,7 @@
                                 let hash = window.location.hash.substring(1); // Remove '#'
 
                                 // Valid sections
-                                const validSections = ['algemeen', 'activiteiten', 'afletteren', 'betalingen', 'anamnese'];
+                                const validSections = ['algemeen', 'infokaarten', 'activiteiten', 'afletteren', 'betalingen', 'anamnese'];
 
                                 if (validSections.includes(hash)) {
                                     this.leadDetailSection = hash;

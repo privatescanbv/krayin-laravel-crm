@@ -1,9 +1,12 @@
 <?php
 
+use App\Enums\PortalRevocationReason;
 use App\Exceptions\CannotMergePersonWithPortalException;
 use App\Services\Keycloak\KeycloakService;
+use App\Services\PersonKeycloakService;
 use Database\Seeders\TestSeeder;
 use Illuminate\Auth\Middleware\Authenticate;
+use Webkul\Activity\Models\Activity;
 use Webkul\Contact\Models\Person;
 use Webkul\Contact\Repositories\PersonRepository;
 
@@ -201,4 +204,37 @@ test('repository merge does not adopt a portal account from a duplicate', functi
         Person::factory()->create(['keycloak_user_id' => null])->id,
         [Person::factory()->create(['keycloak_user_id' => 'kc-dup'])->id],
     ))->toThrow(CannotMergePersonWithPortalException::class);
+});
+
+test('revoking a portal account without a valid reason is refused and changes nothing', function (array $input) {
+    config(['services.keycloak.client_id' => 'test-client']);
+    $this->mock(PersonKeycloakService::class)->shouldNotReceive('delete');
+    $person = Person::factory()->create(['is_active' => true, 'keycloak_user_id' => 'kc-fictief']);
+
+    $this->deleteJson(route('admin.contacts.persons.portal.delete', $person->id), $input + ['deactivate_person' => false])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('revocation_reason');
+
+    expect($person->fresh()->keycloak_user_id)->toBe('kc-fictief')
+        ->and($person->fresh()->is_active)->toBeTrue();
+})->with([
+    'missing' => [[]],
+    'empty'   => [['revocation_reason' => '']],
+    'unknown' => [['revocation_reason' => 'bestaat-niet']],
+]);
+
+test('revoking a portal account records the reason, also when the person stays active', function () {
+    config(['services.keycloak.client_id' => 'test-client']);
+    $this->mock(PersonKeycloakService::class)->shouldReceive('delete')->once()->andReturn(['success' => true]);
+    $person = Person::factory()->create(['is_active' => true, 'keycloak_user_id' => 'kc-fictief']);
+
+    $this->deleteJson(route('admin.contacts.persons.portal.delete', $person->id), [
+        'revocation_reason' => PortalRevocationReason::SecurityConcern->value,
+        'deactivate_person' => false,
+    ])->assertOk();
+
+    $activity = Activity::query()->where('person_id', $person->id)->where('title', 'Patiëntportaal account ingetrokken')->sole();
+    expect($activity->additional['revocation_reason'])->toBe(PortalRevocationReason::SecurityConcern->value)
+        ->and($person->fresh()->keycloak_user_id)->toBeNull()
+        ->and($person->fresh()->is_active)->toBeTrue();
 });

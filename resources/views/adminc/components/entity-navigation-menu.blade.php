@@ -18,6 +18,8 @@
     'showAfletteren' => false,
     'showPayments' => false,
     'showGvl' => false,
+    'showInfoCards' => false,
+    'infoCardsCount' => 0,
 ])
 <!-- Vertical Navigation Menu -->
 <div class="border-t border-gray-200 p-4 dark:border-gray-800">
@@ -31,6 +33,23 @@
             <span class="icon-user text-xl"></span>
             Algemeen
         </button>
+
+        @if ($showInfoCards)
+            <button type="button" class="flex items-center justify-between rounded-md px-3 py-2 text-left transition"
+                    :class="leadDetailSection === 'infokaarten'
+                                ? 'bg-brandColor text-white dark:bg-brandColor'
+                                : 'text-gray-700 hover:bg-neutral-bg dark:text-gray-200 dark:hover:bg-gray-800'"
+                    @click="setSection('infokaarten')"
+            >
+                <div class="flex items-center gap-2">
+                    <span class="icon-note text-xl"></span>
+                    Infokaarten
+                </div>
+                <span class="flex h-5 w-5 items-center justify-center rounded bg-gray-100 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                      data-info-cards-count="{{ $infoCardsCount }}"
+                >{{ $infoCardsCount }}</span>
+            </button>
+        @endif
 
         @if ($showPatientMessages)
             <button type="button" class="flex items-center gap-2 rounded-md px-3 py-2 text-left transition"

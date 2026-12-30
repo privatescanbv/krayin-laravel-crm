@@ -19,27 +19,7 @@
         </ul>
     @else
         <p class="mb-2 text-gray-600 dark:text-gray-400">Bij het bevestigen worden deze infokaarten aan de order gekoppeld:</p>
-        <ul class="mb-2 list-disc pl-5">
-            @forelse ($infoCardSelection->cards() as $selected)
-                <li>
-                    <span class="font-medium" v-pre>{{ $selected['card']->name }}</span>
-                    <span class="text-gray-500 dark:text-gray-400" v-pre>(gevonden via {{ implode(', ', $selected['found_via']) }})</span>
-                </li>
-            @empty
-                <li>Geen infokaarten.</li>
-            @endforelse
-        </ul>
-
-        @if ($infoCardSelection->warnings() !== [])
-            <div class="mb-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100" role="status">
-                <p class="mb-1 font-semibold">Let op (de bevestiging gaat gewoon door):</p>
-                <ul class="list-disc pl-5">
-                    @foreach ($infoCardSelection->warnings() as $warning)
-                        <li data-warning="{{ $warning['type'] }}" v-pre>{{ $warning['message'] }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        @include('adminc.info_cards.partials.selection', ['selectedCards' => $infoCardSelection->cards(), 'warnings' => $infoCardSelection->warnings()])
     @endif
 
     <p>

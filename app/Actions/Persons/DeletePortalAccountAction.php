@@ -23,11 +23,14 @@ class DeletePortalAccountAction
      * When the account no longer exists in Keycloak the link is removed as well, so a new account
      * can be created. The result then still reports the Keycloak error.
      *
+     * The reason is required: its logbook line keeps a mandate invitation from giving this person an account again
+     * (PatientMandateRecipientAccountService).
+     *
      * @return array{success: bool, message?: string}
      */
     public function execute(
         Person $person,
-        ?PortalRevocationReason $reason = null,
+        PortalRevocationReason $reason,
         ?string $comment = null,
         bool $deactivatePerson = true
     ): array {
@@ -65,17 +68,15 @@ class DeletePortalAccountAction
         });
 
         // Create audit trail activity
-        if ($reason) {
-            $this->activityRepository->createSystemActivityForPortalRevocation(
-                $person,
-                $reason,
-                $comment
-            );
-        }
+        $this->activityRepository->createSystemActivityForPortalRevocation(
+            $person,
+            $reason,
+            $comment
+        );
 
         Log::info('Person portal account removed', [
             'person_id' => $person->id,
-            'reason'    => $reason?->value,
+            'reason'    => $reason->value,
             'comment'   => $comment,
         ]);
 

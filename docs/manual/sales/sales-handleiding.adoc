@@ -27,7 +27,7 @@ De handleiding bestaat uit negen hoofdstukken:
 . *Betalingsoverzicht* — inzicht in openstaande betalingen
 . *Zorgverzekering* — zorgverzekeraar en polisnummer van een patiënt
 . *Uiterste invuldatum van formulieren* — termijn instellen, per formulier aanpassen en wat "Verlopen" betekent
-. *Infokaarten* — een infokaart maken en publiceren, en infokaarten bij een order beheren
+. *Infokaarten* — een infokaart maken en publiceren, wat een nieuwe versie betekent voor bestaande orders, en infokaarten bij een order beheren
 
 include::chapters/01-navigatie.adoc[]
 

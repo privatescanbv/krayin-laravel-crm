@@ -46,7 +46,7 @@ test('deleting portal account deactivates person, clears keycloak id and passwor
     $activityRepository = app(ActivityRepository::class);
     $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository, app(PatientMandateService::class));
 
-    $result = $action->execute($person);
+    $result = $action->execute($person, PortalRevocationReason::Other);
 
     expect($result['success'])->toBeTrue();
 
@@ -117,7 +117,7 @@ test('deleting portal account with deactivatePerson false keeps person active', 
     $activityRepository = app(ActivityRepository::class);
     $action = new DeletePortalAccountAction($personKeycloakService, $activityRepository, app(PatientMandateService::class));
 
-    $result = $action->execute($person, null, null, false);
+    $result = $action->execute($person, PortalRevocationReason::Other, null, false);
 
     expect($result['success'])->toBeTrue();
 
@@ -143,7 +143,7 @@ test('a user that is missing in keycloak is unlinked but still reported as error
 
     $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class), app(PatientMandateService::class));
 
-    $result = $action->execute($person, null, null, false);
+    $result = $action->execute($person, PortalRevocationReason::Other, null, false);
 
     expect($result['success'])->toBeFalse()
         ->and($result['message'])->toContain('niet gevonden')
@@ -161,6 +161,6 @@ test('another keycloak error keeps the link', function () {
 
     $action = new DeletePortalAccountAction($personKeycloakService, app(ActivityRepository::class), app(PatientMandateService::class));
 
-    expect($action->execute($person)['success'])->toBeFalse()
+    expect($action->execute($person, PortalRevocationReason::Other)['success'])->toBeFalse()
         ->and($person->fresh()->keycloak_user_id)->toBe('kc-user-1');
 });

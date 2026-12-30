@@ -11,11 +11,11 @@ use App\Enums\PatientMessageSenderType;
 use App\Http\Controllers\Api\PatientConversationController;
 use App\Enums\ContactLabel;
 use App\Enums\DuplicateEntityType;
-use App\Enums\PortalRevocationReason;
 use App\Helpers\Comparable;
 use App\Http\Controllers\Concerns\HandlesReturnUrl;
 use App\Http\Controllers\Concerns\NormalizesContactFields;
 use App\Http\Requests\Admin\PersonSuggestRequest;
+use App\Http\Requests\Admin\RevokePortalAccountRequest;
 use App\Models\Address;
 use App\Repositories\AddressRepository;
 use App\Services\DuplicateFalsePositiveService;
@@ -96,16 +96,16 @@ class PersonController extends Controller
     /**
      * Handmatige actie: verwijder patiëntportaal account.
      */
-    public function deletePortalAccount(int $id): RedirectResponse|JsonResponse
+    public function deletePortalAccount(RevokePortalAccountRequest $request, int $id): RedirectResponse|JsonResponse
     {
         $person = $this->personRepository->findOrFail($id);
 
-        $reasonValue = request()->input('revocation_reason');
-        $reason = $reasonValue ? PortalRevocationReason::tryFrom($reasonValue) : null;
-        $comment = request()->input('revocation_comment');
-        $deactivatePerson = request()->boolean('deactivate_person', true);
-
-        $result = $this->deletePortalAccountAction->execute($person, $reason, $comment, $deactivatePerson);
+        $result = $this->deletePortalAccountAction->execute(
+            $person,
+            $request->reason(),
+            $request->input('revocation_comment'),
+            $request->boolean('deactivate_person', true)
+        );
 
         return $this->portalResponse($result, $person);
     }

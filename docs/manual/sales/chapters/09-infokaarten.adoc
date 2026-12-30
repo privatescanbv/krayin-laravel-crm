@@ -33,10 +33,43 @@ Concepten worden nooit aan een order toegevoegd en nooit aan een patiënt getoon
 * _Lege inhoud kan niet worden gepubliceerd._: schrijf eerst inhoud bij *Concept bewerken*.
 * _Inhoud niet leesbaar_: de opgeslagen tekst kan niet worden gelezen. Publiceren, voorbeeld en pdf zijn dan niet mogelijk; neem contact op met de beheerder.
 
+[[infokaart-nieuwe-versies]]
+=== Nieuwe versies en bestaande orders
+
+Bij een order staat alleen _welke_ infokaart erbij hoort, niet welke versie. Publiceer je een nieuwe versie, dan geldt die direct voor alle orders waar de kaart aan gekoppeld is, ook voor orders die al bevestigd zijn. Je hoeft niets opnieuw te koppelen of te bevestigen.
+
+[cols="1,2",options="header"]
+|===
+| Wat je doet | Wat dat betekent
+
+| Concept opslaan
+| Er verandert niets voor patiënten. De laatst gepubliceerde versie blijft gelden tot je publiceert.
+
+| Publiceren, *inhoudelijk relevant*
+| De nieuwe versie geldt direct. Had de patiënt de kaart al gelezen, dan krijgt die in het patiëntportaal de status _bijgewerkt_: opnieuw lezen.
+
+| Publiceren, *alleen redactioneel*
+| De nieuwe versie geldt direct. Een gelezen kaart blijft _gelezen_.
+
+| Een andere taal publiceren
+| Elke taal heeft eigen versies. Een nieuwe Nederlandse versie verandert de Duitse of Engelse tekst niet; werk die apart bij.
+
+| Een nieuwe kaart maken
+| Die wordt gekozen bij orders die je daarna voor het eerst bevestigt. Bij orders die al bevestigd zijn, voeg je de kaart zelf toe; zie <<infokaarten-bij-een-order>>.
+|===
+
+Het CRM stuurt de patiënt geen e-mail als je een nieuwe versie publiceert.
+
+*Fout gepubliceerd?* Een gepubliceerde versie kun je niet wijzigen of intrekken. Verbeter de tekst via *Concept bewerken* en publiceer opnieuw. Moet een patiënt de kaart helemaal niet meer zien, verwijder de kaart dan bij de order.
+
+Welke versies er zijn geweest, wanneer en door wie ze zijn gepubliceerd, zie je op de pagina van de infokaart.
+
 [[infokaarten-bij-een-order]]
 === Infokaarten bij een order beheren
 
 Voor: medewerkers die de order mogen bewerken.
+
+*Vóór het bevestigen.* Op de order, bij *Infokaarten* in het menu links, staat welke kaarten het CRM automatisch kiest op basis van de producten en waar ze zijn gevonden. Klik op het info-icoon achter de titel voor een korte uitleg. Klik op een kaart om de inhoud te controleren. Bij het bevestigen worden de kaarten gekoppeld; daarna zijn ze beschikbaar voor het patiëntportaal.
 
 *Bij het bevestigen.* Op het scherm *Afspraak bevestigen* staat het blok *Infokaarten*: welke kaarten worden toegevoegd en waar ze zijn gevonden. Het CRM zoekt per orderregel eerst een kaart bij het product, dan bij de productgroep en daarna steeds een groep hoger; het stopt bij het eerste niveau met een gepubliceerde kaart. Een kaart die via meerdere orderregels wordt gevonden, wordt één keer gekoppeld. Een waarschuwing (geen kaart gevonden, alleen een concept beschikbaar, of de taal van de patiënt ontbreekt) houdt de bevestiging niet tegen. De bevestigingsmail bevat altijd één link naar de algemene voorwaarden op de website.
 
@@ -44,8 +77,8 @@ Na het bevestigen staan de kaarten bij de order. Opnieuw bevestigen voegt geen k
 
 *Een kaart toevoegen of verwijderen:*
 
-. Open de order en ga naar het tabblad *Algemeen*, onderdeel *Infokaarten*.
-. Kies bij *Infokaart toevoegen* een kaart en klik op *Toevoegen*. Of klik naast een gekoppelde kaart op *Verwijderen*.
+. Open de order en klik in het menu links op *Infokaarten*.
+. Klik op *Handmatig een extra infokaart toevoegen*, kies een kaart en klik op *Toevoegen*. Of klik naast een gekoppelde kaart op *Verwijderen*.
 
 Resultaat: de kaart staat bij de order of is weg. In het logboek van de order staat _Infokaart toegevoegd: <naam>_ of _Infokaart verwijderd: <naam>_, met wie het deed en wanneer.
 

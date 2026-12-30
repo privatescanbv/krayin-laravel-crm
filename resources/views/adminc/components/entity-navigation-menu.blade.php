@@ -20,6 +20,8 @@
     'showGvl' => false,
     'showInfoCards' => false,
     'infoCardsCount' => 0,
+    'showSharedAccess' => false,
+    'sharedAccessCount' => 0,
 ])
 <!-- Vertical Navigation Menu -->
 <div class="border-t border-gray-200 p-4 dark:border-gray-800">
@@ -253,6 +255,25 @@
             >
                 <span class="icon-sales text-xl"></span>
                 Sales
+            </button>
+        @endif
+        @if ($showSharedAccess)
+            <button type="button" class="flex items-center justify-between rounded-md px-3 py-2 text-left transition"
+                    :class="leadDetailSection === 'gedeelde-toegang'
+                            ? 'bg-brandColor text-white dark:bg-brandColor'
+                            : 'text-gray-700 hover:bg-neutral-bg dark:text-gray-200 dark:hover:bg-gray-800'"
+                    @click="setSection('gedeelde-toegang')"
+                    data-menu-item="gedeelde-toegang"
+            >
+                <div class="flex items-center gap-2">
+                    <span class="icon-settings-user text-xl"></span>
+                    Gedeelde toegang
+                </div>
+                @if ($sharedAccessCount > 0)
+                    <span class="flex h-5 min-w-5 items-center justify-center rounded bg-gray-100 px-1 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                          data-shared-access-count="{{ $sharedAccessCount }}"
+                    >{{ $sharedAccessCount }}</span>
+                @endif
             </button>
         @endif
     </nav>

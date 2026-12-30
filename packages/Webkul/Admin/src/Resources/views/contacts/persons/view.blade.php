@@ -85,6 +85,8 @@
                 :showLeads="true"
                 :showSales="bouncer()->hasPermission('sales-leads')"
                 :showPatientMessages="true"
+                :showSharedAccess="true"
+                :sharedAccessCount="$sharedAccessCount"
             />
 
             <!-- Footer with creation and modification dates -->
@@ -198,6 +200,10 @@
                     @include('adminc.persons.partials.tab-sales', ['person' => $person])
                 </div>
             @endif
+
+            <div v-else-if="leadDetailSection === 'gedeelde-toegang'" class="flex w-full flex-col gap-4 rounded-lg">
+                @include('adminc.persons.partials.tab-shared-access', ['person' => $person, 'sharedAccess' => $sharedAccess])
+            </div>
 
         </div>
 
@@ -341,7 +347,7 @@
                                 let hash = window.location.hash.substring(1); // Remove '#'
 
                                 // Valid sections
-                                const validSections = ['algemeen', 'patient-berichten', 'activiteiten', 'anamnese', 'leads', 'sales', 'partner-products', 'resources'];
+                                const validSections = ['algemeen', 'patient-berichten', 'activiteiten', 'anamnese', 'leads', 'sales', 'partner-products', 'resources', 'gedeelde-toegang'];
 
                                 if (validSections.includes(hash)) {
                                     this.leadDetailSection = hash;

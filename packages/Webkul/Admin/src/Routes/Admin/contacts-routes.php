@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Contacts\PersonLeadsController;
+use App\Http\Controllers\Admin\Contacts\PersonSharedAccessController;
 use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\Settings\Clinic\EmailController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,16 @@ Route::prefix('contacts')->group(function () {
 
         Route::get('{person}/impersonate-and-open-form', [ImpersonationController::class, 'impersonateAndOpenForm'])
             ->name('admin.contacts.persons.impersonate-and-open-form');
+
+        /**
+         * Gedeelde toegang (ticket #795): end a mandate, invitation or share on behalf of the patient.
+         */
+        Route::controller(PersonSharedAccessController::class)->prefix('{id}/shared-access')->whereNumber('id')
+            ->middleware('bouncer.permission:contacts.persons.edit')->group(function () {
+                Route::post('mandates/{mandateId}/revoke', 'revokeMandate')->name('admin.contacts.persons.shared_access.mandates.revoke');
+                Route::post('mandates/{mandateId}/cancel', 'cancelMandate')->name('admin.contacts.persons.shared_access.mandates.cancel');
+                Route::post('shares/{shareId}/revoke', 'revokeShare')->name('admin.contacts.persons.shared_access.shares.revoke');
+            });
 
         /**
          * Leads datagrid (embedded in person view).

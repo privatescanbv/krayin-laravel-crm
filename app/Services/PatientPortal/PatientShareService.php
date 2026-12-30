@@ -25,6 +25,7 @@ use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Models\File as ActivityFile;
 use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Contact\Models\Person;
+use Webkul\User\Models\User;
 
 /**
  * Shares of the patient portal (ticket PatientPortaal 26): a patient shares single published documents with a
@@ -183,7 +184,7 @@ class PatientShareService
             }
 
             $share->load('documents');
-            $this->log($share, 'gedeeld', $holder, PatientAccessEvent::ShareGranted);
+            $this->log($share, 'gedeeld', $this->patientActor($holder), PatientAccessEvent::ShareGranted);
 
             // ponytail: SMTP inside the transaction: a failed mail leaves no share without a link.
             $this->mailService->sendShareInvitation($share, (string) $holder->name, rtrim((string) config('services.portal.patient.web_url'), '/')
@@ -202,20 +203,30 @@ class PatientShareService
      */
     public function revoke(Person $holder, string $shareId): PatientShare
     {
-        DB::transaction(function () use ($holder, $shareId) {
-            $share = PatientShare::query()->where('person_id', $holder->id)->whereKey($this->id($shareId))->lockForUpdate()->firstOrFail();
+        return $this->revokeAs($holder, $shareId, $this->patientActor($holder));
+    }
 
-            if ($share->revoked_at !== null) {
-                return;
-            }
+    /**
+     * Ends a share of the patient on behalf of the patient, by a staff member in the CRM (ticket #795). The same rules
+     * and lock as {@see self::revoke()}; the staff member is the actor on the logbook.
+     */
+    public function revokeByStaff(Person $holder, string $shareId, User $staff): PatientShare
+    {
+        return $this->revokeAs($holder, $shareId, [
+            'type'    => PatientMandateService::ACTOR_STAFF,
+            'user_id' => (int) $staff->getKey(),
+            'name'    => (string) $staff->name,
+        ]);
+    }
 
-            // Only these columns: an unreadable purpose is never overwritten.
-            $share->update(['revoked_at' => CarbonImmutable::now('UTC'), 'code_hash' => null, 'code_expires_at' => null, 'access_token_hash' => null, 'access_expires_at' => null]);
-            $share->load('documents');
-            $this->log($share, 'ingetrokken', $holder, PatientAccessEvent::ShareRevoked);
-        });
-
-        return $this->findOwn($holder, $shareId);
+    /**
+     * Active shares of the person with their files, for the CRM (ticket #795). Fixed number of queries.
+     *
+     * @return Collection<int, PatientShare>
+     */
+    public function activeFor(Person $person): Collection
+    {
+        return PatientShare::query()->active()->where('person_id', $person->id)->with('documents.file')->orderByDesc('id')->get();
     }
 
     /**
@@ -412,6 +423,27 @@ class PatientShareService
     }
 
     /**
+     * @param  array{type: string, person_id?: int, user_id?: int, name: string}  $actor
+     */
+    private function revokeAs(Person $holder, string $shareId, array $actor): PatientShare
+    {
+        DB::transaction(function () use ($holder, $shareId, $actor) {
+            $share = PatientShare::query()->where('person_id', $holder->id)->whereKey($this->id($shareId))->lockForUpdate()->firstOrFail();
+
+            if ($share->revoked_at !== null) {
+                return;
+            }
+
+            // Only these columns: an unreadable purpose is never overwritten.
+            $share->update(['revoked_at' => CarbonImmutable::now('UTC'), 'code_hash' => null, 'code_expires_at' => null, 'access_token_hash' => null, 'access_expires_at' => null]);
+            $share->load('documents');
+            $this->log($share, 'ingetrokken', $actor, PatientAccessEvent::ShareRevoked);
+        });
+
+        return $this->findOwn($holder, $shareId);
+    }
+
+    /**
      * Sets the labels and availability on the documents of the shares, with one query for availability.
      *
      * @param  Collection<int, PatientShare>  $shares
@@ -458,13 +490,25 @@ class PatientShareService
     }
 
     /**
-     * A record on the logbook of the patient. Never the purpose, address, token or a document title.
+     * @return array{type: string, person_id: int, name: string}
      */
-    private function log(PatientShare $share, string $what, Person $actor, PatientAccessEvent $event): void
+    private function patientActor(Person $holder): array
+    {
+        return ['type' => self::ACTOR_PATIENT, 'person_id' => $holder->id, 'name' => (string) $holder->name];
+    }
+
+    /**
+     * A record on the logbook of the patient. Never the purpose, address, token or a document title.
+     *
+     * @param  array{type: string, person_id?: int, user_id?: int, name: string}  $actor
+     */
+    private function log(PatientShare $share, string $what, array $actor, PatientAccessEvent $event): void
     {
         $this->activityRepository->createSystem([
             'title'      => "Gedeeld met {$share->recipient_name}: {$what}",
             'person_id'  => $share->person_id,
+            // The logbook shows the staff member by this column; the patient as actor has none.
+            'user_id'    => $actor['user_id'] ?? null,
             'additional' => [
                 'category'     => 'Delen',
                 'event'        => $event->value,
@@ -473,7 +517,7 @@ class PatientShareService
                 'share_id'     => $share->id,
                 ...$this->snapshot($share),
                 'confirmed_at' => $share->confirmed_at->toIso8601String(),
-                'actor'        => ['type' => self::ACTOR_PATIENT, 'person_id' => $actor->id, 'name' => (string) $actor->name],
+                'actor'        => $actor,
             ],
         ]);
     }

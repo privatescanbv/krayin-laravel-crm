@@ -17,7 +17,7 @@ Deze handleiding beschrijft het *Sales & Orders-gedeelte* van het Privatescan CR
 De handleiding is bedoeld voor medewerkers die dagelijks werken met offerte-aanvragen en orders:
 het opvolgen van sales-kansen, aanmaken van orders en bijhouden van betalingen.
 
-De handleiding bestaat uit negen hoofdstukken:
+De handleiding bestaat uit tien hoofdstukken:
 
 . *Navigeren naar Sales* — hoe je het Sales-gedeelte bereikt
 . *Sales Leads* — het kanbanbord met sales-kansen, de automatische status bij Privatescan en wie Sales ziet
@@ -28,6 +28,7 @@ De handleiding bestaat uit negen hoofdstukken:
 . *Zorgverzekering* — zorgverzekeraar en polisnummer van een patiënt
 . *Uiterste invuldatum van formulieren* — termijn instellen, per formulier aanpassen en wat "Verlopen" betekent
 . *Infokaarten* — een infokaart maken en publiceren, wat een nieuwe versie betekent voor bestaande orders, en infokaarten bij een order beheren
+. *Gedeelde toegang* — zien wie via een machtiging of gedeelde link toegang heeft, en die toegang intrekken
 
 include::chapters/01-navigatie.adoc[]
 
@@ -46,3 +47,5 @@ include::chapters/07-zorgverzekering.adoc[]
 include::chapters/08-uiterste-invuldatum.adoc[]
 
 include::chapters/09-infokaarten.adoc[]
+
+include::chapters/10-gedeelde-toegang.adoc[]

@@ -1,0 +1,42 @@
+[[gedeelde-toegang]]
+== Gedeelde toegang
+
+Een patiënt kan in het patiëntportaal iemand anders toegang geven tot een dossier (een *machtiging*) of losse verslagen delen via een link die maximaal 7 dagen geldig is (een *gedeelde link*). Op de persoonpagina zie je onder *Gedeelde toegang* wie daar nu toegang door heeft. Belt een patiënt omdat iemand geen toegang meer mag hebben, dan stop je die toegang hier.
+
+Je kunt hier geen toegang geven, uitbreiden, delen of verlengen. Dat doet de patiënt zelf in het portaal.
+
+[[gedeelde-toegang-inzien]]
+=== Zien wie toegang heeft
+
+Voor: medewerkers die de persoon mogen bekijken.
+
+. Open de persoon en klik in het menu links op *Gedeelde toegang* (het laatste item). Het getal erachter is het aantal regels op het scherm; staat er geen getal, dan is er niets gedeeld.
+. Bekijk de onderdelen:
+** *Gegeven machtigingen*: wie de patiënt toegang gaf, tot welk dossier, met welke rechten (Dossier, Documenten, Berichten, Financieel, mag handelen), de status (*Actief* of *In afwachting* bij een uitnodiging die nog niet is geaccepteerd) en de einddatum als die er is.
+** *Ontvangen machtigingen*: voor welke andere patiënt en welk dossier deze persoon zelf gemachtigd is.
+** *Gedeelde links*: naam en e-mailadres van de ontvanger, welke documenten, of de ontvanger mag bekijken en/of downloaden, en tot wanneer de link geldig is.
+
+Een onderdeel zonder regels wordt niet getoond. Is er niets gedeeld, dan staat er _Niemand heeft nu toegang via een machtiging of gedeelde link._
+
+Verlopen, afgewezen, geannuleerde en ingetrokken machtigingen en links staan hier niet. Die vind je in het wijzigingslogboek bij *Activiteiten*.
+
+[[gedeelde-toegang-intrekken]]
+=== Een machtiging of gedeelde link intrekken
+
+Voor: medewerkers die personen mogen bewerken. Zonder dat recht zie je de knoppen niet.
+
+. Controleer eerst of je de patiënt zelf aan de lijn hebt.
+. Open de persoon en klik op *Gedeelde toegang*.
+. Klik bij de machtiging of link op *Intrekken*. Bij een uitnodiging die nog niet is geaccepteerd heet de knop *Annuleren*.
+. Klik in de bevestiging nogmaals op *Intrekken* of *Annuleren*. Met *Terug* verandert er niets.
+
+Resultaat: je blijft op *Gedeelde toegang* en ziet de melding _De machtiging is ingetrokken._, _De uitnodiging is geannuleerd._ of _De gedeelde link is ingetrokken._ De regel is weg en het getal in het menu is 1 lager. De toegang stopt direct, ook als de ontvanger op dat moment het dossier of het document open heeft. Andere machtigingen en links van de patiënt blijven werken.
+
+In het logboek van de patiënt staat de actie met jouw naam. De patiënt ziet in de toegangshistorie van het portaal alleen _Medewerker Privatescan_ of _Medewerker Herniapoli_. De patiënt krijgt geen e-mail.
+
+Bij een ontvangen machtiging staat geen knop: die kan alleen de patiënt die de machtiging gaf (of de gemachtigde zelf) beëindigen. Open daarvoor de patiënt via de link bij *Ontvangen machtigingen*.
+
+*Lukt het niet?*
+
+* _Deze uitnodiging staat niet meer open._: de uitnodiging is intussen geaccepteerd of afgewezen. Het scherm toont de actuele stand; is de machtiging nu actief, klik dan op *Intrekken*.
+* _Deze uitnodiging is nog niet geaccepteerd. Annuleer de uitnodiging._: vernieuw de pagina en klik op *Annuleren*.

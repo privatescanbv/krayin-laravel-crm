@@ -36,6 +36,14 @@ final readonly class PatientSaleAccess
     /** All scopes, in a fixed order. */
     public const SCOPES = [self::SCOPE_DOSSIER, self::SCOPE_DOCUMENTS, self::SCOPE_MESSAGES, self::SCOPE_FINANCIAL];
 
+    /** Dutch labels of the scopes, for CRM screens. */
+    public const SCOPE_LABELS = [
+        self::SCOPE_DOSSIER   => 'Dossier',
+        self::SCOPE_DOCUMENTS => 'Documenten',
+        self::SCOPE_MESSAGES  => 'Berichten',
+        self::SCOPE_FINANCIAL => 'Financieel',
+    ];
+
     /** @var list<string> */
     public array $scopes;
 

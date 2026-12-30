@@ -21,6 +21,8 @@ use App\Repositories\AddressRepository;
 use App\Services\DuplicateFalsePositiveService;
 use App\Services\Insurance\InsuranceAuditLogger;
 use App\Services\Insurance\InsuranceHistoryReader;
+use App\Services\PatientPortal\PatientMandateService;
+use App\Services\PatientPortal\PatientShareService;
 use App\Services\PersonDuplicateCacheService;
 use App\Services\PersonKeycloakService;
 use App\Services\PersonSuggestionService;
@@ -76,6 +78,8 @@ class PersonController extends Controller
         private readonly DuplicateFalsePositiveService $falsePositiveService,
         private readonly InsuranceAuditLogger $insuranceAuditLogger,
         private readonly InsuranceHistoryReader $insuranceHistoryReader,
+        private readonly PatientMandateService $patientMandateService,
+        private readonly PatientShareService $patientShareService,
     )
     {
         request()->request->add(['entity_type' => 'persons']);
@@ -499,7 +503,12 @@ class PersonController extends Controller
         $this->insuranceAuditLogger->viewed(InsuranceAuditLogger::SUBJECT_PERSON, $person->id);
         $insurancePeriods = $this->insuranceHistoryReader->previousPeriodsForPerson($person);
 
+        // Gedeelde toegang (ticket #795): what gives access now; history is in the logbook.
+        $sharedAccess = [...$this->patientMandateService->openFor($person), 'shares' => $this->patientShareService->activeFor($person)];
+
         return view('admin::contacts.persons.view', [
+            'sharedAccess'         => $sharedAccess,
+            'sharedAccessCount'    => collect($sharedAccess)->sum(fn ($rows) => $rows->count()),
             'insurancePeriods'     => $insurancePeriods,
             'person'               => $person,
             'duplicateCount'       => $duplicateCount,

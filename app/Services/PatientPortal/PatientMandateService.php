@@ -23,6 +23,7 @@ use SensitiveParameter;
 use Webkul\Activity\Models\Activity;
 use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Contact\Models\Person;
+use Webkul\User\Models\User;
 
 /**
  * Invitations and mandates of the patient portal (ticket PatientPortaal 23).
@@ -236,15 +237,16 @@ class PatientMandateService
 
     public function cancel(Person $holder, string $mandateId): PatientMandate
     {
-        return $this->changeOwn($holder, $mandateId, function (PatientMandate $mandate) use ($holder) {
-            if ($mandate->status() === PatientMandateStatus::Cancelled) {
-                return;
-            }
+        return $this->changeOwn($holder, $mandateId, fn (PatientMandate $mandate) => $this->cancelInvitation($mandate, $this->portalActor($mandate, $holder)));
+    }
 
-            abort_if($mandate->accepted_at !== null || $mandate->declined_at !== null, 409, 'Deze uitnodiging staat niet meer open.');
-            $mandate->update(['cancelled_at' => now()]);
-            $this->log($mandate, 'uitnodiging geannuleerd', $this->portalActor($mandate, $holder), PatientAccessEvent::Invitation, PatientAccessOutcome::Cancelled);
-        });
+    /**
+     * Cancels an invitation of the patient on behalf of the patient, by a staff member in the CRM (ticket #795). The same
+     * rules and lock as {@see self::cancel()}; the staff member is the actor on the logbook.
+     */
+    public function cancelByStaff(Person $holder, string $mandateId, User $staff): PatientMandate
+    {
+        return $this->changeOwn($holder, $mandateId, fn (PatientMandate $mandate) => $this->cancelInvitation($mandate, $this->staffActor($staff)));
     }
 
     /**
@@ -282,15 +284,31 @@ class PatientMandateService
     {
         $this->findForParty($actor, $mandateId);
 
-        return $this->change(['id' => $this->id($mandateId)], function (PatientMandate $mandate) use ($actor) {
-            if ($mandate->revoked_at !== null) {
-                return;
-            }
+        return $this->change(['id' => $this->id($mandateId)], fn (PatientMandate $mandate) => $this->revokeMandate($mandate, $this->portalActor($mandate, $actor)));
+    }
 
-            abort_if($mandate->accepted_at === null, 409, 'Deze uitnodiging is nog niet geaccepteerd. Annuleer de uitnodiging.');
-            $mandate->update(['revoked_at' => now()]);
-            $this->log($mandate, 'ingetrokken', $this->portalActor($mandate, $actor), PatientAccessEvent::MandateRevoked, PatientAccessOutcome::Success);
-        });
+    /**
+     * Ends a mandate the patient gave, on behalf of the patient, by a staff member in the CRM (ticket #795). Only mandates
+     * given by `$holder`; a received mandate or one of someone else is a 404. The same rules and lock as
+     * {@see self::revoke()}; the staff member is the actor on the logbook.
+     */
+    public function revokeByStaff(Person $holder, string $mandateId, User $staff): PatientMandate
+    {
+        return $this->changeOwn($holder, $mandateId, fn (PatientMandate $mandate) => $this->revokeMandate($mandate, $this->staffActor($staff)));
+    }
+
+    /**
+     * Pending invitations and active mandates the person gave, and active mandates the person received, for the CRM
+     * (ticket #795). Fixed number of queries, whatever the number of rows.
+     *
+     * @return array{given: Collection<int, PatientMandate>, received: Collection<int, PatientMandate>}
+     */
+    public function openFor(Person $person): array
+    {
+        return [
+            'given'    => PatientMandate::query()->open()->where('person_id', $person->id)->with('salesLead')->orderByDesc('id')->get(),
+            'received' => PatientMandate::query()->active()->where('recipient_person_id', $person->id)->with(['person', 'salesLead'])->orderByDesc('id')->get(),
+        ];
     }
 
     /**
@@ -470,6 +488,34 @@ class PatientMandateService
     }
 
     /**
+     * @param  array{type: string, person_id?: int, user_id?: int, name: string}  $actor
+     */
+    private function cancelInvitation(PatientMandate $mandate, array $actor): void
+    {
+        if ($mandate->status() === PatientMandateStatus::Cancelled) {
+            return;
+        }
+
+        abort_if($mandate->accepted_at !== null || $mandate->declined_at !== null, 409, 'Deze uitnodiging staat niet meer open.');
+        $mandate->update(['cancelled_at' => now()]);
+        $this->log($mandate, 'uitnodiging geannuleerd', $actor, PatientAccessEvent::Invitation, PatientAccessOutcome::Cancelled);
+    }
+
+    /**
+     * @param  array{type: string, person_id?: int, user_id?: int, name: string}  $actor
+     */
+    private function revokeMandate(PatientMandate $mandate, array $actor): void
+    {
+        if ($mandate->revoked_at !== null) {
+            return;
+        }
+
+        abort_if($mandate->accepted_at === null, 409, 'Deze uitnodiging is nog niet geaccepteerd. Annuleer de uitnodiging.');
+        $mandate->update(['revoked_at' => now()]);
+        $this->log($mandate, 'ingetrokken', $actor, PatientAccessEvent::MandateRevoked, PatientAccessOutcome::Success);
+    }
+
+    /**
      * @param  Closure(PatientMandate): void  $change
      */
     private function changeOwn(Person $holder, string $mandateId, Closure $change): PatientMandate
@@ -596,9 +642,18 @@ class PatientMandateService
     {
         $user = auth()->guard('user')->user();
 
-        return $user !== null
-            ? ['type' => self::ACTOR_STAFF, 'user_id' => (int) $user->getAuthIdentifier(), 'name' => (string) $user->name]
-            : ['type' => self::ACTOR_SYSTEM, 'name' => 'Systeem'];
+        return $user instanceof User ? $this->staffActor($user) : ['type' => self::ACTOR_SYSTEM, 'name' => 'Systeem'];
+    }
+
+    /**
+     * A staff member as actor: the name is for the CRM logbook only; the patient sees "Medewerker Privatescan" or
+     * "Medewerker Herniapoli" ({@see PatientAccessHistoryService}).
+     *
+     * @return array{type: string, user_id: int, name: string}
+     */
+    private function staffActor(User $user): array
+    {
+        return ['type' => self::ACTOR_STAFF, 'user_id' => (int) $user->getKey(), 'name' => (string) $user->name];
     }
 
     /**
@@ -614,6 +669,8 @@ class PatientMandateService
         $this->activityRepository->createSystem([
             'title'      => "Machtiging {$mandate->recipient_name}: {$what}",
             'person_id'  => $mandate->person_id,
+            // The logbook shows the staff member by this column; a portal or system actor has none.
+            'user_id'    => $actor['user_id'] ?? null,
             'additional' => array_filter([
                 'event'                => $event->value,
                 'outcome'              => $outcome->value,

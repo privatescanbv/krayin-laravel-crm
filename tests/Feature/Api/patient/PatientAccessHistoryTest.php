@@ -221,6 +221,7 @@ it('describes each event with source, time, holder, actor, action, outcome, obje
         'object'         => ['category' => 'document', 'id' => $file->id],
         'sale'           => ['id' => (string) $this->sale->id, 'label' => 'Privatescan'],
         'mandate_id'     => $mandate->id,
+        'share_id'       => null,
         'permissions'    => ['dossier', 'documents'],
         'can_act'        => false,
         'valid_until'    => $mandate->valid_until?->setTimezone('Europe/Amsterdam')->toIso8601String(),

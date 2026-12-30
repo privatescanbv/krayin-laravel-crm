@@ -7,8 +7,10 @@ use App\Enums\PersonPreferenceKey;
 use App\Mail\PatientEmailChangeConfirmationMail;
 use App\Mail\PatientEmailChangedNoticeMail;
 use App\Mail\PatientMandateInvitationMail;
+use App\Mail\PatientShareInvitationMail;
 use App\Mail\TwoFactorCodeMail;
 use App\Models\PatientMandate;
+use App\Models\PatientShare;
 use App\Models\PersonPreference;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -208,6 +210,23 @@ class CrmMailService
         );
 
         Mail::to($mandate->recipient_email)->send(new PatientMandateInvitationMail($rendered['subject'], $rendered['html']));
+    }
+
+    /**
+     * Neutral invitation to the recipient of a share (ticket PatientPortaal 26): who shared, the link and its last day.
+     * No title, type, number of documents or medical text. Not stored in the CRM mailbox: the link holds the token.
+     */
+    public function sendShareInvitation(PatientShare $share, string $holderName, #[SensitiveParameter] string $openUrl): void
+    {
+        // The template renderer does not escape.
+        $rendered = $this->renderTemplate(EmailTemplateCode::PATIENT_SHARE_INVITATION, [
+            'recipient_name' => e($share->recipient_name),
+            'holder_name'    => e($holderName),
+            'open_url'       => e($openUrl),
+            'valid_until'    => $share->valid_until->setTimezone(config('app.timezone'))->format('d-m-Y'),
+        ]);
+
+        Mail::to($share->recipient_email)->send(new PatientShareInvitationMail($rendered['subject'], $rendered['html']));
     }
 
     /**

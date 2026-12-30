@@ -236,7 +236,7 @@ it('returns exactly the document fields, without internal financial fields (crit
 
     expect(array_keys($document))->toBe([
         'id', 'patient_id', 'sale', 'is_read', 'processing_status', 'rejection_reason', 'type', 'group', 'title',
-        'description', 'file_name', 'mime_type', 'size', 'download_url', 'created_at',
+        'description', 'file_name', 'mime_type', 'size', 'download_url', 'is_shareable', 'created_at',
     ])->and(array_keys($document['type']))->toBe(['id', 'key', 'label'])
         ->and(array_keys($document['sale']))->toBe(['id', 'label']);
 });

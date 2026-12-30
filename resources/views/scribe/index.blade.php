@@ -708,6 +708,48 @@ them from the status or department yourself. A dossier is a sale: the list is GE
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-patient-share-links" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="patient-share-links">
+                    <a href="#patient-share-links">Patient share links</a>
+                </li>
+                                    <ul id="tocify-subheader-patient-share-links" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="patient-share-links-POSTapi-share-links-code">
+                                <a href="#patient-share-links-POSTapi-share-links-code">Ask for a one-time code for a share link.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-share-links-POSTapi-share-links-verify">
+                                <a href="#patient-share-links-POSTapi-share-links-verify">Check the one-time code and get an access token.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-share-links-POSTapi-share-links-documents">
+                                <a href="#patient-share-links-POSTapi-share-links-documents">The shared documents the recipient can open now.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-share-links-POSTapi-share-links-documents--documentId--view">
+                                <a href="#patient-share-links-POSTapi-share-links-documents--documentId--view">Open a shared document inline (Content-Disposition inline).</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-share-links-POSTapi-share-links-documents--documentId--download">
+                                <a href="#patient-share-links-POSTapi-share-links-documents--documentId--download">Download a shared document (Content-Disposition attachment); only with the download action.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-patient-shares" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="patient-shares">
+                    <a href="#patient-shares">Patient shares</a>
+                </li>
+                                    <ul id="tocify-subheader-patient-shares" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="patient-shares-GETapi-patient-me-shares">
+                                <a href="#patient-shares-GETapi-patient-me-shares">Shares the patient made, newest first, including revoked and expired ones.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-shares-POSTapi-patient-me-shares">
+                                <a href="#patient-shares-POSTapi-patient-me-shares">Share one or more documents with a self-chosen recipient.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-shares-GETapi-patient-me-shares--shareId-">
+                                <a href="#patient-shares-GETapi-patient-me-shares--shareId-">One share of the patient.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="patient-shares-POSTapi-patient-me-shares--shareId--revoke">
+                                <a href="#patient-shares-POSTapi-patient-me-shares--shareId--revoke">Revoke a share at once: the link, an open code and current access stop working. Files the recipient already
+downloaded cannot be taken back. Repeating gives the same answer without a new logbook record.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
             </div>
 
     <ul class="toc-footer" id="toc-footer">
@@ -1045,9 +1087,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: e68f489c-822e-4a31-b32a-862d1939051b
+x-request-id: bd8fdf8f-85e2-4db1-b56e-1d4711b0e16a
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 37
+x-ratelimit-remaining: 54
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -4010,9 +4052,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: bdc5b4cd-f309-4e91-abe2-eec2b09cef7f
+x-request-id: 0fc0336f-9275-4c05-a40e-41785888ee4d
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 38
+x-ratelimit-remaining: 55
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -5577,9 +5619,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 33a1ed1a-5da6-4acf-8f88-de418ea5cb87
+x-request-id: 4d030a1d-9e10-469a-ba57-e970d10d7d33
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 42
+x-ratelimit-remaining: 59
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6604,9 +6646,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 76daff93-0bd3-4eed-801c-8c6a78d125bf
+x-request-id: 403ce884-2551-49ab-8f33-890de1bf693d
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 41
+x-ratelimit-remaining: 58
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -6762,9 +6804,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 1f6c98ca-9b52-4c1d-b28c-c9c68ad982c0
+x-request-id: 830eda21-db40-48a6-898a-396843003517
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 40
+x-ratelimit-remaining: 57
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7131,9 +7173,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 79f8d290-cc3d-46f8-8d5b-8ab58ad2d3bd
+x-request-id: 6e7e302d-b567-4a22-9fe2-be44a5d27534
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 39
+x-ratelimit-remaining: 56
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -7259,11 +7301,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"type\": \"meeting\",
+    \"type\": \"note\",
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-30 01:26:58\"
+    \"schedule_to\": \"2026-12-30 02:19:08\"
 }"
 </code></pre></div>
 
@@ -7280,11 +7322,11 @@ const headers = {
 };
 
 let body = {
-    "type": "meeting",
+    "type": "note",
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-30 01:26:58"
+    "schedule_to": "2026-12-30 02:19:08"
 };
 
 fetch(url, {
@@ -7401,10 +7443,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="type"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="meeting"
+               value="note"
                data-component="body">
     <br>
-<p>Example: <code>meeting</code></p>
+<p>Example: <code>note</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>task</code></li> <li><code>meeting</code></li> <li><code>call</code></li> <li><code>note</code></li> <li><code>file</code></li></ul>
         </div>
@@ -7463,10 +7505,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-30 01:26:58"
+               value="2026-12-30 02:19:08"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 01:26:58</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 02:19:08</code></p>
         </div>
         </form>
 
@@ -8163,7 +8205,7 @@ addresses or content.</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"level\": \"critical\",
+    \"level\": \"warning\",
     \"count\": 27,
     \"app\": \"n\"
 }"
@@ -8182,7 +8224,7 @@ const headers = {
 };
 
 let body = {
-    "level": "critical",
+    "level": "warning",
     "count": 27,
     "app": "n"
 };
@@ -8288,10 +8330,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="level"                data-endpoint="POSTapi-failed-jobs-alert"
-               value="critical"
+               value="warning"
                data-component="body">
     <br>
-<p>Example: <code>critical</code></p>
+<p>Example: <code>warning</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>warning</code></li> <li><code>critical</code></li></ul>
         </div>
@@ -12499,9 +12541,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="delegate"
                data-component="query">
     <br>
-<p>Optional: patient, delegate, staff. Example: <code>delegate</code></p>
+<p>Optional: patient, delegate, staff, share_recipient. Example: <code>delegate</code></p>
 Must be one of:
-<ul style="list-style-type: square;"><li><code>patient</code></li> <li><code>delegate</code></li> <li><code>staff</code></li></ul>
+<ul style="list-style-type: square;"><li><code>patient</code></li> <li><code>delegate</code></li> <li><code>staff</code></li> <li><code>share_recipient</code></li></ul>
             </div>
                                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>action</code></b>&nbsp;&nbsp;
@@ -12513,9 +12555,9 @@ Must be one of:
                value="viewed"
                data-component="query">
     <br>
-<p>Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation. Example: <code>viewed</code></p>
+<p>Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation, share_granted, share_revoked, share_code, share_opened. Example: <code>viewed</code></p>
 Must be one of:
-<ul style="list-style-type: square;"><li><code>invitation</code></li> <li><code>mandate_granted</code></li> <li><code>mandate_revoked</code></li> <li><code>mandate_changed</code></li> <li><code>viewed</code></li> <li><code>downloaded</code></li> <li><code>changed</code></li> <li><code>impersonation</code></li></ul>
+<ul style="list-style-type: square;"><li><code>invitation</code></li> <li><code>mandate_granted</code></li> <li><code>mandate_revoked</code></li> <li><code>mandate_changed</code></li> <li><code>viewed</code></li> <li><code>downloaded</code></li> <li><code>changed</code></li> <li><code>impersonation</code></li> <li><code>share_granted</code></li> <li><code>share_revoked</code></li> <li><code>share_code</code></li> <li><code>share_opened</code></li></ul>
             </div>
                                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>outcome</code></b>&nbsp;&nbsp;
@@ -12583,7 +12625,7 @@ Must be one of:
  &nbsp;
  &nbsp;
 <br>
-<p><code>{type, id}</code>: the logbook record behind the event. Types: mandate_log, access_log, impersonation_log.</p>
+<p><code>{type, id}</code>: the logbook record behind the event. Types: mandate_log, share_log, access_log, impersonation_log.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>occurred_at</code></b>&nbsp;&nbsp;
@@ -12607,7 +12649,7 @@ Must be one of:
  &nbsp;
  &nbsp;
 <br>
-<p><code>{category, label}</code>. Categories: patient, delegate, staff.</p>
+<p><code>{category, label}</code>. Categories: patient, delegate, staff, share_recipient (the recipient of a share link, by the name the patient gave).</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>action</code></b>&nbsp;&nbsp;
@@ -12615,7 +12657,7 @@ Must be one of:
  &nbsp;
  &nbsp;
 <br>
-<p>invitation, mandate_granted, mandate_revoked, viewed, downloaded, changed or impersonation.</p>
+<p>invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation, share_granted, share_revoked, share_code (code mailed to the recipient) or share_opened (code entered: success or denied).</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>outcome</code></b>&nbsp;&nbsp;
@@ -12631,7 +12673,7 @@ Must be one of:
  &nbsp;
  &nbsp;
 <br>
-<p><code>{category, id}</code>. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session. <code>id</code> is null for a list. For a download the document id of GET documents; for an upload the id of POST documents.</p>
+<p><code>{category, id}</code>. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session, share. <code>id</code> is null for a list. For a download the document id of GET documents; for an upload the id of POST documents.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>sale</code></b>&nbsp;&nbsp;
@@ -12648,6 +12690,14 @@ Must be one of:
  &nbsp;
 <br>
 <p>The mandate the event is about.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>share_id</code></b>&nbsp;&nbsp;
+<small>integer|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>The share the event is about (ticket PatientPortaal 26); <code>permissions</code> then holds its actions (view, download).</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>permissions</code></b>&nbsp;&nbsp;
@@ -14645,9 +14695,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 9e5dcf96-09ef-4c41-bee0-9b0eb384aae1
+x-request-id: 3d6ba057-80f4-4141-83b9-418531f4e1d4
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 35
+x-ratelimit-remaining: 52
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15125,9 +15175,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: eff3554b-1d09-44f8-b920-0077562f5674
+x-request-id: 23c6f7ae-2c1b-4874-a2cc-de5a6786ffe2
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 33
+x-ratelimit-remaining: 50
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -15873,9 +15923,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 44f118a9-1702-4fe1-b293-62d87bd451dc
+x-request-id: a7137b86-5134-4dd3-b463-a828c670b9f1
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 29
+x-ratelimit-remaining: 46
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -17410,14 +17460,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
+            \"label\": \"relatie\",
             \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
+            \"label\": \"anders\",
             \"is_default\": false
         }
     ],
@@ -17459,14 +17509,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "eigen",
+            "label": "relatie",
             "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "eigen",
+            "label": "anders",
             "is_default": false
         }
     ],
@@ -17788,10 +17838,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="eigen"
+               value="relatie"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>relatie</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -17848,10 +17898,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="eigen"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18093,7 +18143,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"married_name\"
+        \"date_of_birth\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -18113,7 +18163,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "married_name"
+        "date_of_birth"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -18553,14 +18603,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
+            \"label\": \"relatie\",
             \"is_default\": false
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"eigen\",
+            \"label\": \"anders\",
             \"is_default\": false
         }
     ],
@@ -18602,14 +18652,14 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "anders",
+            "label": "relatie",
             "is_default": false
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "eigen",
+            "label": "anders",
             "is_default": false
         }
     ],
@@ -18931,10 +18981,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="anders"
+               value="relatie"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>relatie</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -18991,10 +19041,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="eigen"
+               value="anders"
                data-component="body">
     <br>
-<p>Example: <code>eigen</code></p>
+<p>Example: <code>anders</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -19236,7 +19286,7 @@ Must be one of:
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"lastname_prefix\"
+        \"date_of_birth\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -19256,7 +19306,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "lastname_prefix"
+        "date_of_birth"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -19864,6 +19914,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>For a rejected own upload: patient-facing reason.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>is_shareable</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Whether the patient can share this document (POST shares): published, of an allowed type (now only reports). Always false for a delegate. The <code>download_url</code> itself is an internal link for who already has access; it creates no share or right.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
 <small>object|null</small>&nbsp;
  &nbsp;
@@ -19922,9 +19980,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: c3d946b4-e757-49bb-a6b5-425f33425d77
+x-request-id: 9fe66e3c-5ce6-40a2-87ea-d7b607b3ec7a
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 34
+x-ratelimit-remaining: 51
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -20095,7 +20153,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpup5a16tnpskj9TyD7uS" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php9hnslf9l55vcdEQt0ye" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20311,7 +20369,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpup5a16tnpskj9TyD7uS</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php9hnslf9l55vcdEQt0ye</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20751,6 +20809,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>For a rejected own upload: patient-facing reason.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>is_shareable</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Whether the patient can share this document (POST shares): published, of an allowed type (now only reports). Always false for a delegate. The <code>download_url</code> itself is an internal link for who already has access; it creates no share or right.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
 <small>object|null</small>&nbsp;
  &nbsp;
@@ -20782,7 +20848,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpet589emk9vo44NpfTxU" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpsl92le49s97o3qtHB9S" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20986,7 +21052,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpet589emk9vo44NpfTxU</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpsl92le49s97o3qtHB9S</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -21238,9 +21304,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 52d2fc08-46dc-438f-add0-36cfae0dab34
+x-request-id: 5994c53c-a96b-4e85-b7a7-309092672ac9
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 32
+x-ratelimit-remaining: 49
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -21994,6 +22060,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>For a rejected own upload: patient-facing reason.</p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>is_shareable</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Whether the patient can share this document (POST shares): published, of an allowed type (now only reports). Always false for a delegate. The <code>download_url</code> itself is an internal link for who already has access; it creates no share or right.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
 <small>object|null</small>&nbsp;
  &nbsp;
@@ -22025,7 +22099,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php67v6210h3tjv8RkrVEv" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpdnoljctfo51p9Gt9ps2" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22229,7 +22303,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php67v6210h3tjv8RkrVEv</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpdnoljctfo51p9Gt9ps2</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -22481,9 +22555,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: fbb07b82-a0cb-43a6-be61-4c040f4f6bc9
+x-request-id: 90ec8eaa-1a25-405f-85aa-1cfb97494aa9
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 28
+x-ratelimit-remaining: 45
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -26496,9 +26570,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 694edaa0-db3b-4a97-8622-8e0d68610e7d
+x-request-id: 0fed925f-422a-44b3-8be1-da5788dc9d96
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 36
+x-ratelimit-remaining: 53
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -32008,9 +32082,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: d7af9a2e-5cea-43fe-8a69-68742b2a5ec0
+x-request-id: 03917d32-4f34-4ea7-b3e5-d11d8ec90518
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 31
+x-ratelimit-remaining: 48
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -32950,9 +33024,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 4b315cbb-2a95-4de7-af55-08f68581ee98
+x-request-id: de54a49a-cd1e-4c2f-ae8f-94726a4f6811
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 27
+x-ratelimit-remaining: 44
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -33889,9 +33963,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: b7277fa7-f5eb-4cca-bc96-9e238856e8d9
+x-request-id: 1b6ea5a7-f763-4cb9-bb8a-b346f81f8bab
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 30
+x-ratelimit-remaining: 47
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -34104,7 +34178,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T01:26:58\",
+        \"onboarding_completed_at\": \"2026-12-30T02:19:08\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -34127,7 +34201,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T01:26:58",
+        "onboarding_completed_at": "2026-12-30T02:19:08",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -34310,10 +34384,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient-me-preferences"
-               value="2026-12-30T01:26:58"
+               value="2026-12-30T02:19:08"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:26:58</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T02:19:08</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -34434,9 +34508,9 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
-x-request-id: 1788e61f-dd10-40b3-a8f7-67eecb6386d1
+x-request-id: 79e57704-4f9b-4bfa-8d71-6ab1e81e278b
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 26
+x-ratelimit-remaining: 43
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
@@ -34649,7 +34723,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T01:26:58\",
+        \"onboarding_completed_at\": \"2026-12-30T02:19:08\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -34672,7 +34746,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T01:26:58",
+        "onboarding_completed_at": "2026-12-30T02:19:08",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -34855,10 +34929,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-30T01:26:58"
+               value="2026-12-30T02:19:08"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T01:26:58</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T02:19:08</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -38923,7 +38997,2163 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     </div>
                                     </details>
         </div>
-                
+                    <h1 id="patient-share-links">Patient share links</h1>
+
+    
+
+                                <h2 id="patient-share-links-POSTapi-share-links-code">Ask for a one-time code for a share link.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The code (6 digits, valid 10 minutes, single use) goes only to the address the patient shared with; an address in
+the request is ignored. The answer is always the same 202, also for an unknown, revoked or expired link, so it
+never tells whether a link exists or shows document names. A new code makes the previous one invalid. Max 5
+requests per link per hour (429).</p>
+
+<span id="example-requests-POSTapi-share-links-code">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/share-links/code" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"token\": \"fictief-linktoken-64-tekens\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/share-links/code"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "token": "fictief-linktoken-64-tekens"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-share-links-code">
+            <blockquote>
+            <p>Example response (202, Always, when the link works the code is mailed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Als deze link geldig is, is er een code verstuurd naar het e-mailadres waarmee is gedeeld.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No API key (a Bearer token is not accepted)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;,
+    &quot;message&quot;: &quot;This endpoint requires a valid X-API-KEY&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, More than 5 requests for this link in an hour):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;U hebt te vaak een code aangevraagd. Probeer het over een uur opnieuw.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-share-links-code" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-share-links-code"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-share-links-code"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-share-links-code" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-share-links-code">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-share-links-code" data-method="POST"
+      data-path="api/share-links/code"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-share-links-code', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-share-links-code"
+                    onclick="tryItOut('POSTapi-share-links-code');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-share-links-code"
+                    onclick="cancelTryOut('POSTapi-share-links-code');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-share-links-code"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/share-links/code</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-share-links-code"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-share-links-code"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-share-links-code"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="token"                data-endpoint="POSTapi-share-links-code"
+               value="fictief-linktoken-64-tekens"
+               data-component="body">
+    <br>
+<p>The token from the link in the invitation mail (query parameter <code>token</code> of the portal page). Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>fictief-linktoken-64-tekens</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-share-links-POSTapi-share-links-verify">Check the one-time code and get an access token.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>The access token is valid 30 minutes (never beyond the end of the share) and replaces an earlier one; the code is
+then used. A wrong, used or expired code gives the same 422; after 5 wrong attempts the code stops working and a
+new code is needed. An unknown, revoked or expired link: 404.</p>
+
+<span id="example-requests-POSTapi-share-links-verify">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/share-links/verify" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"token\": \"fictief-linktoken-64-tekens\",
+    \"code\": \"123456\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/share-links/verify"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "token": "fictief-linktoken-64-tekens",
+    "code": "123456"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-share-links-verify">
+            <blockquote>
+            <p>Example response (200, Correct code):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;access_token&quot;: &quot;fictief-toegangstoken-64-tekens&quot;,
+        &quot;access_expires_at&quot;: &quot;2027-01-04T10:30:00+01:00&quot;,
+        &quot;valid_until&quot;: &quot;2027-01-11T10:00:00+01:00&quot;,
+        &quot;actions&quot;: [
+            &quot;view&quot;,
+            &quot;download&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, revoked or expired link):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Wrong, used or expired code, or too many attempts):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.&quot;,
+    &quot;errors&quot;: {
+        &quot;code&quot;: [
+            &quot;De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-share-links-verify" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-share-links-verify"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-share-links-verify"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-share-links-verify" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-share-links-verify">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-share-links-verify" data-method="POST"
+      data-path="api/share-links/verify"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-share-links-verify', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-share-links-verify"
+                    onclick="tryItOut('POSTapi-share-links-verify');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-share-links-verify"
+                    onclick="cancelTryOut('POSTapi-share-links-verify');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-share-links-verify"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/share-links/verify</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-share-links-verify"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-share-links-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-share-links-verify"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="token"                data-endpoint="POSTapi-share-links-verify"
+               value="fictief-linktoken-64-tekens"
+               data-component="body">
+    <br>
+<p>The token from the link in the invitation mail. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>fictief-linktoken-64-tekens</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>code</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="code"                data-endpoint="POSTapi-share-links-verify"
+               value="123456"
+               data-component="body">
+    <br>
+<p>The 6-digit one-time code from the code mail. Het veld value mag niet meer dan 20 tekens bevatten. Example: <code>123456</code></p>
+        </div>
+        </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>access_token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Send it in the body of the document calls; never in a URL.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>access_expires_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601, Europe/Amsterdam.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>valid_until</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>End of the share (ISO 8601, Europe/Amsterdam).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>actions</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>view, and optionally download.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-share-links-POSTapi-share-links-documents">The shared documents the recipient can open now.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Only the documents of this share that are still published and of an allowed type; nothing else of the patient or
+the dossier. <code>view_url</code> and <code>download_url</code> are POST routes with the access token in the body; <code>download_url</code> is
+null without the download action.</p>
+
+<span id="example-requests-POSTapi-share-links-documents">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/share-links/documents" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"access_token\": \"fictief-toegangstoken-64-tekens\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/share-links/documents"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "access_token": "fictief-toegangstoken-64-tekens"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-share-links-documents">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 456,
+            &quot;title&quot;: &quot;MRI-verslag&quot;,
+            &quot;file_name&quot;: &quot;mri-verslag.pdf&quot;,
+            &quot;mime_type&quot;: &quot;application/pdf&quot;,
+            &quot;size&quot;: 245678,
+            &quot;view_url&quot;: &quot;https://crm.example.test/api/share-links/documents/456/view&quot;,
+            &quot;download_url&quot;: &quot;https://crm.example.test/api/share-links/documents/456/download&quot;
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;from&quot;: &quot;Fictieve Pati&euml;nt&quot;,
+        &quot;actions&quot;: [
+            &quot;view&quot;,
+            &quot;download&quot;
+        ],
+        &quot;valid_until&quot;: &quot;2027-01-11T10:00:00+01:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown or expired access token, or a revoked or expired share):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-share-links-documents" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-share-links-documents"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-share-links-documents"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-share-links-documents" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-share-links-documents">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-share-links-documents" data-method="POST"
+      data-path="api/share-links/documents"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-share-links-documents', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-share-links-documents"
+                    onclick="tryItOut('POSTapi-share-links-documents');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-share-links-documents"
+                    onclick="cancelTryOut('POSTapi-share-links-documents');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-share-links-documents"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/share-links/documents</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-share-links-documents"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-share-links-documents"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-share-links-documents"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>access_token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="access_token"                data-endpoint="POSTapi-share-links-documents"
+               value="fictief-toegangstoken-64-tekens"
+               data-component="body">
+    <br>
+<p>The access token of POST share-links/verify; in the body, never in the URL. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>fictief-toegangstoken-64-tekens</code></p>
+        </div>
+        </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>meta</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>from</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Name of the patient who shared.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-share-links-POSTapi-share-links-documents--documentId--view">Open a shared document inline (Content-Disposition inline).</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-share-links-documents--documentId--view">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/share-links/documents/456/view" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"access_token\": \"fictief-toegangstoken-64-tekens\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/share-links/documents/456/view"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "access_token": "fictief-toegangstoken-64-tekens"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-share-links-documents--documentId--view">
+            <blockquote>
+            <p>Example response (404, Not in this share, no longer published or allowed, or access ended):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-share-links-documents--documentId--view" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-share-links-documents--documentId--view"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-share-links-documents--documentId--view"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-share-links-documents--documentId--view" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-share-links-documents--documentId--view">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-share-links-documents--documentId--view" data-method="POST"
+      data-path="api/share-links/documents/{documentId}/view"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-share-links-documents--documentId--view', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-share-links-documents--documentId--view"
+                    onclick="tryItOut('POSTapi-share-links-documents--documentId--view');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-share-links-documents--documentId--view"
+                    onclick="cancelTryOut('POSTapi-share-links-documents--documentId--view');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-share-links-documents--documentId--view"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/share-links/documents/{documentId}/view</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-share-links-documents--documentId--view"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-share-links-documents--documentId--view"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-share-links-documents--documentId--view"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>documentId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="documentId"                data-endpoint="POSTapi-share-links-documents--documentId--view"
+               value="456"
+               data-component="url">
+    <br>
+<p>The document id of POST share-links/documents. Example: <code>456</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>access_token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="access_token"                data-endpoint="POSTapi-share-links-documents--documentId--view"
+               value="fictief-toegangstoken-64-tekens"
+               data-component="body">
+    <br>
+<p>The access token of POST share-links/verify; in the body, never in the URL. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>fictief-toegangstoken-64-tekens</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-share-links-POSTapi-share-links-documents--documentId--download">Download a shared document (Content-Disposition attachment); only with the download action.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-share-links-documents--documentId--download">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/share-links/documents/456/download" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"access_token\": \"fictief-toegangstoken-64-tekens\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/share-links/documents/456/download"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "access_token": "fictief-toegangstoken-64-tekens"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-share-links-documents--documentId--download">
+            <blockquote>
+            <p>Example response (403, The share does not allow download (recorded as refused)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Forbidden&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Not in this share, no longer published or allowed, or access ended):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-share-links-documents--documentId--download" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-share-links-documents--documentId--download"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-share-links-documents--documentId--download"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-share-links-documents--documentId--download" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-share-links-documents--documentId--download">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-share-links-documents--documentId--download" data-method="POST"
+      data-path="api/share-links/documents/{documentId}/download"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-share-links-documents--documentId--download', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-share-links-documents--documentId--download"
+                    onclick="tryItOut('POSTapi-share-links-documents--documentId--download');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-share-links-documents--documentId--download"
+                    onclick="cancelTryOut('POSTapi-share-links-documents--documentId--download');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-share-links-documents--documentId--download"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/share-links/documents/{documentId}/download</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-share-links-documents--documentId--download"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-share-links-documents--documentId--download"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-share-links-documents--documentId--download"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>documentId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="documentId"                data-endpoint="POSTapi-share-links-documents--documentId--download"
+               value="456"
+               data-component="url">
+    <br>
+<p>The document id of POST share-links/documents. Example: <code>456</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>access_token</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="access_token"                data-endpoint="POSTapi-share-links-documents--documentId--download"
+               value="fictief-toegangstoken-64-tekens"
+               data-component="body">
+    <br>
+<p>The access token of POST share-links/verify; in the body, never in the URL. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>fictief-toegangstoken-64-tekens</code></p>
+        </div>
+        </form>
+
+                <h1 id="patient-shares">Patient shares</h1>
+
+    
+
+                                <h2 id="patient-shares-GETapi-patient-me-shares">Shares the patient made, newest first, including revoked and expired ones.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>A share gives a self-chosen recipient view (and optionally download) of single documents, without an account. Which
+documents can be shared: <code>GET documents</code>, field <code>is_shareable</code> (now only published reports, type key <code>report</code>).
+Per document <code>available</code> is false once it can no longer be opened through the share (publication or type
+withdrawn, file deleted); the share and its history stay.</p>
+<p>Internal deeplink versus share link: the <code>download_url</code> of <code>GET documents</code> is a normal link for someone who already
+has access (the patient, or a delegate within the mandate); it creates no share and no right, and another patient
+gets 404. A share link (in the invitation mail) points to the right of one recipient and only works through the
+<code>share-links</code> routes with a one-time code.</p>
+
+<span id="example-requests-GETapi-patient-me-shares">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/shares?page=1&amp;per_page=15&amp;status=active&amp;sale_id=101&amp;document_id=456" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/shares"
+);
+
+const params = {
+    "page": "1",
+    "per_page": "15",
+    "status": "active",
+    "sale_id": "101",
+    "document_id": "456",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-shares">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 31,
+            &quot;recipient&quot;: {
+                &quot;name&quot;: &quot;Fictieve Huisarts&quot;,
+                &quot;email&quot;: &quot;huisarts@example.com&quot;,
+                &quot;contact_id&quot;: null
+            },
+            &quot;purpose&quot;: &quot;Bespreken bij de huisarts&quot;,
+            &quot;purpose_unreadable&quot;: false,
+            &quot;actions&quot;: [
+                &quot;view&quot;,
+                &quot;download&quot;
+            ],
+            &quot;documents&quot;: [
+                {
+                    &quot;id&quot;: 456,
+                    &quot;label&quot;: &quot;MRI-verslag&quot;,
+                    &quot;sale_id&quot;: 101,
+                    &quot;available&quot;: true
+                },
+                {
+                    &quot;id&quot;: 457,
+                    &quot;label&quot;: &quot;Onderzoeksrapport&quot;,
+                    &quot;sale_id&quot;: 101,
+                    &quot;available&quot;: true
+                }
+            ],
+            &quot;granted_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+            &quot;confirmed_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+            &quot;valid_until&quot;: &quot;2027-01-11T10:00:00+01:00&quot;,
+            &quot;status&quot;: &quot;active&quot;,
+            &quot;status_label&quot;: &quot;Actief&quot;,
+            &quot;revoked_at&quot;: null
+        }
+    ],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;total&quot;: 1
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, Success (empty)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [],
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;per_page&quot;: 15,
+        &quot;total&quot;: 0
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token (an API key is not accepted)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Unknown status):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The selected status is invalid.&quot;,
+    &quot;errors&quot;: {
+        &quot;status&quot;: [
+            &quot;The selected status is invalid.&quot;
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-shares" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-shares"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-shares"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-shares" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-shares">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-shares" data-method="GET"
+      data-path="api/patient/me/shares"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-shares', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-shares"
+                    onclick="tryItOut('GETapi-patient-me-shares');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-shares"
+                    onclick="cancelTryOut('GETapi-patient-me-shares');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-shares"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/shares</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-shares"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-shares"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-shares"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="page"                data-endpoint="GETapi-patient-me-shares"
+               value="1"
+               data-component="query">
+    <br>
+<p>Page number. Het veld value moet minimaal 1 zijn. Example: <code>1</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-patient-me-shares"
+               value="15"
+               data-component="query">
+    <br>
+<p>Items per page (max 100). Default: 15. Het veld value moet minimaal 1 zijn. Het veld value mag niet groter zijn dan 100. Example: <code>15</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="GETapi-patient-me-shares"
+               value="active"
+               data-component="query">
+    <br>
+<p>Optional: active, revoked, expired. Example: <code>active</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>active</code></li> <li><code>revoked</code></li> <li><code>expired</code></li></ul>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sale_id"                data-endpoint="GETapi-patient-me-shares"
+               value="101"
+               data-component="query">
+    <br>
+<p>Optional: only shares with a document of this sale. Het veld value moet minimaal 1 zijn. Example: <code>101</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>document_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="document_id"                data-endpoint="GETapi-patient-me-shares"
+               value="456"
+               data-component="query">
+    <br>
+<p>Optional: only shares of this document (id of GET documents). Het veld value moet minimaal 1 zijn. Example: <code>456</code></p>
+            </div>
+                </form>
+
+    <h3>Response</h3>
+    <h4 class="fancy-heading-panel"><b>Response Fields</b></h4>
+    <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>data</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>recipient</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p><code>{name, email, contact_id}</code>: the recipient as given when sharing.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>Why the patient shared; null with <code>purpose_unreadable</code> true when it is stored but cannot be read.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>actions</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>view, and optionally download.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>documents</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p><code>{id, label, sale_id, available}</code>. <code>id</code> is the document id of GET documents (the shared version).</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>granted_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>ISO 8601, Europe/Amsterdam.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>confirmed_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>When the patient confirmed sharing.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>valid_until</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>End of the share (ISO 8601, Europe/Amsterdam); at most 7 days after granting.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>active, revoked or expired.</p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>revoked_at</code></b>&nbsp;&nbsp;
+<small>string|null</small>&nbsp;
+ &nbsp;
+ &nbsp;
+<br>
+<p>When the patient revoked the share.</p>
+                    </div>
+                                    </details>
+        </div>
+                        <h2 id="patient-shares-POSTapi-patient-me-shares">Share one or more documents with a self-chosen recipient.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Only documents with <code>is_shareable</code> true in <code>GET documents</code> (published reports of this patient); anything else, also
+by a direct call (not published, hidden type, other type, own upload, purchase invoice, document of another
+patient, unknown id) gives 422 on <code>document_ids.N</code>. The recipient can be anyone (GP, specialist, partner, family
+member); no portal account is made. The recipient gets a neutral mail (no title, type or number of documents) with
+a link that works until <code>valid_until</code>; opening it needs a one-time code mailed to the same address.</p>
+<p>Idempotent: the same request (same recipient address, documents and actions, and the same <code>valid_until</code> when given)
+while that share is active returns it with 200, without a second mail. Max 20 documents per share and 10 new shares
+per day.</p>
+<p>Contract of the portal page (built by the supplier): the mail links to <code>{portal web_url}/gedeeld?token=…</code>
+(path configurable). That page posts the token to <code>POST share-links/code</code>, asks the recipient for the code, posts
+both to <code>POST share-links/verify</code> and then uses the access token for the documents. Viewing cannot prevent a
+recipient from saving what is shown; downloaded files cannot be taken back after a revoke.</p>
+
+<span id="example-requests-POSTapi-patient-me-shares">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/me/shares" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"document_ids\": [
+        456
+    ],
+    \"name\": \"Fictieve Huisarts\",
+    \"email\": \"huisarts@example.com\",
+    \"purpose\": \"Bespreken bij de huisarts\",
+    \"actions\": [
+        \"view\"
+    ],
+    \"confirmed\": true
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/shares"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "document_ids": [
+        456
+    ],
+    "name": "Fictieve Huisarts",
+    "email": "huisarts@example.com",
+    "purpose": "Bespreken bij de huisarts",
+    "actions": [
+        "view"
+    ],
+    "confirmed": true
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-me-shares">
+            <blockquote>
+            <p>Example response (200, Same request for an active share: that share, no second mail):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 31,
+        &quot;recipient&quot;: {
+            &quot;name&quot;: &quot;Fictieve Huisarts&quot;,
+            &quot;email&quot;: &quot;huisarts@example.com&quot;,
+            &quot;contact_id&quot;: null
+        },
+        &quot;purpose&quot;: &quot;Bespreken bij de huisarts&quot;,
+        &quot;purpose_unreadable&quot;: false,
+        &quot;actions&quot;: [
+            &quot;view&quot;,
+            &quot;download&quot;
+        ],
+        &quot;documents&quot;: [
+            {
+                &quot;id&quot;: 456,
+                &quot;label&quot;: &quot;MRI-verslag&quot;,
+                &quot;sale_id&quot;: 101,
+                &quot;available&quot;: true
+            },
+            {
+                &quot;id&quot;: 457,
+                &quot;label&quot;: &quot;Onderzoeksrapport&quot;,
+                &quot;sale_id&quot;: 101,
+                &quot;available&quot;: true
+            }
+        ],
+        &quot;granted_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;confirmed_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;valid_until&quot;: &quot;2027-01-11T10:00:00+01:00&quot;,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;status_label&quot;: &quot;Actief&quot;,
+        &quot;revoked_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (201, Shared):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 31,
+        &quot;recipient&quot;: {
+            &quot;name&quot;: &quot;Fictieve Huisarts&quot;,
+            &quot;email&quot;: &quot;huisarts@example.com&quot;,
+            &quot;contact_id&quot;: null
+        },
+        &quot;purpose&quot;: &quot;Bespreken bij de huisarts&quot;,
+        &quot;purpose_unreadable&quot;: false,
+        &quot;actions&quot;: [
+            &quot;view&quot;,
+            &quot;download&quot;
+        ],
+        &quot;documents&quot;: [
+            {
+                &quot;id&quot;: 456,
+                &quot;label&quot;: &quot;MRI-verslag&quot;,
+                &quot;sale_id&quot;: 101,
+                &quot;available&quot;: true
+            },
+            {
+                &quot;id&quot;: 457,
+                &quot;label&quot;: &quot;Onderzoeksrapport&quot;,
+                &quot;sale_id&quot;: 101,
+                &quot;available&quot;: true
+            }
+        ],
+        &quot;granted_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;confirmed_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;valid_until&quot;: &quot;2027-01-11T10:00:00+01:00&quot;,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;status_label&quot;: &quot;Actief&quot;,
+        &quot;revoked_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401, No bearer token (an API key is not accepted)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;error&quot;: &quot;Unauthorized&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Document that cannot be shared):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Dit document kan niet worden gedeeld.&quot;,
+    &quot;errors&quot;: {
+        &quot;document_ids.1&quot;: [
+            &quot;Dit document kan niet worden gedeeld.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Not confirmed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Bevestig dat u deze documenten wilt delen.&quot;,
+    &quot;errors&quot;: {
+        &quot;confirmed&quot;: [
+            &quot;Bevestig dat u deze documenten wilt delen.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, End beyond 7 days or in the past):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.&quot;,
+    &quot;errors&quot;: {
+        &quot;valid_until&quot;: [
+            &quot;Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many shares today):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;U hebt vandaag het maximale aantal keren gedeeld.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-me-shares" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-me-shares"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-me-shares"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-me-shares" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-me-shares">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-me-shares" data-method="POST"
+      data-path="api/patient/me/shares"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-me-shares', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-me-shares"
+                    onclick="tryItOut('POSTapi-patient-me-shares');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-me-shares"
+                    onclick="cancelTryOut('POSTapi-patient-me-shares');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-me-shares"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/me/shares</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-me-shares"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-me-shares"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-me-shares"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>document_ids</code></b>&nbsp;&nbsp;
+<small>integer[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="document_ids[0]"                data-endpoint="POSTapi-patient-me-shares"
+               data-component="body">
+        <input type="number" style="display: none"
+               name="document_ids[1]"                data-endpoint="POSTapi-patient-me-shares"
+               data-component="body">
+    <br>
+<p>Document id. Het veld value moet minimaal 1 zijn.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>contact_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="contact_id"                data-endpoint="POSTapi-patient-me-shares"
+               value=""
+               data-component="body">
+    <br>
+<p>Address book contact to share with, instead of <code>name</code> and <code>email</code>; name and address are copied.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-patient-me-shares"
+               value="Fictieve Huisarts"
+               data-component="body">
+    <br>
+<p>Name of the recipient: any person (GP, specialist, partner, family member, ...). This field is required when <code>contact_id</code> is not present. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>Fictieve Huisarts</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="POSTapi-patient-me-shares"
+               value="huisarts@example.com"
+               data-component="body">
+    <br>
+<p>Address of the recipient. The invitation and every one-time code go only to this address. No portal account needed. This field is required when <code>contact_id</code> is not present. Het veld value moet een geldig e-mailadres zijn. Het veld value mag niet meer dan 255 tekens bevatten. Example: <code>huisarts@example.com</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="purpose"                data-endpoint="POSTapi-patient-me-shares"
+               value="Bespreken bij de huisarts"
+               data-component="body">
+    <br>
+<p>Why the patient shares (stored encrypted; never in mails or logs). Het veld value mag niet meer dan 500 tekens bevatten. Example: <code>Bespreken bij de huisarts</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>actions</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="actions[0]"                data-endpoint="POSTapi-patient-me-shares"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="actions[1]"                data-endpoint="POSTapi-patient-me-shares"
+               data-component="body">
+    <br>
+<p>view or download.</p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>view</code></li> <li><code>download</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>valid_until</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="valid_until"                data-endpoint="POSTapi-patient-me-shares"
+               value=""
+               data-component="body">
+    <br>
+<p>Optional last day (Y-m-d) from today up to 7 days from now; the share ends at 23:59:59 Europe/Amsterdam that day. Without it: exactly 7×24 hours. Must be a valid date in the format <code>Y-m-d</code>.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>confirmed</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-patient-me-shares" style="display: none">
+            <input type="radio" name="confirmed"
+                   value="true"
+                   data-endpoint="POSTapi-patient-me-shares"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-patient-me-shares" style="display: none">
+            <input type="radio" name="confirmed"
+                   value="false"
+                   data-endpoint="POSTapi-patient-me-shares"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Explicit confirmation of the patient; recorded as <code>confirmed_at</code>. Without it 422. Must be accepted. Example: <code>true</code></p>
+        </div>
+        </form>
+
+                    <h2 id="patient-shares-GETapi-patient-me-shares--shareId-">One share of the patient.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-patient-me-shares--shareId-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/patient/me/shares/31" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/shares/31"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-patient-me-shares--shareId-">
+            <blockquote>
+            <p>Example response (200, Success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 31,
+        &quot;recipient&quot;: {
+            &quot;name&quot;: &quot;Fictieve Huisarts&quot;,
+            &quot;email&quot;: &quot;huisarts@example.com&quot;,
+            &quot;contact_id&quot;: null
+        },
+        &quot;purpose&quot;: &quot;Bespreken bij de huisarts&quot;,
+        &quot;purpose_unreadable&quot;: false,
+        &quot;actions&quot;: [
+            &quot;view&quot;,
+            &quot;download&quot;
+        ],
+        &quot;documents&quot;: [
+            {
+                &quot;id&quot;: 456,
+                &quot;label&quot;: &quot;MRI-verslag&quot;,
+                &quot;sale_id&quot;: 101,
+                &quot;available&quot;: true
+            }
+        ],
+        &quot;granted_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;confirmed_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;valid_until&quot;: &quot;2027-01-11T10:00:00+01:00&quot;,
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;status_label&quot;: &quot;Actief&quot;,
+        &quot;revoked_at&quot;: null
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, or a share of another patient):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-patient-me-shares--shareId-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-patient-me-shares--shareId-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-patient-me-shares--shareId-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-patient-me-shares--shareId-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-patient-me-shares--shareId-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-patient-me-shares--shareId-" data-method="GET"
+      data-path="api/patient/me/shares/{shareId}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-patient-me-shares--shareId-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-patient-me-shares--shareId-"
+                    onclick="tryItOut('GETapi-patient-me-shares--shareId-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-patient-me-shares--shareId-"
+                    onclick="cancelTryOut('GETapi-patient-me-shares--shareId-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-patient-me-shares--shareId-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/patient/me/shares/{shareId}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="GETapi-patient-me-shares--shareId-"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-patient-me-shares--shareId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-patient-me-shares--shareId-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>shareId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="shareId"                data-endpoint="GETapi-patient-me-shares--shareId-"
+               value="31"
+               data-component="url">
+    <br>
+<p>Example: <code>31</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="patient-shares-POSTapi-patient-me-shares--shareId--revoke">Revoke a share at once: the link, an open code and current access stop working. Files the recipient already
+downloaded cannot be taken back. Repeating gives the same answer without a new logbook record.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-patient-me-shares--shareId--revoke">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/patient/me/shares/31/revoke" \
+    --header "X-API-KEY: {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/patient/me/shares/31/revoke"
+);
+
+const headers = {
+    "X-API-KEY": "{YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-patient-me-shares--shareId--revoke">
+            <blockquote>
+            <p>Example response (200, Revoked):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 31,
+        &quot;recipient&quot;: {
+            &quot;name&quot;: &quot;Fictieve Huisarts&quot;,
+            &quot;email&quot;: &quot;huisarts@example.com&quot;,
+            &quot;contact_id&quot;: null
+        },
+        &quot;purpose&quot;: &quot;Bespreken bij de huisarts&quot;,
+        &quot;purpose_unreadable&quot;: false,
+        &quot;actions&quot;: [
+            &quot;view&quot;,
+            &quot;download&quot;
+        ],
+        &quot;documents&quot;: [
+            {
+                &quot;id&quot;: 456,
+                &quot;label&quot;: &quot;MRI-verslag&quot;,
+                &quot;sale_id&quot;: 101,
+                &quot;available&quot;: true
+            }
+        ],
+        &quot;granted_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;confirmed_at&quot;: &quot;2027-01-04T10:00:00+01:00&quot;,
+        &quot;valid_until&quot;: &quot;2027-01-11T10:00:00+01:00&quot;,
+        &quot;status&quot;: &quot;revoked&quot;,
+        &quot;status_label&quot;: &quot;Ingetrokken&quot;,
+        &quot;revoked_at&quot;: &quot;2027-01-05T09:00:00+01:00&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404, Unknown, or a share of another patient):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not Found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-patient-me-shares--shareId--revoke" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-patient-me-shares--shareId--revoke"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-patient-me-shares--shareId--revoke"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-patient-me-shares--shareId--revoke" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-patient-me-shares--shareId--revoke">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-patient-me-shares--shareId--revoke" data-method="POST"
+      data-path="api/patient/me/shares/{shareId}/revoke"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-patient-me-shares--shareId--revoke', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-patient-me-shares--shareId--revoke"
+                    onclick="tryItOut('POSTapi-patient-me-shares--shareId--revoke');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-patient-me-shares--shareId--revoke"
+                    onclick="cancelTryOut('POSTapi-patient-me-shares--shareId--revoke');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-patient-me-shares--shareId--revoke"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/patient/me/shares/{shareId}/revoke</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-API-KEY</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-API-KEY" class="auth-value"               data-endpoint="POSTapi-patient-me-shares--shareId--revoke"
+               value="{YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>{YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-patient-me-shares--shareId--revoke"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-patient-me-shares--shareId--revoke"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>shareId</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="shareId"                data-endpoint="POSTapi-patient-me-shares--shareId--revoke"
+               value="31"
+               data-component="url">
+    <br>
+<p>Example: <code>31</code></p>
+            </div>
+                    </form>
+
+            
 
         
     </div>

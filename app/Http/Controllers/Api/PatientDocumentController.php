@@ -11,6 +11,7 @@ use App\Http\Resources\PatientDocumentResource;
 use App\Models\DocumentType;
 use App\Models\Order;
 use App\Repositories\ActivityRepository;
+use App\Services\PatientPortal\PatientShareService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class PatientDocumentController extends Controller
 {
     public function __construct(
         private readonly ActivityRepository $activityRepository,
+        private readonly PatientShareService $shares,
     ) {}
 
     /**
@@ -61,6 +63,7 @@ class PatientDocumentController extends Controller
      * @responseField data[].is_read boolean Whether the patient marked the document as read (POST documents/{documentId}/read).
      * @responseField data[].processing_status object|null For own uploads: `{id, label}`. Ids: received, in_review, accepted, rejected. Null for other documents.
      * @responseField data[].rejection_reason string|null For a rejected own upload: patient-facing reason.
+     * @responseField data[].is_shareable boolean Whether the patient can share this document (POST shares): published, of an allowed type (now only reports). Always false for a delegate. The `download_url` itself is an internal link for who already has access; it creates no share or right.
      * @responseField data[].type object|null Document type `{id, key, label}`. `key` is fixed for system types (e.g. `financial`, `report`, `own_upload`) and null for other types; `label` can be renamed.
      *
      * @response 200 scenario="Success" {"data":[{"id":456,"patient_id":123,"sale":{"id":"101","label":"Total Bodyscan Royal+"},"is_read":false,"type":{"id":2,"key":"report","label":"Verslagen"},"group":"Order MRI knie","title":"MRI uitslag knie","file_name":"mri-knie-uitslag.pdf","mime_type":"application/pdf","size":245678,"download_url":"https://api.example.com/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download","created_at":"2025-01-20T10:15:30Z"}],"meta":{"current_page":1,"per_page":15,"total":42}}
@@ -103,16 +106,22 @@ class PatientDocumentController extends Controller
             ->map(fn ($title) => (string) $title)
             ->all();
 
-        $items = $paginator->getCollection()->map(function (ActivityFile $file) use ($person, $orderTitlesById) {
+        // Only the patient shares (ticket PatientPortaal 26); for a delegate nothing is shareable.
+        $shareableIds = AuthorizePatientMandate::mandate($request) === null
+            ? $this->shares->shareableIds($person, $paginator->getCollection()->map(fn (ActivityFile $file) => (int) $file->id)->all())
+            : [];
+
+        $items = $paginator->getCollection()->map(function (ActivityFile $file) use ($person, $orderTitlesById, $shareableIds) {
             $orderId = (int) ($file->activity?->order_id ?? 0);
             $orderTitle = $orderTitlesById[$orderId] ?? null;
             $group = $orderTitle ? trim('Order '.$orderTitle) : null;
 
             return [
-                'file'        => $file,
-                'description' => $file->activity?->comment ?: '',
-                'patient_id'  => (int) $person->id,
-                'group'       => $group !== '' ? $group : null,
+                'file'         => $file,
+                'description'  => $file->activity?->comment ?: '',
+                'patient_id'   => (int) $person->id,
+                'group'        => $group !== '' ? $group : null,
+                'is_shareable' => in_array((int) $file->id, $shareableIds, true),
             ];
         });
 

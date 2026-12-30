@@ -68,15 +68,16 @@ class PatientAccessController extends Controller
      * @group Patient access
      *
      * @responseField data[].id integer Id of the event; also the cursor for `before`.
-     * @responseField data[].source object `{type, id}`: the logbook record behind the event. Types: mandate_log, access_log, impersonation_log.
+     * @responseField data[].source object `{type, id}`: the logbook record behind the event. Types: mandate_log, share_log, access_log, impersonation_log.
      * @responseField data[].occurred_at string ISO 8601, Europe/Amsterdam.
      * @responseField data[].dossier_holder object The patient: `{person_id, name}`.
-     * @responseField data[].actor object `{category, label}`. Categories: patient, delegate, staff.
-     * @responseField data[].action string invitation, mandate_granted, mandate_revoked, viewed, downloaded, changed or impersonation.
+     * @responseField data[].actor object `{category, label}`. Categories: patient, delegate, staff, share_recipient (the recipient of a share link, by the name the patient gave).
+     * @responseField data[].action string invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation, share_granted, share_revoked, share_code (code mailed to the recipient) or share_opened (code entered: success or denied).
      * @responseField data[].outcome string success, denied, sent, resent, cancelled, declined, started or stopped.
-     * @responseField data[].object object `{category, id}`. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session. `id` is null for a list. For a download the document id of GET documents; for an upload the id of POST documents.
+     * @responseField data[].object object `{category, id}`. Categories: mandate, dossier, appointment, form, action, document, conversation, message, portal_session, share. `id` is null for a list. For a download the document id of GET documents; for an upload the id of POST documents.
      * @responseField data[].sale object|null The sale `{id, label}`; null for an impersonation session (covers all sales, so it is in every sale_id filter).
      * @responseField data[].mandate_id integer|null The mandate the event is about.
+     * @responseField data[].share_id integer|null The share the event is about (ticket PatientPortaal 26); `permissions` then holds its actions (view, download).
      * @responseField data[].permissions string[]|null The rights of the mandate at the time of the event.
      * @responseField data[].can_act boolean|null Whether the mandate allowed acting, at the time of the event.
      * @responseField data[].valid_until string|null End of the mandate at the time of the event (ISO 8601, Europe/Amsterdam).

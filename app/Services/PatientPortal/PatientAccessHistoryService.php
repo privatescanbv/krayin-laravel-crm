@@ -37,17 +37,20 @@ class PatientAccessHistoryService
 
     public const ACTOR_STAFF = 'staff';
 
-    public const ACTOR_CATEGORIES = [self::ACTOR_PATIENT, self::ACTOR_DELEGATE, self::ACTOR_STAFF];
+    /** The recipient of a share (ticket PatientPortaal 26), named as the patient entered it. */
+    public const ACTOR_SHARE_RECIPIENT = 'share_recipient';
+
+    public const ACTOR_CATEGORIES = [self::ACTOR_PATIENT, self::ACTOR_DELEGATE, self::ACTOR_STAFF, self::ACTOR_SHARE_RECIPIENT];
 
     public const STAFF_PRIVATESCAN = 'Medewerker Privatescan';
 
     public const STAFF_HERNIAPOLI = 'Medewerker Herniapoli';
 
-    public const NOT_RECORDED = 'Inzage door de patiënt zelf en gewone inzage door medewerkers wordt niet vastgelegd en staat daarom niet in deze historie. Wel vastgelegd: uitnodigingen en machtigingen, inzage, downloads en wijzigingen door gemachtigden, geweigerde aanroepen van gemachtigden en sessies waarin een medewerker het portaal als de patiënt bekeek.';
+    public const NOT_RECORDED = 'Inzage door de patiënt zelf en gewone inzage door medewerkers wordt niet vastgelegd en staat daarom niet in deze historie. Wel vastgelegd: uitnodigingen en machtigingen, inzage, downloads en wijzigingen door gemachtigden, geweigerde aanroepen van gemachtigden, delen en intrekken van documenten, codes, inzage en downloads via een gedeelde link en sessies waarin een medewerker het portaal als de patiënt bekeek.';
 
     public const RETENTION = 'Deze historie komt uit het logboek van Privatescan en wordt even lang bewaard als dat logboek; er wordt niets automatisch verwijderd.';
 
-    public const ACTOR_LABELS = 'Een gemachtigde staat met de naam die bij de uitnodiging is opgegeven. Een medewerker staat nooit met naam, alleen als "Medewerker Privatescan" of "Medewerker Herniapoli".';
+    public const ACTOR_LABELS = 'Een gemachtigde of ontvanger van een gedeelde link staat met de naam die de patiënt heeft opgegeven. Een medewerker staat nooit met naam, alleen als "Medewerker Privatescan" of "Medewerker Herniapoli".';
 
     private const IMPERSONATION_TITLES = ['Patiëntsessie gestart', 'Patiëntsessie gestopt'];
 
@@ -192,13 +195,16 @@ class PatientAccessHistoryService
                     ->where('person_id', $patient->id)
                     ->where(fn (Builder $kind) => $kind
                         ->whereNotNull('additional->mandate_id')
+                        ->orWhereNotNull('additional->share_id')
                         ->orWhereIn('title', self::IMPERSONATION_TITLES)))
                 ->orWhere(fn (Builder $audit) => $audit
                     ->where('audit_subject', InsuranceAuditLogger::SUBJECT_PERSON.':'.$patient->id)
-                    ->where('additional->audit', Activity::AUDIT_MANDATE_ACCESS)))
+                    ->whereIn('additional->audit', [Activity::AUDIT_MANDATE_ACCESS, Activity::AUDIT_SHARE_ACCESS])))
             // An impersonation session covers every sale of the patient, so it stays in a sale filter.
             ->when(isset($filters['sale_id']), fn (Builder $query) => $query->where(fn (Builder $sale) => $sale
                 ->where('additional->sales_lead_id', (int) $filters['sale_id'])
+                // A share can hold documents of several sales.
+                ->orWhereJsonContains('additional->sales_lead_ids', (int) $filters['sale_id'])
                 ->orWhereIn('title', self::IMPERSONATION_TITLES)))
             ->when(isset($filters['from']), fn (Builder $query) => $query->where('created_at', '>=', $this->dayStart($filters['from'])))
             ->when(isset($filters['to']), fn (Builder $query) => $query->where('created_at', '<', $this->dayStart($filters['to'])->addDay()));
@@ -228,6 +234,11 @@ class PatientAccessHistoryService
         }
 
         [$event, $outcome, $object] = $kind;
+
+        if (isset($additional['share_id'])) {
+            return $this->shareItem($row, $patient, $event, $outcome, $object, $sales, $staffLabel);
+        }
+
         $mandateId = isset($additional['mandate_id']) ? (int) $additional['mandate_id'] : null;
         $actorPersonId = $additional['actor']['person_id'] ?? null;
         $isPatient = ($additional['audit'] ?? null) !== Activity::AUDIT_MANDATE_ACCESS && (int) $actorPersonId === $patient->id;
@@ -244,6 +255,33 @@ class PatientAccessHistoryService
                 'mandate_id'  => $mandateId,
                 'permissions' => $additional['permissions'] ?? null,
                 'can_act'     => $additional['can_act'] ?? null,
+                'valid_until' => isset($additional['valid_until']) ? $this->time(CarbonImmutable::parse($additional['valid_until'])) : null,
+            ]);
+    }
+
+    /**
+     * A share record: created or revoked by the patient (logbook), or a code, access, view, download or refusal of the
+     * recipient (restricted audit share_access). The recipient by the name the patient gave; no document title.
+     *
+     * @param  array{category: string, id: int|null}  $object
+     * @param  Collection<int, SalesLead>  $sales
+     * @return array<string, mixed>
+     */
+    private function shareItem(Activity $row, Person $patient, PatientAccessEvent $event, PatientAccessOutcome $outcome, array $object, Collection $sales, string $staffLabel): array
+    {
+        $additional = $row->additional ?? [];
+        $byRecipient = ($additional['audit'] ?? null) === Activity::AUDIT_SHARE_ACCESS;
+        $actor = match (true) {
+            $byRecipient                                                                                                                    => [self::ACTOR_SHARE_RECIPIENT, (string) ($additional['recipient_name'] ?? '')],
+            in_array($additional['actor']['type'] ?? null, [PatientMandateService::ACTOR_STAFF, PatientMandateService::ACTOR_SYSTEM], true) => [self::ACTOR_STAFF, $staffLabel],
+            default                                                                                                                         => [self::ACTOR_PATIENT, (string) $patient->name],
+        };
+        $saleIds = (array) ($additional['sales_lead_ids'] ?? []);
+
+        return $this->item($row, $patient, $byRecipient ? 'access_log' : 'share_log', $actor, $event, $outcome, $object,
+            count($saleIds) === 1 ? ($sales[(int) $saleIds[0]] ?? null) : null, [
+                'share_id'    => (int) $additional['share_id'],
+                'permissions' => $additional['actions'] ?? null,
                 'valid_until' => isset($additional['valid_until']) ? $this->time(CarbonImmutable::parse($additional['valid_until'])) : null,
             ]);
     }
@@ -306,6 +344,7 @@ class PatientAccessHistoryService
             'object'         => $object,
             'sale'           => SaleLink::of($sale),
             'mandate_id'     => $mandate['mandate_id'] ?? null,
+            'share_id'       => $mandate['share_id'] ?? null,
             'permissions'    => $mandate['permissions'] ?? null,
             'can_act'        => $mandate['can_act'] ?? null,
             'valid_until'    => $mandate['valid_until'] ?? null,

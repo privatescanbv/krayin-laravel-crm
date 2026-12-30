@@ -79,6 +79,12 @@ tags:
   -
     name: 'Patient sales'
     description: ''
+  -
+    name: 'Patient share links'
+    description: ''
+  -
+    name: 'Patient shares'
+    description: ''
 components:
   securitySchemes:
     default:
@@ -2778,7 +2784,7 @@ paths:
                 type:
                   type: string
                   description: ''
-                  example: meeting
+                  example: note
                   enum:
                     - task
                     - meeting
@@ -2807,7 +2813,7 @@ paths:
                 schedule_to:
                   type: string
                   description: 'This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>.'
-                  example: '2026-12-30 01:26:58'
+                  example: '2026-12-30 02:19:08'
               required:
                 - type
     parameters:
@@ -3003,7 +3009,7 @@ paths:
                 level:
                   type: string
                   description: ''
-                  example: critical
+                  example: warning
                   enum:
                     - warning
                     - critical
@@ -5175,26 +5181,27 @@ paths:
         -
           in: query
           name: actor_category
-          description: 'Optional: patient, delegate, staff.'
+          description: 'Optional: patient, delegate, staff, share_recipient.'
           example: delegate
           required: false
           schema:
             type: string
-            description: 'Optional: patient, delegate, staff.'
+            description: 'Optional: patient, delegate, staff, share_recipient.'
             example: delegate
             enum:
               - patient
               - delegate
               - staff
+              - share_recipient
         -
           in: query
           name: action
-          description: 'Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation.'
+          description: 'Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation, share_granted, share_revoked, share_code, share_opened.'
           example: viewed
           required: false
           schema:
             type: string
-            description: 'Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation.'
+            description: 'Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation, share_granted, share_revoked, share_code, share_opened.'
             example: viewed
             enum:
               - invitation
@@ -5205,6 +5212,10 @@ paths:
               - downloaded
               - changed
               - impersonation
+              - share_granted
+              - share_revoked
+              - share_code
+              - share_opened
         -
           in: query
           name: outcome
@@ -8447,7 +8458,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: eigen
+                        example: relatie
                         enum:
                           - eigen
                           - relatie
@@ -8475,7 +8486,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: eigen
+                        example: anders
                         enum:
                           - eigen
                           - relatie
@@ -8655,7 +8666,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - married_name
+                    - date_of_birth
                   items:
                     type: string
                     enum:
@@ -9072,7 +9083,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: anders
+                        example: relatie
                         enum:
                           - eigen
                           - relatie
@@ -9100,7 +9111,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: eigen
+                        example: anders
                         enum:
                           - eigen
                           - relatie
@@ -9280,7 +9291,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - lastname_prefix
+                    - date_of_birth
                   items:
                     type: string
                     enum:
@@ -17702,7 +17713,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T01:26:58'
+                      example: '2026-12-30T02:19:08'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -17879,7 +17890,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T01:26:58'
+                      example: '2026-12-30T02:19:08'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -21239,3 +21250,1379 @@ paths:
         required: true
         schema:
           type: string
+  /api/share-links/code:
+    post:
+      summary: 'Ask for a one-time code for a share link.'
+      operationId: askForAOneTimeCodeForAShareLink
+      description: "The code (6 digits, valid 10 minutes, single use) goes only to the address the patient shared with; an address in\nthe request is ignored. The answer is always the same 202, also for an unknown, revoked or expired link, so it\nnever tells whether a link exists or shows document names. A new code makes the previous one invalid. Max 5\nrequests per link per hour (429)."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        202:
+          description: 'Always, when the link works the code is mailed'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Als deze link geldig is, is er een code verstuurd naar het e-mailadres waarmee is gedeeld.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Als deze link geldig is, is er een code verstuurd naar het e-mailadres waarmee is gedeeld.'
+        401:
+          description: 'No API key (a Bearer token is not accepted)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                  message: 'This endpoint requires a valid X-API-KEY'
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+                  message:
+                    type: string
+                    example: 'This endpoint requires a valid X-API-KEY'
+        429:
+          description: 'More than 5 requests for this link in an hour'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'U hebt te vaak een code aangevraagd. Probeer het over een uur opnieuw.'
+                properties:
+                  message:
+                    type: string
+                    example: 'U hebt te vaak een code aangevraagd. Probeer het over een uur opnieuw.'
+      tags:
+        - 'Patient share links'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'The token from the link in the invitation mail (query parameter `token` of the portal page). Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: fictief-linktoken-64-tekens
+              required:
+                - token
+  /api/share-links/verify:
+    post:
+      summary: 'Check the one-time code and get an access token.'
+      operationId: checkTheOneTimeCodeAndGetAnAccessToken
+      description: "The access token is valid 30 minutes (never beyond the end of the share) and replaces an earlier one; the code is\nthen used. A wrong, used or expired code gives the same 422; after 5 wrong attempts the code stops working and a\nnew code is needed. An unknown, revoked or expired link: 404."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Correct code'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    access_token: fictief-toegangstoken-64-tekens
+                    access_expires_at: '2027-01-04T10:30:00+01:00'
+                    valid_until: '2027-01-11T10:00:00+01:00'
+                    actions:
+                      - view
+                      - download
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      access_token:
+                        type: string
+                        example: fictief-toegangstoken-64-tekens
+                        description: 'Send it in the body of the document calls; never in a URL.'
+                      access_expires_at:
+                        type: string
+                        example: '2027-01-04T10:30:00+01:00'
+                        description: 'ISO 8601, Europe/Amsterdam.'
+                      valid_until:
+                        type: string
+                        example: '2027-01-11T10:00:00+01:00'
+                        description: 'End of the share (ISO 8601, Europe/Amsterdam).'
+                      actions:
+                        type: array
+                        example:
+                          - view
+                          - download
+                        description: 'view, and optionally download.'
+                        items:
+                          type: string
+        404:
+          description: 'Unknown, revoked or expired link'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'Wrong, used or expired code, or too many attempts'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.'
+                  errors:
+                    code:
+                      - 'De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.'
+                properties:
+                  message:
+                    type: string
+                    example: 'De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.'
+                  errors:
+                    type: object
+                    properties:
+                      code:
+                        type: array
+                        example:
+                          - 'De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient share links'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: 'The token from the link in the invitation mail. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: fictief-linktoken-64-tekens
+                code:
+                  type: string
+                  description: 'The 6-digit one-time code from the code mail. Het veld value mag niet meer dan 20 tekens bevatten.'
+                  example: '123456'
+              required:
+                - token
+                - code
+  /api/share-links/documents:
+    post:
+      summary: 'The shared documents the recipient can open now.'
+      operationId: theSharedDocumentsTheRecipientCanOpenNow
+      description: "Only the documents of this share that are still published and of an allowed type; nothing else of the patient or\nthe dossier. `view_url` and `download_url` are POST routes with the access token in the body; `download_url` is\nnull without the download action."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 456
+                      title: MRI-verslag
+                      file_name: mri-verslag.pdf
+                      mime_type: application/pdf
+                      size: 245678
+                      view_url: 'https://crm.example.test/api/share-links/documents/456/view'
+                      download_url: 'https://crm.example.test/api/share-links/documents/456/download'
+                  meta:
+                    from: 'Fictieve Patiënt'
+                    actions:
+                      - view
+                      - download
+                    valid_until: '2027-01-11T10:00:00+01:00'
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 456
+                        title: MRI-verslag
+                        file_name: mri-verslag.pdf
+                        mime_type: application/pdf
+                        size: 245678
+                        view_url: 'https://crm.example.test/api/share-links/documents/456/view'
+                        download_url: 'https://crm.example.test/api/share-links/documents/456/download'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 456
+                        title:
+                          type: string
+                          example: MRI-verslag
+                        file_name:
+                          type: string
+                          example: mri-verslag.pdf
+                        mime_type:
+                          type: string
+                          example: application/pdf
+                        size:
+                          type: integer
+                          example: 245678
+                        view_url:
+                          type: string
+                          example: 'https://crm.example.test/api/share-links/documents/456/view'
+                        download_url:
+                          type: string
+                          example: 'https://crm.example.test/api/share-links/documents/456/download'
+                  meta:
+                    type: object
+                    properties:
+                      from:
+                        type: string
+                        example: 'Fictieve Patiënt'
+                        description: 'Name of the patient who shared.'
+                      actions:
+                        type: array
+                        example:
+                          - view
+                          - download
+                        items:
+                          type: string
+                      valid_until:
+                        type: string
+                        example: '2027-01-11T10:00:00+01:00'
+        404:
+          description: 'Unknown or expired access token, or a revoked or expired share'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - 'Patient share links'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                access_token:
+                  type: string
+                  description: 'The access token of POST share-links/verify; in the body, never in the URL. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: fictief-toegangstoken-64-tekens
+              required:
+                - access_token
+  '/api/share-links/documents/{documentId}/view':
+    post:
+      summary: 'Open a shared document inline (Content-Disposition inline).'
+      operationId: openASharedDocumentInlineContentDispositionInline
+      description: ''
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        404:
+          description: 'Not in this share, no longer published or allowed, or access ended'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - 'Patient share links'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                access_token:
+                  type: string
+                  description: 'The access token of POST share-links/verify; in the body, never in the URL. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: fictief-toegangstoken-64-tekens
+              required:
+                - access_token
+    parameters:
+      -
+        in: path
+        name: documentId
+        description: 'The document id of POST share-links/documents.'
+        example: 456
+        required: true
+        schema:
+          type: integer
+  '/api/share-links/documents/{documentId}/download':
+    post:
+      summary: 'Download a shared document (Content-Disposition attachment); only with the download action.'
+      operationId: downloadASharedDocumentContentDispositionAttachmentOnlyWithTheDownloadAction
+      description: ''
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        403:
+          description: 'The share does not allow download (recorded as refused)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Forbidden
+                properties:
+                  message:
+                    type: string
+                    example: Forbidden
+        404:
+          description: 'Not in this share, no longer published or allowed, or access ended'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - 'Patient share links'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                access_token:
+                  type: string
+                  description: 'The access token of POST share-links/verify; in the body, never in the URL. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: fictief-toegangstoken-64-tekens
+              required:
+                - access_token
+    parameters:
+      -
+        in: path
+        name: documentId
+        description: 'The document id of POST share-links/documents.'
+        example: 456
+        required: true
+        schema:
+          type: integer
+  /api/patient/me/shares:
+    get:
+      summary: 'Shares the patient made, newest first, including revoked and expired ones.'
+      operationId: sharesThePatientMadeNewestFirstIncludingRevokedAndExpiredOnes
+      description: "A share gives a self-chosen recipient view (and optionally download) of single documents, without an account. Which\ndocuments can be shared: `GET documents`, field `is_shareable` (now only published reports, type key `report`).\nPer document `available` is false once it can no longer be opened through the share (publication or type\nwithdrawn, file deleted); the share and its history stay.\n\nInternal deeplink versus share link: the `download_url` of `GET documents` is a normal link for someone who already\nhas access (the patient, or a delegate within the mandate); it creates no share and no right, and another patient\ngets 404. A share link (in the invitation mail) points to the right of one recipient and only works through the\n`share-links` routes with a one-time code."
+      parameters:
+        -
+          in: query
+          name: page
+          description: 'Page number. Het veld value moet minimaal 1 zijn.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'Page number. Het veld value moet minimaal 1 zijn.'
+            example: 1
+        -
+          in: query
+          name: per_page
+          description: 'Items per page (max 100). Default: 15. Het veld value moet minimaal 1 zijn. Het veld value mag niet groter zijn dan 100.'
+          example: 15
+          required: false
+          schema:
+            type: integer
+            description: 'Items per page (max 100). Default: 15. Het veld value moet minimaal 1 zijn. Het veld value mag niet groter zijn dan 100.'
+            example: 15
+        -
+          in: query
+          name: status
+          description: 'Optional: active, revoked, expired.'
+          example: active
+          required: false
+          schema:
+            type: string
+            description: 'Optional: active, revoked, expired.'
+            example: active
+            enum:
+              - active
+              - revoked
+              - expired
+        -
+          in: query
+          name: sale_id
+          description: 'Optional: only shares with a document of this sale. Het veld value moet minimaal 1 zijn.'
+          example: 101
+          required: false
+          schema:
+            type: integer
+            description: 'Optional: only shares with a document of this sale. Het veld value moet minimaal 1 zijn.'
+            example: 101
+        -
+          in: query
+          name: document_id
+          description: 'Optional: only shares of this document (id of GET documents). Het veld value moet minimaal 1 zijn.'
+          example: 456
+          required: false
+          schema:
+            type: integer
+            description: 'Optional: only shares of this document (id of GET documents). Het veld value moet minimaal 1 zijn.'
+            example: 456
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: Success
+                    type: object
+                    example:
+                      data:
+                        -
+                          id: 31
+                          recipient:
+                            name: 'Fictieve Huisarts'
+                            email: huisarts@example.com
+                            contact_id: null
+                          purpose: 'Bespreken bij de huisarts'
+                          purpose_unreadable: false
+                          actions:
+                            - view
+                            - download
+                          documents:
+                            -
+                              id: 456
+                              label: MRI-verslag
+                              sale_id: 101
+                              available: true
+                            -
+                              id: 457
+                              label: Onderzoeksrapport
+                              sale_id: 101
+                              available: true
+                          granted_at: '2027-01-04T10:00:00+01:00'
+                          confirmed_at: '2027-01-04T10:00:00+01:00'
+                          valid_until: '2027-01-11T10:00:00+01:00'
+                          status: active
+                          status_label: Actief
+                          revoked_at: null
+                      meta:
+                        current_page: 1
+                        per_page: 15
+                        total: 1
+                    properties:
+                      data:
+                        type: array
+                        example:
+                          -
+                            id: 31
+                            recipient:
+                              name: 'Fictieve Huisarts'
+                              email: huisarts@example.com
+                              contact_id: null
+                            purpose: 'Bespreken bij de huisarts'
+                            purpose_unreadable: false
+                            actions:
+                              - view
+                              - download
+                            documents:
+                              -
+                                id: 456
+                                label: MRI-verslag
+                                sale_id: 101
+                                available: true
+                              -
+                                id: 457
+                                label: Onderzoeksrapport
+                                sale_id: 101
+                                available: true
+                            granted_at: '2027-01-04T10:00:00+01:00'
+                            confirmed_at: '2027-01-04T10:00:00+01:00'
+                            valid_until: '2027-01-11T10:00:00+01:00'
+                            status: active
+                            status_label: Actief
+                            revoked_at: null
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 31
+                            recipient:
+                              type: object
+                              properties:
+                                name:
+                                  type: string
+                                  example: 'Fictieve Huisarts'
+                                email:
+                                  type: string
+                                  example: huisarts@example.com
+                                contact_id:
+                                  type: string
+                                  example: null
+                                  nullable: true
+                            purpose:
+                              type: string
+                              example: 'Bespreken bij de huisarts'
+                            purpose_unreadable:
+                              type: boolean
+                              example: false
+                            actions:
+                              type: array
+                              example:
+                                - view
+                                - download
+                              items:
+                                type: string
+                            documents:
+                              type: array
+                              example:
+                                -
+                                  id: 456
+                                  label: MRI-verslag
+                                  sale_id: 101
+                                  available: true
+                                -
+                                  id: 457
+                                  label: Onderzoeksrapport
+                                  sale_id: 101
+                                  available: true
+                              items:
+                                type: object
+                                properties:
+                                  id:
+                                    type: integer
+                                    example: 456
+                                  label:
+                                    type: string
+                                    example: MRI-verslag
+                                  sale_id:
+                                    type: integer
+                                    example: 101
+                                  available:
+                                    type: boolean
+                                    example: true
+                            granted_at:
+                              type: string
+                              example: '2027-01-04T10:00:00+01:00'
+                            confirmed_at:
+                              type: string
+                              example: '2027-01-04T10:00:00+01:00'
+                            valid_until:
+                              type: string
+                              example: '2027-01-11T10:00:00+01:00'
+                            status:
+                              type: string
+                              example: active
+                            status_label:
+                              type: string
+                              example: Actief
+                            revoked_at:
+                              type: string
+                              example: null
+                              nullable: true
+                      meta:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 15
+                          total:
+                            type: integer
+                            example: 1
+                  -
+                    description: 'Success (empty)'
+                    type: object
+                    example:
+                      data: []
+                      meta:
+                        current_page: 1
+                        per_page: 15
+                        total: 0
+                    properties:
+                      data:
+                        type: array
+                        example: []
+                      meta:
+                        type: object
+                        properties:
+                          current_page:
+                            type: integer
+                            example: 1
+                          per_page:
+                            type: integer
+                            example: 15
+                          total:
+                            type: integer
+                            example: 0
+        401:
+          description: 'No bearer token (an API key is not accepted)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        422:
+          description: 'Unknown status'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The selected status is invalid.'
+                  errors:
+                    status:
+                      - 'The selected status is invalid.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The selected status is invalid.'
+                  errors:
+                    type: object
+                    properties:
+                      status:
+                        type: array
+                        example:
+                          - 'The selected status is invalid.'
+                        items:
+                          type: string
+      tags:
+        - 'Patient shares'
+    post:
+      summary: 'Share one or more documents with a self-chosen recipient.'
+      operationId: shareOneOrMoreDocumentsWithASelfChosenRecipient
+      description: "Only documents with `is_shareable` true in `GET documents` (published reports of this patient); anything else, also\nby a direct call (not published, hidden type, other type, own upload, purchase invoice, document of another\npatient, unknown id) gives 422 on `document_ids.N`. The recipient can be anyone (GP, specialist, partner, family\nmember); no portal account is made. The recipient gets a neutral mail (no title, type or number of documents) with\na link that works until `valid_until`; opening it needs a one-time code mailed to the same address.\n\nIdempotent: the same request (same recipient address, documents and actions, and the same `valid_until` when given)\nwhile that share is active returns it with 200, without a second mail. Max 20 documents per share and 10 new shares\nper day.\n\nContract of the portal page (built by the supplier): the mail links to `{portal web_url}/gedeeld?token=…`\n(path configurable). That page posts the token to `POST share-links/code`, asks the recipient for the code, posts\nboth to `POST share-links/verify` and then uses the access token for the documents. Viewing cannot prevent a\nrecipient from saving what is shown; downloaded files cannot be taken back after a revoke."
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Same request for an active share: that share, no second mail'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 31
+                    recipient:
+                      name: 'Fictieve Huisarts'
+                      email: huisarts@example.com
+                      contact_id: null
+                    purpose: 'Bespreken bij de huisarts'
+                    purpose_unreadable: false
+                    actions:
+                      - view
+                      - download
+                    documents:
+                      -
+                        id: 456
+                        label: MRI-verslag
+                        sale_id: 101
+                        available: true
+                      -
+                        id: 457
+                        label: Onderzoeksrapport
+                        sale_id: 101
+                        available: true
+                    granted_at: '2027-01-04T10:00:00+01:00'
+                    confirmed_at: '2027-01-04T10:00:00+01:00'
+                    valid_until: '2027-01-11T10:00:00+01:00'
+                    status: active
+                    status_label: Actief
+                    revoked_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 31
+                      recipient:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            example: 'Fictieve Huisarts'
+                          email:
+                            type: string
+                            example: huisarts@example.com
+                          contact_id:
+                            type: string
+                            example: null
+                            nullable: true
+                      purpose:
+                        type: string
+                        example: 'Bespreken bij de huisarts'
+                      purpose_unreadable:
+                        type: boolean
+                        example: false
+                      actions:
+                        type: array
+                        example:
+                          - view
+                          - download
+                        items:
+                          type: string
+                      documents:
+                        type: array
+                        example:
+                          -
+                            id: 456
+                            label: MRI-verslag
+                            sale_id: 101
+                            available: true
+                          -
+                            id: 457
+                            label: Onderzoeksrapport
+                            sale_id: 101
+                            available: true
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 456
+                            label:
+                              type: string
+                              example: MRI-verslag
+                            sale_id:
+                              type: integer
+                              example: 101
+                            available:
+                              type: boolean
+                              example: true
+                      granted_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      confirmed_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      valid_until:
+                        type: string
+                        example: '2027-01-11T10:00:00+01:00'
+                      status:
+                        type: string
+                        example: active
+                      status_label:
+                        type: string
+                        example: Actief
+                      revoked_at:
+                        type: string
+                        example: null
+                        nullable: true
+        201:
+          description: Shared
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 31
+                    recipient:
+                      name: 'Fictieve Huisarts'
+                      email: huisarts@example.com
+                      contact_id: null
+                    purpose: 'Bespreken bij de huisarts'
+                    purpose_unreadable: false
+                    actions:
+                      - view
+                      - download
+                    documents:
+                      -
+                        id: 456
+                        label: MRI-verslag
+                        sale_id: 101
+                        available: true
+                      -
+                        id: 457
+                        label: Onderzoeksrapport
+                        sale_id: 101
+                        available: true
+                    granted_at: '2027-01-04T10:00:00+01:00'
+                    confirmed_at: '2027-01-04T10:00:00+01:00'
+                    valid_until: '2027-01-11T10:00:00+01:00'
+                    status: active
+                    status_label: Actief
+                    revoked_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 31
+                      recipient:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            example: 'Fictieve Huisarts'
+                          email:
+                            type: string
+                            example: huisarts@example.com
+                          contact_id:
+                            type: string
+                            example: null
+                            nullable: true
+                      purpose:
+                        type: string
+                        example: 'Bespreken bij de huisarts'
+                      purpose_unreadable:
+                        type: boolean
+                        example: false
+                      actions:
+                        type: array
+                        example:
+                          - view
+                          - download
+                        items:
+                          type: string
+                      documents:
+                        type: array
+                        example:
+                          -
+                            id: 456
+                            label: MRI-verslag
+                            sale_id: 101
+                            available: true
+                          -
+                            id: 457
+                            label: Onderzoeksrapport
+                            sale_id: 101
+                            available: true
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 456
+                            label:
+                              type: string
+                              example: MRI-verslag
+                            sale_id:
+                              type: integer
+                              example: 101
+                            available:
+                              type: boolean
+                              example: true
+                      granted_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      confirmed_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      valid_until:
+                        type: string
+                        example: '2027-01-11T10:00:00+01:00'
+                      status:
+                        type: string
+                        example: active
+                      status_label:
+                        type: string
+                        example: Actief
+                      revoked_at:
+                        type: string
+                        example: null
+                        nullable: true
+        401:
+          description: 'No bearer token (an API key is not accepted)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  error: Unauthorized
+                properties:
+                  error:
+                    type: string
+                    example: Unauthorized
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Document that cannot be shared'
+                    type: object
+                    example:
+                      message: 'Dit document kan niet worden gedeeld.'
+                      errors:
+                        document_ids.1:
+                          - 'Dit document kan niet worden gedeeld.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Dit document kan niet worden gedeeld.'
+                      errors:
+                        type: object
+                        properties:
+                          document_ids.1:
+                            type: array
+                            example:
+                              - 'Dit document kan niet worden gedeeld.'
+                            items:
+                              type: string
+                  -
+                    description: 'Not confirmed'
+                    type: object
+                    example:
+                      message: 'Bevestig dat u deze documenten wilt delen.'
+                      errors:
+                        confirmed:
+                          - 'Bevestig dat u deze documenten wilt delen.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Bevestig dat u deze documenten wilt delen.'
+                      errors:
+                        type: object
+                        properties:
+                          confirmed:
+                            type: array
+                            example:
+                              - 'Bevestig dat u deze documenten wilt delen.'
+                            items:
+                              type: string
+                  -
+                    description: 'End beyond 7 days or in the past'
+                    type: object
+                    example:
+                      message: 'Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.'
+                      errors:
+                        valid_until:
+                          - 'Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.'
+                      errors:
+                        type: object
+                        properties:
+                          valid_until:
+                            type: array
+                            example:
+                              - 'Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.'
+                            items:
+                              type: string
+        429:
+          description: 'Too many shares today'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'U hebt vandaag het maximale aantal keren gedeeld.'
+                properties:
+                  message:
+                    type: string
+                    example: 'U hebt vandaag het maximale aantal keren gedeeld.'
+      tags:
+        - 'Patient shares'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                document_ids:
+                  type: array
+                  description: 'Document id. Het veld value moet minimaal 1 zijn.'
+                  example:
+                    - 456
+                  items:
+                    type: integer
+                contact_id:
+                  type: integer
+                  description: 'Address book contact to share with, instead of `name` and `email`; name and address are copied.'
+                  example: null
+                  nullable: true
+                name:
+                  type: string
+                  description: 'Name of the recipient: any person (GP, specialist, partner, family member, ...). This field is required when <code>contact_id</code> is not present. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: 'Fictieve Huisarts'
+                email:
+                  type: string
+                  description: 'Address of the recipient. The invitation and every one-time code go only to this address. No portal account needed. This field is required when <code>contact_id</code> is not present. Het veld value moet een geldig e-mailadres zijn. Het veld value mag niet meer dan 255 tekens bevatten.'
+                  example: huisarts@example.com
+                purpose:
+                  type: string
+                  description: 'Why the patient shares (stored encrypted; never in mails or logs). Het veld value mag niet meer dan 500 tekens bevatten.'
+                  example: 'Bespreken bij de huisarts'
+                actions:
+                  type: array
+                  description: 'view or download.'
+                  example:
+                    - view
+                  items:
+                    type: string
+                    enum:
+                      - view
+                      - download
+                valid_until:
+                  type: string
+                  description: 'Optional last day (Y-m-d) from today up to 7 days from now; the share ends at 23:59:59 Europe/Amsterdam that day. Without it: exactly 7×24 hours. Must be a valid date in the format <code>Y-m-d</code>.'
+                  example: null
+                  nullable: true
+                confirmed:
+                  type: boolean
+                  description: 'Explicit confirmation of the patient; recorded as `confirmed_at`. Without it 422. Must be accepted.'
+                  example: true
+              required:
+                - purpose
+                - confirmed
+  '/api/patient/me/shares/{shareId}':
+    get:
+      summary: 'One share of the patient.'
+      operationId: oneShareOfThePatient
+      description: ''
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 31
+                    recipient:
+                      name: 'Fictieve Huisarts'
+                      email: huisarts@example.com
+                      contact_id: null
+                    purpose: 'Bespreken bij de huisarts'
+                    purpose_unreadable: false
+                    actions:
+                      - view
+                      - download
+                    documents:
+                      -
+                        id: 456
+                        label: MRI-verslag
+                        sale_id: 101
+                        available: true
+                    granted_at: '2027-01-04T10:00:00+01:00'
+                    confirmed_at: '2027-01-04T10:00:00+01:00'
+                    valid_until: '2027-01-11T10:00:00+01:00'
+                    status: active
+                    status_label: Actief
+                    revoked_at: null
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 31
+                      recipient:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            example: 'Fictieve Huisarts'
+                          email:
+                            type: string
+                            example: huisarts@example.com
+                          contact_id:
+                            type: string
+                            example: null
+                            nullable: true
+                      purpose:
+                        type: string
+                        example: 'Bespreken bij de huisarts'
+                      purpose_unreadable:
+                        type: boolean
+                        example: false
+                      actions:
+                        type: array
+                        example:
+                          - view
+                          - download
+                        items:
+                          type: string
+                      documents:
+                        type: array
+                        example:
+                          -
+                            id: 456
+                            label: MRI-verslag
+                            sale_id: 101
+                            available: true
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 456
+                            label:
+                              type: string
+                              example: MRI-verslag
+                            sale_id:
+                              type: integer
+                              example: 101
+                            available:
+                              type: boolean
+                              example: true
+                      granted_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      confirmed_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      valid_until:
+                        type: string
+                        example: '2027-01-11T10:00:00+01:00'
+                      status:
+                        type: string
+                        example: active
+                      status_label:
+                        type: string
+                        example: Actief
+                      revoked_at:
+                        type: string
+                        example: null
+                        nullable: true
+        404:
+          description: 'Unknown, or a share of another patient'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - 'Patient shares'
+    parameters:
+      -
+        in: path
+        name: shareId
+        description: ''
+        example: 31
+        required: true
+        schema:
+          type: integer
+  '/api/patient/me/shares/{shareId}/revoke':
+    post:
+      summary: "Revoke a share at once: the link, an open code and current access stop working. Files the recipient already\ndownloaded cannot be taken back. Repeating gives the same answer without a new logbook record."
+      operationId: revokeAShareAtOnceTheLinkAnOpenCodeAndCurrentAccessStopWorkingFilesTheRecipientAlreadyDownloadedCannotBeTakenBackRepeatingGivesTheSameAnswerWithoutANewLogbookRecord
+      description: ''
+      parameters:
+        -
+          in: header
+          name: X-API-KEY
+          description: ''
+          example: '{YOUR_AUTH_KEY}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: Revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 31
+                    recipient:
+                      name: 'Fictieve Huisarts'
+                      email: huisarts@example.com
+                      contact_id: null
+                    purpose: 'Bespreken bij de huisarts'
+                    purpose_unreadable: false
+                    actions:
+                      - view
+                      - download
+                    documents:
+                      -
+                        id: 456
+                        label: MRI-verslag
+                        sale_id: 101
+                        available: true
+                    granted_at: '2027-01-04T10:00:00+01:00'
+                    confirmed_at: '2027-01-04T10:00:00+01:00'
+                    valid_until: '2027-01-11T10:00:00+01:00'
+                    status: revoked
+                    status_label: Ingetrokken
+                    revoked_at: '2027-01-05T09:00:00+01:00'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 31
+                      recipient:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                            example: 'Fictieve Huisarts'
+                          email:
+                            type: string
+                            example: huisarts@example.com
+                          contact_id:
+                            type: string
+                            example: null
+                            nullable: true
+                      purpose:
+                        type: string
+                        example: 'Bespreken bij de huisarts'
+                      purpose_unreadable:
+                        type: boolean
+                        example: false
+                      actions:
+                        type: array
+                        example:
+                          - view
+                          - download
+                        items:
+                          type: string
+                      documents:
+                        type: array
+                        example:
+                          -
+                            id: 456
+                            label: MRI-verslag
+                            sale_id: 101
+                            available: true
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 456
+                            label:
+                              type: string
+                              example: MRI-verslag
+                            sale_id:
+                              type: integer
+                              example: 101
+                            available:
+                              type: boolean
+                              example: true
+                      granted_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      confirmed_at:
+                        type: string
+                        example: '2027-01-04T10:00:00+01:00'
+                      valid_until:
+                        type: string
+                        example: '2027-01-11T10:00:00+01:00'
+                      status:
+                        type: string
+                        example: revoked
+                      status_label:
+                        type: string
+                        example: Ingetrokken
+                      revoked_at:
+                        type: string
+                        example: '2027-01-05T09:00:00+01:00'
+        404:
+          description: 'Unknown, or a share of another patient'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - 'Patient shares'
+    parameters:
+      -
+        in: path
+        name: shareId
+        description: ''
+        example: 31
+        required: true
+        schema:
+          type: integer

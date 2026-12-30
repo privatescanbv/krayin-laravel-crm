@@ -60,6 +60,7 @@ class AuditLogDataGrid extends DataGrid
             Activity::AUDIT_INSURANCE        => 'Verzekering',
             Activity::AUDIT_LOST_REASON      => 'Verliesreden',
             Activity::AUDIT_MANDATE_ACCESS   => 'Inzage door gemachtigde',
+            Activity::AUDIT_SHARE_ACCESS     => 'Inzage via gedeelde link',
         ];
     }
 

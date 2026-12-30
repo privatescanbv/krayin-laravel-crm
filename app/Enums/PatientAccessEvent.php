@@ -17,6 +17,13 @@ enum PatientAccessEvent: string
     case Downloaded = 'downloaded';
     case Changed = 'changed';
     case Impersonation = 'impersonation';
+    /** Shares (ticket PatientPortaal 26): created and revoked by the patient. */
+    case ShareGranted = 'share_granted';
+    case ShareRevoked = 'share_revoked';
+    /** A one-time code mailed to the recipient of a share (outcome sent). */
+    case ShareCode = 'share_code';
+    /** The recipient entered the code: success, or denied for a wrong, used or lapsed code. */
+    case ShareOpened = 'share_opened';
 
     /**
      * @return list<string>

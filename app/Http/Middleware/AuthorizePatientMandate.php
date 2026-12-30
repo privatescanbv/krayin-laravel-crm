@@ -6,6 +6,7 @@ use App\Enums\PatientAccessEvent;
 use App\Enums\PatientAccessOutcome;
 use App\Models\PatientMandate;
 use App\Services\PatientPortal\PatientMandateService;
+use App\Services\PatientPortal\PatientSaleAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -23,7 +24,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Usage: `patient.mandate`, `patient.mandate:documents`, `patient.mandate:documents,act`.
  *
  * Access history (ticket PatientPortaal 25): every successful GET is a `viewed` record (a document download a
- * `downloaded` record) and every 403 on the scopes or the act right a `denied` record, through
+ * `downloaded` record) and every 403 a `denied` record: on the scopes or the act right here, or from the controller
+ * (a document of type "Financieel" without the financial right, ticket PatientPortaal 29), through
  * {@see PatientMandateService::recordDelegateAccess()}. A 404, also of a missing file, records nothing. Changes are
  * logged by the controllers ({@see PatientMandateService::logDelegateAction()}).
  */
@@ -61,6 +63,14 @@ class AuthorizePatientMandate
         return $request->attributes->get(self::ATTRIBUTE);
     }
 
+    /**
+     * The effective access of this request: that of the mandate, or full access when the patient calls for themselves.
+     */
+    public static function access(Request $request): PatientSaleAccess
+    {
+        return self::mandate($request)?->access() ?? PatientSaleAccess::self();
+    }
+
     public function handle(Request $request, Closure $next, ?string $scope = null, ?string $act = null): Response
     {
         $route = $request->route();
@@ -92,7 +102,9 @@ class AuthorizePatientMandate
 
         $response = $next($request);
 
-        if ($event !== PatientAccessEvent::Changed && $response->isSuccessful()) {
+        if ($response->getStatusCode() === Response::HTTP_FORBIDDEN) {
+            $this->mandates->recordDelegateAccess($mandate, $event, PatientAccessOutcome::Denied, $object);
+        } elseif ($event !== PatientAccessEvent::Changed && $response->isSuccessful()) {
             $this->mandates->recordDelegateAccess($mandate, $event, PatientAccessOutcome::Success, $object);
         }
 

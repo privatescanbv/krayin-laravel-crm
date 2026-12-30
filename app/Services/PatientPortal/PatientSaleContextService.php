@@ -33,7 +33,7 @@ class PatientSaleContextService
         'documents'    => PatientSaleAccess::SCOPE_DOCUMENTS,
         'messages'     => PatientSaleAccess::SCOPE_MESSAGES,
         'forms'        => PatientSaleAccess::SCOPE_DOSSIER,
-        'payments'     => PatientSaleAccess::SCOPE_DOSSIER,
+        'payments'     => PatientSaleAccess::SCOPE_FINANCIAL,
         'results'      => PatientSaleAccess::SCOPE_DOSSIER,
         'insurance'    => PatientSaleAccess::SCOPE_DOSSIER,
         'aftercare'    => PatientSaleAccess::SCOPE_DOSSIER,

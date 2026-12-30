@@ -69,7 +69,6 @@ class AddKeycloakUserAction
         if (! $passwordSet) {
             Log::warning('Failed to set password for newly created Keycloak user', [
                 'keycloak_user_id' => $keycloakUserId,
-                'email'            => $userData['email'] ?? null,
             ]);
             // User is created but password failed - still return success but log warning
         }
@@ -84,7 +83,6 @@ class AddKeycloakUserAction
             if (! $roleAssigned) {
                 Log::warning('Failed to assign role to newly created Keycloak user', [
                     'keycloak_user_id' => $keycloakUserId,
-                    'email'            => $userData['email'] ?? null,
                     'role'             => $role,
                 ]);
                 // User is created but role assignment failed - still return success but log warning
@@ -93,7 +91,6 @@ class AddKeycloakUserAction
 
         Log::info('User added to Keycloak', [
             'keycloak_user_id' => $keycloakUserId,
-            'email'            => $userData['email'] ?? null,
             'role_assigned'    => $roleAssigned,
         ]);
 

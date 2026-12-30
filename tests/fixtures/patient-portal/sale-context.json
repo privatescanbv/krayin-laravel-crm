@@ -7,7 +7,7 @@
         "is_closed": false,
         "started_at": "2026-11-02T10:00:00+01:00",
         "closed_at": null,
-        "access": {"relation": "self", "scopes": ["dossier", "documents", "messages"]},
+        "access": {"relation": "self", "scopes": ["dossier", "documents", "messages", "financial"]},
         "modules": [
             {"id": "timeline", "endpoint": "/api/patient/me/sales/101/timeline"},
             {"id": "appointments", "endpoint": "/api/patient/me/appointments?sale_id=101"},

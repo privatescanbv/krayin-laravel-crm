@@ -127,26 +127,42 @@ class PatientSaleService
     }
 
     /**
-     * Full detail of one sale.
+     * Full detail of one sale, within the access of the caller (ticket PatientPortaal 23): without the documents scope
+     * `counts.documents` is null; without the financial scope `payment_status`, `outstanding_amount` and the `payments`
+     * feature are left out and documents of type "Financieel" are not counted.
      *
      * @return array<string, mixed>
      */
-    public function detail(SalesLead $sale, Person $person, ?Order $nextAppointment): array
+    public function detail(SalesLead $sale, Person $person, ?Order $nextAppointment, ?PatientSaleAccess $access = null): array
     {
+        $access ??= PatientSaleAccess::self();
         $appointment = $this->appointmentLink($nextAppointment, $person);
-        $payment = $this->payment($sale);
 
-        return $this->summary($sale, $nextAppointment) + $this->classification($sale, $nextAppointment) + [
+        $detail = $this->summary($sale, $nextAppointment) + $this->classification($sale, $nextAppointment) + [
             'clinic'             => $appointment['clinic'] ?? null,
             'next_appointment'   => $appointment['appointment'] ?? null,
             'counts'             => [
-                'documents'    => $this->activityRepository->paginateDocumentFilesForPerson($person, 1, saleIdFilter: $sale->id)->total(),
+                'documents'    => $access->allows(PatientSaleAccess::SCOPE_DOCUMENTS)
+                    ? $this->activityRepository->paginateDocumentFilesForPerson($person, 1, saleIdFilter: $sale->id, withFinancial: $access->allowsFinancialDocuments())->total()
+                    : null,
                 'appointments' => $this->orderRepository->getPatientAppointmentOrdersForPerson($person, null, now(), $sale->id)->count(),
             ],
-            'payment_status'     => $payment['payment_status'],
-            'outstanding_amount' => $payment['outstanding_amount'],
             'features'           => $this->featuresFor($sale),
         ];
+
+        if (! $access->allowsFinancial()) {
+            $detail['features'] = array_values(array_diff($detail['features'], ['payments']));
+
+            return $detail;
+        }
+
+        $payment = $this->payment($sale);
+
+        return array_merge(array_diff_key($detail, ['features' => true]), [
+            'payment_status'     => $payment['payment_status'],
+            'outstanding_amount' => $payment['outstanding_amount'],
+            'features'           => $detail['features'],
+        ]);
     }
 
     /**

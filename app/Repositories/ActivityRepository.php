@@ -26,6 +26,8 @@ class ActivityRepository extends Repository
      * type with show_in_patient_portal = false can never leak through, even via $documentTypeIds.
      *
      * @param  array<int>|null  $documentTypeIds
+     * @param  bool  $withFinancial  False: never documents of type "Financieel", also not when asked for by type (a
+     *                               delegate without the financial right, ticket PatientPortaal 23).
      */
     public function paginateDocumentFilesForPerson(
         Person $person,
@@ -34,6 +36,7 @@ class ActivityRepository extends Repository
         ?int $orderIdFilter = null,
         ?int $saleIdFilter = null,
         bool $ownUploadsOnly = false,
+        bool $withFinancial = true,
     ): LengthAwarePaginator {
         return ActivityFile::query()
             ->with([
@@ -44,8 +47,12 @@ class ActivityRepository extends Repository
                 'activity.order.salesLead.lead.department',
                 'activity.portalPersons' => fn ($q) => $q->where('persons.id', $person->id),
             ])
-            ->whereHas('activity', function (Builder $q) use ($person, $documentTypeIds, $orderIdFilter, $saleIdFilter, $ownUploadsOnly) {
+            ->whereHas('activity', function (Builder $q) use ($person, $documentTypeIds, $orderIdFilter, $saleIdFilter, $ownUploadsOnly, $withFinancial) {
                 $q->ofType(ActivityType::FILE);
+
+                if (! $withFinancial) {
+                    $q->withoutFinancialDocuments();
+                }
 
                 // Own uploads (ticket PatientPortaal 09): the patient's own files, also when not (or no longer) published.
                 if ($ownUploadsOnly) {

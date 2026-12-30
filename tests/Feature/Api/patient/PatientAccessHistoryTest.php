@@ -14,8 +14,10 @@ use App\Services\PatientPortal\PatientDocumentRequestService;
 use Carbon\CarbonImmutable;
 use Database\Seeders\TestSeeder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -36,7 +38,21 @@ use Webkul\User\Models\User;
 
 beforeEach(function () {
     $this->seed(TestSeeder::class);
-    config(['api.keys' => ['test-api-key'], 'patient_portal.stubs_enabled' => false]);
+    config([
+        'api.keys'                    => ['test-api-key'], 'patient_portal.stubs_enabled' => false,
+        'services.keycloak.client_id' => 'crm-app', 'services.keycloak.admin_password' => 'fictief-admin', 'services.keycloak.realm' => 'patients', 'services.keycloak.base_url_internal' => 'http://keycloak.test',
+    ]);
+    // Keycloak knows every invited address (ticket 23: the invitation asks Keycloak for the account).
+    Http::preventStrayRequests();
+    Http::fake(fn (HttpRequest $request) => match (true) {
+        str_ends_with($request->url(), '/token')                                  => Http::response(['access_token' => 'fictief-admin-token']),
+        str_ends_with($request->url(), '/password-reset-link')                    => Http::response(['reset_url' => 'https://portaal.example.test/activeren']),
+        $request->method() === 'POST' && str_ends_with($request->url(), '/users') => Http::response(null, 201, ['Location' => '/users/kc-nieuw']),
+        $request->method() === 'GET' && str_contains($request->url(), '/users?')  => Http::response(
+            in_array($key = strtok((string) ($request['email'] ?? $request['username']), '@'), ['p', 'd', 'x'], true) ? [['id' => "kc-{$key}"]] : [],
+        ),
+        default => Http::response(['id' => 'rol-patient', 'name' => 'patient']),
+    });
     Mail::fake();
     Storage::fake('local');
     $this->travelTo(CarbonImmutable::parse('2026-12-29 10:00:00', 'Europe/Amsterdam'));
@@ -151,10 +167,10 @@ it('gives per sale the patient, active delegates, open invitations apart and sta
     $bySale = collect($response->json('data'))->keyBy('sale.id');
 
     expect($bySale)->toHaveCount(2)
-        ->and($bySale[(string) $this->sale->id]['patient'])->toBe(['person_id' => $this->patient->id, 'name' => (string) $this->patient->name, 'permissions' => ['dossier', 'documents', 'messages'], 'can_act' => true])
+        ->and($bySale[(string) $this->sale->id]['patient'])->toBe(['person_id' => $this->patient->id, 'name' => (string) $this->patient->name, 'permissions' => ['dossier', 'documents', 'messages', 'financial'], 'can_act' => true])
         ->and($bySale[(string) $this->sale->id]['delegates'])->toBe([[
             'mandate_id' => $mandate->id, 'name' => 'Fictieve Gemachtigde', 'permissions' => ['dossier', 'documents'], 'can_act' => false,
-            'since'      => '2026-12-29T10:00:00+01:00', 'valid_until' => $mandate->valid_until->setTimezone('Europe/Amsterdam')->toIso8601String(),
+            'since'      => '2026-12-29T10:00:00+01:00', 'valid_until' => $mandate->valid_until?->setTimezone('Europe/Amsterdam')->toIso8601String(),
         ]])
         ->and($bySale[(string) $this->sale->id]['pending_invitations'])->toBe([])
         ->and($bySale[(string) $this->sale->id]['staff'])->toBe(['label' => 'Medewerker Privatescan'])
@@ -207,7 +223,7 @@ it('describes each event with source, time, holder, actor, action, outcome, obje
         'mandate_id'     => $mandate->id,
         'permissions'    => ['dossier', 'documents'],
         'can_act'        => false,
-        'valid_until'    => $mandate->valid_until->setTimezone('Europe/Amsterdam')->toIso8601String(),
+        'valid_until'    => $mandate->valid_until?->setTimezone('Europe/Amsterdam')->toIso8601String(),
     ]);
 });
 

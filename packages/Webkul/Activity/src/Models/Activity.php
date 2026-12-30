@@ -10,6 +10,7 @@ use App\Enums\PatientMessageSenderType;
 use App\Models\ActivityAction;
 use App\Models\Clinic;
 use App\Models\DocumentType;
+use App\Models\Inkoop\InkoopInvoice;
 use App\Models\Order;
 use App\Models\PatientMessage;
 use App\Models\PatientMessageCategory;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -337,6 +339,15 @@ class Activity extends Model implements ActivityContract
     }
 
     /**
+     * The purchase invoice (inkoopfactuur) this file activity holds, if any: also of type "Financieel", but never for
+     * patients (ticket PatientPortaal 29).
+     */
+    public function purchaseInvoice(): HasOne
+    {
+        return $this->hasOne(InkoopInvoice::class, 'activity_id');
+    }
+
+    /**
      * Category of a patient portal conversation (PATIENT_MESSAGE activity).
      */
     public function patientMessageCategory(): BelongsTo
@@ -513,10 +524,32 @@ class Activity extends Model implements ActivityContract
     /**
      * Central visibility rule: a document is only visible in the patient portal when its
      * document type has show_in_patient_portal = true, on top of existing publication/scope.
+     * A purchase invoice (inkoopfactuur) is never visible, also when published (ticket PatientPortaal 29).
      */
     public function scopeVisibleInPatientPortal(Builder $query): Builder
     {
-        return $query->whereHas('documentType', fn (Builder $q) => $q->where('show_in_patient_portal', true));
+        return $query->whereHas('documentType', fn (Builder $q) => $q->where('show_in_patient_portal', true))
+            ->whereDoesntHave('purchaseInvoice');
+    }
+
+    /**
+     * What a patient (or a delegate) can open or download: visible in the patient portal, or an own upload of the
+     * patient (also when that type is hidden). Publication is checked separately.
+     */
+    public function scopeVisibleOrOwnUploadInPatientPortal(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $visible) => $visible
+            ->where(fn (Builder $portal) => $portal->visibleInPatientPortal())
+            ->orWhereHas('documentType', fn (Builder $type) => $type->where('key', DocumentType::KEY_OWN_UPLOAD)));
+    }
+
+    /**
+     * Without documents of type "Financieel" (invoices, order confirmations): for a delegate without the financial right
+     * (ticket PatientPortaal 23). Activities without a type stay.
+     */
+    public function scopeWithoutFinancialDocuments(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('documentType', fn (Builder $q) => $q->where('key', DocumentType::KEY_FINANCIAL));
     }
 
     /**

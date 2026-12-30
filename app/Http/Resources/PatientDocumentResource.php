@@ -99,7 +99,7 @@ class PatientDocumentResource extends JsonResource
             'is_read'           => $seenAt !== null,
             'processing_status' => DocumentProcessingStatus::tryFrom((string) ($activity?->additional['processing_status'] ?? ''))?->toLink(),
             'rejection_reason'  => $activity?->additional['rejection_reason'] ?? null,
-            'type'              => $documentType ? ['id' => $documentType->id, 'label' => $documentType->name] : null,
+            'type'              => $documentType ? ['id' => $documentType->id, 'key' => $documentType->key, 'label' => $documentType->name] : null,
             'group'             => $group,
             'title'             => $title,
             'description'       => $description,

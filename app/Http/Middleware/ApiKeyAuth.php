@@ -94,6 +94,9 @@ class ApiKeyAuth
                         $request->attributes->set('keycloak_token_sub', $keycloakUserId);
                         // The account address, to check that a mandate invitation is accepted by the invited person.
                         $request->attributes->set('keycloak_token_email', (string) ($keycloakUser->getEmail() ?? ''));
+                        // False only when the userinfo says so; without the claim nothing is set.
+                        $verified = method_exists($keycloakUser, 'getRaw') ? ($keycloakUser->getRaw()['email_verified'] ?? null) : null;
+                        $request->attributes->set('keycloak_token_email_verified', is_bool($verified) ? $verified : null);
                     }
 
                     //                    Log::debug('ApiKeyAuth: valid Keycloak bearer token accepted');

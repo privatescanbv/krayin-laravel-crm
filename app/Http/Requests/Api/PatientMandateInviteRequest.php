@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api;
 
 use App\Http\Middleware\ResolvePatientPerson;
 use App\Services\PatientPortal\PatientSaleAccess;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,13 +34,15 @@ class PatientMandateInviteRequest extends FormRequest
             'name'          => ['required_without:contact_id', 'string', 'max:255'],
             'email'         => ['required_without:contact_id', 'string', 'email', 'max:255'],
             'purpose'       => ['required', 'string', 'max:500'],
-            'permissions'   => ['required', 'array', 'min:1'],
+            'permissions'   => ['required', 'array', 'min:1', function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_array($value) && in_array(PatientSaleAccess::SCOPE_FINANCIAL, $value, true) && ! in_array(PatientSaleAccess::SCOPE_DOSSIER, $value, true)) {
+                    $fail('Financiële gegevens kunnen alleen samen met het dossier worden gedeeld.');
+                }
+            }],
             'permissions.*' => ['string', 'distinct', Rule::in(PatientSaleAccess::SCOPES)],
             'can_act'       => ['sometimes', 'boolean'],
-            'valid_until'   => [
-                'nullable', 'date_format:Y-m-d', 'after:today',
-                'before_or_equal:'.now()->addMonths((int) config('patient_portal.mandates.max_months'))->toDateString(),
-            ],
+            // Optional and without a maximum (decision of 29-12): no end means until revoked. "today" in app.timezone.
+            'valid_until'   => ['nullable', 'date_format:Y-m-d', 'after:today'],
         ];
     }
 
@@ -52,12 +55,12 @@ class PatientMandateInviteRequest extends FormRequest
             'sale_id'       => ['description' => 'The one sale the recipient gets access to. Must be a sale of this patient.', 'example' => 101],
             'contact_id'    => ['description' => 'Address book contact to invite, instead of `name` and `email`.', 'example' => null],
             'name'          => ['description' => 'Name of the recipient.', 'example' => 'Fictieve Gemachtigde'],
-            'email'         => ['description' => 'Address of the recipient; the same as the address of their portal account.', 'example' => 'gemachtigde@example.com'],
+            'email'         => ['description' => 'Address of the recipient. With a portal account: the address of that account. Without one the CRM creates an account for it and mails the activation link with the invitation; the answer is the same in both cases.', 'example' => 'gemachtigde@example.com'],
             'purpose'       => ['description' => 'Why the patient gives access.', 'example' => 'Meekijken met mijn onderzoek'],
-            'permissions'   => ['description' => 'What the recipient can see: `dossier` (always useful: dates, status, forms, payment status), `documents`, `messages`.', 'example' => ['dossier', 'documents']],
-            'permissions.*' => ['description' => 'dossier, documents or messages.', 'example' => 'dossier'],
+            'permissions'   => ['description' => 'What the recipient can see: `dossier` (dates, status, appointments, forms), `documents`, `messages`, and `financial` (payment status and outstanding amount, and with `documents` also documents of type "Financieel"; only together with `dossier`, off unless given, read only).', 'example' => ['dossier', 'documents']],
+            'permissions.*' => ['description' => 'dossier, documents, messages or financial.', 'example' => 'dossier'],
             'can_act'       => ['description' => 'True: also upload documents and send messages, within the permissions. Default false (read only).', 'example' => false],
-            'valid_until'   => ['description' => 'Last day of the mandate (Y-m-d), at most and by default 12 months ahead.', 'example' => null],
+            'valid_until'   => ['description' => 'Optional last day of the mandate (Y-m-d, after today, no maximum); it ends at the end of that day in Europe/Amsterdam. Leave out for a mandate until it is revoked.', 'example' => null],
         ];
     }
 }

@@ -190,19 +190,39 @@ class CrmMailService
     }
 
     /**
-     * Invitation for a mandate (ticket PatientPortaal 23), without a copy in the CRM: the link holds the token.
+     * Invitation for a mandate (ticket PatientPortaal 23), without a copy in the CRM: the links hold the token and the
+     * activation. With $activationUrl (the CRM just made an account for the recipient) one mail with both links.
      */
-    public function sendMandateInvitation(PatientMandate $mandate, string $holderName, #[SensitiveParameter] string $acceptUrl): void
+    public function sendMandateInvitation(PatientMandate $mandate, string $holderName, #[SensitiveParameter] string $acceptUrl, #[SensitiveParameter] ?string $activationUrl = null): void
     {
         // The template renderer does not escape.
-        $rendered = $this->renderTemplate(EmailTemplateCode::PATIENT_MANDATE_INVITATION, [
-            'recipient_name'  => e($mandate->recipient_name),
-            'holder_name'     => e($holderName),
-            'accept_url'      => e($acceptUrl),
-            'link_valid_days' => (int) config('patient_portal.mandates.invitation_valid_days'),
-        ]);
+        $rendered = $this->renderTemplate(
+            $activationUrl === null ? EmailTemplateCode::PATIENT_MANDATE_INVITATION : EmailTemplateCode::PATIENT_MANDATE_INVITATION_NEW_ACCOUNT,
+            [
+                'recipient_name'  => e($mandate->recipient_name),
+                'holder_name'     => e($holderName),
+                'accept_url'      => e($acceptUrl),
+                'activation_url'  => e((string) $activationUrl),
+                'link_valid_days' => (int) config('patient_portal.mandates.invitation_valid_days'),
+            ],
+        );
 
         Mail::to($mandate->recipient_email)->send(new PatientMandateInvitationMail($rendered['subject'], $rendered['html']));
+    }
+
+    /**
+     * Periodic reminder to the patient of an active mandate (ticket PatientPortaal 23): who, since when, and a link to
+     * the portal. Neutral: no sale, product, purpose or document. Always sent (a security notice, not a notification),
+     * kept in the mail history of the person; without an address nothing is sent and only the person id is logged.
+     */
+    public function sendMandateReminder(PatientMandate $mandate): bool
+    {
+        return $this->sendToPersonTemplate($mandate->person, EmailTemplateCode::PATIENT_MANDATE_REMINDER, [
+            'holder_name'    => e((string) $mandate->person->name),
+            'recipient_name' => e($mandate->recipient_name),
+            'since'          => $mandate->accepted_at->setTimezone(config('app.timezone'))->format('d-m-Y'),
+            'portal_url'     => e(rtrim((string) config('services.portal.patient.web_url'), '/').config('patient_portal.mandates.overview_path')),
+        ], isNotify: false);
     }
 
     /**

@@ -138,7 +138,7 @@ it('gives the context of an own active Privatescan sale with the bearer on patie
         ->and(Arr::only($response->json('data'), ['department', 'type', 'status', 'is_closed', 'started_at', 'closed_at']))
         ->toBe(Arr::only($detail, ['department', 'type', 'status', 'is_closed', 'started_at', 'closed_at']))
         ->and($response->json('data.sale.label'))->toBe($detail['label'])
-        ->and($response->json('data.access'))->toBe(['relation' => 'self', 'scopes' => ['dossier', 'documents', 'messages']])
+        ->and($response->json('data.access'))->toBe(['relation' => 'self', 'scopes' => ['dossier', 'documents', 'messages', 'financial']])
         ->and($response->json('data.modules'))->toBe([
             ['id' => 'timeline', 'endpoint' => "/api/patient/me/sales/{$id}/timeline"],
             ['id' => 'appointments', 'endpoint' => "/api/patient/me/appointments?sale_id={$id}"],
@@ -268,10 +268,12 @@ it('grants no module or action outside the scopes, also when the feature is on (
         ->and(array_column($context['modules'], 'id'))->toBe($modules)
         ->and(array_column($context['actions'], 'id'))->toBe($actions);
 })->with([
-    'dossier only'   => [['dossier'], ['timeline', 'appointments', 'forms', 'payments', 'results', 'insurance', 'aftercare'], []],
-    'documents only' => [['documents'], ['documents'], ['upload_document']],
-    'messages only'  => [['messages'], ['messages'], ['start_conversation']],
-    'no scopes'      => [[], [], []],
+    'dossier only'   => [['dossier'], ['timeline', 'appointments', 'forms', 'results', 'insurance', 'aftercare'], []],
+    // Ticket 23: payments needs the financial right on top of the dossier.
+    'dossier and financial' => [['dossier', 'financial'], ['timeline', 'appointments', 'forms', 'payments', 'results', 'insurance', 'aftercare'], []],
+    'documents only'        => [['documents'], ['documents'], ['upload_document']],
+    'messages only'         => [['messages'], ['messages'], ['start_conversation']],
+    'no scopes'             => [[], [], []],
 ]);
 
 it('answers the same 404 for a sale of Q, an unknown and a non-numeric id (criterion 7)', function (string $route) {

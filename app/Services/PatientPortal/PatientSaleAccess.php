@@ -24,11 +24,17 @@ final readonly class PatientSaleAccess
     /** Read and start conversations about the sale. */
     public const SCOPE_MESSAGES = 'messages';
 
+    /**
+     * Read the payment status and outstanding amount, and (with documents) the documents of type "Financieel" (ticket
+     * PatientPortaal 23). Only together with dossier; read only, never paying or changing anything.
+     */
+    public const SCOPE_FINANCIAL = 'financial';
+
     /** All relations, in the order Scribe lists them. */
     public const RELATIONS = [self::RELATION_SELF, self::RELATION_DELEGATE];
 
     /** All scopes, in a fixed order. */
-    public const SCOPES = [self::SCOPE_DOSSIER, self::SCOPE_DOCUMENTS, self::SCOPE_MESSAGES];
+    public const SCOPES = [self::SCOPE_DOSSIER, self::SCOPE_DOCUMENTS, self::SCOPE_MESSAGES, self::SCOPE_FINANCIAL];
 
     /** @var list<string> */
     public array $scopes;
@@ -53,6 +59,23 @@ final readonly class PatientSaleAccess
     public function allows(string $scope): bool
     {
         return in_array($scope, $this->scopes, true);
+    }
+
+    /**
+     * Payment status, outstanding amount and the payments module.
+     */
+    public function allowsFinancial(): bool
+    {
+        return $this->allows(self::SCOPE_FINANCIAL);
+    }
+
+    /**
+     * Documents of type "Financieel" (DocumentType::KEY_FINANCIAL) need both the documents and the financial scope: in
+     * the list, the counts, the timeline, message attachments and a direct download.
+     */
+    public function allowsFinancialDocuments(): bool
+    {
+        return $this->allows(self::SCOPE_DOCUMENTS) && $this->allows(self::SCOPE_FINANCIAL);
     }
 
     /**

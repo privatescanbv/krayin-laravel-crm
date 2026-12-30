@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Services\PatientPortal\PatientMandateService;
 use App\Services\PersonDuplicateCacheService;
 use App\Services\PersonKeycloakService;
 use Illuminate\Support\Facades\Config;
@@ -203,6 +204,12 @@ class PersonObserver
 
         $person->keycloak_user_id = null;
         $person->is_active = false;
+
+        // DB::table() skips model events, so explicitly: mandates the patient gave end for good (ticket PatientPortaal
+        // 23). After a delete they are gone with the person (cascade).
+        if ($reason !== 'deleted') {
+            app(PatientMandateService::class)->endAllGivenBy($person);
+        }
 
         Log::info('Person portal account deleted', [
             'person_id' => $person->id,

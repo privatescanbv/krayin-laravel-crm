@@ -3,8 +3,10 @@
 namespace App\Actions\Persons;
 
 use App\Enums\PortalRevocationReason;
+use App\Services\PatientPortal\PatientMandateService;
 use App\Services\PersonKeycloakService;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Webkul\Activity\Repositories\ActivityRepository;
 use Webkul\Contact\Models\Person;
@@ -13,7 +15,8 @@ class DeletePortalAccountAction
 {
     public function __construct(
         protected PersonKeycloakService $personKeycloakService,
-        protected ActivityRepository $activityRepository
+        protected ActivityRepository $activityRepository,
+        private readonly PatientMandateService $patientMandateService,
     ) {}
 
     /**
@@ -43,17 +46,22 @@ class DeletePortalAccountAction
             return $result;
         }
 
-        Person::withoutEvents(function () use ($person, $deactivatePerson) {
-            $attributes = [
-                'keycloak_user_id' => null,
-                'password'         => null,
-            ];
+        DB::transaction(function () use ($person, $deactivatePerson) {
+            Person::withoutEvents(function () use ($person, $deactivatePerson) {
+                $attributes = [
+                    'keycloak_user_id' => null,
+                    'password'         => null,
+                ];
 
-            if ($deactivatePerson) {
-                $attributes['is_active'] = false;
-            }
+                if ($deactivatePerson) {
+                    $attributes['is_active'] = false;
+                }
 
-            $person->forceFill($attributes)->save();
+                $person->forceFill($attributes)->save();
+            });
+
+            // Without model events, so explicitly: mandates the patient gave end for good (ticket PatientPortaal 23).
+            $this->patientMandateService->endAllGivenBy($person);
         });
 
         // Create audit trail activity

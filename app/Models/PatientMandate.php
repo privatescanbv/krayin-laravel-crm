@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\EncryptedString;
+use App\Casts\UtcDateTime;
 use App\Enums\PatientMandateStatus;
 use App\Services\PatientPortal\PatientSaleAccess;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,7 +27,7 @@ class PatientMandate extends Model
     protected $fillable = [
         'person_id', 'sales_lead_id', 'recipient_person_id', 'address_book_contact_id', 'recipient_name', 'recipient_email',
         'purpose', 'permissions', 'can_act', 'token_hash', 'invitation_expires_at', 'valid_until',
-        'accepted_at', 'declined_at', 'cancelled_at', 'revoked_at',
+        'accepted_at', 'declined_at', 'cancelled_at', 'revoked_at', 'last_reminded_at',
     ];
 
     protected $hidden = ['token_hash'];
@@ -36,11 +37,13 @@ class PatientMandate extends Model
         'permissions'           => 'array',
         'can_act'               => 'boolean',
         'invitation_expires_at' => 'immutable_datetime',
-        'valid_until'           => 'immutable_datetime',
+        // Optional end (null: until revoked) and the last reminder, both stored in UTC.
+        'valid_until'           => UtcDateTime::class,
         'accepted_at'           => 'immutable_datetime',
         'declined_at'           => 'immutable_datetime',
         'cancelled_at'          => 'immutable_datetime',
         'revoked_at'            => 'immutable_datetime',
+        'last_reminded_at'      => UtcDateTime::class,
     ];
 
     public function person(): BelongsTo
@@ -64,7 +67,7 @@ class PatientMandate extends Model
             $this->cancelled_at !== null                                               => PatientMandateStatus::Cancelled,
             $this->declined_at !== null                                                => PatientMandateStatus::Declined,
             $this->revoked_at !== null                                                 => PatientMandateStatus::Revoked,
-            $this->valid_until->isPast()                                               => PatientMandateStatus::Expired,
+            $this->valid_until?->isPast() === true                                     => PatientMandateStatus::Expired,
             $this->accepted_at === null && $this->invitation_expires_at->isPast()      => PatientMandateStatus::Expired,
             $this->accepted_at === null                                                => PatientMandateStatus::Pending,
             default                                                                    => PatientMandateStatus::Active,
@@ -77,12 +80,12 @@ class PatientMandate extends Model
     }
 
     /**
-     * Pending or active, the same rule as {@see self::status()}.
+     * Pending or active, the same rule as {@see self::status()}. Without `valid_until` a mandate runs until it is revoked.
      */
     public function scopeOpen(Builder $query): void
     {
         $query->whereNull(['cancelled_at', 'declined_at', 'revoked_at'])
-            ->where('valid_until', '>', now())
+            ->where(fn (Builder $end) => $end->whereNull('valid_until')->orWhere('valid_until', '>', now('UTC')->format('Y-m-d H:i:s')))
             ->where(fn (Builder $phase) => $phase->whereNotNull('accepted_at')->orWhere('invitation_expires_at', '>', now()));
     }
 

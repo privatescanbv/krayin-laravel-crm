@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Enums\PatientMessageSenderType;
 use App\Http\Middleware\AuthorizePatientMandate;
+use App\Models\DocumentType;
 use App\Models\PatientMessage;
 use App\Services\PatientPortal\PatientSaleAccess;
 use App\Support\PatientPortal\SaleLink;
@@ -16,13 +17,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class PatientMessageResource extends JsonResource
 {
     /**
-     * Attachments of a message; download via GET documents/{id}/download.
+     * Attachments of a message; download via GET documents/{id}/download. A delegate sees them only with the documents
+     * scope, and attachments of type "Financieel" only with the financial right as well (ticket PatientPortaal 23). A
+     * purchase invoice is never an attachment for the patient (ticket PatientPortaal 29).
      *
      * @return list<array{id: int, file_name: string, download_url: string}>
      */
     public static function attachmentsOf(PatientMessage $message): array
     {
-        if (AuthorizePatientMandate::mandate(request())?->access()->allows(PatientSaleAccess::SCOPE_DOCUMENTS) === false) {
+        $access = AuthorizePatientMandate::access(request());
+
+        if (! $access->allows(PatientSaleAccess::SCOPE_DOCUMENTS)
+            || $message->attachmentActivity?->purchaseInvoice !== null
+            || (! $access->allowsFinancialDocuments() && $message->attachmentActivity?->documentType?->key === DocumentType::KEY_FINANCIAL)) {
             return [];
         }
 

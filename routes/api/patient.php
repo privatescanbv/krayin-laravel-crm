@@ -18,6 +18,8 @@ use App\Http\Controllers\Api\PatientNotificationController;
 use App\Http\Controllers\Api\PatientPasswordController;
 use App\Http\Controllers\Api\PatientPreferenceController;
 use App\Http\Controllers\Api\PatientSalesController;
+use App\Http\Controllers\Api\PatientShareController;
+use App\Http\Controllers\Api\PatientShareLinkController;
 use App\Http\Controllers\Api\PersonActivityController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +42,19 @@ Route::post('patient/forgot-password', [PatientForgotPasswordController::class, 
 Route::post('patient/password/reset', [PatientPasswordController::class, 'resetByToken'])
     ->middleware('throttle:patient-forgot-password')
     ->name('api.patient.password.reset-by-token');
+
+/*
+| Recipient of a share (ticket PatientPortaal 26): no account and no login, a link token plus a one-time code. Called by
+| the server of the patient portal with the API key only: the path is outside api/patient/*, so ApiKeyAuth refuses a
+| Bearer token. POST everywhere: link token, code and access token stay out of URLs and logs.
+*/
+Route::prefix('share-links')->name('api.share-links.')->group(function (): void {
+    Route::post('code', [PatientShareLinkController::class, 'code'])->name('code');
+    Route::post('verify', [PatientShareLinkController::class, 'verify'])->name('verify');
+    Route::post('documents', [PatientShareLinkController::class, 'documents'])->name('documents.index');
+    Route::post('documents/{documentId}/view', [PatientShareLinkController::class, 'view'])->whereNumber('documentId')->name('documents.view');
+    Route::post('documents/{documentId}/download', [PatientShareLinkController::class, 'download'])->whereNumber('documentId')->name('documents.download');
+});
 
 /*
 | Logged-in patient routes, registered twice with the same controllers (ticket PatientPortaal 04):
@@ -186,6 +201,14 @@ Route::prefix('patient/me')
         // Current access and access history (ticket PatientPortaal 25): the patient only, never for a delegate.
         Route::get('access', [PatientAccessController::class, 'index'])->name('access.index');
         Route::get('access-history', [PatientAccessController::class, 'history'])->name('access-history.index');
+
+        // Shares (ticket PatientPortaal 26): the patient only, never with the API key and never for a delegate.
+        Route::middleware('patient.bearer')->group(function (): void {
+            Route::get('shares', [PatientShareController::class, 'index'])->name('shares.index');
+            Route::post('shares', [PatientShareController::class, 'store'])->name('shares.store');
+            Route::get('shares/{shareId}', [PatientShareController::class, 'show'])->name('shares.show');
+            Route::post('shares/{shareId}/revoke', [PatientShareController::class, 'revoke'])->name('shares.revoke');
+        });
 
         Route::get('address-book', [PatientAddressBookController::class, 'index'])->name('address-book.index');
         Route::post('address-book', [PatientAddressBookController::class, 'store'])->name('address-book.store');

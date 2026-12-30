@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Privatescan CRM API Documentation",
-        "_postman_id": "ba65f53d-160d-4870-8c9e-6029f77b2b56",
+        "_postman_id": "c0ed5a81-d624-4510-82a9-8042afdd44da",
         "description": "",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -116,7 +116,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "e68f489c-822e-4a31-b32a-862d1939051b"
+                                    "value": "bd8fdf8f-85e2-4db1-b56e-1d4711b0e16a"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -124,7 +124,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "37"
+                                    "value": "54"
                                 }
                             ],
                             "code": 401,
@@ -1040,7 +1040,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "bdc5b4cd-f309-4e91-abe2-eec2b09cef7f"
+                                    "value": "0fc0336f-9275-4c05-a40e-41785888ee4d"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1048,7 +1048,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "38"
+                                    "value": "55"
                                 }
                             ],
                             "code": 401,
@@ -1224,7 +1224,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "33a1ed1a-5da6-4acf-8f88-de418ea5cb87"
+                                    "value": "4d030a1d-9e10-469a-ba57-e970d10d7d33"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1232,7 +1232,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "42"
+                                    "value": "59"
                                 }
                             ],
                             "code": 401,
@@ -1489,7 +1489,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "76daff93-0bd3-4eed-801c-8c6a78d125bf"
+                                    "value": "403ce884-2551-49ab-8f33-890de1bf693d"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1497,7 +1497,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "41"
+                                    "value": "58"
                                 }
                             ],
                             "code": 401,
@@ -1550,7 +1550,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "1f6c98ca-9b52-4c1d-b28c-c9c68ad982c0"
+                                    "value": "830eda21-db40-48a6-898a-396843003517"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1558,7 +1558,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "40"
+                                    "value": "57"
                                 }
                             ],
                             "code": 401,
@@ -1639,7 +1639,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "79f8d290-cc3d-46f8-8d5b-8ab58ad2d3bd"
+                                    "value": "6e7e302d-b567-4a22-9fe2-be44a5d27534"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -1647,7 +1647,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "39"
+                                    "value": "56"
                                 }
                             ],
                             "code": 401,
@@ -1686,7 +1686,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"type\":\"meeting\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 01:26:58\"}"
+                            "raw": "{\"type\":\"note\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 02:19:08\"}"
                         },
                         "description": ""
                     },
@@ -1850,7 +1850,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"level\":\"critical\",\"count\":27,\"app\":\"n\"}"
+                            "raw": "{\"level\":\"warning\",\"count\":27,\"app\":\"n\"}"
                         },
                         "description": "Recipients come from this app's FAILED_JOBS_ALERT_EMAIL, so callers cannot choose\naddresses or content.\n\nProtected by X-API-KEY (service-to-service)."
                     },
@@ -2726,13 +2726,13 @@
                                 {
                                     "key": "actor_category",
                                     "value": "delegate",
-                                    "description": "Optional: patient, delegate, staff.",
+                                    "description": "Optional: patient, delegate, staff, share_recipient.",
                                     "disabled": false
                                 },
                                 {
                                     "key": "action",
                                     "value": "viewed",
-                                    "description": "Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation.",
+                                    "description": "Optional: invitation, mandate_granted, mandate_revoked, mandate_changed, viewed, downloaded, changed, impersonation, share_granted, share_revoked, share_code, share_opened.",
                                     "disabled": false
                                 },
                                 {
@@ -3353,7 +3353,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "9e5dcf96-09ef-4c41-bee0-9b0eb384aae1"
+                                    "value": "3d6ba057-80f4-4141-83b9-418531f4e1d4"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3361,7 +3361,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "35"
+                                    "value": "52"
                                 }
                             ],
                             "code": 401,
@@ -3515,7 +3515,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "eff3554b-1d09-44f8-b920-0077562f5674"
+                                    "value": "23c6f7ae-2c1b-4874-a2cc-de5a6786ffe2"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3523,7 +3523,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "33"
+                                    "value": "50"
                                 }
                             ],
                             "code": 401,
@@ -3756,7 +3756,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "44f118a9-1702-4fe1-b293-62d87bd451dc"
+                                    "value": "a7137b86-5134-4dd3-b463-a828c670b9f1"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -3764,7 +3764,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "29"
+                                    "value": "46"
                                 }
                             ],
                             "code": 401,
@@ -4166,7 +4166,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4233,7 +4233,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"married_name\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"date_of_birth\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4346,7 +4346,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4413,7 +4413,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"lastname_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"date_of_birth\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4613,7 +4613,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "c3d946b4-e757-49bb-a6b5-425f33425d77"
+                                    "value": "9fe66e3c-5ce6-40a2-87ea-d7b607b3ec7a"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -4621,7 +4621,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "34"
+                                    "value": "51"
                                 }
                             ],
                             "code": 401,
@@ -5039,7 +5039,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "52d2fc08-46dc-438f-add0-36cfae0dab34"
+                                    "value": "5994c53c-a96b-4e85-b7a7-309092672ac9"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5047,7 +5047,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "32"
+                                    "value": "49"
                                 }
                             ],
                             "code": 401,
@@ -5420,7 +5420,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "fbb07b82-a0cb-43a6-be61-4c040f4f6bc9"
+                                    "value": "90ec8eaa-1a25-405f-85aa-1cfb97494aa9"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -5428,7 +5428,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "28"
+                                    "value": "45"
                                 }
                             ],
                             "code": 401,
@@ -6508,7 +6508,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "694edaa0-db3b-4a97-8622-8e0d68610e7d"
+                                    "value": "0fed925f-422a-44b3-8be1-da5788dc9d96"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -6516,7 +6516,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "36"
+                                    "value": "53"
                                 }
                             ],
                             "code": 401,
@@ -8021,7 +8021,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "d7af9a2e-5cea-43fe-8a69-68742b2a5ec0"
+                                    "value": "03917d32-4f34-4ea7-b3e5-d11d8ec90518"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8029,7 +8029,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "31"
+                                    "value": "48"
                                 }
                             ],
                             "code": 401,
@@ -8296,7 +8296,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "4b315cbb-2a95-4de7-af55-08f68581ee98"
+                                    "value": "de54a49a-cd1e-4c2f-ae8f-94726a4f6811"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8304,7 +8304,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "27"
+                                    "value": "44"
                                 }
                             ],
                             "code": 401,
@@ -8564,7 +8564,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "b7277fa7-f5eb-4cca-bc96-9e238856e8d9"
+                                    "value": "1b6ea5a7-f763-4cb9-bb8a-b346f81f8bab"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8572,7 +8572,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "30"
+                                    "value": "47"
                                 }
                             ],
                             "code": 401,
@@ -8623,7 +8623,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:26:58\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T02:19:08\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -8698,7 +8698,7 @@
                                 },
                                 {
                                     "key": "x-request-id",
-                                    "value": "1788e61f-dd10-40b3-a8f7-67eecb6386d1"
+                                    "value": "79e57704-4f9b-4bfa-8d71-6ab1e81e278b"
                                 },
                                 {
                                     "key": "x-ratelimit-limit",
@@ -8706,7 +8706,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "26"
+                                    "value": "43"
                                 }
                             ],
                             "code": 401,
@@ -8757,7 +8757,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T01:26:58\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T02:19:08\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -9527,6 +9527,489 @@
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
                             "name": "Unknown or non-numeric sale, or a sale of another patient"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Patient share links",
+            "description": "",
+            "item": [
+                {
+                    "name": "Ask for a one-time code for a share link.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/share-links\/code",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/share-links\/code"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"token\":\"fictief-linktoken-64-tekens\"}"
+                        },
+                        "description": "The code (6 digits, valid 10 minutes, single use) goes only to the address the patient shared with; an address in\nthe request is ignored. The answer is always the same 202, also for an unknown, revoked or expired link, so it\nnever tells whether a link exists or shows document names. A new code makes the previous one invalid. Max 5\nrequests per link per hour (429)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 202,
+                            "body": "{\"message\":\"Als deze link geldig is, is er een code verstuurd naar het e-mailadres waarmee is gedeeld.\"}",
+                            "name": "Always, when the link works the code is mailed"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\",\"message\":\"This endpoint requires a valid X-API-KEY\"}",
+                            "name": "No API key (a Bearer token is not accepted)"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"message\":\"U hebt te vaak een code aangevraagd. Probeer het over een uur opnieuw.\"}",
+                            "name": "More than 5 requests for this link in an hour"
+                        }
+                    ]
+                },
+                {
+                    "name": "Check the one-time code and get an access token.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/share-links\/verify",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/share-links\/verify"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"token\":\"fictief-linktoken-64-tekens\",\"code\":\"123456\"}"
+                        },
+                        "description": "The access token is valid 30 minutes (never beyond the end of the share) and replaces an earlier one; the code is\nthen used. A wrong, used or expired code gives the same 422; after 5 wrong attempts the code stops working and a\nnew code is needed. An unknown, revoked or expired link: 404."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"access_token\":\"fictief-toegangstoken-64-tekens\",\"access_expires_at\":\"2027-01-04T10:30:00+01:00\",\"valid_until\":\"2027-01-11T10:00:00+01:00\",\"actions\":[\"view\",\"download\"]}}",
+                            "name": "Correct code"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, revoked or expired link"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.\",\"errors\":{\"code\":[\"De code is onjuist, al gebruikt of verlopen. Vraag een nieuwe code aan.\"]}}",
+                            "name": "Wrong, used or expired code, or too many attempts"
+                        }
+                    ]
+                },
+                {
+                    "name": "The shared documents the recipient can open now.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/share-links\/documents",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/share-links\/documents"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"access_token\":\"fictief-toegangstoken-64-tekens\"}"
+                        },
+                        "description": "Only the documents of this share that are still published and of an allowed type; nothing else of the patient or\nthe dossier. `view_url` and `download_url` are POST routes with the access token in the body; `download_url` is\nnull without the download action."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"id\":456,\"title\":\"MRI-verslag\",\"file_name\":\"mri-verslag.pdf\",\"mime_type\":\"application\/pdf\",\"size\":245678,\"view_url\":\"https:\/\/crm.example.test\/api\/share-links\/documents\/456\/view\",\"download_url\":\"https:\/\/crm.example.test\/api\/share-links\/documents\/456\/download\"}],\"meta\":{\"from\":\"Fictieve Pati\u00ebnt\",\"actions\":[\"view\",\"download\"],\"valid_until\":\"2027-01-11T10:00:00+01:00\"}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown or expired access token, or a revoked or expired share"
+                        }
+                    ]
+                },
+                {
+                    "name": "Open a shared document inline (Content-Disposition inline).",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/share-links\/documents\/:documentId\/view",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/share-links\/documents\/:documentId\/view",
+                            "variable": [
+                                {
+                                    "id": "documentId",
+                                    "key": "documentId",
+                                    "value": 456,
+                                    "description": "The document id of POST share-links\/documents."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"access_token\":\"fictief-toegangstoken-64-tekens\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Not in this share, no longer published or allowed, or access ended"
+                        }
+                    ]
+                },
+                {
+                    "name": "Download a shared document (Content-Disposition attachment); only with the download action.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/share-links\/documents\/:documentId\/download",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/share-links\/documents\/:documentId\/download",
+                            "variable": [
+                                {
+                                    "id": "documentId",
+                                    "key": "documentId",
+                                    "value": 456,
+                                    "description": "The document id of POST share-links\/documents."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"access_token\":\"fictief-toegangstoken-64-tekens\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Forbidden\"}",
+                            "name": "The share does not allow download (recorded as refused)"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Not in this share, no longer published or allowed, or access ended"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Patient shares",
+            "description": "",
+            "item": [
+                {
+                    "name": "Shares the patient made, newest first, including revoked and expired ones.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/shares",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Page number. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15",
+                                    "description": "Items per page (max 100). Default: 15. Het veld value moet minimaal 1 zijn. Het veld value mag niet groter zijn dan 100.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "active",
+                                    "description": "Optional: active, revoked, expired.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sale_id",
+                                    "value": "101",
+                                    "description": "Optional: only shares with a document of this sale. Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "document_id",
+                                    "value": "456",
+                                    "description": "Optional: only shares of this document (id of GET documents). Het veld value moet minimaal 1 zijn.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/shares?page=1&per_page=15&status=active&sale_id=101&document_id=456"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "A share gives a self-chosen recipient view (and optionally download) of single documents, without an account. Which\ndocuments can be shared: `GET documents`, field `is_shareable` (now only published reports, type key `report`).\nPer document `available` is false once it can no longer be opened through the share (publication or type\nwithdrawn, file deleted); the share and its history stay.\n\nInternal deeplink versus share link: the `download_url` of `GET documents` is a normal link for someone who already\nhas access (the patient, or a delegate within the mandate); it creates no share and no right, and another patient\ngets 404. A share link (in the invitation mail) points to the right of one recipient and only works through the\n`share-links` routes with a one-time code."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"id\":31,\"recipient\":{\"name\":\"Fictieve Huisarts\",\"email\":\"huisarts@example.com\",\"contact_id\":null},\"purpose\":\"Bespreken bij de huisarts\",\"purpose_unreadable\":false,\"actions\":[\"view\",\"download\"],\"documents\":[{\"id\":456,\"label\":\"MRI-verslag\",\"sale_id\":101,\"available\":true},{\"id\":457,\"label\":\"Onderzoeksrapport\",\"sale_id\":101,\"available\":true}],\"granted_at\":\"2027-01-04T10:00:00+01:00\",\"confirmed_at\":\"2027-01-04T10:00:00+01:00\",\"valid_until\":\"2027-01-11T10:00:00+01:00\",\"status\":\"active\",\"status_label\":\"Actief\",\"revoked_at\":null}],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":1}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[],\"meta\":{\"current_page\":1,\"per_page\":15,\"total\":0}}",
+                            "name": "Success (empty)"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\"}",
+                            "name": "No bearer token (an API key is not accepted)"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The selected status is invalid.\",\"errors\":{\"status\":[\"The selected status is invalid.\"]}}",
+                            "name": "Unknown status"
+                        }
+                    ]
+                },
+                {
+                    "name": "Share one or more documents with a self-chosen recipient.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/shares",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/shares"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"document_ids\":[456],\"name\":\"Fictieve Huisarts\",\"email\":\"huisarts@example.com\",\"purpose\":\"Bespreken bij de huisarts\",\"actions\":[\"view\"],\"confirmed\":true}"
+                        },
+                        "description": "Only documents with `is_shareable` true in `GET documents` (published reports of this patient); anything else, also\nby a direct call (not published, hidden type, other type, own upload, purchase invoice, document of another\npatient, unknown id) gives 422 on `document_ids.N`. The recipient can be anyone (GP, specialist, partner, family\nmember); no portal account is made. The recipient gets a neutral mail (no title, type or number of documents) with\na link that works until `valid_until`; opening it needs a one-time code mailed to the same address.\n\nIdempotent: the same request (same recipient address, documents and actions, and the same `valid_until` when given)\nwhile that share is active returns it with 200, without a second mail. Max 20 documents per share and 10 new shares\nper day.\n\nContract of the portal page (built by the supplier): the mail links to `{portal web_url}\/gedeeld?token=\u2026`\n(path configurable). That page posts the token to `POST share-links\/code`, asks the recipient for the code, posts\nboth to `POST share-links\/verify` and then uses the access token for the documents. Viewing cannot prevent a\nrecipient from saving what is shown; downloaded files cannot be taken back after a revoke."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":31,\"recipient\":{\"name\":\"Fictieve Huisarts\",\"email\":\"huisarts@example.com\",\"contact_id\":null},\"purpose\":\"Bespreken bij de huisarts\",\"purpose_unreadable\":false,\"actions\":[\"view\",\"download\"],\"documents\":[{\"id\":456,\"label\":\"MRI-verslag\",\"sale_id\":101,\"available\":true},{\"id\":457,\"label\":\"Onderzoeksrapport\",\"sale_id\":101,\"available\":true}],\"granted_at\":\"2027-01-04T10:00:00+01:00\",\"confirmed_at\":\"2027-01-04T10:00:00+01:00\",\"valid_until\":\"2027-01-11T10:00:00+01:00\",\"status\":\"active\",\"status_label\":\"Actief\",\"revoked_at\":null}}",
+                            "name": "Same request for an active share: that share, no second mail"
+                        },
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"id\":31,\"recipient\":{\"name\":\"Fictieve Huisarts\",\"email\":\"huisarts@example.com\",\"contact_id\":null},\"purpose\":\"Bespreken bij de huisarts\",\"purpose_unreadable\":false,\"actions\":[\"view\",\"download\"],\"documents\":[{\"id\":456,\"label\":\"MRI-verslag\",\"sale_id\":101,\"available\":true},{\"id\":457,\"label\":\"Onderzoeksrapport\",\"sale_id\":101,\"available\":true}],\"granted_at\":\"2027-01-04T10:00:00+01:00\",\"confirmed_at\":\"2027-01-04T10:00:00+01:00\",\"valid_until\":\"2027-01-11T10:00:00+01:00\",\"status\":\"active\",\"status_label\":\"Actief\",\"revoked_at\":null}}",
+                            "name": "Shared"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"error\":\"Unauthorized\"}",
+                            "name": "No bearer token (an API key is not accepted)"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Dit document kan niet worden gedeeld.\",\"errors\":{\"document_ids.1\":[\"Dit document kan niet worden gedeeld.\"]}}",
+                            "name": "Document that cannot be shared"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Bevestig dat u deze documenten wilt delen.\",\"errors\":{\"confirmed\":[\"Bevestig dat u deze documenten wilt delen.\"]}}",
+                            "name": "Not confirmed"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.\",\"errors\":{\"valid_until\":[\"Kies een einddatum van vandaag tot uiterlijk 7 dagen vanaf nu.\"]}}",
+                            "name": "End beyond 7 days or in the past"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"message\":\"U hebt vandaag het maximale aantal keren gedeeld.\"}",
+                            "name": "Too many shares today"
+                        }
+                    ]
+                },
+                {
+                    "name": "One share of the patient.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/shares\/:shareId",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/shares\/:shareId",
+                            "variable": [
+                                {
+                                    "id": "shareId",
+                                    "key": "shareId",
+                                    "value": 31,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":31,\"recipient\":{\"name\":\"Fictieve Huisarts\",\"email\":\"huisarts@example.com\",\"contact_id\":null},\"purpose\":\"Bespreken bij de huisarts\",\"purpose_unreadable\":false,\"actions\":[\"view\",\"download\"],\"documents\":[{\"id\":456,\"label\":\"MRI-verslag\",\"sale_id\":101,\"available\":true}],\"granted_at\":\"2027-01-04T10:00:00+01:00\",\"confirmed_at\":\"2027-01-04T10:00:00+01:00\",\"valid_until\":\"2027-01-11T10:00:00+01:00\",\"status\":\"active\",\"status_label\":\"Actief\",\"revoked_at\":null}}",
+                            "name": "Success"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, or a share of another patient"
+                        }
+                    ]
+                },
+                {
+                    "name": "Revoke a share at once: the link, an open code and current access stop working. Files the recipient already\ndownloaded cannot be taken back. Repeating gives the same answer without a new logbook record.",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/patient\/me\/shares\/:shareId\/revoke",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/shares\/:shareId\/revoke",
+                            "variable": [
+                                {
+                                    "id": "shareId",
+                                    "key": "shareId",
+                                    "value": 31,
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":31,\"recipient\":{\"name\":\"Fictieve Huisarts\",\"email\":\"huisarts@example.com\",\"contact_id\":null},\"purpose\":\"Bespreken bij de huisarts\",\"purpose_unreadable\":false,\"actions\":[\"view\",\"download\"],\"documents\":[{\"id\":456,\"label\":\"MRI-verslag\",\"sale_id\":101,\"available\":true}],\"granted_at\":\"2027-01-04T10:00:00+01:00\",\"confirmed_at\":\"2027-01-04T10:00:00+01:00\",\"valid_until\":\"2027-01-11T10:00:00+01:00\",\"status\":\"revoked\",\"status_label\":\"Ingetrokken\",\"revoked_at\":\"2027-01-05T09:00:00+01:00\"}}",
+                            "name": "Revoked"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "Unknown, or a share of another patient"
                         }
                     ]
                 }

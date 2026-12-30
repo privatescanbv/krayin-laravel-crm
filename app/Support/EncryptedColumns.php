@@ -16,6 +16,7 @@ final class EncryptedColumns
         'gvl_form_answers'       => ['answers'],
         'insurance_histories'    => ['old_value', 'new_value'],
         'patient_mandates'       => ['purpose'],
+        'patient_shares'         => ['purpose'],
         'orders'                 => ['insurance_reimbursement'],
     ];
 }

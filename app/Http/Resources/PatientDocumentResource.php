@@ -107,6 +107,7 @@ class PatientDocumentResource extends JsonResource
             'mime_type'         => (string) $mimeType,
             'size'              => $size,
             'download_url'      => self::downloadUrl($request, (int) $file->id),
+            'is_shareable'      => (bool) ($payload['is_shareable'] ?? false),
             'created_at'        => $file->created_at?->toISOString(),
         ];
     }

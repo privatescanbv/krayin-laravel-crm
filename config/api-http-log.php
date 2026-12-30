@@ -87,6 +87,16 @@ return [
         'api.patient.me.address-book.index'                  => ['name', 'email'],
         'api.patient.me.address-book.store'                  => ['name', 'email'],
         'api.patient.me.address-book.update'                 => ['name', 'email'],
+        // Shares (ticket 26): recipient, purpose, document titles, link token, code and access token.
+        'api.patient.me.shares.index'                        => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.patient.me.shares.store'                        => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.patient.me.shares.show'                         => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.patient.me.shares.revoke'                       => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.share-links.code'                               => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.share-links.verify'                             => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.share-links.documents.index'                    => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.share-links.documents.view'                     => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
+        'api.share-links.documents.download'                 => ['name', 'email', 'purpose', 'label', 'title', 'file_name', 'code', 'access_token', 'token'],
         // Login address change (ticket 30): the new address; token and password are redacted everywhere.
         'api.patient.me.email-change-requests.store'         => ['new_email'],
         'api.patient.me.email-change-requests.current'       => ['new_email'],

@@ -265,6 +265,24 @@ HTML,
 HTML,
             ],
 
+            // ── Patiënt: documenten gedeeld met een zelfgekozen ontvanger ──────────
+            // Variables: recipient_name, holder_name, open_url, valid_until. Bewust zonder titel, type, aantal of medische tekst.
+            [
+                'name'        => 'Patiënt documenten gedeeld',
+                'code'        => EmailTemplateCode::PATIENT_SHARE_INVITATION->value,
+                'type'        => $patient,
+                'language'    => $nl,
+                'departments' => $allDepartments,
+                'subject'     => 'Er is iets met u gedeeld via het patiëntportaal',
+                'content'     => <<<'HTML'
+<p>Beste {{ recipient_name }},</p>
+<p>{{ holder_name }} heeft via het patiëntportaal iets met u gedeeld.</p>
+<p><a href="{{ open_url }}">Bekijk wat er met u is gedeeld</a></p>
+<p>Na het openen van de link ontvangt u een code op dit e-mailadres. De link werkt tot en met {{ valid_until }} en is alleen voor u bedoeld. Kent u de afzender niet? Dan kunt u deze e-mail negeren.</p>
+<p>Met vriendelijke groet,<br>Privatescan / Herniapoli</p>
+HTML,
+            ],
+
             // ── Patiënt: nieuw loginadres bevestigen (naar het nieuwe adres) ───────
             // Variables: person_name, verify_url, link_valid_hours
             [

@@ -15,6 +15,7 @@ enum EmailTemplateCode: string
     case PATIENT_MANDATE_INVITATION = 'patient-mandate-invitation';
     case PATIENT_MANDATE_INVITATION_NEW_ACCOUNT = 'patient-mandate-invitation-new-account';
     case PATIENT_MANDATE_REMINDER = 'patient-mandate-reminder';
+    case PATIENT_SHARE_INVITATION = 'patient-share-invitation';
     case PATIENT_EMAIL_CHANGE_CONFIRMATION = 'patient-email-change-confirmation';
     case PATIENT_EMAIL_CHANGED_NOTICE = 'patient-email-changed-notice';
     case CRM_FORGOT_PASSWORD = 'crm-forgot-password';

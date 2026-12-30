@@ -111,5 +111,5 @@ it('has the approval fields of supplier and PO and the no-go-live rule in the ma
     expect(contractMatrix())
         ->toContain('| Leverancier patiëntenportaal |', '| Product owner |')
         ->toContain('Geen livegang zolang een akkoordveld leeg is of een kritieke externe afhankelijkheid (§4) onbevestigd is.')
-        ->toContain('APPT-005', 'TRJ-006', 'FIN-003', 'DOC-006', 'buiten MVP volgens B04', 'Open besluit opdrachtgever');
+        ->toContain('APPT-005', 'TRJ-006', 'FIN-003', 'DOC-006', 'buiten MVP volgens B04', '**In de eerste versie (MVP)**, besluit opdrachtgever');
 });

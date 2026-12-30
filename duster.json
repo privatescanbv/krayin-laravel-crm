@@ -7,7 +7,8 @@
         "bootstrap/*",
         "storage/*",
         "docs/*",
-        "flows/*"
+        "flows/*",
+        "resources/views/scribe/*"
     ],
     "pint": {
         "preset": "laravel",

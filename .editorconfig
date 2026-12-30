@@ -13,3 +13,8 @@ trim_trailing_whitespace = false
 
 [*.{yml,yaml}]
 indent_size = 2
+
+# Gegenereerd door scribe:generate: opslaan of formatteren mag niets wijzigen, anders botst het met werkbranches.
+[{resources/views/scribe,storage/app/scribe,public/vendor/scribe}/**]
+trim_trailing_whitespace = false
+insert_final_newline = false

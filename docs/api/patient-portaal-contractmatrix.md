@@ -47,7 +47,7 @@ Formulieren invullen, bewaren, conditionals en indienen gebeuren in Forms (priva
 via `POST details/correction-requests` (taak in de werkvoorraad). Meldingen: `GET notifications` leest zonder zijwerking,
 lezen en verbergen via `POST notifications/read` en `notifications/{id}/dismiss`.
 
-## 3. Should, uitgesteld en open besluiten
+## 3. Should, uitgesteld en besluiten
 
 | Item | Besluit | Gevolg voor de leverancier |
 |---|---|---|
@@ -57,7 +57,7 @@ lezen en verbergen via `POST notifications/read` en `notifications/{id}/dismiss`
 | DOC-006 links in de documentlijst | Uitgesteld (C) | Geen `kind=link` |
 | FIN-001/004 facturen en offertes | Gebouwd zonder eigen route (ticket 29): offerte is de order, factuur een gepubliceerd document van type Financieel | `GET documents?sale_id&type` |
 | #19 afspraakverzoek wijzigen/annuleren (APPT-004) | Gebouwd, maar buiten MVP volgens B04 | Endpoint bestaat; alleen gebruiken na besluit PO |
-| Machtigingen (tickets 23–25): MVP of roadmap | **Open besluit opdrachtgever.** De PRD noemt machtigingen in de MVP én op de roadmap. De API is gebouwd en getest (deze matrix); er is geen schakelaar om ze uit te zetten. Een gemachtigde komt alleen binnen na uitnodiging en acceptatie. | Leverancier bouwt de machtigingsschermen pas na dit besluit. Zonder besluit: niet in de MVP. |
+| Machtigingen (tickets 23–25) | **In de eerste versie (MVP)**, besluit opdrachtgever 30-12-2026. Een gemachtigde komt alleen binnen na uitnodiging en acceptatie. | Leverancier bouwt de machtigingsschermen in de eerste versie |
 | Delen (ticket 26) | Should; alleen type Verslagen (`config('patient_portal.shares.document_types')`) | Gebruik `share-links/*` vanaf de portaalserver met API-key |
 
 ## 4. Externe afhankelijkheden (privateforms en Keycloak)
@@ -128,7 +128,7 @@ Keycloak-subjects als die worden meegegeven). Het link-token van de share wordt 
 Alle routes onder `api/patient/*` en `api/share-links/*`. Elke `patient/me/X` bestaat ook als `patient/{id}/X` (zelfde
 controller en antwoord; Bearer met subject `{id}` of API-key), behalve de machtiging-, adresboek-, toegang- en
 deelroutes. `patient/{id}/*` is er alleen voor het huidige portaal; nieuwe clients gebruiken `patient/me/*`.
-`ReleaseAcceptance` = `PatientPortalReleaseAcceptanceTest`. Prio `M*`: zie het open besluit over machtigingen in §3.
+`ReleaseAcceptance` = `PatientPortalReleaseAcceptanceTest`. Prio `M*`: machtigingen, in de eerste versie volgens het besluit in §3.
 
 | # | Methode en pad | Auth | Eis | Prio | Ticket | Bron (service) | Test | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -178,16 +178,16 @@ deelroutes. `patient/{id}/*` is er alleen voor het huidige portaal; nieuwe clien
 | 44 | `GET api/patient/me/email-change-requests/current` | Bearer | Loginadres wijzigen | S | 30 | PatientEmailChangeService | PatientEmailChangeTest | gebouwd |
 | 45 | `POST api/patient/me/email-change-requests/verify` | Bearer | Loginadres wijzigen | S | 30 | PatientEmailChangeService | PatientEmailChangeTest | gebouwd |
 | 46 | `POST api/patient/me/email-change-requests/{requestId}/cancel` | Bearer | Loginadres wijzigen | S | 30 | PatientEmailChangeService | PatientEmailChangeTest | gebouwd |
-| 47 | `GET api/patient/me/mandates` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
-| 48 | `POST api/patient/me/mandates/invitations` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
-| 49 | `POST api/patient/me/mandates/invitations/{mandateId}/resend` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
-| 50 | `POST api/patient/me/mandates/invitations/{mandateId}/cancel` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
-| 51 | `GET api/patient/me/mandates/{mandateId}` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
-| 52 | `PATCH api/patient/me/mandates/{mandateId}` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 47 | `GET api/patient/me/mandates` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 48 | `POST api/patient/me/mandates/invitations` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 49 | `POST api/patient/me/mandates/invitations/{mandateId}/resend` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 50 | `POST api/patient/me/mandates/invitations/{mandateId}/cancel` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 51 | `GET api/patient/me/mandates/{mandateId}` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 52 | `PATCH api/patient/me/mandates/{mandateId}` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
 | 53 | `POST api/patient/me/mandates/{mandateId}/revoke` | Bearer | Machtiging: gemachtigde binnen scope | M* | 23, 25 | AuthorizePatientMandate + PatientMandateService | PatientMandateTest, ReleaseAcceptance | gebouwd |
-| 54 | `POST api/patient/me/mandate-invitations/show` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
-| 55 | `POST api/patient/me/mandate-invitations/accept` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
-| 56 | `POST api/patient/me/mandate-invitations/decline` | Bearer | Machtigingen beheren (PRD-conflict, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 54 | `POST api/patient/me/mandate-invitations/show` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 55 | `POST api/patient/me/mandate-invitations/accept` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
+| 56 | `POST api/patient/me/mandate-invitations/decline` | Bearer | Machtigingen beheren (besluit, zie §3) | M* | 23 | PatientMandateService | PatientMandateTest | gebouwd |
 | 57 | `GET api/patient/me/mandates/{mandateId}/conversations` | Bearer | Machtiging: gemachtigde binnen scope | M* | 23, 25 | AuthorizePatientMandate + PatientMandateService | PatientMandateTest, ReleaseAcceptance | gebouwd |
 | 58 | `POST api/patient/me/mandates/{mandateId}/conversations` | Bearer | Machtiging: gemachtigde binnen scope | M* | 23, 25 | AuthorizePatientMandate + PatientMandateService | PatientMandateTest, ReleaseAcceptance | gebouwd |
 | 59 | `GET api/patient/me/mandates/{mandateId}/messages` | Bearer | Machtiging: gemachtigde binnen scope | M* | 23, 25 | AuthorizePatientMandate + PatientMandateService | PatientMandateTest, ReleaseAcceptance | gebouwd |

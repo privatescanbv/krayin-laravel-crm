@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Database\Seeders\LeadChannelSeeder;
 use Database\Seeders\TestSeeder;
+use Illuminate\Support\Facades\Log;
 use Webkul\Lead\Models\Channel;
 use Webkul\Lead\Models\Source;
 use Webkul\Lead\Models\Type;
@@ -32,6 +33,18 @@ test('API request with invalid API key returns 401', function () {
             'error'   => 'Invalid API key',
             'message' => 'The provided API key is not valid',
         ]);
+});
+
+test('an invalid API key is never written to the log, not even partly (ticket #792)', function () {
+    Log::spy();
+
+    test()->withHeaders(['X-API-KEY' => 'fictieve-sleutel-van-een-andere-omgeving-7f3a'])
+        ->getJson('/api/patient/me/sales')
+        ->assertUnauthorized();
+
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context = []) => $message === 'ApiKeyAuth: invalid API key'
+        && $context === ['path' => 'api/patient/me/sales']);
+    Log::shouldNotHaveReceived('warning', [\Mockery::any(), \Mockery::on(fn ($context) => str_contains(json_encode($context), '7f3a'))]);
 });
 
 test('API request with valid API key works', function () {

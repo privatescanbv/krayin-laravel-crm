@@ -26,7 +26,7 @@
             </style>
 
     <script>
-        var tryItOutBaseUrl = "http://localhost";
+        var tryItOutBaseUrl = "https://crm.example.test";
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
@@ -831,18 +831,61 @@ downloaded cannot be taken back. Repeating gives the same answer without a new l
     <div class="dark-box"></div>
     <div class="content">
         <h1 id="introduction">Introduction</h1>
-<aside>
-    <strong>Base URL</strong>: <code>http://localhost</code>
-</aside>
-<pre><code>This documentation aims to provide all the information you need to work with our API.
+<pre><code>This documentation is the versioned contract of the CRM API (see `info.version`). All examples are fictitious
+(example domains, made-up names); never use real patient data against the test environment.
 
-&lt;aside&gt;As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).&lt;/aside&gt;</code></pre>
+## Authentication per route group
+
+| Routes | Accepted | Notes |
+|---|---|---|
+| `api/patient/me/*` | Keycloak `Authorization: Bearer &lt;token&gt;` only | The patient is the token subject. An API key gets 401. Delegates call `patient/me/mandates/{mandateId}/*`. |
+| `api/patient/{id}/*` | Bearer whose subject is `{id}`, or `X-API-KEY` | Kept for the current portal; new clients use `patient/me/*`. Routes marked Bearer-only refuse the key. |
+| `api/share-links/*` | `X-API-KEY` only | Recipient of a share: link token and one-time code in the POST body, never in the URL. |
+| other `api/*` | `X-API-KEY` only, except the clinic routes that list Bearer | Service-to-service (Forms, n8n, clinic portal). |
+
+Each operation lists its accepted schemes under `security`.
+
+## Error model
+
+| Status | When | Body |
+|---|---|---|
+| 401 | No or invalid API key or token, or an API key on `patient/me/*` | `{"error": "...", "message": "..."}` |
+| 403 | Authenticated, but not allowed: a CRM user without patient record, a delegate outside the scope of the mandate | `{"message": "..."}` |
+| 404 | Unknown, not yours, or not visible to you (another patient's sale, an ended mandate, a non-numeric id). Never tells whether something exists. | `{"message": "..."}` |
+| 409 | Conflicting state (e.g. an open invitation with other rights, an outdated info card version) | `{"message": "..."}` |
+| 422 | Validation failed | `{"message": "...", "errors": {"field": ["..."]}}` |
+| 429 | Rate limit (per patient 120/min on patient routes; stricter on codes and password resets) | `{"message": "Too Many Attempts."}` with `Retry-After` |
+
+The `message` is a human-readable text, translated (Dutch on the test and production environments) and not part of
+the contract: clients act on the status code (and on `errors` for 422). This error model holds with debugging off,
+as on the test and production environments; any other 5xx is `{"message": "..."}` without details.
+
+## Pagination and filters
+
+Lists answer `{"data": [...], "meta": {"current_page", "per_page", "total"}}` with `page` and `per_page` as query
+parameters (maximum per endpoint). Messages use a cursor (see that endpoint). Filters such as `sale_id`, `status` or
+`type` are query parameters; an unknown or foreign `sale_id` gives 422 or an empty list, never other data.
+
+## Idempotency
+
+Marking as read (`documents/{id}/read`, `notifications/read`, `info-cards/{id}/read`) can be repeated; the first
+moment stays. A repeated appointment request, share or mandate invitation with the same content returns the existing
+one (200 instead of 201) without a second mail or task. Other POSTs are not idempotent: retry only after checking the
+state with a GET.
+
+## Sessions
+
+The API keeps no session: every call carries the API key or a valid Keycloak access token (lifetime set by Keycloak;
+refresh in the client). A share recipient gets a one-time code (10 minutes) and then an access token (30 minutes,
+never beyond the end of the share), both in the POST body.</code></pre>
+<aside>
+    <strong>Base URL</strong>: <code>https://crm.example.test</code>
+</aside>
 
         <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>To authenticate requests, include a <strong><code>X-API-KEY</code></strong> header with the value <strong><code>"{YOUR_AUTH_KEY}"</code></strong>.</p>
 <p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
-<p>Send your API key in the <code>X-API-KEY</code> header (or authenticate with a Keycloak <code>Authorization: Bearer &lt;token&gt;</code> token).</p>
+<p>Send the API key in the <code>X-API-KEY</code> header, or a Keycloak <code>Authorization: Bearer &lt;token&gt;</code> where the operation lists it. See "Authentication per route group".</p>
 
         <h1 id="application-webhooks">Application webhooks</h1>
 
@@ -862,7 +905,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/webhooks/event" \
+    "https://crm.example.test/api/webhooks/event" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -880,7 +923,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/webhooks/event"
+    "https://crm.example.test/api/webhooks/event"
 );
 
 const headers = {
@@ -1116,7 +1159,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/appointments/architecto" \
+    --get "https://crm.example.test/api/clinic/architecto/appointments/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -1124,7 +1167,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/appointments/architecto"
+    "https://crm.example.test/api/clinic/architecto/appointments/architecto"
 );
 
 const headers = {
@@ -1142,25 +1185,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-clinic--keycloakUserId--appointments--appointmentId-">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: e69d4178-7cc4-4867-9dab-c1c4c95266e6
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 20
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, User is not a doctor):</p>
         </blockquote>
@@ -1304,7 +1328,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw" \
+    --get "https://crm.example.test/api/clinic/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -1312,7 +1336,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw"
+    "https://crm.example.test/api/clinic/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw"
 );
 
 const headers = {
@@ -1339,7 +1363,7 @@ fetch(url, {
     &quot;first_name&quot;: &quot;Piet&quot;,
     &quot;last_name&quot;: &quot;Jansen&quot;,
     &quot;name&quot;: &quot;Piet Jansen&quot;,
-    &quot;email&quot;: &quot;piet@kliniek.nl&quot;
+    &quot;email&quot;: &quot;piet.jansen@example.com&quot;
 }</code>
  </pre>
             <blockquote>
@@ -1464,7 +1488,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/clinic/architecto/naw" \
+    "https://crm.example.test/api/clinic/architecto/naw" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1477,7 +1501,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/naw"
+    "https://crm.example.test/api/clinic/architecto/naw"
 );
 
 const headers = {
@@ -1659,7 +1683,7 @@ an X-API-KEY caller must send it.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/clinic/architecto/password" \
+    "https://crm.example.test/api/clinic/architecto/password" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1673,7 +1697,7 @@ an X-API-KEY caller must send it.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/password"
+    "https://crm.example.test/api/clinic/architecto/password"
 );
 
 const headers = {
@@ -1878,7 +1902,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-stages" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-stages" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -1886,7 +1910,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-stages"
+    "https://crm.example.test/api/clinic/architecto/sales-stages"
 );
 
 const headers = {
@@ -2049,7 +2073,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-leads?stage_id=41&amp;q=jan+jans&amp;closed=&amp;page=1&amp;per_page=25" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-leads?stage_id=41&amp;q=jan+jans&amp;closed=&amp;page=1&amp;per_page=25" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -2057,7 +2081,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads"
+    "https://crm.example.test/api/clinic/architecto/sales-leads"
 );
 
 const params = {
@@ -2317,7 +2341,7 @@ outcome rules of the admin stage change apply. Moving to the current stage is a 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/clinic/architecto/sales-leads/16/stage" \
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/stage" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2329,7 +2353,7 @@ outcome rules of the admin stage change apply. Moving to the current stage is a 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/stage"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/stage"
 );
 
 const headers = {
@@ -2543,7 +2567,7 @@ stage, doctor, description (plain text), assessment outcome, additional-research
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-leads/16" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-leads/16" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -2551,7 +2575,7 @@ stage, doctor, description (plain text), assessment outcome, additional-research
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16"
 );
 
 const headers = {
@@ -2759,7 +2783,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-leads/16/notes?page=1&amp;per_page=10" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-leads/16/notes?page=1&amp;per_page=10" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -2767,7 +2791,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/notes"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/notes"
 );
 
 const params = {
@@ -2978,7 +3002,7 @@ server-side. Changes nothing else and notifies nobody.</h2>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/clinic/architecto/sales-leads/16/notes" \
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/notes" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2990,7 +3014,7 @@ server-side. Changes nothing else and notifies nobody.</h2>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/notes"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/notes"
 );
 
 const headers = {
@@ -3196,7 +3220,7 @@ separate from the internal notes. Text is plain text; `author` is the user who w
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-leads/16/messages?page=1&amp;per_page=25" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-leads/16/messages?page=1&amp;per_page=25" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -3204,7 +3228,7 @@ separate from the internal notes. Text is plain text; `author` is the user who w
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/messages"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/messages"
 );
 
 const params = {
@@ -3414,7 +3438,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/clinic/architecto/sales-leads/16/messages" \
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/messages" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -3426,7 +3450,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/messages"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/messages"
 );
 
 const headers = {
@@ -3634,7 +3658,7 @@ Lost/incorrect items and items without a person are never shown. No prices or in
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-leads/16/appointments/16" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-leads/16/appointments/16" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -3642,7 +3666,7 @@ Lost/incorrect items and items without a person are never shown. No prices or in
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/appointments/16"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/appointments/16"
 );
 
 const headers = {
@@ -3860,7 +3884,7 @@ shown in the clinic portal. Newest first.</h2>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-leads/16/documents?page=1&amp;per_page=25" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-leads/16/documents?page=1&amp;per_page=25" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -3868,7 +3892,7 @@ shown in the clinic portal. Newest first.</h2>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/documents"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/documents"
 );
 
 const params = {
@@ -4081,7 +4105,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/clinic/architecto/sales-leads/16/documents/16/download" \
+    --get "https://crm.example.test/api/clinic/architecto/sales-leads/16/documents/16/download" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -4089,7 +4113,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/sales-leads/16/documents/16/download"
+    "https://crm.example.test/api/clinic/architecto/sales-leads/16/documents/16/download"
 );
 
 const headers = {
@@ -4107,25 +4131,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-clinic--keycloakUserId--sales-leads--saleId--documents--documentId--download">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: f8431f93-4560-447b-b547-e6b89300b704
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 21
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, User is not a doctor, or Bearer token belongs to another user):</p>
         </blockquote>
@@ -4281,7 +4286,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/leads/hernia" \
+    "https://crm.example.test/api/leads/hernia" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4293,14 +4298,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"salutation\": \"Dhr.\",
     \"first_name\": \"architecto\",
     \"last_name\": \"architecto\",
-    \"birthdate\": \"2026-12-30\",
+    \"birthdate\": \"2027-01-15\",
     \"email1\": \"zbailey@example.net\",
     \"phone_mobile\": \"0612345678\",
     \"primary_huisnr_c\": \"12\",
     \"primary_huisnr_toevoeging_c\": \"architecto\",
     \"primary_address_postalcode\": \"1234AB\",
     \"description\": \"Eius et animi quos velit et.\",
-    \"diagnoseform_pdf_url\": \"http:\\/\\/www.bailey.biz\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\",
+    \"diagnoseform_pdf_url\": \"http:\\/\\/www.example.com\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\",
     \"origin_form\": \"architecto\",
     \"source\": \"architecto\",
     \"medium\": \"architecto\",
@@ -4318,14 +4323,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"referrer\": \"architecto\",
     \"first_visit_at\": \"architecto\",
     \"last_visit_at\": \"architecto\",
-    \"attribution_url\": \"http:\\/\\/www.bailey.biz\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"
+    \"attribution_url\": \"http:\\/\\/www.example.com\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/hernia"
+    "https://crm.example.test/api/leads/hernia"
 );
 
 const headers = {
@@ -4342,14 +4347,14 @@ let body = {
     "salutation": "Dhr.",
     "first_name": "architecto",
     "last_name": "architecto",
-    "birthdate": "2026-12-30",
+    "birthdate": "2027-01-15",
     "email1": "zbailey@example.net",
     "phone_mobile": "0612345678",
     "primary_huisnr_c": "12",
     "primary_huisnr_toevoeging_c": "architecto",
     "primary_address_postalcode": "1234AB",
     "description": "Eius et animi quos velit et.",
-    "diagnoseform_pdf_url": "http:\/\/www.bailey.biz\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html",
+    "diagnoseform_pdf_url": "http:\/\/www.example.com\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html",
     "origin_form": "architecto",
     "source": "architecto",
     "medium": "architecto",
@@ -4367,7 +4372,7 @@ let body = {
     "referrer": "architecto",
     "first_visit_at": "architecto",
     "last_visit_at": "architecto",
-    "attribution_url": "http:\/\/www.bailey.biz\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
+    "attribution_url": "http:\/\/www.example.com\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
 };
 
 fetch(url, {
@@ -4568,10 +4573,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="birthdate"                data-endpoint="POSTapi-leads-hernia"
-               value="2026-12-30"
+               value="2027-01-15"
                data-component="body">
     <br>
-<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-12-30</code></p>
+<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2027-01-15</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email1</code></b>&nbsp;&nbsp;
@@ -4652,10 +4657,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="diagnoseform_pdf_url"                data-endpoint="POSTapi-leads-hernia"
-               value="http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
+               value="http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
                data-component="body">
     <br>
-<p>Example: <code>http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html</code></p>
+<p>Example: <code>http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>origin_form</code></b>&nbsp;&nbsp;
@@ -4868,10 +4873,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="attribution_url"                data-endpoint="POSTapi-leads-hernia"
-               value="http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
+               value="http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
                data-component="body">
     <br>
-<p>Example: <code>http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html</code></p>
+<p>Example: <code>http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html</code></p>
         </div>
         </form>
 
@@ -4889,7 +4894,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/leads/privatescan" \
+    "https://crm.example.test/api/leads/privatescan" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4903,7 +4908,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"email\": \"zbailey@example.net\",
     \"phone\": \"0611111111\",
     \"description\": \"Eius et animi quos velit et.\",
-    \"url\": \"http:\\/\\/www.ernser.org\\/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html\",
+    \"url\": \"http:\\/\\/www.example.com\\/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html\",
     \"section\": \"architecto\",
     \"select_verzoek\": \"architecto\",
     \"select_interesse\": \"architecto\",
@@ -4924,14 +4929,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"referrer\": \"architecto\",
     \"first_visit_at\": \"architecto\",
     \"last_visit_at\": \"architecto\",
-    \"attribution_url\": \"http:\\/\\/www.bailey.biz\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"
+    \"attribution_url\": \"http:\\/\\/www.example.com\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/privatescan"
+    "https://crm.example.test/api/leads/privatescan"
 );
 
 const headers = {
@@ -4950,7 +4955,7 @@ let body = {
     "email": "zbailey@example.net",
     "phone": "0611111111",
     "description": "Eius et animi quos velit et.",
-    "url": "http:\/\/www.ernser.org\/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html",
+    "url": "http:\/\/www.example.com\/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html",
     "section": "architecto",
     "select_verzoek": "architecto",
     "select_interesse": "architecto",
@@ -4971,7 +4976,7 @@ let body = {
     "referrer": "architecto",
     "first_visit_at": "architecto",
     "last_visit_at": "architecto",
-    "attribution_url": "http:\/\/www.bailey.biz\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
+    "attribution_url": "http:\/\/www.example.com\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
 };
 
 fetch(url, {
@@ -5210,10 +5215,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="url"                data-endpoint="POSTapi-leads-privatescan"
-               value="http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"
+               value="http://www.example.com/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html"
                data-component="body">
     <br>
-<p>Must be a valid URL. Example: <code>http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html</code></p>
+<p>Must be a valid URL. Example: <code>http://www.example.com/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>section</code></b>&nbsp;&nbsp;
@@ -5474,10 +5479,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="attribution_url"                data-endpoint="POSTapi-leads-privatescan"
-               value="http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
+               value="http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html"
                data-component="body">
     <br>
-<p>Example: <code>http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html</code></p>
+<p>Example: <code>http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html</code></p>
         </div>
         </form>
 
@@ -5495,7 +5500,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/leads" \
+    "https://crm.example.test/api/leads" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -5504,7 +5509,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads"
+    "https://crm.example.test/api/leads"
 );
 
 const headers = {
@@ -5648,7 +5653,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/leads/architecto" \
+    --get "https://crm.example.test/api/leads/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -5656,7 +5661,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto"
+    "https://crm.example.test/api/leads/architecto"
 );
 
 const headers = {
@@ -5674,25 +5679,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-leads--id-">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 82c4c5f5-cbb7-4ef0-9d62-fdb5e8e4c217
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 25
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
     </span>
 <span id="execution-results-GETapi-leads--id-" hidden>
     <blockquote>Received response<span
@@ -5806,7 +5792,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/leads/architecto" \
+    "https://crm.example.test/api/leads/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -5815,7 +5801,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto"
+    "https://crm.example.test/api/leads/architecto"
 );
 
 const headers = {
@@ -5959,7 +5945,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost/api/leads/architecto/stage" \
+    "https://crm.example.test/api/leads/architecto/stage" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -5971,7 +5957,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto/stage"
+    "https://crm.example.test/api/leads/architecto/stage"
 );
 
 const headers = {
@@ -6119,7 +6105,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost/api/leads/architecto/next_stage" \
+    "https://crm.example.test/api/leads/architecto/next_stage" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -6127,7 +6113,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto/next_stage"
+    "https://crm.example.test/api/leads/architecto/next_stage"
 );
 
 const headers = {
@@ -6258,7 +6244,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost/api/leads/architecto" \
+    "https://crm.example.test/api/leads/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -6266,7 +6252,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto"
+    "https://crm.example.test/api/leads/architecto"
 );
 
 const headers = {
@@ -6397,7 +6383,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/leads/architecto/notes" \
+    "https://crm.example.test/api/leads/architecto/notes" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -6405,7 +6391,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto/notes"
+    "https://crm.example.test/api/leads/architecto/notes"
 );
 
 const headers = {
@@ -6536,7 +6522,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/leads/architecto/activities" \
+    "https://crm.example.test/api/leads/architecto/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -6544,7 +6530,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto/activities"
+    "https://crm.example.test/api/leads/architecto/activities"
 );
 
 const headers = {
@@ -6675,7 +6661,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/leads/architecto/activities" \
+    --get "https://crm.example.test/api/leads/architecto/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -6683,7 +6669,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/architecto/activities"
+    "https://crm.example.test/api/leads/architecto/activities"
 );
 
 const headers = {
@@ -6701,25 +6687,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-leads--id--activities">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 50c06437-8b75-4222-bd4a-b52e3e9c281a
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 24
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
     </span>
 <span id="execution-results-GETapi-leads--id--activities" hidden>
     <blockquote>Received response<span
@@ -6833,7 +6800,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/groups/byDepartment/architecto" \
+    --get "https://crm.example.test/api/groups/byDepartment/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -6841,7 +6808,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/groups/byDepartment/architecto"
+    "https://crm.example.test/api/groups/byDepartment/architecto"
 );
 
 const headers = {
@@ -6859,25 +6826,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-groups-byDepartment--departmentName-">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 201243fd-664d-4b54-92d2-35f1fe43fc27
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 23
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
     </span>
 <span id="execution-results-GETapi-groups-byDepartment--departmentName-" hidden>
     <blockquote>Received response<span
@@ -6991,7 +6939,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/sales-leads" \
+    "https://crm.example.test/api/sales-leads" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7005,7 +6953,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads"
+    "https://crm.example.test/api/sales-leads"
 );
 
 const headers = {
@@ -7202,7 +7150,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/sales-leads/1/activities" \
+    --get "https://crm.example.test/api/sales-leads/16/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -7210,7 +7158,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/1/activities"
+    "https://crm.example.test/api/sales-leads/16/activities"
 );
 
 const headers = {
@@ -7228,25 +7176,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-sales-leads--id--activities">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 7042b57b-98e1-43a8-b550-082efe9b33b0
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 22
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
     </span>
 <span id="execution-results-GETapi-sales-leads--id--activities" hidden>
     <blockquote>Received response<span
@@ -7339,10 +7268,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-sales-leads--id--activities"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>1</code></p>
+<p>The ID of the sales lead. Example: <code>16</code></p>
             </div>
                     </form>
 
@@ -7360,7 +7289,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/sales-leads/1/activities" \
+    "https://crm.example.test/api/sales-leads/16/activities" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7369,14 +7298,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"title\": \"architecto\",
     \"description\": \"Eius et animi quos velit et.\",
     \"comment\": \"architecto\",
-    \"schedule_to\": \"2026-12-30 03:55:42\"
+    \"schedule_to\": \"2027-01-15 11:30:00\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/sales-leads/1/activities"
+    "https://crm.example.test/api/sales-leads/16/activities"
 );
 
 const headers = {
@@ -7390,7 +7319,7 @@ let body = {
     "title": "architecto",
     "description": "Eius et animi quos velit et.",
     "comment": "architecto",
-    "schedule_to": "2026-12-30 03:55:42"
+    "schedule_to": "2027-01-15 11:30:00"
 };
 
 fetch(url, {
@@ -7494,10 +7423,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the sales lead. Example: <code>1</code></p>
+<p>The ID of the sales lead. Example: <code>16</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -7569,10 +7498,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="schedule_to"                data-endpoint="POSTapi-sales-leads--id--activities"
-               value="2026-12-30 03:55:42"
+               value="2027-01-15 11:30:00"
                data-component="body">
     <br>
-<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2026-12-30 03:55:42</code></p>
+<p>This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>. Example: <code>2027-01-15 11:30:00</code></p>
         </div>
         </form>
 
@@ -7591,7 +7520,7 @@ credentials of a created user) is left out and password/token keys are redacted.
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/keycloak/webhooks" \
+    "https://crm.example.test/api/keycloak/webhooks" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -7599,7 +7528,7 @@ credentials of a created user) is left out and password/token keys are redacted.
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/keycloak/webhooks"
+    "https://crm.example.test/api/keycloak/webhooks"
 );
 
 const headers = {
@@ -7717,7 +7646,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/clinic/forgot-password" \
+    "https://crm.example.test/api/clinic/forgot-password" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7729,7 +7658,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/forgot-password"
+    "https://crm.example.test/api/clinic/forgot-password"
 );
 
 const headers = {
@@ -7864,7 +7793,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/clinic/architecto/password/reset" \
+    "https://crm.example.test/api/clinic/architecto/password/reset" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7879,7 +7808,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/clinic/architecto/password/reset"
+    "https://crm.example.test/api/clinic/architecto/password/reset"
 );
 
 const headers = {
@@ -8087,7 +8016,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/two-factor/code" \
+    "https://crm.example.test/api/two-factor/code" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8101,7 +8030,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/two-factor/code"
+    "https://crm.example.test/api/two-factor/code"
 );
 
 const headers = {
@@ -8264,7 +8193,7 @@ addresses or content.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/failed-jobs/alert" \
+    "https://crm.example.test/api/failed-jobs/alert" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8278,7 +8207,7 @@ addresses or content.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/failed-jobs/alert"
+    "https://crm.example.test/api/failed-jobs/alert"
 );
 
 const headers = {
@@ -8443,7 +8372,7 @@ is known, to prevent email enumeration.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/forgot-password" \
+    "https://crm.example.test/api/patient/forgot-password" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8455,7 +8384,7 @@ is known, to prevent email enumeration.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/forgot-password"
+    "https://crm.example.test/api/patient/forgot-password"
 );
 
 const headers = {
@@ -8596,7 +8525,7 @@ and one logbook line, also when both arrive. The version is checked, not stored.
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/forms/5501/status" \
+    "https://crm.example.test/api/forms/5501/status" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8609,7 +8538,7 @@ and one logbook line, also when both arrive. The version is checked, not stored.
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/forms/5501/status"
+    "https://crm.example.test/api/forms/5501/status"
 );
 
 const headers = {
@@ -8816,7 +8745,7 @@ returns the existing task. Title and message are not stored; the task links to t
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/forms/5501/alerts" \
+    "https://crm.example.test/api/forms/5501/alerts" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -8830,7 +8759,7 @@ returns the existing task. Title and message are not stored; the task links to t
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/forms/5501/alerts"
+    "https://crm.example.test/api/forms/5501/alerts"
 );
 
 const headers = {
@@ -9062,7 +8991,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/keycloak/persons/11111111-2222-3333-4444-555555555555" \
+    --get "https://crm.example.test/api/keycloak/persons/11111111-2222-3333-4444-555555555555" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -9070,7 +8999,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/keycloak/persons/11111111-2222-3333-4444-555555555555"
+    "https://crm.example.test/api/keycloak/persons/11111111-2222-3333-4444-555555555555"
 );
 
 const headers = {
@@ -9232,7 +9161,7 @@ The form data is logged for processing.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/leads/123/forms" \
+    "https://crm.example.test/api/leads/123/forms" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -9251,7 +9180,7 @@ The form data is logged for processing.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/leads/123/forms"
+    "https://crm.example.test/api/leads/123/forms"
 );
 
 const headers = {
@@ -9458,7 +9387,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/naw" \
+    --get "https://crm.example.test/api/patient/me/naw" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -9466,7 +9395,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/naw"
+    "https://crm.example.test/api/patient/me/naw"
 );
 
 const headers = {
@@ -9657,7 +9586,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/me/naw" \
+    "https://crm.example.test/api/patient/me/naw" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -9692,7 +9621,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/naw"
+    "https://crm.example.test/api/patient/me/naw"
 );
 
 const headers = {
@@ -10254,7 +10183,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -10262,7 +10191,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw"
 );
 
 const headers = {
@@ -10453,7 +10382,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -10488,7 +10417,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/naw"
 );
 
 const headers = {
@@ -11055,7 +10984,7 @@ POST patient/{id}/password/reset, outside the logged-in routes (ticket PatientPo
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/password/reset" \
+    "https://crm.example.test/api/patient/password/reset" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -11071,7 +11000,7 @@ POST patient/{id}/password/reset, outside the logged-in routes (ticket PatientPo
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/password/reset"
+    "https://crm.example.test/api/patient/password/reset"
 );
 
 const headers = {
@@ -11300,7 +11229,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/me/password" \
+    "https://crm.example.test/api/patient/me/password" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -11314,7 +11243,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/password"
+    "https://crm.example.test/api/patient/me/password"
 );
 
 const headers = {
@@ -11535,7 +11464,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -11549,7 +11478,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password"
 );
 
 const headers = {
@@ -11771,7 +11700,7 @@ verified the reset token. Must be called service-to-service (X-API-KEY).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password/reset" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password/reset" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -11784,7 +11713,7 @@ verified the reset token. Must be called service-to-service (X-API-KEY).</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password/reset"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/password/reset"
 );
 
 const headers = {
@@ -11985,7 +11914,7 @@ the current state only; what happened before is in GET access-history.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/access?sale_id=101" \
+    --get "https://crm.example.test/api/patient/me/access?sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -11993,7 +11922,7 @@ the current state only; what happened before is in GET access-history.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/access"
+    "https://crm.example.test/api/patient/me/access"
 );
 
 const params = {
@@ -12310,7 +12239,7 @@ text, document name or medical content in this answer: objects only have a categ
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/access-history?sale_id=101&amp;from=2026-12-01&amp;to=2026-12-31&amp;actor_category=delegate&amp;action=viewed&amp;outcome=success&amp;before=1200&amp;per_page=15" \
+    --get "https://crm.example.test/api/patient/me/access-history?sale_id=101&amp;from=2026-12-01&amp;to=2026-12-31&amp;actor_category=delegate&amp;action=viewed&amp;outcome=success&amp;before=1200&amp;per_page=15" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -12318,7 +12247,7 @@ text, document name or medical content in this answer: objects only have a categ
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/access-history"
+    "https://crm.example.test/api/patient/me/access-history"
 );
 
 const params = {
@@ -12852,7 +12781,7 @@ the team closes the request). <code>form</code>, <code>payment</code> and <code>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/actions?page=1&amp;per_page=15&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/actions?page=1&amp;per_page=15&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -12860,7 +12789,7 @@ the team closes the request). <code>form</code>, <code>payment</code> and <code>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/actions"
+    "https://crm.example.test/api/patient/me/mandates/architecto/actions"
 );
 
 const params = {
@@ -13158,7 +13087,7 @@ the team closes the request). <code>form</code>, <code>payment</code> and <code>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/actions?page=1&amp;per_page=15&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/me/actions?page=1&amp;per_page=15&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -13166,7 +13095,7 @@ the team closes the request). <code>form</code>, <code>payment</code> and <code>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/actions"
+    "https://crm.example.test/api/patient/me/actions"
 );
 
 const params = {
@@ -13452,7 +13381,7 @@ the team closes the request). <code>form</code>, <code>payment</code> and <code>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/actions?page=1&amp;per_page=15&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/actions?page=1&amp;per_page=15&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -13460,7 +13389,7 @@ the team closes the request). <code>form</code>, <code>payment</code> and <code>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/actions"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/actions"
 );
 
 const params = {
@@ -13749,7 +13678,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/address-book" \
+    --get "https://crm.example.test/api/patient/me/address-book" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -13757,7 +13686,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/address-book"
+    "https://crm.example.test/api/patient/me/address-book"
 );
 
 const headers = {
@@ -13900,7 +13829,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/address-book" \
+    "https://crm.example.test/api/patient/me/address-book" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -13913,7 +13842,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/address-book"
+    "https://crm.example.test/api/patient/me/address-book"
 );
 
 const headers = {
@@ -14089,7 +14018,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost/api/patient/me/address-book/3" \
+    "https://crm.example.test/api/patient/me/address-book/3" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -14102,7 +14031,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/address-book/3"
+    "https://crm.example.test/api/patient/me/address-book/3"
 );
 
 const headers = {
@@ -14272,7 +14201,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost/api/patient/me/address-book/3" \
+    "https://crm.example.test/api/patient/me/address-book/3" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -14280,7 +14209,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/address-book/3"
+    "https://crm.example.test/api/patient/me/address-book/3"
 );
 
 const headers = {
@@ -14430,7 +14359,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/appointments?page=1&amp;per_page=15&amp;filter=future&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/appointments?page=1&amp;per_page=15&amp;filter=future&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -14438,7 +14367,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/appointments"
+    "https://crm.example.test/api/patient/me/mandates/architecto/appointments"
 );
 
 const params = {
@@ -14724,7 +14653,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/appointments/architecto" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/appointments/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -14732,7 +14661,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/appointments/architecto"
+    "https://crm.example.test/api/patient/me/mandates/architecto/appointments/architecto"
 );
 
 const headers = {
@@ -14750,25 +14679,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient-me-mandates--mandateId--appointments--appointmentId-">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: fa0b2a1a-bea7-4f74-80fc-00f3e66e6c3c
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 18
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
@@ -14922,7 +14832,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/appointments?page=1&amp;per_page=15&amp;filter=future&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/me/appointments?page=1&amp;per_page=15&amp;filter=future&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -14930,7 +14840,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/appointments"
+    "https://crm.example.test/api/patient/me/appointments"
 );
 
 const params = {
@@ -15204,7 +15114,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/appointments/architecto" \
+    --get "https://crm.example.test/api/patient/me/appointments/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -15212,7 +15122,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/appointments/architecto"
+    "https://crm.example.test/api/patient/me/appointments/architecto"
 );
 
 const headers = {
@@ -15230,25 +15140,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient-me-appointments--appointmentId-">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 8b223978-b602-4867-a449-6932b0077bf2
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 16
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
@@ -15391,7 +15282,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/appointments/5123/requests" \
+    "https://crm.example.test/api/patient/me/appointments/5123/requests" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -15405,7 +15296,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/appointments/5123/requests"
+    "https://crm.example.test/api/patient/me/appointments/5123/requests"
 );
 
 const headers = {
@@ -15670,7 +15561,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments?page=1&amp;per_page=15&amp;filter=future&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments?page=1&amp;per_page=15&amp;filter=future&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -15678,7 +15569,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments"
 );
 
 const params = {
@@ -15952,7 +15843,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/architecto/appointments/architecto" \
+    --get "https://crm.example.test/api/patient/architecto/appointments/architecto" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -15960,7 +15851,7 @@ booking (`ResourceOrderItem`) id; the legacy `order-{id}` form is still accepted
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/architecto/appointments/architecto"
+    "https://crm.example.test/api/patient/architecto/appointments/architecto"
 );
 
 const headers = {
@@ -15978,25 +15869,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient--id--appointments--appointmentId-">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 6176f8db-aad3-4599-9c58-17c86c42a506
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 12
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
@@ -16139,7 +16011,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments/5123/requests" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments/5123/requests" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -16153,7 +16025,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments/5123/requests"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/appointments/5123/requests"
 );
 
 const headers = {
@@ -16426,7 +16298,7 @@ This endpoint stays unchanged until the current portal is gone.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/counters" \
+    --get "https://crm.example.test/api/patient/me/counters" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -16434,7 +16306,7 @@ This endpoint stays unchanged until the current portal is gone.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/counters"
+    "https://crm.example.test/api/patient/me/counters"
 );
 
 const headers = {
@@ -16594,7 +16466,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/dashboard" \
+    --get "https://crm.example.test/api/patient/me/dashboard" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -16602,7 +16474,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/dashboard"
+    "https://crm.example.test/api/patient/me/dashboard"
 );
 
 const headers = {
@@ -16852,7 +16724,7 @@ This endpoint stays unchanged until the current portal is gone.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/counters" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/counters" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -16860,7 +16732,7 @@ This endpoint stays unchanged until the current portal is gone.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/counters"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/counters"
 );
 
 const headers = {
@@ -17020,7 +16892,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/dashboard" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/dashboard" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -17028,7 +16900,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/dashboard"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/dashboard"
 );
 
 const headers = {
@@ -17278,7 +17150,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/details" \
+    --get "https://crm.example.test/api/patient/me/details" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -17286,7 +17158,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/details"
+    "https://crm.example.test/api/patient/me/details"
 );
 
 const headers = {
@@ -17516,7 +17388,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost/api/patient/me/details" \
+    "https://crm.example.test/api/patient/me/details" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -17524,15 +17396,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phones\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"anders\",
-            \"is_default\": false
+            \"label\": \"eigen\",
+            \"is_default\": true
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"relatie\",
-            \"is_default\": false
+            \"label\": \"eigen\",
+            \"is_default\": true
         }
     ],
     \"address\": {
@@ -17560,7 +17432,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/details"
+    "https://crm.example.test/api/patient/me/details"
 );
 
 const headers = {
@@ -17573,15 +17445,15 @@ let body = {
     "phones": [
         {
             "value": "architecto",
-            "label": "anders",
-            "is_default": false
+            "label": "eigen",
+            "is_default": true
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "relatie",
-            "is_default": false
+            "label": "eigen",
+            "is_default": true
         }
     ],
     "address": {
@@ -17902,10 +17774,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phones.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="anders"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>anders</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -17929,7 +17801,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -17962,10 +17834,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient-me-details"
-               value="relatie"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>relatie</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -17989,7 +17861,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -18201,13 +18073,13 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/details/correction-requests" \
+    "https://crm.example.test/api/patient/me/details/correction-requests" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"married_name_prefix\"
+        \"last_name\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -18216,7 +18088,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/details/correction-requests"
+    "https://crm.example.test/api/patient/me/details/correction-requests"
 );
 
 const headers = {
@@ -18227,7 +18099,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "married_name_prefix"
+        "last_name"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -18421,7 +18293,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -18429,7 +18301,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details"
 );
 
 const headers = {
@@ -18659,7 +18531,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -18668,14 +18540,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
         {
             \"value\": \"architecto\",
             \"label\": \"eigen\",
-            \"is_default\": false
+            \"is_default\": true
         }
     ],
     \"emails\": [
         {
             \"value\": \"architecto\",
-            \"label\": \"relatie\",
-            \"is_default\": false
+            \"label\": \"eigen\",
+            \"is_default\": true
         }
     ],
     \"address\": {
@@ -18703,7 +18575,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details"
 );
 
 const headers = {
@@ -18717,14 +18589,14 @@ let body = {
         {
             "value": "architecto",
             "label": "eigen",
-            "is_default": false
+            "is_default": true
         }
     ],
     "emails": [
         {
             "value": "architecto",
-            "label": "relatie",
-            "is_default": false
+            "label": "eigen",
+            "is_default": true
         }
     ],
     "address": {
@@ -19072,7 +18944,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -19105,10 +18977,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="emails.0.label"                data-endpoint="PATCHapi-patient--id--details"
-               value="relatie"
+               value="eigen"
                data-component="body">
     <br>
-<p>Example: <code>relatie</code></p>
+<p>Example: <code>eigen</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>eigen</code></li> <li><code>relatie</code></li> <li><code>anders</code></li></ul>
                     </div>
@@ -19132,7 +19004,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
                     </div>
                                     </details>
         </div>
@@ -19344,13 +19216,13 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details/correction-requests" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details/correction-requests" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
     \"fields\": [
-        \"gender\"
+        \"last_name\"
     ],
     \"message\": \"Mijn achternaam is Bergh, met h.\"
 }"
@@ -19359,7 +19231,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details/correction-requests"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/details/correction-requests"
 );
 
 const headers = {
@@ -19370,7 +19242,7 @@ const headers = {
 
 let body = {
     "fields": [
-        "gender"
+        "last_name"
     ],
     "message": "Mijn achternaam is Bergh, met h."
 };
@@ -19581,7 +19453,7 @@ Purchase invoices of clinics are never listed.</li>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101&amp;source=own" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101&amp;source=own" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -19589,7 +19461,7 @@ Purchase invoices of clinics are never listed.</li>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/documents"
+    "https://crm.example.test/api/patient/me/mandates/architecto/documents"
 );
 
 const params = {
@@ -20009,7 +19881,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/documents/456/download" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/documents/456/download" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -20017,7 +19889,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/documents/456/download"
+    "https://crm.example.test/api/patient/me/mandates/architecto/documents/456/download"
 );
 
 const headers = {
@@ -20035,25 +19907,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient-me-mandates--mandateId--documents--documentId--download">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: d44364bb-d2fc-4994-babd-4373b0e74b58
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 17
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel):</p>
         </blockquote>
@@ -20209,7 +20062,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/architecto/documents" \
+    "https://crm.example.test/api/patient/me/mandates/architecto/documents" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
@@ -20217,12 +20070,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php7a4u5i4dij0ucnG9WqP" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0hpi5iqc9sl63bA7nsH" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/documents"
+    "https://crm.example.test/api/patient/me/mandates/architecto/documents"
 );
 
 const headers = {
@@ -20433,7 +20286,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php7a4u5i4dij0ucnG9WqP</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0hpi5iqc9sl63bA7nsH</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20488,7 +20341,7 @@ Purchase invoices of clinics are never listed.</li>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101&amp;source=own" \
+    --get "https://crm.example.test/api/patient/me/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101&amp;source=own" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -20496,7 +20349,7 @@ Purchase invoices of clinics are never listed.</li>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/documents"
+    "https://crm.example.test/api/patient/me/documents"
 );
 
 const params = {
@@ -20904,7 +20757,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/documents" \
+    "https://crm.example.test/api/patient/me/documents" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
@@ -20912,12 +20765,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php86aguas65bls0qs94BP" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php5hd24crtqjk93Oz5gwK" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/documents"
+    "https://crm.example.test/api/patient/me/documents"
 );
 
 const headers = {
@@ -21116,7 +20969,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php86aguas65bls0qs94BP</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php5hd24crtqjk93Oz5gwK</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -21158,7 +21011,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/documents/456/read" \
+    "https://crm.example.test/api/patient/me/documents/456/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -21166,7 +21019,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/documents/456/read"
+    "https://crm.example.test/api/patient/me/documents/456/read"
 );
 
 const headers = {
@@ -21333,7 +21186,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/documents/456/download" \
+    --get "https://crm.example.test/api/patient/me/documents/456/download" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -21341,7 +21194,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/documents/456/download"
+    "https://crm.example.test/api/patient/me/documents/456/download"
 );
 
 const headers = {
@@ -21359,25 +21212,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient-me-documents--documentId--download">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 9b103dd3-04f7-44b7-b456-806e4e469769
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 15
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel):</p>
         </blockquote>
@@ -21522,7 +21356,7 @@ confirmations; <code>label</code> can be renamed. Other types have <code>key</co
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/document-types" \
+    --get "https://crm.example.test/api/patient/me/document-types" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -21530,7 +21364,7 @@ confirmations; <code>label</code> can be renamed. Other types have <code>key</co
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/document-types"
+    "https://crm.example.test/api/patient/me/document-types"
 );
 
 const headers = {
@@ -21739,7 +21573,7 @@ Purchase invoices of clinics are never listed.</li>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101&amp;source=own" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents?page=1&amp;per_page=15&amp;order_id=987&amp;type=2%2C5&amp;sale_id=101&amp;source=own" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -21747,7 +21581,7 @@ Purchase invoices of clinics are never listed.</li>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents"
 );
 
 const params = {
@@ -22155,7 +21989,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
@@ -22163,12 +21997,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpklbuvb1t4pn5b14vq1v" </code></pre></div>
+    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpk7qrtoibcl008Dob7Ua" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents"
 );
 
 const headers = {
@@ -22367,7 +22201,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpklbuvb1t4pn5b14vq1v</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpk7qrtoibcl008Dob7Ua</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -22409,7 +22243,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/read" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -22417,7 +22251,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/read"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/read"
 );
 
 const headers = {
@@ -22584,7 +22418,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -22592,7 +22426,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/documents/456/download"
 );
 
 const headers = {
@@ -22610,25 +22444,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient--id--documents--documentId--download">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: f309a283-ef73-49b4-906e-6887f7a6dfb7
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 11
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel):</p>
         </blockquote>
@@ -22773,7 +22588,7 @@ confirmations; <code>label</code> can be renamed. Other types have <code>key</co
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/document-types" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/document-types" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -22781,7 +22596,7 @@ confirmations; <code>label</code> can be renamed. Other types have <code>key</co
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/document-types"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/document-types"
 );
 
 const headers = {
@@ -22981,7 +22796,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/forms?page=1&amp;per_page=15&amp;status=open&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/forms?page=1&amp;per_page=15&amp;status=open&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -22989,7 +22804,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/forms"
+    "https://crm.example.test/api/patient/me/mandates/architecto/forms"
 );
 
 const params = {
@@ -23331,7 +23146,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/forms?page=1&amp;per_page=15&amp;status=open&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/me/forms?page=1&amp;per_page=15&amp;status=open&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -23339,7 +23154,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/forms"
+    "https://crm.example.test/api/patient/me/forms"
 );
 
 const params = {
@@ -23669,7 +23484,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/forms?page=1&amp;per_page=15&amp;status=open&amp;sale_id=101" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/forms?page=1&amp;per_page=15&amp;status=open&amp;sale_id=101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -23677,7 +23492,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/forms"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/forms"
 );
 
 const params = {
@@ -24014,7 +23829,7 @@ offered; a card without any publication, or no longer linked to an order of the 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/info-cards?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/info-cards?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -24022,7 +23837,7 @@ offered; a card without any publication, or no longer linked to an order of the 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/info-cards"
+    "https://crm.example.test/api/patient/me/mandates/architecto/info-cards"
 );
 
 const params = {
@@ -24444,7 +24259,7 @@ null with `content_unreadable` true, never empty. Reading has no side effects: r
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/info-cards/12?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/info-cards/12?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -24452,7 +24267,7 @@ null with `content_unreadable` true, never empty. Reading has no side effects: r
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/info-cards/12"
+    "https://crm.example.test/api/patient/me/mandates/architecto/info-cards/12"
 );
 
 const params = {
@@ -24771,7 +24586,7 @@ terms). The same language choice as the list. Does not register reading.</h2>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/info-cards/12/pdf?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/info-cards/12/pdf?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -24779,7 +24594,7 @@ terms). The same language choice as the list. Does not register reading.</h2>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/info-cards/12/pdf"
+    "https://crm.example.test/api/patient/me/mandates/architecto/info-cards/12/pdf"
 );
 
 const params = {
@@ -25020,7 +24835,7 @@ newer version is never marked as read by itself. Delegates need the dossier righ
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/architecto/info-cards/12/read?sale_id=16&amp;locale=nl&amp;version_id=22" \
+    "https://crm.example.test/api/patient/me/mandates/architecto/info-cards/12/read?sale_id=16&amp;locale=nl&amp;version_id=22" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -25028,7 +24843,7 @@ newer version is never marked as read by itself. Delegates need the dossier righ
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/info-cards/12/read"
+    "https://crm.example.test/api/patient/me/mandates/architecto/info-cards/12/read"
 );
 
 const params = {
@@ -25342,7 +25157,7 @@ offered; a card without any publication, or no longer linked to an order of the 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/info-cards?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/me/info-cards?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -25350,7 +25165,7 @@ offered; a card without any publication, or no longer linked to an order of the 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/info-cards"
+    "https://crm.example.test/api/patient/me/info-cards"
 );
 
 const params = {
@@ -25760,7 +25575,7 @@ null with `content_unreadable` true, never empty. Reading has no side effects: r
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/info-cards/12?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/me/info-cards/12?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -25768,7 +25583,7 @@ null with `content_unreadable` true, never empty. Reading has no side effects: r
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/info-cards/12"
+    "https://crm.example.test/api/patient/me/info-cards/12"
 );
 
 const params = {
@@ -26075,7 +25890,7 @@ terms). The same language choice as the list. Does not register reading.</h2>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/me/info-cards/12/pdf?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -26083,7 +25898,7 @@ terms). The same language choice as the list. Does not register reading.</h2>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/info-cards/12/pdf"
+    "https://crm.example.test/api/patient/me/info-cards/12/pdf"
 );
 
 const params = {
@@ -26312,7 +26127,7 @@ newer version is never marked as read by itself. Delegates need the dossier righ
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/info-cards/12/read?sale_id=16&amp;locale=en&amp;version_id=22" \
+    "https://crm.example.test/api/patient/me/info-cards/12/read?sale_id=16&amp;locale=nl&amp;version_id=22" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -26320,12 +26135,12 @@ newer version is never marked as read by itself. Delegates need the dossier righ
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/info-cards/12/read"
+    "https://crm.example.test/api/patient/me/info-cards/12/read"
 );
 
 const params = {
     "sale_id": "16",
-    "locale": "en",
+    "locale": "nl",
     "version_id": "22",
 };
 Object.keys(params)
@@ -26584,10 +26399,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="locale"                data-endpoint="POSTapi-patient-me-info-cards--cardId--read"
-               value="en"
+               value="nl"
                data-component="query">
     <br>
-<p>Example: <code>en</code></p>
+<p>Example: <code>nl</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>nl</code></li> <li><code>en</code></li> <li><code>de</code></li></ul>
             </div>
@@ -26622,7 +26437,7 @@ offered; a card without any publication, or no longer linked to an order of the 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -26630,7 +26445,7 @@ offered; a card without any publication, or no longer linked to an order of the 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards"
 );
 
 const params = {
@@ -27040,7 +26855,7 @@ null with `content_unreadable` true, never empty. Reading has no side effects: r
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -27048,7 +26863,7 @@ null with `content_unreadable` true, never empty. Reading has no side effects: r
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12"
 );
 
 const params = {
@@ -27355,7 +27170,7 @@ terms). The same language choice as the list. Does not register reading.</h2>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/pdf?sale_id=101&amp;locale=de" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/pdf?sale_id=101&amp;locale=de" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -27363,7 +27178,7 @@ terms). The same language choice as the list. Does not register reading.</h2>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/pdf"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/pdf"
 );
 
 const params = {
@@ -27592,7 +27407,7 @@ newer version is never marked as read by itself. Delegates need the dossier righ
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/read?sale_id=16&amp;locale=nl&amp;version_id=22" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/read?sale_id=16&amp;locale=nl&amp;version_id=22" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -27600,7 +27415,7 @@ newer version is never marked as read by itself. Delegates need the dossier righ
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/read"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/info-cards/12/read"
 );
 
 const params = {
@@ -27906,7 +27721,7 @@ whether the address already has an account. At most 5 requests per patient per d
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/email-change-requests" \
+    "https://crm.example.test/api/patient/me/email-change-requests" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -27919,7 +27734,7 @@ whether the address already has an account. At most 5 requests per patient per d
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/email-change-requests"
+    "https://crm.example.test/api/patient/me/email-change-requests"
 );
 
 const headers = {
@@ -28160,7 +27975,7 @@ processed; the confirmation will be finished).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/email-change-requests/current" \
+    --get "https://crm.example.test/api/patient/me/email-change-requests/current" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -28168,7 +27983,7 @@ processed; the confirmation will be finished).</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/email-change-requests/current"
+    "https://crm.example.test/api/patient/me/email-change-requests/current"
 );
 
 const headers = {
@@ -28326,7 +28141,7 @@ hour give 429.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/email-change-requests/verify" \
+    "https://crm.example.test/api/patient/me/email-change-requests/verify" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -28338,7 +28153,7 @@ hour give 429.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/email-change-requests/verify"
+    "https://crm.example.test/api/patient/me/email-change-requests/verify"
 );
 
 const headers = {
@@ -28542,7 +28357,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/email-change-requests/12/cancel" \
+    "https://crm.example.test/api/patient/me/email-change-requests/12/cancel" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -28550,7 +28365,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/email-change-requests/12/cancel"
+    "https://crm.example.test/api/patient/me/email-change-requests/12/cancel"
 );
 
 const headers = {
@@ -28730,7 +28545,7 @@ whether the address already has an account. At most 5 requests per patient per d
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/architecto/email-change-requests" \
+    "https://crm.example.test/api/patient/architecto/email-change-requests" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -28743,7 +28558,7 @@ whether the address already has an account. At most 5 requests per patient per d
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/architecto/email-change-requests"
+    "https://crm.example.test/api/patient/architecto/email-change-requests"
 );
 
 const headers = {
@@ -28997,7 +28812,7 @@ processed; the confirmation will be finished).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/architecto/email-change-requests/current" \
+    --get "https://crm.example.test/api/patient/architecto/email-change-requests/current" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -29005,7 +28820,7 @@ processed; the confirmation will be finished).</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/architecto/email-change-requests/current"
+    "https://crm.example.test/api/patient/architecto/email-change-requests/current"
 );
 
 const headers = {
@@ -29176,7 +28991,7 @@ hour give 429.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/architecto/email-change-requests/verify" \
+    "https://crm.example.test/api/patient/architecto/email-change-requests/verify" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -29188,7 +29003,7 @@ hour give 429.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/architecto/email-change-requests/verify"
+    "https://crm.example.test/api/patient/architecto/email-change-requests/verify"
 );
 
 const headers = {
@@ -29405,7 +29220,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/architecto/email-change-requests/12/cancel" \
+    "https://crm.example.test/api/patient/architecto/email-change-requests/12/cancel" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -29413,7 +29228,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/architecto/email-change-requests/12/cancel"
+    "https://crm.example.test/api/patient/architecto/email-change-requests/12/cancel"
 );
 
 const headers = {
@@ -29607,7 +29422,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates?direction=outgoing" \
+    --get "https://crm.example.test/api/patient/me/mandates?direction=outgoing" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -29615,7 +29430,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates"
+    "https://crm.example.test/api/patient/me/mandates"
 );
 
 const params = {
@@ -29851,7 +29666,7 @@ Keycloak or the portal unreachable: 503 and nothing stored or mailed; send the s
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/invitations" \
+    "https://crm.example.test/api/patient/me/mandates/invitations" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -29870,7 +29685,7 @@ Keycloak or the portal unreachable: 503 and nothing stored or mailed; send the s
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/invitations"
+    "https://crm.example.test/api/patient/me/mandates/invitations"
 );
 
 const headers = {
@@ -30195,7 +30010,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/invitations/7/resend" \
+    "https://crm.example.test/api/patient/me/mandates/invitations/7/resend" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -30203,7 +30018,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/invitations/7/resend"
+    "https://crm.example.test/api/patient/me/mandates/invitations/7/resend"
 );
 
 const headers = {
@@ -30343,7 +30158,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/invitations/7/cancel" \
+    "https://crm.example.test/api/patient/me/mandates/invitations/7/cancel" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -30351,7 +30166,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/invitations/7/cancel"
+    "https://crm.example.test/api/patient/me/mandates/invitations/7/cancel"
 );
 
 const headers = {
@@ -30491,7 +30306,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/7" \
+    --get "https://crm.example.test/api/patient/me/mandates/7" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -30499,7 +30314,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/7"
+    "https://crm.example.test/api/patient/me/mandates/7"
 );
 
 const headers = {
@@ -30517,25 +30332,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient-me-mandates--mandateId-">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: d7a1ba95-49b8-4d72-8a0e-d3b0170fbff7
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 19
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (404, Unknown, or a mandate of others):</p>
         </blockquote>
@@ -30660,7 +30456,7 @@ cannot be changed: revoke and invite again. The same value again: 200 without a 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost/api/patient/me/mandates/7" \
+    "https://crm.example.test/api/patient/me/mandates/7" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -30672,7 +30468,7 @@ cannot be changed: revoke and invite again. The same value again: 200 without a 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/7"
+    "https://crm.example.test/api/patient/me/mandates/7"
 );
 
 const headers = {
@@ -30902,7 +30698,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/7/revoke" \
+    "https://crm.example.test/api/patient/me/mandates/7/revoke" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -30910,7 +30706,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/7/revoke"
+    "https://crm.example.test/api/patient/me/mandates/7/revoke"
 );
 
 const headers = {
@@ -31050,7 +30846,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandate-invitations/show" \
+    "https://crm.example.test/api/patient/me/mandate-invitations/show" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -31062,7 +30858,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandate-invitations/show"
+    "https://crm.example.test/api/patient/me/mandate-invitations/show"
 );
 
 const headers = {
@@ -31267,7 +31063,7 @@ age or date of birth is asked. Until this call the account gives no access to th
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandate-invitations/accept" \
+    "https://crm.example.test/api/patient/me/mandate-invitations/accept" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -31279,7 +31075,7 @@ age or date of birth is asked. Until this call the account gives no access to th
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandate-invitations/accept"
+    "https://crm.example.test/api/patient/me/mandate-invitations/accept"
 );
 
 const headers = {
@@ -31471,7 +31267,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandate-invitations/decline" \
+    "https://crm.example.test/api/patient/me/mandate-invitations/decline" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -31483,7 +31279,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandate-invitations/decline"
+    "https://crm.example.test/api/patient/me/mandate-invitations/decline"
 );
 
 const headers = {
@@ -31637,7 +31433,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/conversations" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/conversations" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -31645,7 +31441,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/conversations"
+    "https://crm.example.test/api/patient/me/mandates/architecto/conversations"
 );
 
 const headers = {
@@ -31862,7 +31658,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/architecto/conversations" \
+    "https://crm.example.test/api/patient/me/mandates/architecto/conversations" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -31870,14 +31666,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"subject\": \"Vraag over de voorbereiding\",
     \"category\": 1,
     \"sale_id\": 101,
-    \"body\": \"Moet ik nuchter komen?\"
+    \"body\": \"Moet ik nuchter komen?\",
+    \"attachments\": [
+        null
+    ]
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/conversations"
+    "https://crm.example.test/api/patient/me/mandates/architecto/conversations"
 );
 
 const headers = {
@@ -31890,7 +31689,10 @@ let body = {
     "subject": "Vraag over de voorbereiding",
     "category": 1,
     "sale_id": 101,
-    "body": "Moet ik nuchter komen?"
+    "body": "Moet ik nuchter komen?",
+    "attachments": [
+        null
+    ]
 };
 
 fetch(url, {
@@ -32143,7 +31945,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/messages?page=1&amp;per_page=15&amp;sale_id=101&amp;conversation_id=12&amp;order=desc&amp;before=120" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/messages?page=1&amp;per_page=15&amp;sale_id=101&amp;conversation_id=12&amp;order=desc&amp;before=120" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -32151,7 +31953,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/messages"
+    "https://crm.example.test/api/patient/me/mandates/architecto/messages"
 );
 
 const params = {
@@ -32493,21 +32295,24 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/mandates/architecto/messages" \
+    "https://crm.example.test/api/patient/me/mandates/architecto/messages" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
     \"body\": \"Kan ik mijn afspraak verzetten?\",
     \"conversation_id\": 12,
-    \"sale_id\": 101
+    \"sale_id\": 101,
+    \"attachments\": [
+        null
+    ]
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/messages"
+    "https://crm.example.test/api/patient/me/mandates/architecto/messages"
 );
 
 const headers = {
@@ -32519,7 +32324,10 @@ const headers = {
 let body = {
     "body": "Kan ik mijn afspraak verzetten?",
     "conversation_id": 12,
-    "sale_id": 101
+    "sale_id": 101,
+    "attachments": [
+        null
+    ]
 };
 
 fetch(url, {
@@ -32768,7 +32576,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/messages?page=1&amp;per_page=15&amp;sale_id=101&amp;conversation_id=12&amp;order=desc&amp;before=120" \
+    --get "https://crm.example.test/api/patient/me/messages?page=1&amp;per_page=15&amp;sale_id=101&amp;conversation_id=12&amp;order=desc&amp;before=120" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -32776,7 +32584,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/messages"
+    "https://crm.example.test/api/patient/me/messages"
 );
 
 const params = {
@@ -33106,21 +32914,24 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/messages" \
+    "https://crm.example.test/api/patient/me/messages" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
     \"body\": \"Kan ik mijn afspraak verzetten?\",
     \"conversation_id\": 12,
-    \"sale_id\": 101
+    \"sale_id\": 101,
+    \"attachments\": [
+        null
+    ]
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/messages"
+    "https://crm.example.test/api/patient/me/messages"
 );
 
 const headers = {
@@ -33132,7 +32943,10 @@ const headers = {
 let body = {
     "body": "Kan ik mijn afspraak verzetten?",
     "conversation_id": 12,
-    "sale_id": 101
+    "sale_id": 101,
+    "attachments": [
+        null
+    ]
 };
 
 fetch(url, {
@@ -33369,7 +33183,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/me/messages/mark_as_read" \
+    "https://crm.example.test/api/patient/me/messages/mark_as_read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -33377,7 +33191,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/messages/mark_as_read"
+    "https://crm.example.test/api/patient/me/messages/mark_as_read"
 );
 
 const headers = {
@@ -33538,7 +33352,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/messages/read" \
+    "https://crm.example.test/api/patient/me/messages/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -33550,7 +33364,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/messages/read"
+    "https://crm.example.test/api/patient/me/messages/read"
 );
 
 const headers = {
@@ -33727,7 +33541,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/message-categories" \
+    --get "https://crm.example.test/api/patient/me/message-categories" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -33735,7 +33549,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/message-categories"
+    "https://crm.example.test/api/patient/me/message-categories"
 );
 
 const headers = {
@@ -33898,7 +33712,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/conversations" \
+    --get "https://crm.example.test/api/patient/me/conversations" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -33906,7 +33720,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/conversations"
+    "https://crm.example.test/api/patient/me/conversations"
 );
 
 const headers = {
@@ -34111,7 +33925,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/conversations" \
+    "https://crm.example.test/api/patient/me/conversations" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -34119,14 +33933,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"subject\": \"Vraag over de voorbereiding\",
     \"category\": 1,
     \"sale_id\": 101,
-    \"body\": \"Moet ik nuchter komen?\"
+    \"body\": \"Moet ik nuchter komen?\",
+    \"attachments\": [
+        null
+    ]
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/conversations"
+    "https://crm.example.test/api/patient/me/conversations"
 );
 
 const headers = {
@@ -34139,7 +33956,10 @@ let body = {
     "subject": "Vraag over de voorbereiding",
     "category": 1,
     "sale_id": 101,
-    "body": "Moet ik nuchter komen?"
+    "body": "Moet ik nuchter komen?",
+    "attachments": [
+        null
+    ]
 };
 
 fetch(url, {
@@ -34380,7 +34200,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages?page=1&amp;per_page=15&amp;sale_id=101&amp;conversation_id=12&amp;order=desc&amp;before=120" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages?page=1&amp;per_page=15&amp;sale_id=101&amp;conversation_id=12&amp;order=desc&amp;before=120" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -34388,7 +34208,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages"
 );
 
 const params = {
@@ -34718,21 +34538,24 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
     \"body\": \"Kan ik mijn afspraak verzetten?\",
     \"conversation_id\": 12,
-    \"sale_id\": 101
+    \"sale_id\": 101,
+    \"attachments\": [
+        null
+    ]
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages"
 );
 
 const headers = {
@@ -34744,7 +34567,10 @@ const headers = {
 let body = {
     "body": "Kan ik mijn afspraak verzetten?",
     "conversation_id": 12,
-    "sale_id": 101
+    "sale_id": 101,
+    "attachments": [
+        null
+    ]
 };
 
 fetch(url, {
@@ -34981,7 +34807,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/mark_as_read" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/mark_as_read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -34989,7 +34815,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/mark_as_read"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/mark_as_read"
 );
 
 const headers = {
@@ -35150,7 +34976,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/read" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -35162,7 +34988,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/read"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/messages/read"
 );
 
 const headers = {
@@ -35339,7 +35165,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/message-categories" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/message-categories" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -35347,7 +35173,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/message-categories"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/message-categories"
 );
 
 const headers = {
@@ -35510,7 +35336,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -35518,7 +35344,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations"
 );
 
 const headers = {
@@ -35723,7 +35549,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -35731,14 +35557,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"subject\": \"Vraag over de voorbereiding\",
     \"category\": 1,
     \"sale_id\": 101,
-    \"body\": \"Moet ik nuchter komen?\"
+    \"body\": \"Moet ik nuchter komen?\",
+    \"attachments\": [
+        null
+    ]
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/conversations"
 );
 
 const headers = {
@@ -35751,7 +35580,10 @@ let body = {
     "subject": "Vraag over de voorbereiding",
     "category": 1,
     "sale_id": 101,
-    "body": "Moet ik nuchter komen?"
+    "body": "Moet ik nuchter komen?",
+    "attachments": [
+        null
+    ]
 };
 
 fetch(url, {
@@ -35996,7 +35828,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/notifications?page=1&amp;per_page=10" \
+    --get "https://crm.example.test/api/patient/me/notifications?page=1&amp;per_page=15" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -36004,12 +35836,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/notifications"
+    "https://crm.example.test/api/patient/me/notifications"
 );
 
 const params = {
     "page": "1",
-    "per_page": "10",
+    "per_page": "15",
 };
 Object.keys(params)
     .forEach(key =&gt; url.searchParams.append(key, params[key]));
@@ -36029,25 +35861,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient-me-notifications">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: be8d5837-df81-40f3-96c2-e77645efcd9c
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 14
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
@@ -36183,10 +35996,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="per_page"                data-endpoint="GETapi-patient-me-notifications"
-               value="10"
+               value="15"
                data-component="query">
     <br>
-<p>Items per page (max 10). Example: <code>10</code></p>
+<p>Items per page (max 10). Example: <code>15</code></p>
             </div>
                 </form>
 
@@ -36339,7 +36152,7 @@ dismissable or not. Read and dismissed are separate: a read notification stays i
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/notifications/read" \
+    "https://crm.example.test/api/patient/me/notifications/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -36355,7 +36168,7 @@ dismissable or not. Read and dismissed are separate: a read notification stays i
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/notifications/read"
+    "https://crm.example.test/api/patient/me/notifications/read"
 );
 
 const headers = {
@@ -36569,7 +36382,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/notifications/123/dismiss" \
+    "https://crm.example.test/api/patient/me/notifications/123/dismiss" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -36577,7 +36390,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/notifications/123/dismiss"
+    "https://crm.example.test/api/patient/me/notifications/123/dismiss"
 );
 
 const headers = {
@@ -36754,7 +36567,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/notifications/123/read" \
+    "https://crm.example.test/api/patient/me/notifications/123/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -36762,7 +36575,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/notifications/123/read"
+    "https://crm.example.test/api/patient/me/notifications/123/read"
 );
 
 const headers = {
@@ -36938,7 +36751,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications?page=1&amp;per_page=10" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications?page=1&amp;per_page=15" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -36946,12 +36759,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications"
 );
 
 const params = {
     "page": "1",
-    "per_page": "10",
+    "per_page": "15",
 };
 Object.keys(params)
     .forEach(key =&gt; url.searchParams.append(key, params[key]));
@@ -36971,25 +36784,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient--id--notifications">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 1351846a-39ad-4c2c-899f-212855fc3f45
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 10
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
@@ -37125,10 +36919,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="per_page"                data-endpoint="GETapi-patient--id--notifications"
-               value="10"
+               value="15"
                data-component="query">
     <br>
-<p>Items per page (max 10). Example: <code>10</code></p>
+<p>Items per page (max 10). Example: <code>15</code></p>
             </div>
                 </form>
 
@@ -37281,7 +37075,7 @@ dismissable or not. Read and dismissed are separate: a read notification stays i
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/read" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -37297,7 +37091,7 @@ dismissable or not. Read and dismissed are separate: a read notification stays i
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/read"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/read"
 );
 
 const headers = {
@@ -37511,7 +37305,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/dismiss" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/dismiss" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -37519,7 +37313,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/dismiss"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/dismiss"
 );
 
 const headers = {
@@ -37696,7 +37490,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/read" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/read" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -37704,7 +37498,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/read"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/notifications/123/read"
 );
 
 const headers = {
@@ -37884,7 +37678,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/preferences" \
+    --get "https://crm.example.test/api/patient/me/preferences" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -37892,7 +37686,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/preferences"
+    "https://crm.example.test/api/patient/me/preferences"
 );
 
 const headers = {
@@ -37910,25 +37704,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient-me-preferences">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 4770a16f-60c9-4774-956c-803ad7a982c9
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 13
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
@@ -38126,7 +37901,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/me/preferences" \
+    "https://crm.example.test/api/patient/me/preferences" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -38134,7 +37909,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T03:55:42\",
+        \"onboarding_completed_at\": \"2027-01-15T11:30:00\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -38144,7 +37919,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/preferences"
+    "https://crm.example.test/api/patient/me/preferences"
 );
 
 const headers = {
@@ -38157,7 +37932,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T03:55:42",
+        "onboarding_completed_at": "2027-01-15T11:30:00",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -38340,10 +38115,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient-me-preferences"
-               value="2026-12-30T03:55:42"
+               value="2027-01-15T11:30:00"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T03:55:42</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2027-01-15T11:30:00</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -38429,7 +38204,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -38437,7 +38212,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences"
 );
 
 const headers = {
@@ -38455,25 +38230,6 @@ fetch(url, {
 </span>
 
 <span id="example-responses-GETapi-patient--id--preferences">
-            <blockquote>
-            <p>Example response (401):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-request-id: 5e47ea73-f7bb-4ffc-ba31-828d5e842a4b
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 9
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;error&quot;: &quot;Invalid API key&quot;,
-    &quot;message&quot;: &quot;The provided API key is not valid&quot;
-}</code>
- </pre>
             <blockquote>
             <p>Example response (403, Caller is not a patient (e.g. a clinic-portal account)):</p>
         </blockquote>
@@ -38671,7 +38427,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences" \
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -38679,7 +38435,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"preferences\": {
         \"email_notifications_enabled\": true,
         \"language\": \"architecto\",
-        \"onboarding_completed_at\": \"2026-12-30T03:55:42\",
+        \"onboarding_completed_at\": \"2027-01-15T11:30:00\",
         \"sms_notifications_enabled\": false,
         \"push_notifications_enabled\": true
     }
@@ -38689,7 +38445,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/preferences"
 );
 
 const headers = {
@@ -38702,7 +38458,7 @@ let body = {
     "preferences": {
         "email_notifications_enabled": true,
         "language": "architecto",
-        "onboarding_completed_at": "2026-12-30T03:55:42",
+        "onboarding_completed_at": "2027-01-15T11:30:00",
         "sms_notifications_enabled": false,
         "push_notifications_enabled": true
     }
@@ -38885,10 +38641,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="preferences.onboarding_completed_at"                data-endpoint="PUTapi-patient--id--preferences"
-               value="2026-12-30T03:55:42"
+               value="2027-01-15T11:30:00"
                data-component="body">
     <br>
-<p>Het veld value is geen geldige datum. Example: <code>2026-12-30T03:55:42</code></p>
+<p>Het veld value is geen geldige datum. Example: <code>2027-01-15T11:30:00</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>email_notifications_enabled</code></b>&nbsp;&nbsp;
@@ -38990,7 +38746,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/sales/101/context" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/sales/101/context" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -38998,7 +38754,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/sales/101/context"
+    "https://crm.example.test/api/patient/me/mandates/architecto/sales/101/context"
 );
 
 const headers = {
@@ -39482,7 +39238,7 @@ blocks for the department of the sale, optionally per product type.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/sales/101" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/sales/101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -39490,7 +39246,7 @@ blocks for the department of the sale, optionally per product type.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/sales/101"
+    "https://crm.example.test/api/patient/me/mandates/architecto/sales/101"
 );
 
 const headers = {
@@ -39898,7 +39654,7 @@ On the same moment: status before appointment before result.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/mandates/architecto/sales/101/timeline" \
+    --get "https://crm.example.test/api/patient/me/mandates/architecto/sales/101/timeline" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -39906,7 +39662,7 @@ On the same moment: status before appointment before result.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/mandates/architecto/sales/101/timeline"
+    "https://crm.example.test/api/patient/me/mandates/architecto/sales/101/timeline"
 );
 
 const headers = {
@@ -40165,7 +39921,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/sales?page=1&amp;per_page=15&amp;status=active" \
+    --get "https://crm.example.test/api/patient/me/sales?page=1&amp;per_page=15&amp;status=active" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -40173,7 +39929,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/sales"
+    "https://crm.example.test/api/patient/me/sales"
 );
 
 const params = {
@@ -40428,7 +40184,7 @@ blocks for the department of the sale, optionally per product type.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/sales/101" \
+    --get "https://crm.example.test/api/patient/me/sales/101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -40436,7 +40192,7 @@ blocks for the department of the sale, optionally per product type.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/sales/101"
+    "https://crm.example.test/api/patient/me/sales/101"
 );
 
 const headers = {
@@ -40832,7 +40588,7 @@ On the same moment: status before appointment before result.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/sales/101/timeline" \
+    --get "https://crm.example.test/api/patient/me/sales/101/timeline" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -40840,7 +40596,7 @@ On the same moment: status before appointment before result.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/sales/101/timeline"
+    "https://crm.example.test/api/patient/me/sales/101/timeline"
 );
 
 const headers = {
@@ -41099,7 +40855,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/sales/101/context" \
+    --get "https://crm.example.test/api/patient/me/sales/101/context" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -41107,7 +40863,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/sales/101/context"
+    "https://crm.example.test/api/patient/me/sales/101/context"
 );
 
 const headers = {
@@ -41578,7 +41334,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales?page=1&amp;per_page=15&amp;status=active" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales?page=1&amp;per_page=15&amp;status=active" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -41586,7 +41342,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales"
 );
 
 const params = {
@@ -41841,7 +41597,7 @@ blocks for the department of the sale, optionally per product type.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -41849,7 +41605,7 @@ blocks for the department of the sale, optionally per product type.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101"
 );
 
 const headers = {
@@ -42245,7 +42001,7 @@ On the same moment: status before appointment before result.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/timeline" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/timeline" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -42253,7 +42009,7 @@ On the same moment: status before appointment before result.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/timeline"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/timeline"
 );
 
 const headers = {
@@ -42512,7 +42268,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/context" \
+    --get "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/context" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -42520,7 +42276,7 @@ effects. Links are paths in the route group of the request (patient/me or patien
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/context"
+    "https://crm.example.test/api/patient/3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d/sales/101/context"
 );
 
 const headers = {
@@ -42998,7 +42754,7 @@ requests per link per hour (429).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/share-links/code" \
+    "https://crm.example.test/api/share-links/code" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -43010,7 +42766,7 @@ requests per link per hour (429).</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/share-links/code"
+    "https://crm.example.test/api/share-links/code"
 );
 
 const headers = {
@@ -43175,7 +42931,7 @@ new code is needed. An unknown, revoked or expired link: 404.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/share-links/verify" \
+    "https://crm.example.test/api/share-links/verify" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -43188,7 +42944,7 @@ new code is needed. An unknown, revoked or expired link: 404.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/share-links/verify"
+    "https://crm.example.test/api/share-links/verify"
 );
 
 const headers = {
@@ -43424,7 +43180,7 @@ null without the download action.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/share-links/documents" \
+    "https://crm.example.test/api/share-links/documents" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -43436,7 +43192,7 @@ null without the download action.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/share-links/documents"
+    "https://crm.example.test/api/share-links/documents"
 );
 
 const headers = {
@@ -43629,7 +43385,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/share-links/documents/456/view" \
+    "https://crm.example.test/api/share-links/documents/456/view" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -43641,7 +43397,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/share-links/documents/456/view"
+    "https://crm.example.test/api/share-links/documents/456/view"
 );
 
 const headers = {
@@ -43798,7 +43554,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/share-links/documents/456/download" \
+    "https://crm.example.test/api/share-links/documents/456/download" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -43810,7 +43566,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/share-links/documents/456/download"
+    "https://crm.example.test/api/share-links/documents/456/download"
 );
 
 const headers = {
@@ -43987,7 +43743,7 @@ gets 404. A share link (in the invitation mail) points to the right of one recip
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/shares?page=1&amp;per_page=15&amp;status=active&amp;sale_id=101&amp;document_id=456" \
+    --get "https://crm.example.test/api/patient/me/shares?page=1&amp;per_page=15&amp;status=active&amp;sale_id=101&amp;document_id=456" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -43995,7 +43751,7 @@ gets 404. A share link (in the invitation mail) points to the right of one recip
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/shares"
+    "https://crm.example.test/api/patient/me/shares"
 );
 
 const params = {
@@ -44369,7 +44125,7 @@ recipient from saving what is shown; downloaded files cannot be taken back after
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/shares" \
+    "https://crm.example.test/api/patient/me/shares" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -44390,7 +44146,7 @@ recipient from saving what is shown; downloaded files cannot be taken back after
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/shares"
+    "https://crm.example.test/api/patient/me/shares"
 );
 
 const headers = {
@@ -44778,7 +44534,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/patient/me/shares/31" \
+    --get "https://crm.example.test/api/patient/me/shares/31" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -44786,7 +44542,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/shares/31"
+    "https://crm.example.test/api/patient/me/shares/31"
 );
 
 const headers = {
@@ -44963,7 +44719,7 @@ downloaded cannot be taken back. Repeating gives the same answer without a new l
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost/api/patient/me/shares/31/revoke" \
+    "https://crm.example.test/api/patient/me/shares/31/revoke" \
     --header "X-API-KEY: {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -44971,7 +44727,7 @@ downloaded cannot be taken back. Repeating gives the same answer without a new l
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost/api/patient/me/shares/31/revoke"
+    "https://crm.example.test/api/patient/me/shares/31/revoke"
 );
 
 const headers = {

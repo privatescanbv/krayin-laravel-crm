@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
@@ -69,10 +68,30 @@ class Handler extends AppExceptionHandler
         // and logs its context (bootstrap/app.php). A fixed-message log on top lumped every admin
         // error into one Bugsink issue ("Admin exception occurred", PRIVATESCAN_CRM_PROD-3).
         if (! config('app.debug')) {
-            return $this->renderCustomResponse($exception);
+            return $this->renderCustomResponse($exception) ?? $this->renderWithoutServerErrorDetails($request, $exception);
         }
 
         return parent::render($request, $exception);
+    }
+
+    /**
+     * Without debug, every exception the admin does not map itself gets Laravel's own rendering, so a client error keeps
+     * its status, body and headers (429 with Retry-After, 405, 419, 422 from a renderable, 401 from an AuthenticationException,
+     * an exception with its own render()). Only a server error becomes the generic 500 without details.
+     *
+     * @param  Request  $request
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    private function renderWithoutServerErrorDetails($request, Throwable $exception)
+    {
+        $response = parent::render($request, $exception);
+
+        if ($response->getStatusCode() >= 500 && $response->getStatusCode() !== 503) {
+            // Already reported (Sentry + log) by report(); see render().
+            return $this->response(500);
+        }
+
+        return $response;
     }
 
     /**
@@ -91,7 +110,8 @@ class Handler extends AppExceptionHandler
     }
 
     /**
-     * Render custom HTTP response.
+     * Render custom HTTP response: the admin's own translated message (JSON) or error page for 401, 403, 404, 503 and
+     * every 5xx HttpException. Null for everything else, which keeps Laravel's rendering (see render()).
      *
      * @return Response|null
      */
@@ -102,15 +122,13 @@ class Handler extends AppExceptionHandler
         }
 
         if ($exception instanceof HttpException) {
-            $statusCode = in_array($exception->getStatusCode(), [401, 403, 404, 503])
-                ? $exception->getStatusCode()
-                : 500;
+            $statusCode = $exception->getStatusCode();
 
-            return $this->response($statusCode);
-        }
+            if (in_array($statusCode, [401, 403, 404, 503])) {
+                return $this->response($statusCode);
+            }
 
-        if ($exception instanceof ValidationException) {
-            return parent::render(request(), $exception);
+            return $statusCode >= 500 ? $this->response(500) : null;
         }
 
         if ($exception instanceof ModelNotFoundException) {
@@ -118,8 +136,7 @@ class Handler extends AppExceptionHandler
             return $this->response(404);
         }
 
-        // Already reported (Sentry + log) by report(); see render().
-        return $this->response(500);
+        return null;
     }
 
     /**

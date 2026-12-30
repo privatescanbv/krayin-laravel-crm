@@ -120,9 +120,12 @@ $patientRoutes = function (): void {
         ->name('documents.index');
     Route::post('documents', [PatientFileUploadController::class, 'store'])
         ->name('documents.store');
+    // whereNumber: a non-numeric id is an unknown document (404), not a TypeError (500).
     Route::post('documents/{documentId}/read', [PatientDocumentController::class, 'markAsRead'])
+        ->whereNumber('documentId')
         ->name('documents.read');
     Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])
+        ->whereNumber('documentId')
         ->name('documents.download');
     Route::get('document-types', [PatientDocumentController::class, 'types'])
         ->name('document-types.index');
@@ -149,6 +152,7 @@ $patientRoutes = function (): void {
         ->whereNumber('notificationId')
         ->name('notifications.dismiss');
     Route::post('notifications/{notificationId}/read', [PatientNotificationController::class, 'markAsRead'])
+        ->whereNumber('notificationId')
         ->name('notifications.read');
 
     // Patient NAW (personal details + address)
@@ -246,7 +250,7 @@ Route::prefix('patient/me')
             });
 
             Route::get('documents', [PatientDocumentController::class, 'index'])->middleware('patient.mandate:documents')->name('documents.index');
-            Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])->middleware('patient.mandate:documents')->name('documents.download');
+            Route::get('documents/{documentId}/download', [PatientDocumentController::class, 'download'])->whereNumber('documentId')->middleware('patient.mandate:documents')->name('documents.download');
             Route::post('documents', [PatientFileUploadController::class, 'store'])->middleware('patient.mandate:documents,act')->name('documents.store');
 
             Route::get('conversations', [PatientConversationController::class, 'index'])->middleware('patient.mandate:messages')->name('conversations.index');

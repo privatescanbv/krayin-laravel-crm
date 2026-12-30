@@ -25,7 +25,7 @@ class ClinicProfileController extends Controller
      *
      * @urlParam keycloakUserId string required The Keycloak user ID of the clinic user. Example: 3f0b2d3e-5e1d-4c0f-9c0c-1b2f3a4b5c6d
      *
-     * @response 200 scenario="Success" {"first_name":"Piet","last_name":"Jansen","name":"Piet Jansen","email":"piet@kliniek.nl"}
+     * @response 200 scenario="Success" {"first_name":"Piet","last_name":"Jansen","name":"Piet Jansen","email":"piet.jansen@example.com"}
      * @response 404 scenario="No clinic user for this Keycloak user id" {"message":"Not Found"}
      */
     public function show(string $keycloakUserId): JsonResponse

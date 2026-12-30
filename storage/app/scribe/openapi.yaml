@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: 'Privatescan CRM API Documentation'
-  description: ''
-  version: 1.0.0
+  description: "    This documentation is the versioned contract of the CRM API (see `info.version`). All examples are fictitious\n    (example domains, made-up names); never use real patient data against the test environment.\n\n    ## Authentication per route group\n\n    | Routes | Accepted | Notes |\n    |---|---|---|\n    | `api/patient/me/*` | Keycloak `Authorization: Bearer <token>` only | The patient is the token subject. An API key gets 401. Delegates call `patient/me/mandates/{mandateId}/*`. |\n    | `api/patient/{id}/*` | Bearer whose subject is `{id}`, or `X-API-KEY` | Kept for the current portal; new clients use `patient/me/*`. Routes marked Bearer-only refuse the key. |\n    | `api/share-links/*` | `X-API-KEY` only | Recipient of a share: link token and one-time code in the POST body, never in the URL. |\n    | other `api/*` | `X-API-KEY` only, except the clinic routes that list Bearer | Service-to-service (Forms, n8n, clinic portal). |\n\n    Each operation lists its accepted schemes under `security`.\n\n    ## Error model\n\n    | Status | When | Body |\n    |---|---|---|\n    | 401 | No or invalid API key or token, or an API key on `patient/me/*` | `{\"error\": \"...\", \"message\": \"...\"}` |\n    | 403 | Authenticated, but not allowed: a CRM user without patient record, a delegate outside the scope of the mandate | `{\"message\": \"...\"}` |\n    | 404 | Unknown, not yours, or not visible to you (another patient's sale, an ended mandate, a non-numeric id). Never tells whether something exists. | `{\"message\": \"...\"}` |\n    | 409 | Conflicting state (e.g. an open invitation with other rights, an outdated info card version) | `{\"message\": \"...\"}` |\n    | 422 | Validation failed | `{\"message\": \"...\", \"errors\": {\"field\": [\"...\"]}}` |\n    | 429 | Rate limit (per patient 120/min on patient routes; stricter on codes and password resets) | `{\"message\": \"Too Many Attempts.\"}` with `Retry-After` |\n\n    The `message` is a human-readable text, translated (Dutch on the test and production environments) and not part of\n    the contract: clients act on the status code (and on `errors` for 422). This error model holds with debugging off,\n    as on the test and production environments; any other 5xx is `{\"message\": \"...\"}` without details.\n\n    ## Pagination and filters\n\n    Lists answer `{\"data\": [...], \"meta\": {\"current_page\", \"per_page\", \"total\"}}` with `page` and `per_page` as query\n    parameters (maximum per endpoint). Messages use a cursor (see that endpoint). Filters such as `sale_id`, `status` or\n    `type` are query parameters; an unknown or foreign `sale_id` gives 422 or an empty list, never other data.\n\n    ## Idempotency\n\n    Marking as read (`documents/{id}/read`, `notifications/read`, `info-cards/{id}/read`) can be repeated; the first\n    moment stays. A repeated appointment request, share or mandate invitation with the same content returns the existing\n    one (200 instead of 201) without a second mail or task. Other POSTs are not idempotent: retry only after checking the\n    state with a GET.\n\n    ## Sessions\n\n    The API keeps no session: every call carries the API key or a valid Keycloak access token (lifetime set by Keycloak;\n    refresh in the client). A share recipient gets a one-time code (10 minutes) and then an access token (30 minutes,\n    never beyond the end of the share), both in the POST body."
+  version: 2026.12.30
 servers:
   -
-    url: 'http://localhost'
+    url: 'https://crm.example.test'
 tags:
   -
     name: 'Application webhooks'
@@ -90,14 +90,19 @@ tags:
     description: ''
 components:
   securitySchemes:
-    default:
+    apiKey:
       type: apiKey
       name: X-API-KEY
       in: header
-      description: 'Send your API key in the <code>X-API-KEY</code> header (or authenticate with a Keycloak <code>Authorization: Bearer &lt;token&gt;</code> token).'
+      description: 'Service-to-service API key of the calling server. Never sent from a browser or app.'
+    keycloakBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Keycloak access token of the logged-in user. On `patient/me/*` the patient is the token subject.'
 security:
   -
-    default: []
+    apiKey: []
 paths:
   /api/webhooks/event:
     put:
@@ -186,6 +191,9 @@ paths:
                 - url
                 - person_id
                 - form_type
+      security:
+        -
+          apiKey: []
   '/api/clinic/{keycloakUserId}/appointments/{appointmentId}':
     get:
       summary: ''
@@ -200,22 +208,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'User is not a doctor'
           content:
@@ -232,6 +224,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic appointments'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -273,7 +270,7 @@ paths:
                   first_name: Piet
                   last_name: Jansen
                   name: 'Piet Jansen'
-                  email: piet@kliniek.nl
+                  email: piet.jansen@example.com
                 properties:
                   first_name:
                     type: string
@@ -286,7 +283,7 @@ paths:
                     example: 'Piet Jansen'
                   email:
                     type: string
-                    example: piet@kliniek.nl
+                    example: piet.jansen@example.com
         404:
           description: 'No clinic user for this Keycloak user id'
           content:
@@ -301,6 +298,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Clinic profile'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     put:
       summary: 'Update the name of a clinic user.'
       operationId: updateTheNameOfAClinicUser
@@ -355,6 +357,11 @@ paths:
               required:
                 - first_name
                 - last_name
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -440,6 +447,11 @@ paths:
               required:
                 - password
                 - password_confirmation
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -526,6 +538,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -718,6 +735,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -859,6 +881,11 @@ paths:
                   example: 42
               required:
                 - pipeline_stage_id
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -1065,6 +1092,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -1187,6 +1219,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     post:
       summary: "Add a plain-text internal note to this sale. The doctor from the URL is the author; type and sale are fixed\nserver-side. Changes nothing else and notifies nobody."
       operationId: addAPlainTextInternalNoteToThisSaleTheDoctorFromTheURLIsTheAuthorTypeAndSaleAreFixedServerSideChangesNothingElseAndNotifiesNobody
@@ -1289,6 +1326,11 @@ paths:
                   example: 'Patiënt belt terug na MRI.'
               required:
                 - text
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -1411,6 +1453,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     post:
       summary: 'Post a plain-text team chat message on this sale as the doctor from the URL. CRM staff sees it on the sale.'
       operationId: postAPlainTextTeamChatMessageOnThisSaleAsTheDoctorFromTheURLCRMStaffSeesItOnTheSale
@@ -1513,6 +1560,11 @@ paths:
                   example: 'Kunt u de MRI-uitslag inzien?'
               required:
                 - text
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -1695,6 +1747,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -1840,6 +1897,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -1871,22 +1933,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'User is not a doctor, or Bearer token belongs to another user'
           content:
@@ -1903,6 +1949,11 @@ paths:
                 example: ''
       tags:
         - 'Clinic sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2009,7 +2060,7 @@ paths:
                 birthdate:
                   type: string
                   description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-                  example: '2026-12-30'
+                  example: '2027-01-15'
                   nullable: true
                 email1:
                   type: string
@@ -2043,7 +2094,7 @@ paths:
                 diagnoseform_pdf_url:
                   type: string
                   description: ''
-                  example: 'http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html'
+                  example: 'http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html'
                   nullable: true
                 origin_form:
                   type: string
@@ -2133,7 +2184,7 @@ paths:
                 attribution_url:
                   type: string
                   description: ''
-                  example: 'http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html'
+                  example: 'http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html'
                   nullable: true
               required:
                 - lead_source
@@ -2141,6 +2192,9 @@ paths:
                 - soort_aanvraag_c
                 - last_name
                 - email1
+      security:
+        -
+          apiKey: []
   /api/leads/privatescan:
     post:
       summary: 'Create a Privatescan lead from the inbound (Web-to-person) payload schema.'
@@ -2240,7 +2294,7 @@ paths:
                 url:
                   type: string
                   description: 'Must be a valid URL.'
-                  example: 'http://www.ernser.org/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html'
+                  example: 'http://www.example.com/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html'
                   nullable: true
                 section:
                   type: string
@@ -2350,12 +2404,15 @@ paths:
                 attribution_url:
                   type: string
                   description: ''
-                  example: 'http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html'
+                  example: 'http://www.example.com/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html'
                   nullable: true
               required:
                 - lead_source
                 - kanaal_c
                 - soort_aanvraag_c
+      security:
+        -
+          apiKey: []
   /api/leads:
     post:
       summary: 'Store a newly created lead in storage.'
@@ -2408,6 +2465,9 @@ paths:
                   description: 'Must match an existing stored value.'
                   example: null
                   nullable: true
+      security:
+        -
+          apiKey: []
   '/api/leads/{id}':
     get:
       summary: 'Display the specified lead.'
@@ -2421,25 +2481,12 @@ paths:
           example: '{YOUR_AUTH_KEY}'
           schema:
             type: string
-      responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
+      responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     put:
       summary: 'Update the specified lead in storage.'
       operationId: updateTheSpecifiedLeadInStorage
@@ -2467,6 +2514,9 @@ paths:
                   description: 'Must match an existing stored value.'
                   example: null
                   nullable: true
+      security:
+        -
+          apiKey: []
     delete:
       summary: 'Remove the specified lead from storage.'
       operationId: removeTheSpecifiedLeadFromStorage
@@ -2482,6 +2532,9 @@ paths:
       responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2520,6 +2573,9 @@ paths:
                   example: architecto
               required:
                 - lead_pipeline_stage_id
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2545,6 +2601,9 @@ paths:
       responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2570,6 +2629,9 @@ paths:
       responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2595,6 +2657,9 @@ paths:
       responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     get:
       summary: 'Display a listing of the resource.'
       operationId: displayAListingOfTheResource
@@ -2607,25 +2672,12 @@ paths:
           example: '{YOUR_AUTH_KEY}'
           schema:
             type: string
-      responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
+      responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2648,25 +2700,12 @@ paths:
           example: '{YOUR_AUTH_KEY}'
           schema:
             type: string
-      responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
+      responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2730,6 +2769,9 @@ paths:
                   nullable: true
               required:
                 - lead_id
+      security:
+        -
+          apiKey: []
   '/api/sales-leads/{id}/activities':
     get:
       summary: 'List activities for a sales lead.'
@@ -2743,25 +2785,12 @@ paths:
           example: '{YOUR_AUTH_KEY}'
           schema:
             type: string
-      responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
+      responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
     post:
       summary: 'Create an activity attached to a sales.'
       operationId: createAnActivityAttachedToASales
@@ -2816,15 +2845,18 @@ paths:
                 schedule_to:
                   type: string
                   description: 'This field is required unless <code>type</code> is in <code>note</code> or <code>file</code>. Must be a valid date in the format <code>Y-m-d H:i:s</code>.'
-                  example: '2026-12-30 03:55:42'
+                  example: '2027-01-15 11:30:00'
               required:
                 - type
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
         name: id
         description: 'The ID of the sales lead.'
-        example: 1
+        example: 16
         required: true
         schema:
           type: integer
@@ -2844,6 +2876,9 @@ paths:
       responses: {  }
       tags:
         - Endpoints
+      security:
+        -
+          apiKey: []
   /api/clinic/forgot-password:
     post:
       summary: 'Trigger a clinic password-reset e-mail. Same answer for unknown addresses (no enumeration).'
@@ -2873,6 +2908,9 @@ paths:
                   example: gbailey@example.net
               required:
                 - email
+      security:
+        -
+          apiKey: []
   '/api/clinic/{keycloakUserId}/password/reset':
     post:
       summary: 'Set a new password after the clinic portal confirms the reset token.'
@@ -2938,6 +2976,9 @@ paths:
                 - reset_token
                 - password
                 - password_confirmation
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -2986,6 +3027,9 @@ paths:
               required:
                 - email
                 - code
+      security:
+        -
+          apiKey: []
   /api/failed-jobs/alert:
     post:
       summary: 'Mail a failed-jobs alert on behalf of another app (e.g. privateforms, which has no mailer).'
@@ -3028,6 +3072,9 @@ paths:
                 - level
                 - count
                 - app
+      security:
+        -
+          apiKey: []
   /api/patient/forgot-password:
     post:
       summary: 'Trigger a patient password-reset e-mail.'
@@ -3057,6 +3104,11 @@ paths:
                   example: gbailey@example.net
               required:
                 - email
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
   '/api/forms/{formId}/status':
     put:
       summary: "Forms reports that a form was submitted. After this the form is read-only in the CRM: a later step\n(callback, webhook or sync) does not change it back."
@@ -3161,6 +3213,9 @@ paths:
               required:
                 - status
                 - version
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -3297,6 +3352,9 @@ paths:
               required:
                 - alert_key
                 - title
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -3370,6 +3428,11 @@ paths:
                     example: 'Geen persoon gevonden voor opgegeven Keycloak user id.'
       tags:
         - Keycloak
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -3468,6 +3531,9 @@ paths:
                     - Google
                   items:
                     type: string
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -3653,6 +3719,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient NAW'
+      security:
+        -
+          keycloakBearer: []
     put:
       summary: 'Update NAW data for a patient.'
       operationId: updateNAWDataForAPatient
@@ -3954,6 +4023,9 @@ paths:
                       type: string
                       description: Country.
                       example: Nederland
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -4139,6 +4211,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient NAW'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     put:
       summary: 'Update NAW data for a patient.'
       operationId: updateNAWDataForAPatient
@@ -4440,6 +4517,11 @@ paths:
                       type: string
                       description: Country.
                       example: Nederland
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -4553,6 +4635,11 @@ paths:
                 - reset_token
                 - password
                 - password_confirmation
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
   /api/patient/me/password:
     put:
       summary: 'Update the password for a patient.'
@@ -4659,6 +4746,9 @@ paths:
                 - current_password
                 - password
                 - password_confirmation
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -4774,6 +4864,11 @@ paths:
                 - current_password
                 - password
                 - password_confirmation
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -4860,6 +4955,11 @@ paths:
               required:
                 - password
                 - password_confirmation
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -5145,6 +5245,9 @@ paths:
                           type: string
       tags:
         - 'Patient access'
+      security:
+        -
+          keycloakBearer: []
   /api/patient/me/access-history:
     get:
       summary: 'Access history: who did what with the dossiers.'
@@ -5568,6 +5671,9 @@ paths:
                           type: string
       tags:
         - 'Patient access'
+      security:
+        -
+          keycloakBearer: []
   '/api/patient/me/mandates/{mandateId}/actions':
     get:
       summary: 'Open actions for the patient, soonest due first (without deadline last). A completed action disappears.'
@@ -5721,6 +5827,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient actions'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -5891,6 +6000,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient actions'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -6053,6 +6165,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient actions'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -6127,6 +6244,9 @@ paths:
                     example: Unauthorized
       tags:
         - 'Patient address book'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Add a contact. Nobody is notified and the answer never tells whether the address has an account.'
       operationId: addAContactNobodyIsNotifiedAndTheAnswerNeverTellsWhetherTheAddressHasAnAccount
@@ -6212,6 +6332,9 @@ paths:
               required:
                 - name
                 - email
+      security:
+        -
+          keycloakBearer: []
   '/api/patient/me/address-book/{contactId}':
     patch:
       summary: 'Change a contact. Existing mandates keep the address they were given to.'
@@ -6255,6 +6378,9 @@ paths:
                   type: string
                   description: 'Address of the contact, unique within the address book. Het veld value moet een geldig e-mailadres zijn. Het veld value mag niet meer dan 255 tekens bevatten.'
                   example: gemachtigde@example.com
+      security:
+        -
+          keycloakBearer: []
     delete:
       summary: 'Delete a contact. Mandates given with it stay active; end those with the mandate itself.'
       operationId: deleteAContactMandatesGivenWithItStayActiveEndThoseWithTheMandateItself
@@ -6289,6 +6415,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient address book'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -6501,6 +6630,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient appointments'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -6532,22 +6664,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account)'
           content:
@@ -6569,6 +6685,9 @@ paths:
                 example: ''
       tags:
         - 'Patient appointments'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -6797,6 +6916,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient appointments'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -6820,22 +6942,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account)'
           content:
@@ -6857,6 +6963,9 @@ paths:
                 example: ''
       tags:
         - 'Patient appointments'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -7056,6 +7165,9 @@ paths:
               required:
                 - type
                 - reason
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -7276,6 +7388,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient appointments'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -7299,22 +7416,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account)'
           content:
@@ -7336,6 +7437,11 @@ paths:
                 example: ''
       tags:
         - 'Patient appointments'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -7535,6 +7641,11 @@ paths:
               required:
                 - type
                 - reason
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -7613,6 +7724,9 @@ paths:
       tags:
         - 'Patient counters'
       deprecated: true
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -7803,6 +7917,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient counters'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -7873,6 +7990,11 @@ paths:
       tags:
         - 'Patient counters'
       deprecated: true
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -8063,6 +8185,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient counters'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -8308,6 +8435,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient details'
+      security:
+        -
+          keycloakBearer: []
     patch:
       summary: 'Change contact details, address, general practitioner or emergency contact. Only the fields sent change.'
       operationId: changeContactDetailsAddressGeneralPractitionerOrEmergencyContactOnlyTheFieldsSentChange
@@ -8461,7 +8591,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: anders
+                        example: eigen
                         enum:
                           - eigen
                           - relatie
@@ -8469,7 +8599,7 @@ paths:
                       is_default:
                         type: boolean
                         description: ''
-                        example: false
+                        example: true
                     required:
                       - value
                       - label
@@ -8489,7 +8619,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: relatie
+                        example: eigen
                         enum:
                           - eigen
                           - relatie
@@ -8497,7 +8627,7 @@ paths:
                       is_default:
                         type: boolean
                         description: ''
-                        example: false
+                        example: true
                     required:
                       - value
                       - label
@@ -8581,6 +8711,9 @@ paths:
                       description: 'Het veld value mag niet meer dan 255 tekens bevatten.'
                       example: s
                       nullable: true
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -8669,7 +8802,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - married_name_prefix
+                    - last_name
                   items:
                     type: string
                     enum:
@@ -8688,6 +8821,9 @@ paths:
                   example: 'Mijn achternaam is Bergh, met h.'
               required:
                 - message
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -8933,6 +9069,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient details'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     patch:
       summary: 'Change contact details, address, general practitioner or emergency contact. Only the fields sent change.'
       operationId: changeContactDetailsAddressGeneralPractitionerOrEmergencyContactOnlyTheFieldsSentChange
@@ -9094,7 +9235,7 @@ paths:
                       is_default:
                         type: boolean
                         description: ''
-                        example: false
+                        example: true
                     required:
                       - value
                       - label
@@ -9114,7 +9255,7 @@ paths:
                       label:
                         type: string
                         description: ''
-                        example: relatie
+                        example: eigen
                         enum:
                           - eigen
                           - relatie
@@ -9122,7 +9263,7 @@ paths:
                       is_default:
                         type: boolean
                         description: ''
-                        example: false
+                        example: true
                     required:
                       - value
                       - label
@@ -9206,6 +9347,11 @@ paths:
                       description: 'Het veld value mag niet meer dan 255 tekens bevatten.'
                       example: s
                       nullable: true
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -9294,7 +9440,7 @@ paths:
                   type: array
                   description: ''
                   example:
-                    - gender
+                    - last_name
                   items:
                     type: string
                     enum:
@@ -9313,6 +9459,11 @@ paths:
                   example: 'Mijn achternaam is Bergh, met h.'
               required:
                 - message
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -9742,6 +9893,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Upload a file and attach it as a FILE activity for the patient.'
       operationId: uploadAFileAndAttachItAsAFILEActivityForThePatient
@@ -9858,6 +10012,9 @@ paths:
               required:
                 - name
                 - file
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -9889,22 +10046,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel'
           content:
@@ -9931,6 +10072,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -10376,6 +10520,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Upload a file and attach it as a FILE activity for the patient.'
       operationId: uploadAFileAndAttachItAsAFILEActivityForThePatient
@@ -10492,6 +10639,9 @@ paths:
               required:
                 - name
                 - file
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -10548,6 +10698,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -10579,22 +10732,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel'
           content:
@@ -10621,6 +10758,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -10726,6 +10866,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -11155,6 +11298,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     post:
       summary: 'Upload a file and attach it as a FILE activity for the patient.'
       operationId: uploadAFileAndAttachItAsAFILEActivityForThePatient
@@ -11271,6 +11419,11 @@ paths:
               required:
                 - name
                 - file
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -11327,6 +11480,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -11358,22 +11516,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account), or a delegate without both the documents and the financial right asking for a document of type Financieel'
           content:
@@ -11400,6 +11542,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -11505,6 +11652,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient documents'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -11707,6 +11859,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient forms'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -11917,6 +12072,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient forms'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -12119,6 +12277,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient forms'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -12454,6 +12617,9 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -12744,6 +12910,9 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -12877,6 +13046,9 @@ paths:
                     example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -13189,6 +13361,9 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -13540,6 +13715,9 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -13822,6 +14000,9 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -13947,6 +14128,9 @@ paths:
                     example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -13984,12 +14168,12 @@ paths:
           in: query
           name: locale
           description: ''
-          example: en
+          example: nl
           required: false
           schema:
             type: string
             description: ''
-            example: en
+            example: nl
             enum:
               - nl
               - en
@@ -14251,6 +14435,9 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -14594,6 +14781,11 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -14876,6 +15068,11 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -15001,6 +15198,11 @@ paths:
                     example: 'Deze infokaart is op dit moment niet beschikbaar. Probeer het later opnieuw.'
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -15305,6 +15507,11 @@ paths:
                           type: string
       tags:
         - 'Patient info cards'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -15514,6 +15721,9 @@ paths:
               required:
                 - new_email
                 - current_password
+      security:
+        -
+          keycloakBearer: []
   /api/patient/me/email-change-requests/current:
     get:
       summary: 'The newest change request of the patient, with its status.'
@@ -15604,6 +15814,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient login address'
+      security:
+        -
+          keycloakBearer: []
   /api/patient/me/email-change-requests/verify:
     post:
       summary: 'Confirm the new address with the token from the mail, logged in as the same patient.'
@@ -15754,6 +15967,9 @@ paths:
                   example: fictief-token
               required:
                 - token
+      security:
+        -
+          keycloakBearer: []
   '/api/patient/me/email-change-requests/{requestId}/cancel':
     post:
       summary: 'Cancel an open request; its link stops working. Repeating gives the same answer.'
@@ -15855,6 +16071,9 @@ paths:
                     example: 'Dit verzoek staat niet meer open.'
       tags:
         - 'Patient login address'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -16056,6 +16275,9 @@ paths:
               required:
                 - new_email
                 - current_password
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -16155,6 +16377,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient login address'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -16314,6 +16539,9 @@ paths:
                   example: fictief-token
               required:
                 - token
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -16424,6 +16652,9 @@ paths:
                     example: 'Dit verzoek staat niet meer open.'
       tags:
         - 'Patient login address'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -16590,6 +16821,9 @@ paths:
                     example: Unauthorized
       tags:
         - 'Patient mandates'
+      security:
+        -
+          keycloakBearer: []
   /api/patient/me/mandates/invitations:
     post:
       summary: 'Invite someone by mail for access to one sale.'
@@ -16827,6 +17061,9 @@ paths:
               required:
                 - sale_id
                 - purpose
+      security:
+        -
+          keycloakBearer: []
   '/api/patient/me/mandates/invitations/{mandateId}/resend':
     post:
       summary: 'Send the invitation again with a new link; the previous link stops working.'
@@ -16855,6 +17092,9 @@ paths:
                     example: 'Deze uitnodiging staat niet meer open.'
       tags:
         - 'Patient mandates'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -16892,6 +17132,9 @@ paths:
                     example: 'Deze uitnodiging staat niet meer open.'
       tags:
         - 'Patient mandates'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -16915,22 +17158,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         404:
           description: 'Unknown, or a mandate of others'
           content:
@@ -16945,6 +17172,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient mandates'
+      security:
+        -
+          keycloakBearer: []
     patch:
       summary: 'Switch the financial right of a mandate on or off, only by the patient who gave it.'
       operationId: switchTheFinancialRightOfAMandateOnOrOffOnlyByThePatientWhoGaveIt
@@ -17120,6 +17350,9 @@ paths:
                   example: true
               required:
                 - financial
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -17157,6 +17390,9 @@ paths:
                     example: 'Deze uitnodiging is nog niet geaccepteerd. Annuleer de uitnodiging.'
       tags:
         - 'Patient mandates'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -17274,6 +17510,9 @@ paths:
                   example: fictief-token
               required:
                 - token
+      security:
+        -
+          keycloakBearer: []
   /api/patient/me/mandate-invitations/accept:
     post:
       summary: 'Accept the invitation; access starts now. Repeating by the same person gives the same answer.'
@@ -17425,6 +17664,9 @@ paths:
                   example: fictief-token
               required:
                 - token
+      security:
+        -
+          keycloakBearer: []
   /api/patient/me/mandate-invitations/decline:
     post:
       summary: 'Decline the invitation.'
@@ -17473,6 +17715,9 @@ paths:
                   example: fictief-token
               required:
                 - token
+      security:
+        -
+          keycloakBearer: []
   '/api/patient/me/mandates/{mandateId}/conversations':
     get:
       summary: "The patient's conversations, most recent activity first."
@@ -17590,6 +17835,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Start a new conversation with a subject, category, optional sale and the first message.'
       operationId: startANewConversationWithASubjectCategoryOptionalSaleAndTheFirstMessage
@@ -17740,6 +17988,9 @@ paths:
                 - subject
                 - category
                 - body
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -18037,6 +18288,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Reply in a conversation (start one with POST conversations).'
       operationId: replyInAConversationstartOneWithPOSTConversations
@@ -18189,6 +18443,9 @@ paths:
               required:
                 - body
                 - conversation_id
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -18486,6 +18743,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Reply in a conversation (start one with POST conversations).'
       operationId: replyInAConversationstartOneWithPOSTConversations
@@ -18638,6 +18898,9 @@ paths:
               required:
                 - body
                 - conversation_id
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -18707,6 +18970,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -18785,6 +19051,9 @@ paths:
                   example: 120
               required:
                 - up_to_id
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -18861,6 +19130,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -18987,6 +19259,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Start a new conversation with a subject, category, optional sale and the first message.'
       operationId: startANewConversationWithASubjectCategoryOptionalSaleAndTheFirstMessage
@@ -19137,6 +19412,9 @@ paths:
                 - subject
                 - category
                 - body
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -19426,6 +19704,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     post:
       summary: 'Reply in a conversation (start one with POST conversations).'
       operationId: replyInAConversationstartOneWithPOSTConversations
@@ -19578,6 +19861,11 @@ paths:
               required:
                 - body
                 - conversation_id
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -19647,6 +19935,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -19725,6 +20018,11 @@ paths:
                   example: 120
               required:
                 - up_to_id
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -19801,6 +20099,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -19927,6 +20230,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient messages'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     post:
       summary: 'Start a new conversation with a subject, category, optional sale and the first message.'
       operationId: startANewConversationWithASubjectCategoryOptionalSaleAndTheFirstMessage
@@ -20077,6 +20385,11 @@ paths:
                 - subject
                 - category
                 - body
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -20106,12 +20419,12 @@ paths:
           in: query
           name: per_page
           description: 'Items per page (max 10).'
-          example: 10
+          example: 15
           required: false
           schema:
             type: integer
             description: 'Items per page (max 10).'
-            example: 10
+            example: 15
         -
           in: header
           name: X-API-KEY
@@ -20120,22 +20433,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account)'
           content:
@@ -20162,6 +20459,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient notifications'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -20258,6 +20558,9 @@ paths:
                     - 124
                   items:
                     type: integer
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -20327,6 +20630,9 @@ paths:
                     example: 'Only dismissable notifications can be dismissed.'
       tags:
         - 'Patient notifications'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -20405,6 +20711,9 @@ paths:
       tags:
         - 'Patient notifications'
       deprecated: true
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -20442,12 +20751,12 @@ paths:
           in: query
           name: per_page
           description: 'Items per page (max 10).'
-          example: 10
+          example: 15
           required: false
           schema:
             type: integer
             description: 'Items per page (max 10).'
-            example: 10
+            example: 15
         -
           in: header
           name: X-API-KEY
@@ -20456,22 +20765,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account)'
           content:
@@ -20498,6 +20791,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient notifications'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -20594,6 +20892,11 @@ paths:
                     - 124
                   items:
                     type: integer
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -20663,6 +20966,11 @@ paths:
                     example: 'Only dismissable notifications can be dismissed.'
       tags:
         - 'Patient notifications'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -20741,6 +21049,11 @@ paths:
       tags:
         - 'Patient notifications'
       deprecated: true
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -20772,22 +21085,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account)'
           content:
@@ -20814,6 +21111,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient preferences'
+      security:
+        -
+          keycloakBearer: []
     put:
       summary: 'Update preferences for a patient.'
       operationId: updatePreferencesForAPatient
@@ -20910,7 +21210,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T03:55:42'
+                      example: '2027-01-15T11:30:00'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -20926,6 +21226,9 @@ paths:
                       example: true
               required:
                 - preferences
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -20949,22 +21252,6 @@ paths:
           schema:
             type: string
       responses:
-        401:
-          description: ''
-          content:
-            application/json:
-              schema:
-                type: object
-                example:
-                  error: 'Invalid API key'
-                  message: 'The provided API key is not valid'
-                properties:
-                  error:
-                    type: string
-                    example: 'Invalid API key'
-                  message:
-                    type: string
-                    example: 'The provided API key is not valid'
         403:
           description: 'Caller is not a patient (e.g. a clinic-portal account)'
           content:
@@ -20991,6 +21278,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient preferences'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     put:
       summary: 'Update preferences for a patient.'
       operationId: updatePreferencesForAPatient
@@ -21087,7 +21379,7 @@ paths:
                     onboarding_completed_at:
                       type: string
                       description: 'Het veld value is geen geldige datum.'
-                      example: '2026-12-30T03:55:42'
+                      example: '2027-01-15T11:30:00'
                       nullable: true
                     email_notifications_enabled:
                       type: boolean
@@ -21103,6 +21395,11 @@ paths:
                       example: true
               required:
                 - preferences
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -21636,6 +21933,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -21999,6 +22299,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -22140,6 +22443,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -22286,6 +22592,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -22633,6 +22942,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -22766,6 +23078,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -23307,6 +23622,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -23445,6 +23763,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -23792,6 +24115,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -23925,6 +24253,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -24466,6 +24799,11 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient sales'
+      security:
+        -
+          keycloakBearer: []
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -24552,6 +24890,9 @@ paths:
                   example: fictief-linktoken-64-tekens
               required:
                 - token
+      security:
+        -
+          apiKey: []
   /api/share-links/verify:
     post:
       summary: 'Check the one-time code and get an access token.'
@@ -24660,6 +25001,9 @@ paths:
               required:
                 - token
                 - code
+      security:
+        -
+          apiKey: []
   /api/share-links/documents:
     post:
       summary: 'The shared documents the recipient can open now.'
@@ -24776,6 +25120,9 @@ paths:
                   example: fictief-toegangstoken-64-tekens
               required:
                 - access_token
+      security:
+        -
+          apiKey: []
   '/api/share-links/documents/{documentId}/view':
     post:
       summary: 'Open a shared document inline (Content-Disposition inline).'
@@ -24817,6 +25164,9 @@ paths:
                   example: fictief-toegangstoken-64-tekens
               required:
                 - access_token
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -24879,6 +25229,9 @@ paths:
                   example: fictief-toegangstoken-64-tekens
               required:
                 - access_token
+      security:
+        -
+          apiKey: []
     parameters:
       -
         in: path
@@ -25185,6 +25538,9 @@ paths:
                           type: string
       tags:
         - 'Patient shares'
+      security:
+        -
+          keycloakBearer: []
     post:
       summary: 'Share one or more documents with a self-chosen recipient.'
       operationId: shareOneOrMoreDocumentsWithASelfChosenRecipient
@@ -25576,6 +25932,9 @@ paths:
               required:
                 - purpose
                 - confirmed
+      security:
+        -
+          keycloakBearer: []
   '/api/patient/me/shares/{shareId}':
     get:
       summary: 'One share of the patient.'
@@ -25709,6 +26068,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient shares'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path
@@ -25850,6 +26212,9 @@ paths:
                     example: 'Not Found'
       tags:
         - 'Patient shares'
+      security:
+        -
+          keycloakBearer: []
     parameters:
       -
         in: path

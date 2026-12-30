@@ -5,14 +5,15 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/localhost"
+            "value": "https:\/\/crm.example.test"
         }
     ],
     "info": {
         "name": "Privatescan CRM API Documentation",
-        "_postman_id": "3a187c74-7888-4880-91c3-d1b5df9a702f",
-        "description": "",
-        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+        "_postman_id": "6f1c2a4e-0792-4b6e-9c31-2e7d5a8b0792",
+        "description": "    This documentation is the versioned contract of the CRM API (see `info.version`). All examples are fictitious\n    (example domains, made-up names); never use real patient data against the test environment.\n\n    ## Authentication per route group\n\n    | Routes | Accepted | Notes |\n    |---|---|---|\n    | `api\/patient\/me\/*` | Keycloak `Authorization: Bearer <token>` only | The patient is the token subject. An API key gets 401. Delegates call `patient\/me\/mandates\/{mandateId}\/*`. |\n    | `api\/patient\/{id}\/*` | Bearer whose subject is `{id}`, or `X-API-KEY` | Kept for the current portal; new clients use `patient\/me\/*`. Routes marked Bearer-only refuse the key. |\n    | `api\/share-links\/*` | `X-API-KEY` only | Recipient of a share: link token and one-time code in the POST body, never in the URL. |\n    | other `api\/*` | `X-API-KEY` only, except the clinic routes that list Bearer | Service-to-service (Forms, n8n, clinic portal). |\n\n    Each operation lists its accepted schemes under `security`.\n\n    ## Error model\n\n    | Status | When | Body |\n    |---|---|---|\n    | 401 | No or invalid API key or token, or an API key on `patient\/me\/*` | `{\"error\": \"...\", \"message\": \"...\"}` |\n    | 403 | Authenticated, but not allowed: a CRM user without patient record, a delegate outside the scope of the mandate | `{\"message\": \"...\"}` |\n    | 404 | Unknown, not yours, or not visible to you (another patient's sale, an ended mandate, a non-numeric id). Never tells whether something exists. | `{\"message\": \"...\"}` |\n    | 409 | Conflicting state (e.g. an open invitation with other rights, an outdated info card version) | `{\"message\": \"...\"}` |\n    | 422 | Validation failed | `{\"message\": \"...\", \"errors\": {\"field\": [\"...\"]}}` |\n    | 429 | Rate limit (per patient 120\/min on patient routes; stricter on codes and password resets) | `{\"message\": \"Too Many Attempts.\"}` with `Retry-After` |\n\n    The `message` is a human-readable text, translated (Dutch on the test and production environments) and not part of\n    the contract: clients act on the status code (and on `errors` for 422). This error model holds with debugging off,\n    as on the test and production environments; any other 5xx is `{\"message\": \"...\"}` without details.\n\n    ## Pagination and filters\n\n    Lists answer `{\"data\": [...], \"meta\": {\"current_page\", \"per_page\", \"total\"}}` with `page` and `per_page` as query\n    parameters (maximum per endpoint). Messages use a cursor (see that endpoint). Filters such as `sale_id`, `status` or\n    `type` are query parameters; an unknown or foreign `sale_id` gives 422 or an empty list, never other data.\n\n    ## Idempotency\n\n    Marking as read (`documents\/{id}\/read`, `notifications\/read`, `info-cards\/{id}\/read`) can be repeated; the first\n    moment stays. A repeated appointment request, share or mandate invitation with the same content returns the existing\n    one (200 instead of 201) without a second mail or task. Other POSTs are not idempotent: retry only after checking the\n    state with a GET.\n\n    ## Sessions\n\n    The API keeps no session: every call carries the API key or a valid Keycloak access token (lifetime set by Keycloak;\n    refresh in the client). A share recipient gets a one-time code (10 minutes) and then an access token (30 minutes,\n    never beyond the end of the share), both in the POST body.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json",
+        "version": "2026.12.30"
     },
     "item": [
         {
@@ -105,33 +106,6 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "e69d4178-7cc4-4867-9dab-c1c4c95266e6"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "20"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
-                        {
                             "header": [],
                             "code": 403,
                             "body": "",
@@ -186,7 +160,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"first_name\":\"Piet\",\"last_name\":\"Jansen\",\"name\":\"Piet Jansen\",\"email\":\"piet@kliniek.nl\"}",
+                            "body": "{\"first_name\":\"Piet\",\"last_name\":\"Jansen\",\"name\":\"Piet Jansen\",\"email\":\"piet.jansen@example.com\"}",
                             "name": "Success"
                         },
                         {
@@ -1029,33 +1003,6 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "f8431f93-4560-447b-b547-e6b89300b704"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "21"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
-                        {
                             "header": [],
                             "code": 403,
                             "body": "",
@@ -1097,7 +1044,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"campaign_id\":\"69b238c0-e630-b733-2bb3-4fd85ff554da\",\"lead_source\":\"Herniapoli.nl\",\"kanaal_c\":\"website\",\"soort_aanvraag_c\":\"operatie\",\"salutation\":\"Dhr.\",\"first_name\":\"architecto\",\"last_name\":\"architecto\",\"birthdate\":\"2026-12-30\",\"email1\":\"zbailey@example.net\",\"phone_mobile\":\"0612345678\",\"primary_huisnr_c\":\"12\",\"primary_huisnr_toevoeging_c\":\"architecto\",\"primary_address_postalcode\":\"1234AB\",\"description\":\"Eius et animi quos velit et.\",\"diagnoseform_pdf_url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\",\"origin_form\":\"architecto\",\"source\":\"architecto\",\"medium\":\"architecto\",\"campaign\":\"architecto\",\"adgroup\":\"architecto\",\"utm_term\":\"architecto\",\"utm_content\":\"architecto\",\"utm_id\":\"architecto\",\"gclid\":\"architecto\",\"gbraid\":\"architecto\",\"wbraid\":\"architecto\",\"gad_source\":\"architecto\",\"gad_campaignid\":\"architecto\",\"landing_page\":\"architecto\",\"referrer\":\"architecto\",\"first_visit_at\":\"architecto\",\"last_visit_at\":\"architecto\",\"attribution_url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"}"
+                            "raw": "{\"campaign_id\":\"69b238c0-e630-b733-2bb3-4fd85ff554da\",\"lead_source\":\"Herniapoli.nl\",\"kanaal_c\":\"website\",\"soort_aanvraag_c\":\"operatie\",\"salutation\":\"Dhr.\",\"first_name\":\"architecto\",\"last_name\":\"architecto\",\"birthdate\":\"2027-01-15\",\"email1\":\"zbailey@example.net\",\"phone_mobile\":\"0612345678\",\"primary_huisnr_c\":\"12\",\"primary_huisnr_toevoeging_c\":\"architecto\",\"primary_address_postalcode\":\"1234AB\",\"description\":\"Eius et animi quos velit et.\",\"diagnoseform_pdf_url\":\"http:\\\/\\\/www.example.com\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\",\"origin_form\":\"architecto\",\"source\":\"architecto\",\"medium\":\"architecto\",\"campaign\":\"architecto\",\"adgroup\":\"architecto\",\"utm_term\":\"architecto\",\"utm_content\":\"architecto\",\"utm_id\":\"architecto\",\"gclid\":\"architecto\",\"gbraid\":\"architecto\",\"wbraid\":\"architecto\",\"gad_source\":\"architecto\",\"gad_campaignid\":\"architecto\",\"landing_page\":\"architecto\",\"referrer\":\"architecto\",\"first_visit_at\":\"architecto\",\"last_visit_at\":\"architecto\",\"attribution_url\":\"http:\\\/\\\/www.example.com\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"}"
                         },
                         "description": ""
                     },
@@ -1132,7 +1079,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"lead_source\":\"privatescannl\",\"kanaal_c\":\"website\",\"soort_aanvraag_c\":\"preventie\",\"salutation\":\"Mr.\",\"first_name\":\"architecto\",\"last_name\":\"architecto\",\"email\":\"zbailey@example.net\",\"phone\":\"0611111111\",\"description\":\"Eius et animi quos velit et.\",\"url\":\"http:\\\/\\\/www.ernser.org\\\/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html\",\"section\":\"architecto\",\"select_verzoek\":\"architecto\",\"select_interesse\":\"architecto\",\"campaign_id\":\"private-campaign\",\"source\":\"architecto\",\"medium\":\"architecto\",\"campaign\":\"architecto\",\"adgroup\":\"architecto\",\"utm_term\":\"architecto\",\"utm_content\":\"architecto\",\"utm_id\":\"architecto\",\"gclid\":\"architecto\",\"gbraid\":\"architecto\",\"wbraid\":\"architecto\",\"gad_source\":\"architecto\",\"gad_campaignid\":\"architecto\",\"landing_page\":\"architecto\",\"referrer\":\"architecto\",\"first_visit_at\":\"architecto\",\"last_visit_at\":\"architecto\",\"attribution_url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"}"
+                            "raw": "{\"lead_source\":\"privatescannl\",\"kanaal_c\":\"website\",\"soort_aanvraag_c\":\"preventie\",\"salutation\":\"Mr.\",\"first_name\":\"architecto\",\"last_name\":\"architecto\",\"email\":\"zbailey@example.net\",\"phone\":\"0611111111\",\"description\":\"Eius et animi quos velit et.\",\"url\":\"http:\\\/\\\/www.example.com\\\/harum-mollitia-modi-deserunt-aut-ab-provident-perspiciatis-quo.html\",\"section\":\"architecto\",\"select_verzoek\":\"architecto\",\"select_interesse\":\"architecto\",\"campaign_id\":\"private-campaign\",\"source\":\"architecto\",\"medium\":\"architecto\",\"campaign\":\"architecto\",\"adgroup\":\"architecto\",\"utm_term\":\"architecto\",\"utm_content\":\"architecto\",\"utm_id\":\"architecto\",\"gclid\":\"architecto\",\"gbraid\":\"architecto\",\"wbraid\":\"architecto\",\"gad_source\":\"architecto\",\"gad_campaignid\":\"architecto\",\"landing_page\":\"architecto\",\"referrer\":\"architecto\",\"first_visit_at\":\"architecto\",\"last_visit_at\":\"architecto\",\"attribution_url\":\"http:\\\/\\\/www.example.com\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\"}"
                         },
                         "description": ""
                     },
@@ -1211,35 +1158,7 @@
                         "body": null,
                         "description": ""
                     },
-                    "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "82c4c5f5-cbb7-4ef0-9d62-fdb5e8e4c217"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "25"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        }
-                    ]
+                    "response": []
                 },
                 {
                     "name": "Update the specified lead in storage.",
@@ -1476,35 +1395,7 @@
                         "body": null,
                         "description": ""
                     },
-                    "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "50c06437-8b75-4222-bd4a-b52e3e9c281a"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "24"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        }
-                    ]
+                    "response": []
                 },
                 {
                     "name": "Relations group < - > department is based on the same name.",
@@ -1537,35 +1428,7 @@
                         "body": null,
                         "description": ""
                     },
-                    "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "201243fd-664d-4b54-92d2-35f1fe43fc27"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "23"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        }
-                    ]
+                    "response": []
                 },
                 {
                     "name": "Store a newly created workflow lead via API.",
@@ -1607,7 +1470,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 1,
+                                    "value": 16,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1626,35 +1489,7 @@
                         "body": null,
                         "description": ""
                     },
-                    "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "7042b57b-98e1-43a8-b550-082efe9b33b0"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "22"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        }
-                    ]
+                    "response": []
                 },
                 {
                     "name": "Create an activity attached to a sales.",
@@ -1668,7 +1503,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": 1,
+                                    "value": 16,
                                     "description": "The ID of the sales lead."
                                 }
                             ]
@@ -1686,7 +1521,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"type\":\"task\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2026-12-30 03:55:42\"}"
+                            "raw": "{\"type\":\"task\",\"title\":\"architecto\",\"description\":\"Eius et animi quos velit et.\",\"comment\":\"architecto\",\"schedule_to\":\"2027-01-15 11:30:00\"}"
                         },
                         "description": ""
                     },
@@ -3342,33 +3177,6 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "fa0b2a1a-bea7-4f74-80fc-00f3e66e6c3c"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "18"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
-                        {
                             "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
@@ -3503,33 +3311,6 @@
                         "description": ""
                     },
                     "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "8b223978-b602-4867-a449-6932b0077bf2"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "16"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
                         {
                             "header": [],
                             "code": 403,
@@ -3744,33 +3525,6 @@
                         "description": ""
                     },
                     "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "6176f8db-aad3-4599-9c58-17c86c42a506"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "12"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
                         {
                             "header": [],
                             "code": 403,
@@ -4166,7 +3920,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"anders\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4233,7 +3987,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"married_name_prefix\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"last_name\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4346,7 +4100,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":false}],\"emails\":[{\"value\":\"architecto\",\"label\":\"relatie\",\"is_default\":false}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
+                            "raw": "{\"phones\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":true}],\"emails\":[{\"value\":\"architecto\",\"label\":\"eigen\",\"is_default\":true}],\"address\":{\"postal_code\":\"bngzmiyvdljnikhw\",\"house_number\":\"a\",\"house_number_suffix\":\"ykcmyuwpwlvqwrsi\",\"street\":\"t\",\"city\":\"c\",\"state\":\"p\",\"country\":\"s\"},\"general_practitioner\":{\"name\":\"c\",\"practice\":\"q\",\"phone\":\"l\"},\"emergency_contact\":{\"name\":\"d\",\"relationship\":\"z\",\"phone\":\"s\"}}"
                         },
                         "description": "Core data (name, date of birth, gender) is refused: use POST details\/correction-requests."
                     },
@@ -4413,7 +4167,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"fields\":[\"gender\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
+                            "raw": "{\"fields\":[\"last_name\"],\"message\":\"Mijn achternaam is Bergh, met h.\"}"
                         },
                         "description": "Creates one task on the patient in the werkvoorraad."
                     },
@@ -4601,33 +4355,6 @@
                         "description": ""
                     },
                     "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "d44364bb-d2fc-4994-babd-4373b0e74b58"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "17"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
                         {
                             "header": [],
                             "code": 403,
@@ -5028,33 +4755,6 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "9b103dd3-04f7-44b7-b456-806e4e469769"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "15"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
-                        {
                             "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
@@ -5408,33 +5108,6 @@
                         "description": ""
                     },
                     "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "f309a283-ef73-49b4-906e-6887f7a6dfb7"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "11"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
                         {
                             "header": [],
                             "code": 403,
@@ -6400,7 +6073,7 @@
                                 },
                                 {
                                     "key": "locale",
-                                    "value": "en",
+                                    "value": "nl",
                                     "description": "",
                                     "disabled": false
                                 },
@@ -6411,7 +6084,7 @@
                                     "disabled": false
                                 }
                             ],
-                            "raw": "{{baseUrl}}\/api\/patient\/me\/info-cards\/:cardId\/read?sale_id=16&locale=en&version_id=22",
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/info-cards\/:cardId\/read?sale_id=16&locale=nl&version_id=22",
                             "variable": [
                                 {
                                     "id": "cardId",
@@ -7595,33 +7268,6 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "d7a1ba95-49b8-4d72-8a0e-d3b0170fbff7"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "19"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
-                        {
                             "header": [],
                             "code": 404,
                             "body": "{\"message\":\"Not Found\"}",
@@ -7983,7 +7629,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"subject\":\"Vraag over de voorbereiding\",\"category\":1,\"sale_id\":101,\"body\":\"Moet ik nuchter komen?\"}"
+                            "raw": "{\"subject\":\"Vraag over de voorbereiding\",\"category\":1,\"sale_id\":101,\"body\":\"Moet ik nuchter komen?\",\"attachments\":[null]}"
                         },
                         "description": ""
                     },
@@ -8151,7 +7797,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"body\":\"Kan ik mijn afspraak verzetten?\",\"conversation_id\":12,\"sale_id\":101}"
+                            "raw": "{\"body\":\"Kan ik mijn afspraak verzetten?\",\"conversation_id\":12,\"sale_id\":101,\"attachments\":[null]}"
                         },
                         "description": ""
                     },
@@ -8313,7 +7959,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"body\":\"Kan ik mijn afspraak verzetten?\",\"conversation_id\":12,\"sale_id\":101}"
+                            "raw": "{\"body\":\"Kan ik mijn afspraak verzetten?\",\"conversation_id\":12,\"sale_id\":101,\"attachments\":[null]}"
                         },
                         "description": ""
                     },
@@ -8591,7 +8237,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"subject\":\"Vraag over de voorbereiding\",\"category\":1,\"sale_id\":101,\"body\":\"Moet ik nuchter komen?\"}"
+                            "raw": "{\"subject\":\"Vraag over de voorbereiding\",\"category\":1,\"sale_id\":101,\"body\":\"Moet ik nuchter komen?\",\"attachments\":[null]}"
                         },
                         "description": ""
                     },
@@ -8747,7 +8393,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"body\":\"Kan ik mijn afspraak verzetten?\",\"conversation_id\":12,\"sale_id\":101}"
+                            "raw": "{\"body\":\"Kan ik mijn afspraak verzetten?\",\"conversation_id\":12,\"sale_id\":101,\"attachments\":[null]}"
                         },
                         "description": ""
                     },
@@ -9025,7 +8671,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"subject\":\"Vraag over de voorbereiding\",\"category\":1,\"sale_id\":101,\"body\":\"Moet ik nuchter komen?\"}"
+                            "raw": "{\"subject\":\"Vraag over de voorbereiding\",\"category\":1,\"sale_id\":101,\"body\":\"Moet ik nuchter komen?\",\"attachments\":[null]}"
                         },
                         "description": ""
                     },
@@ -9077,12 +8723,12 @@
                                 },
                                 {
                                     "key": "per_page",
-                                    "value": "10",
+                                    "value": "15",
                                     "description": "Items per page (max 10).",
                                     "disabled": false
                                 }
                             ],
-                            "raw": "{{baseUrl}}\/api\/patient\/me\/notifications?page=1&per_page=10",
+                            "raw": "{{baseUrl}}\/api\/patient\/me\/notifications?page=1&per_page=15",
                             "variable": [
                                 {
                                     "id": "id",
@@ -9107,33 +8753,6 @@
                         "description": ""
                     },
                     "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "be8d5837-df81-40f3-96c2-e77645efcd9c"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "14"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
                         {
                             "header": [],
                             "code": 403,
@@ -9352,12 +8971,12 @@
                                 },
                                 {
                                     "key": "per_page",
-                                    "value": "10",
+                                    "value": "15",
                                     "description": "Items per page (max 10).",
                                     "disabled": false
                                 }
                             ],
-                            "raw": "{{baseUrl}}\/api\/patient\/:id\/notifications?page=1&per_page=10",
+                            "raw": "{{baseUrl}}\/api\/patient\/:id\/notifications?page=1&per_page=15",
                             "variable": [
                                 {
                                     "id": "id",
@@ -9382,33 +9001,6 @@
                         "description": ""
                     },
                     "response": [
-                        {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "1351846a-39ad-4c2c-899f-212855fc3f45"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "10"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
                         {
                             "header": [],
                             "code": 403,
@@ -9651,33 +9243,6 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "4770a16f-60c9-4774-956c-803ad7a982c9"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "13"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
-                        {
                             "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
@@ -9721,7 +9286,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T03:55:42\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2027-01-15T11:30:00\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },
@@ -9785,33 +9350,6 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "x-request-id",
-                                    "value": "5e47ea73-f7bb-4ffc-ba31-828d5e842a4b"
-                                },
-                                {
-                                    "key": "x-ratelimit-limit",
-                                    "value": "60"
-                                },
-                                {
-                                    "key": "x-ratelimit-remaining",
-                                    "value": "9"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"error\":\"Invalid API key\",\"message\":\"The provided API key is not valid\"}",
-                            "name": ""
-                        },
-                        {
                             "header": [],
                             "code": 403,
                             "body": "{\"message\":\"Forbidden\"}",
@@ -9855,7 +9393,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2026-12-30T03:55:42\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
+                            "raw": "{\"preferences\":{\"email_notifications_enabled\":true,\"language\":\"architecto\",\"onboarding_completed_at\":\"2027-01-15T11:30:00\",\"sms_notifications_enabled\":false,\"push_notifications_enabled\":true}}"
                         },
                         "description": ""
                     },

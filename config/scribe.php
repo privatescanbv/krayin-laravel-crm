@@ -1,28 +1,81 @@
 <?php
 
+use App\Support\Scribe\RouteGroupSecurity;
+use App\Support\Scribe\StableExamples;
 use Knuckles\Scribe\Config\AuthIn;
 use Knuckles\Scribe\Config\Defaults;
 use Knuckles\Scribe\Extracting\Strategies;
 
-use function Knuckles\Scribe\Config\configureStrategy;
 use function Knuckles\Scribe\Config\removeStrategies;
 
 // Only the most common configs are shown. See the https://scribe.knuckles.wtf/laravel/reference/config for all.
+//
+// Generate with `php artisan api-contract:generate` (not scribe:generate directly): that gives the same contract on every
+// machine, and CI fails when storage/app/scribe differs from it (ticket #792).
+
+// Version of the API contract: the release (date) it belongs to. Raise it with every contract change; the contract matrix
+// (docs/api/patient-portaal-contractmatrix.md) names the same version.
+$contractVersion = '2026.12.30';
 
 return [
     // The HTML <title> for the generated documentation.
-    'title' => config('app.name').' API Documentation',
+    'title' => 'Privatescan CRM API Documentation',
 
     // A short description of your API. Will be included in the docs webpage, Postman collection and OpenAPI spec.
-    'description' => '',
+    // The contract rules for clients (auth per route group, errors, pagination, idempotency, sessions), so they are part
+    // of the versioned OpenAPI contract too (ticket #792).
+    'description' => <<<'INTRO'
+        This documentation is the versioned contract of the CRM API (see `info.version`). All examples are fictitious
+        (example domains, made-up names); never use real patient data against the test environment.
+
+        ## Authentication per route group
+
+        | Routes | Accepted | Notes |
+        |---|---|---|
+        | `api/patient/me/*` | Keycloak `Authorization: Bearer <token>` only | The patient is the token subject. An API key gets 401. Delegates call `patient/me/mandates/{mandateId}/*`. |
+        | `api/patient/{id}/*` | Bearer whose subject is `{id}`, or `X-API-KEY` | Kept for the current portal; new clients use `patient/me/*`. Routes marked Bearer-only refuse the key. |
+        | `api/share-links/*` | `X-API-KEY` only | Recipient of a share: link token and one-time code in the POST body, never in the URL. |
+        | other `api/*` | `X-API-KEY` only, except the clinic routes that list Bearer | Service-to-service (Forms, n8n, clinic portal). |
+
+        Each operation lists its accepted schemes under `security`.
+
+        ## Error model
+
+        | Status | When | Body |
+        |---|---|---|
+        | 401 | No or invalid API key or token, or an API key on `patient/me/*` | `{"error": "...", "message": "..."}` |
+        | 403 | Authenticated, but not allowed: a CRM user without patient record, a delegate outside the scope of the mandate | `{"message": "..."}` |
+        | 404 | Unknown, not yours, or not visible to you (another patient's sale, an ended mandate, a non-numeric id). Never tells whether something exists. | `{"message": "..."}` |
+        | 409 | Conflicting state (e.g. an open invitation with other rights, an outdated info card version) | `{"message": "..."}` |
+        | 422 | Validation failed | `{"message": "...", "errors": {"field": ["..."]}}` |
+        | 429 | Rate limit (per patient 120/min on patient routes; stricter on codes and password resets) | `{"message": "Too Many Attempts."}` with `Retry-After` |
+
+        The `message` is a human-readable text, translated (Dutch on the test and production environments) and not part of
+        the contract: clients act on the status code (and on `errors` for 422). This error model holds with debugging off,
+        as on the test and production environments; any other 5xx is `{"message": "..."}` without details.
+
+        ## Pagination and filters
+
+        Lists answer `{"data": [...], "meta": {"current_page", "per_page", "total"}}` with `page` and `per_page` as query
+        parameters (maximum per endpoint). Messages use a cursor (see that endpoint). Filters such as `sale_id`, `status` or
+        `type` are query parameters; an unknown or foreign `sale_id` gives 422 or an empty list, never other data.
+
+        ## Idempotency
+
+        Marking as read (`documents/{id}/read`, `notifications/read`, `info-cards/{id}/read`) can be repeated; the first
+        moment stays. A repeated appointment request, share or mandate invitation with the same content returns the existing
+        one (200 instead of 201) without a second mail or task. Other POSTs are not idempotent: retry only after checking the
+        state with a GET.
+
+        ## Sessions
+
+        The API keeps no session: every call carries the API key or a valid Keycloak access token (lifetime set by Keycloak;
+        refresh in the client). A share recipient gets a one-time code (10 minutes) and then an access token (30 minutes,
+        never beyond the end of the share), both in the POST body.
+    INTRO,
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
-    'intro_text' => <<<'INTRO'
-        This documentation aims to provide all the information you need to work with our API.
-
-        <aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
-        You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
-    INTRO,
+    'intro_text' => '',
 
     // The base URL displayed in the docs.
     // If you're using `laravel` type, you can set this to a dynamic string, like '{{ config("app.tenant_url") }}' to get a dynamic base URL.
@@ -126,7 +179,7 @@ return [
         'placeholder' => '{YOUR_AUTH_KEY}',
 
         // Any extra authentication-related info for your users. Markdown and HTML are supported.
-        'extra_info' => 'Send your API key in the <code>X-API-KEY</code> header (or authenticate with a Keycloak <code>Authorization: Bearer &lt;token&gt;</code> token).',
+        'extra_info' => 'Send the API key in the <code>X-API-KEY</code> header, or a Keycloak <code>Authorization: Bearer &lt;token&gt;</code> where the operation lists it. See "Authentication per route group".',
     ],
 
     // Example requests for each endpoint will be shown in each of these languages.
@@ -146,7 +199,9 @@ return [
         'enabled' => true,
 
         'overrides' => [
-            // 'info.version' => '2.0.0',
+            // Fixed, so a regenerated collection only differs when the contract does.
+            'info._postman_id' => '6f1c2a4e-0792-4b6e-9c31-2e7d5a8b0792',
+            'info.version'     => $contractVersion,
         ],
     ],
 
@@ -163,12 +218,13 @@ return [
         'version' => '3.0.3',
 
         'overrides' => [
-            // 'info.version' => '2.0.0',
+            'info.version' => $contractVersion,
         ],
 
         // Additional generators to use when generating the OpenAPI spec.
         // Should extend `Knuckles\Scribe\Writing\OpenApiSpecGenerators\OpenApiGenerator`.
-        'generators' => [],
+        // RouteGroupSecurity: Bearer and/or API key per route, from the same rules as the middleware.
+        'generators' => [RouteGroupSecurity::class],
     ],
 
     'groups' => [
@@ -223,24 +279,24 @@ return [
                 'Accept'       => 'application/json',
             ]),
         ],
+        // StableExamples last: fixed date examples and fictitious URLs, so the contract is the same on every run.
         'urlParameters' => [
             ...Defaults::URL_PARAMETERS_STRATEGIES,
+            [StableExamples::class, ['stage' => 'urlParameters']],
         ],
         'queryParameters' => [
             ...Defaults::QUERY_PARAMETERS_STRATEGIES,
+            [StableExamples::class, ['stage' => 'queryParameters']],
         ],
         'bodyParameters' => [
             ...Defaults::BODY_PARAMETERS_STRATEGIES,
+            [StableExamples::class, ['stage' => 'bodyParameters']],
         ],
-        'responses' => configureStrategy(
+        // No response calls: they depend on the local database and only gave 401 examples (no key). Responses come from
+        // the @response annotations and API resources.
+        'responses' => removeStrategies(
             Defaults::RESPONSES_STRATEGIES,
-            Strategies\Responses\ResponseCalls::withSettings(
-                only: ['GET *'],
-                // Recommended: disable debug mode in response calls to avoid error stack traces in responses
-                config: [
-                    'app.debug' => false,
-                ]
-            )
+            [Strategies\Responses\ResponseCalls::class],
         ),
         'responseFields' => [
             ...Defaults::RESPONSE_FIELDS_STRATEGIES,

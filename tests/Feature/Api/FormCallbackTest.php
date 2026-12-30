@@ -116,7 +116,6 @@ it('refuses the callbacks without API key, also with a Keycloak patient token', 
 });
 
 it('answers without stubs enabled', function () {
-    config(['patient_portal.stubs_enabled' => false]);
 
     $this->putJson('/api/forms/5501/status', ['status' => 'submitted', 'version' => 1], $this->headers)->assertOk();
     $this->postJson('/api/forms/5501/alerts', ['alert_key' => 'k1', 'title' => 'Melding'], $this->headers)->assertCreated();

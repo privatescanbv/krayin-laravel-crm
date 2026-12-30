@@ -10,7 +10,6 @@ use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureKeycloakPatientMatchesRoute;
 use App\Http\Middleware\HealthGuard;
 use App\Http\Middleware\LogApiHttpTraffic;
-use App\Http\Middleware\PatientPortalStub;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RequirePatientBearer;
@@ -99,7 +98,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'patient.person'     => ResolvePatientPerson::class,
             'patient.mandate'    => AuthorizePatientMandate::class,
             'patient.bearer'     => RequirePatientBearer::class,
-            'patient.stub'       => PatientPortalStub::class,
             'patient.throttle'   => ThrottlePatientRequests::class,
             'bouncer.permission' => BouncerPermissionMiddleware::class,
         ]);

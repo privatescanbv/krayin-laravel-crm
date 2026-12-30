@@ -3,6 +3,7 @@
 namespace App\Services\PatientPortal;
 
 use App\Actions\Persons\CreatePortalAccountAction;
+use App\Enums\ActivityType;
 use App\Enums\ContactLabel;
 use App\Exceptions\PatientPortal\PatientEmailChangeUnavailableException;
 use App\Exceptions\PatientPortal\PatientMandateUnavailableException;
@@ -94,11 +95,19 @@ class PatientMandateRecipientAccountService
     /**
      * The one person with this address as primary address and without an account (the account gets the primary
      * address); with none or more than one a new person, so the account never lands on the wrong one of two.
+     *
+     * A person staff deactivated, or whose portal account staff revoked, never counts: an invitation by a patient
+     * must not undo that decision (reactivate the person, or give an account that shows the person's own dossier).
      */
     private function personFor(string $email, string $name): Person
     {
         $matches = Person::query()
             ->whereNull('keycloak_user_id')
+            ->where('is_active', true)
+            ->whereNotExists(fn ($revocations) => $revocations->from('activities')
+                ->whereColumn('activities.person_id', 'persons.id')
+                ->where('activities.type', ActivityType::SYSTEM->value)
+                ->whereNotNull('activities.additional->revocation_reason'))
             ->where('emails', 'like', '%'.addcslashes($email, '%_\\').'%')
             ->get()
             ->filter(fn (Person $person) => EmailNormalizer::normalize((string) $person->findDefaultEmail()) === $email);

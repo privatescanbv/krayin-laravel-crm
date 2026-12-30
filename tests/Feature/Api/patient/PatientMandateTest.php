@@ -4,6 +4,7 @@ use App\Actions\Persons\DeletePortalAccountAction;
 use App\Enums\ActivityType;
 use App\Enums\PatientMessageSenderType;
 use App\Enums\PipelineStage;
+use App\Enums\PortalRevocationReason;
 use App\Mail\PatientMandateInvitationMail;
 use App\Models\Department;
 use App\Models\DocumentType;
@@ -716,16 +717,54 @@ it('gives the same answer with and without an existing account (D12)', function 
 });
 
 it('reuses a person with the address and without an account, but not one of two (D11)', function () {
-    $single = Person::factory()->create(['emails' => [['value' => 'nieuw@example.com', 'label' => 'eigen', 'is_default' => true]]]);
+    $single = Person::factory()->create(['is_active' => true, 'emails' => [['value' => 'nieuw@example.com', 'label' => 'eigen', 'is_default' => true]]]);
     mandateCall('p', 'POST', 'mandates/invitations', newAccountPayload())->assertCreated();
     expect($single->fresh()->keycloak_user_id)->toBe('kc-nieuw-1');
 
-    Person::factory()->count(2)->create(['emails' => [['value' => 'twee@example.com', 'label' => 'eigen', 'is_default' => true]]]);
+    Person::factory()->count(2)->create(['is_active' => true, 'emails' => [['value' => 'twee@example.com', 'label' => 'eigen', 'is_default' => true]]]);
     $persons = Person::query()->count();
     mandateCall('p', 'POST', 'mandates/invitations', newAccountPayload(['email' => 'twee@example.com']))->assertCreated();
     expect(Person::query()->count())->toBe($persons + 1)
         ->and(Person::query()->where('keycloak_user_id', 'kc-nieuw-2')->sole()->last_name)->toBe('Nieuwe Gemachtigde');
 });
+
+it('never reactivates or gives an account to a person staff deactivated or took the portal account from (D11)', function (string $staffDecision) {
+    $sale = mandateSale($held = Person::factory()->create([
+        'is_active' => true,
+        'emails'    => [['value' => 'nieuw@example.com', 'label' => 'eigen', 'is_default' => true]],
+    ]));
+    $this->actingAs(getDefaultAdmin(), 'user');
+
+    if ($staffDecision !== 'inactive without account') {
+        $held->forceFill(['keycloak_user_id' => 'kc-ingetrokken'])->saveQuietly();
+    }
+
+    match ($staffDecision) {
+        'inactive without account'          => $held->forceFill(['is_active' => false])->saveQuietly(),
+        'deactivated with account'          => $held->fresh()->update(['is_active' => false]),
+        'account revoked, person active'    => app(DeletePortalAccountAction::class)->execute($held->fresh(), PortalRevocationReason::NoLongerPatient, deactivatePerson: false),
+        'account revoked and deactivated'   => app(DeletePortalAccountAction::class)->execute($held->fresh(), PortalRevocationReason::NoLongerPatient),
+    };
+    $before = $held->fresh()->only(['is_active', 'keycloak_user_id']);
+    expect($before['keycloak_user_id'])->toBeNull()
+        ->and($before['is_active'])->toBe($staffDecision === 'account revoked, person active' ? true : false);
+    $persons = Person::query()->count();
+
+    $id = mandateCall('p', 'POST', 'mandates/invitations', newAccountPayload())->assertCreated()->json('data.id');
+
+    // The held person stays as staff left it; the account lands on a new person without sales.
+    expect($held->fresh()->only(['is_active', 'keycloak_user_id']))->toBe($before)
+        ->and(Person::query()->count())->toBe($persons + 1);
+    $recipient = Person::query()->where('keycloak_user_id', 'kc-nieuw-1')->sole();
+    expect($recipient->id)->not->toBe($held->id)
+        ->and(SalesLead::query()->whereHas('persons', fn ($persons) => $persons->whereKey($recipient->id))->exists())->toBeFalse();
+    mandateCall('nieuw-1', 'GET', 'sales')->assertOk()->assertJsonCount(0, 'data');
+
+    // Also after accepting: only the sale of the mandate, never the dossier of the held person.
+    mandateCall('nieuw-1', 'POST', 'mandate-invitations/accept', ['token' => mailedToken()])->assertOk();
+    mandateCall('nieuw-1', 'GET', 'sales')->assertOk()->assertJsonCount(0, 'data');
+    mandateCall('nieuw-1', 'GET', "mandates/{$id}/sales/{$sale->id}/context")->assertNotFound();
+})->with(['inactive without account', 'deactivated with account', 'account revoked, person active', 'account revoked and deactivated']);
 
 it('refuses an account with an unverified address (D14)', function () {
     $this->keycloak->unverified = ['d'];

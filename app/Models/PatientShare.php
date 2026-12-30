@@ -18,6 +18,8 @@ use Webkul\Contact\Models\Person;
  *
  * Not the same as a mandate ({@see PatientMandate}: access to a sale for another portal user) or consent. Link token,
  * code and access token are stored only as hash. All times are UTC.
+ *
+ * @mixin IdeHelperPatientShare
  */
 class PatientShare extends Model
 {

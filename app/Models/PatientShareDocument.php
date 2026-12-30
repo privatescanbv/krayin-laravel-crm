@@ -8,7 +8,10 @@ use Webkul\Activity\Models\File as ActivityFile;
 
 /**
  * One shared document (an activity_files row: the published version at the moment of sharing) of a {@see PatientShare}.
+ *
  * No foreign key to the file: the share stays readable when the file is deleted; the document is then unavailable.
+ *
+ * @mixin IdeHelperPatientShareDocument
  */
 class PatientShareDocument extends Model
 {

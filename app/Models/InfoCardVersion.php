@@ -11,6 +11,8 @@ use LogicException;
 /**
  * A published content version of one language of an info card. Append-only: a version is never changed or deleted, so
  * the content history stays available for CRM management and for read registration per version in #789.
+ *
+ * @mixin IdeHelperInfoCardVersion
  */
 class InfoCardVersion extends Model
 {

@@ -20070,7 +20070,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0hpi5iqc9sl63bA7nsH" </code></pre></div>
+    --form "file=@/tmp/phpn3c87c33gs1l8Q9z6kV" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20286,7 +20286,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php0hpi5iqc9sl63bA7nsH</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/phpn3c87c33gs1l8Q9z6kV</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -20765,7 +20765,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php5hd24crtqjk93Oz5gwK" </code></pre></div>
+    --form "file=@/tmp/php2ib5s55jhhpt2pZDIoh" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -20969,7 +20969,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/php5hd24crtqjk93Oz5gwK</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/php2ib5s55jhhpt2pZDIoh</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;
@@ -21997,7 +21997,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "description=Resultaten van het bloedonderzoek."\
     --form "sale_id=101"\
     --form "request_id=77"\
-    --form "file=@/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpk7qrtoibcl008Dob7Ua" </code></pre></div>
+    --form "file=@/tmp/php57d9cq7tppmf9FrQZ2w" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22201,7 +22201,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/private/var/folders/lb/fny213gn7wq6p3h39y2vhn6r0000gn/T/phpk7qrtoibcl008Dob7Ua</code></p>
+<p>The file to upload (max 20 MB). Must be a file. Het veld value mag niet groter zijn dan 20480 kilobytes. Example: <code>/tmp/php57d9cq7tppmf9FrQZ2w</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sale_id</code></b>&nbsp;&nbsp;

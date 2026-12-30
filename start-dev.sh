@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# --no-generate: sla scribe:generate en ide-helper over (geen gewijzigde files in git)
+# --no-generate: sla api-contract:generate en ide-helper over (geen gewijzigde files in git)
 # --no-wait: niet wachten tot de Vite dev server draait
 SKIP_GENERATE=0
 SKIP_WAIT=0
@@ -109,7 +109,7 @@ fi
 
 if [ "$SKIP_GENERATE" != 1 ]; then
   # Not exactly the right place, but we don't have ci for this. So generate it here, to minimize human error of forgetting it.
-  ./vendor/bin/sail artisan scribe:generate
+  ./vendor/bin/sail artisan api-contract:generate
 
   ./vendor/bin/sail composer dump-autoload
 

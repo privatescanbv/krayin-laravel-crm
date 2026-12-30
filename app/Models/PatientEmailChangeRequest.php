@@ -17,6 +17,8 @@ use Webkul\Contact\Models\Person;
  * {@see PatientEmailChangeService}.
  *
  * @property PatientEmailChangeStatus $status
+ *
+ * @mixin IdeHelperPatientEmailChangeRequest
  */
 class PatientEmailChangeRequest extends Model
 {

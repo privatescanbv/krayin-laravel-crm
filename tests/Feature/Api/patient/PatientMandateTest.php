@@ -709,6 +709,8 @@ it('creates an account without sales for a new address, with one mail with both 
 });
 
 it('gives the same answer with and without an existing account (D12)', function () {
+    $this->freezeSecond();
+
     $existing = mandateCall('p', 'POST', 'mandates/invitations', invitePayload());
     $new = mandateCall('p', 'POST', 'mandates/invitations', newAccountPayload(['name' => 'Fictieve Gemachtigde']));
 

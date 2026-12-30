@@ -19,6 +19,8 @@ use Webkul\Contact\Models\Person;
  * Not the same as:
  * - consent (toestemming): agreeing to an exchange of data, gives no portal access (ticket 25);
  * - share: access to single documents (ticket 26).
+ *
+ * @mixin IdeHelperPatientMandate
  */
 class PatientMandate extends Model
 {

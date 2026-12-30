@@ -19,6 +19,8 @@ use Webkul\User\Models\User;
  * An info card (ticket #282): a stable identity with name, template and product/group links. Content, status and
  * versions live per language in {@see InfoCardVariant}. A card counts for orders once at least one language is
  * published; drafts never reach an order or a patient. Times are UTC.
+ *
+ * @mixin IdeHelperInfoCard
  */
 class InfoCard extends Model
 {

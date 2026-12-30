@@ -11,6 +11,8 @@ use LogicException;
  * A read registration of one published info card version by a patient or delegate in one sale (ticket #789). Not proof
  * of understanding or consent, and apart from access logging. Append-only: earlier registrations stay, so a row is never
  * changed or deleted by the application.
+ *
+ * @mixin IdeHelperInfoCardRead
  */
 class InfoCardRead extends Model
 {

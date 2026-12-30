@@ -839,73 +839,145 @@ namespace App\Models{
 
 namespace App\Models{
 /**
+ * An info card (ticket #282): a stable identity with name, template and product/group links. Content, status and
+ * versions live per language in {@see InfoCardVariant}. A card counts for orders once at least one language is
+ * published; drafts never reach an order or a patient. Times are UTC.
+ *
  * @property int $id
- * @property int $import_run_id
- * @property string $level
- * @property string $message
- * @property array<array-key, mixed>|null $context
- * @property string|null $record_id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\ImportRun $importRun
- * @method static \Database\Factories\ImportLogFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereContext($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereImportRunId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereLevel($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereMessage($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereRecordId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportLog whereUpdatedAt($value)
+ * @property string $name
+ * @property string|null $description Versleuteld
+ * @property \App\Enums\InfoCardTemplate $template
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \Webkul\User\Models\User|null $creator
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Webkul\Product\Models\ProductGroup> $productGroups
+ * @property-read int|null $product_groups_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Webkul\Product\Models\Product> $products
+ * @property-read int|null $products_count
+ * @property-read \Webkul\User\Models\User|null $updater
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\InfoCardVariant> $variants
+ * @property-read int|null $variants_count
+ * @method static \Database\Factories\InfoCardFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard published()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereTemplate($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCard whereUpdatedBy($value)
  * @mixin \Eloquent
  */
 	#[\AllowDynamicProperties]
-	class IdeHelperImportLog {}
+	class IdeHelperInfoCard {}
 }
 
 namespace App\Models{
 /**
+ * A read registration of one published info card version by a patient or delegate in one sale (ticket #789). Not proof
+ * of understanding or consent, and apart from access logging. Append-only: earlier registrations stay, so a row is never
+ * changed or deleted by the application.
+ *
  * @property int $id
- * @property \Illuminate\Support\Carbon|null $started_at
- * @property \Illuminate\Support\Carbon|null $completed_at
- * @property string $status
- * @property string|null $import_type
- * @property int $records_processed
- * @property int $records_imported
- * @property int $records_skipped
- * @property int $records_errored
- * @property \Carbon\CarbonImmutable|null $created_at
- * @property \Carbon\CarbonImmutable|null $updated_at
- * @property int|null $created_by
- * @property int|null $updated_by
- * @property-read \Webkul\User\Models\User|null $creator
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ImportLog> $importLogs
- * @property-read int|null $import_logs_count
- * @property-read \Webkul\User\Models\User|null $updater
- * @method static \Database\Factories\ImportRunFactory factory($count = null, $state = [])
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereCompletedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereCreatedBy($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereImportType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereRecordsErrored($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereRecordsImported($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereRecordsProcessed($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereRecordsSkipped($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereStartedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|ImportRun whereUpdatedBy($value)
+ * @property int $person_id Patiënt (dossierhouder)
+ * @property int $sales_lead_id
+ * @property int $info_card_version_id
+ * @property int|null $actor_person_id Wie registreerde: de patiënt of de gemachtigde
+ * @property string $relation self of delegate
+ * @property int|null $patient_mandate_id
+ * @property \Carbon\CarbonImmutable $read_at
+ * @property-read \App\Models\InfoCardVersion $version
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead whereActorPersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead whereInfoCardVersionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead wherePatientMandateId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead wherePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead whereReadAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead whereRelation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardRead whereSalesLeadId($value)
  * @mixin \Eloquent
  */
 	#[\AllowDynamicProperties]
-	class IdeHelperImportRun {}
+	class IdeHelperInfoCardRead {}
+}
+
+namespace App\Models{
+/**
+ * One language of an info card: the draft (editable, never shown to patients) and its published versions. Editing after
+ * a publication only changes the draft; the latest version stays active until the next publication.
+ *
+ * @property int $id
+ * @property int $info_card_id
+ * @property string $language
+ * @property string|null $draft_content Versleuteld
+ * @property bool $has_draft_changes Concept wijkt af van de laatste publicatie
+ * @property int|null $created_by
+ * @property int|null $updated_by
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \Webkul\User\Models\User|null $creator
+ * @property-read \App\Models\InfoCard $infoCard
+ * @property-read \App\Models\InfoCardVersion|null $latestVersion
+ * @property-read \Webkul\User\Models\User|null $updater
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\InfoCardVersion> $versions
+ * @property-read int|null $versions_count
+ * @method static \Database\Factories\InfoCardVariantFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereDraftContent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereHasDraftChanges($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereInfoCardId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereLanguage($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVariant whereUpdatedBy($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfoCardVariant {}
+}
+
+namespace App\Models{
+/**
+ * A published content version of one language of an info card. Append-only: a version is never changed or deleted, so
+ * the content history stays available for CRM management and for read registration per version in #789.
+ *
+ * @property int $id
+ * @property int $info_card_variant_id
+ * @property int $version
+ * @property string $content Versleuteld
+ * @property bool $is_relevant_change
+ * @property int|null $published_by
+ * @property string|null $published_by_name Naam op het moment van publiceren
+ * @property \Carbon\CarbonImmutable $published_at
+ * @property-read \App\Models\InfoCardVariant $variant
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion whereContent($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion whereInfoCardVariantId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion whereIsRelevantChange($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion wherePublishedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion wherePublishedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion wherePublishedByName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InfoCardVersion whereVersion($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperInfoCardVersion {}
 }
 
 namespace App\Models\Inkoop{
@@ -1247,6 +1319,8 @@ namespace App\Models{
  * @property-read string|null $lost_reason_label
  * @property-read string $name
  * @property-read int $open_activities_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\InfoCard> $infoCards
+ * @property-read int|null $info_cards_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderCheck> $orderChecks
  * @property-read int|null $order_checks_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderItem> $orderItems
@@ -1534,10 +1608,143 @@ namespace App\Models{
 
 namespace App\Models{
 /**
+ * A contact a patient saved to pick a recipient from (ticket PatientPortaal 24). A contact never gives access and says
+ * nothing about whether the address has an account. A mandate keeps its own copy of the name and address, so changing
+ * or deleting a contact never changes who has access.
+ *
+ * @property int $id
+ * @property int $person_id
+ * @property string $name
+ * @property string $email
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PatientMandate> $openMandates
+ * @property-read int|null $open_mandates_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact wherePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientAddressBookContact whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperPatientAddressBookContact {}
+}
+
+namespace App\Models{
+/**
+ * A request of a patient to change the login address of the portal account (ticket PatientPortaal 30). The old address
+ * stays the login until the new one is confirmed with the token from the mail. Rules in
+ * {@see PatientEmailChangeService}.
+ *
+ * @property int $id
+ * @property int $person_id
+ * @property string $new_email
+ * @property string|null $old_email Loginadres vóór de wijziging, gezet bij bevestigen
+ * @property string $token_hash
+ * @property \App\Enums\PatientEmailChangeStatus $status pending, completed, cancelled, expired, superseded, sync_failed
+ * @property \Carbon\CarbonImmutable $expires_at
+ * @property \Carbon\CarbonImmutable|null $completed_at
+ * @property \Carbon\CarbonImmutable|null $cancelled_at
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property \Carbon\CarbonImmutable|null $updated_at
+ * @property-read \Webkul\Contact\Models\Person|null $person
+ * @method static \Database\Factories\PatientEmailChangeRequestFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereCancelledAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereCompletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereNewEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereOldEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest wherePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereTokenHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientEmailChangeRequest whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperPatientEmailChangeRequest {}
+}
+
+namespace App\Models{
+/**
+ * A mandate (machtiging, ticket PatientPortaal 23): a patient (person_id) gives one other portal user
+ * (recipient_person_id) limited access to one sale. The invitation is the phase before acceptance.
+ *
+ * Not the same as:
+ * - consent (toestemming): agreeing to an exchange of data, gives no portal access (ticket 25);
+ * - share: access to single documents (ticket 26).
+ *
+ * @property int $id
+ * @property int $person_id Dossierhouder
+ * @property int $sales_lead_id
+ * @property int|null $recipient_person_id Gemachtigde, pas na acceptatie
+ * @property int|null $address_book_contact_id
+ * @property string $recipient_name
+ * @property string $recipient_email
+ * @property string $purpose Versleuteld
+ * @property array<array-key, mixed> $permissions
+ * @property bool $can_act
+ * @property string $token_hash
+ * @property \Carbon\CarbonImmutable $invitation_expires_at
+ * @property \Carbon\CarbonImmutable|null $valid_until UTC; null: until revoked
+ * @property \Carbon\CarbonImmutable|null $accepted_at
+ * @property \Carbon\CarbonImmutable|null $declined_at
+ * @property \Carbon\CarbonImmutable|null $cancelled_at
+ * @property \Carbon\CarbonImmutable|null $revoked_at
+ * @property \Carbon\CarbonImmutable|null $last_reminded_at UTC; last reminder to the patient
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Webkul\Contact\Models\Person|null $person
+ * @property-read \Webkul\Contact\Models\Person|null $recipient
+ * @property-read \App\Models\SalesLead $salesLead
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate active()
+ * @method static \Database\Factories\PatientMandateFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate open()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereAcceptedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereAddressBookContactId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereCanAct($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereCancelledAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereDeclinedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereInvitationExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereLastRemindedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate wherePermissions($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate wherePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate wherePurpose($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereRecipientEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereRecipientName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereRecipientPersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereRevokedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereSalesLeadId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereTokenHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMandate whereValidUntil($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperPatientMandate {}
+}
+
+namespace App\Models{
+/**
  * @property int $id
  * @property int|null $activity_id
  * @property int|null $attachment_activity_id
  * @property int $person_id
+ * @property int|null $delegate_person_id Gemachtigde die het bericht namens person_id stuurde
  * @property \App\Enums\PatientMessageSenderType $sender_type
  * @property int|null $sender_id
  * @property string $body
@@ -1547,6 +1754,7 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Webkul\Activity\Models\Activity|null $activity
  * @property-read \Webkul\Activity\Models\Activity|null $attachmentActivity
+ * @property-read \Webkul\Contact\Models\Person|null $delegatePerson
  * @property-read \Webkul\Contact\Models\Person|null $person
  * @property-read \App\Models\SalesLead|null $salesLead
  * @property-read \Webkul\User\Models\User|null $sender
@@ -1558,6 +1766,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereAttachmentActivityId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereBody($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereDelegatePersonId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage whereIsRead($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientMessage wherePersonId($value)
@@ -1651,6 +1860,92 @@ namespace App\Models{
  */
 	#[\AllowDynamicProperties]
 	class IdeHelperPatientNotification {}
+}
+
+namespace App\Models{
+/**
+ * A share (ticket PatientPortaal 26): a patient (person_id) shares single published documents with a self-chosen
+ * recipient, who opens them without an account through a link and a one-time code. Only view or download, never more.
+ *
+ * Not the same as a mandate ({@see PatientMandate}: access to a sale for another portal user) or consent. Link token,
+ * code and access token are stored only as hash. All times are UTC.
+ *
+ * @property int $id
+ * @property int $person_id Patiënt die deelt
+ * @property int|null $address_book_contact_id
+ * @property string $recipient_name
+ * @property string $recipient_email
+ * @property string|null $purpose Versleuteld
+ * @property array<array-key, mixed> $actions
+ * @property string $token_hash
+ * @property \Carbon\CarbonImmutable $valid_until
+ * @property \Carbon\CarbonImmutable $confirmed_at
+ * @property \Carbon\CarbonImmutable|null $revoked_at
+ * @property string|null $code_hash
+ * @property \Carbon\CarbonImmutable|null $code_expires_at
+ * @property int $code_failed_attempts
+ * @property string|null $access_token_hash
+ * @property \Carbon\CarbonImmutable|null $access_expires_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PatientShareDocument> $documents
+ * @property-read int|null $documents_count
+ * @property-read \Webkul\Contact\Models\Person|null $person
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare active()
+ * @method static \Database\Factories\PatientShareFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereAccessExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereAccessTokenHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereActions($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereAddressBookContactId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereCodeExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereCodeFailedAttempts($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereCodeHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereConfirmedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare wherePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare wherePurpose($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereRecipientEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereRecipientName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereRevokedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereTokenHash($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare whereValidUntil($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShare withStatus(\App\Enums\PatientShareStatus $status)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperPatientShare {}
+}
+
+namespace App\Models{
+/**
+ * One shared document (an activity_files row: the published version at the moment of sharing) of a {@see PatientShare}.
+ *
+ * No foreign key to the file: the share stays readable when the file is deleted; the document is then unavailable.
+ *
+ * @property int $id
+ * @property int $patient_share_id
+ * @property int $activity_file_id Gedeelde versie; geen FK, de share blijft na verwijderen
+ * @property int $activity_id
+ * @property int|null $sales_lead_id Sale bij het delen, voor het filter
+ * @property-read \Webkul\Activity\Models\File|null $file
+ * @property-read \App\Models\PatientShare $share
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument whereActivityFileId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument whereActivityId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument wherePatientShareId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PatientShareDocument whereSalesLeadId($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperPatientShareDocument {}
 }
 
 namespace App\Models{

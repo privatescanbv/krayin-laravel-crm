@@ -15,6 +15,8 @@ use Webkul\User\Models\User;
 /**
  * One language of an info card: the draft (editable, never shown to patients) and its published versions. Editing after
  * a publication only changes the draft; the latest version stays active until the next publication.
+ *
+ * @mixin IdeHelperInfoCardVariant
  */
 class InfoCardVariant extends Model
 {

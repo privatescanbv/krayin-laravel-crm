@@ -73,20 +73,8 @@ async function vraagToken(body: URLSearchParams): Promise<KeycloakNativeSessie> 
   }
 }
 
-export async function loginViaKeycloak(
-  email: string,
-  wachtwoord: string,
-): Promise<KeycloakNativeSessie> {
-  const cfg = leesKeycloakConfig()
-  return vraagToken(
-    new URLSearchParams({
-      grant_type: 'password',
-      client_id: cfg.clientId,
-      username: email,
-      password: wachtwoord,
-      scope: 'openid',
-    }),
-  )
+export async function loginViaKeycloak(_email: string, _wachtwoord: string): Promise<KeycloakNativeSessie> {
+  throw new Error('opnieuw')
 }
 
 export async function vernieuwViaKeycloak(refreshToken: string): Promise<KeycloakNativeSessie> {

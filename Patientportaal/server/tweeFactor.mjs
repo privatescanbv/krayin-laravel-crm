@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const TWEE_FACTOR_COOKIE = 'pp_2fa'
+export const SESSIE_COOKIE = 'pp_sid'
 const OTP_TTL_MS = 10 * 60 * 1000
 const OTP_MAX_POGINGEN = 5
 const COOKIE_MAX_SEC = 8 * 60 * 60
@@ -109,23 +110,50 @@ export function wisOtp(sub) {
   if (sub) otpStore.delete(sub)
 }
 
-export async function maakTweeFactorCookieWaarde(env, sub) {
+export function nieuweSessieId() {
+  return randomBytes(16).toString('base64url')
+}
+
+export function leesCookieWaarde(req, naam) {
+  const header = req.headers.cookie ?? ''
+  for (const deel of header.split(';')) {
+    const i = deel.indexOf('=')
+    if (i < 0) continue
+    if (deel.slice(0, i).trim() !== naam) continue
+    return deel.slice(i + 1).trim()
+  }
+  return ''
+}
+
+export function leesSessieId(req) {
+  const ruw = leesCookieWaarde(req, SESSIE_COOKIE)
+  return /^[A-Za-z0-9_-]{16,64}$/.test(ruw) ? ruw : ''
+}
+
+export function sessieCookieRegel(waarde, secure, maxAge = COOKIE_MAX_SEC) {
+  const delen = [
+    `${SESSIE_COOKIE}=${waarde}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Strict',
+    `Max-Age=${maxAge}`,
+  ]
+  if (secure) delen.push('Secure')
+  return delen.join('; ')
+}
+
+export async function maakTweeFactorCookieWaarde(env, sub, sessieId) {
+  if (!sub || !sessieId) return ''
   const geheim = await leesAuthGeheim(env)
   const exp = Math.floor(Date.now() / 1000) + COOKIE_MAX_SEC
-  const payload = `${sub}.${exp}`
+  const payload = `${sub}.${exp}.${sessieId}`
   return `${Buffer.from(payload).toString('base64url')}.${hmac(geheim, payload)}`
 }
 
 export async function leesTweeFactorSubject(req, env = process.env) {
-  const header = req.headers.cookie ?? ''
-  let ruw = ''
-  for (const deel of header.split(';')) {
-    const i = deel.indexOf('=')
-    if (i < 0) continue
-    if (deel.slice(0, i).trim() !== TWEE_FACTOR_COOKIE) continue
-    ruw = deel.slice(i + 1).trim()
-  }
-  if (!ruw) return ''
+  const ruw = leesCookieWaarde(req, TWEE_FACTOR_COOKIE)
+  const sessieId = leesSessieId(req)
+  if (!ruw || !sessieId) return ''
   const punt = ruw.lastIndexOf('.')
   if (punt < 1) return ''
   const payloadDeel = ruw.slice(0, punt)
@@ -136,12 +164,13 @@ export async function leesTweeFactorSubject(req, env = process.env) {
   } catch {
     return ''
   }
-  if (!payload) return ''
-  const laatste = payload.lastIndexOf('.')
-  if (laatste < 1) return ''
-  const sub = payload.slice(0, laatste)
-  const exp = Number(payload.slice(laatste + 1))
+  const delen = payload.split('.')
+  if (delen.length < 3) return ''
+  const gebonden = delen.pop()
+  const exp = Number(delen.pop())
+  const sub = delen.join('.')
   if (!sub || !Number.isFinite(exp) || exp * 1000 < Date.now()) return ''
+  if (!gebonden || !gelijk(gebonden, sessieId)) return ''
   const geheim = await leesAuthGeheim(env)
   if (!gelijk(sig, hmac(geheim, payload))) return ''
   return sub

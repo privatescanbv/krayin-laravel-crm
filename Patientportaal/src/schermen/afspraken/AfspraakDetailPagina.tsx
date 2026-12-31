@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { krijgCrm } from '@/api'
 import { useCrmQuery } from '@/app/useCrmQuery'
@@ -13,6 +13,7 @@ import { Icon } from '@/ontwerp/Icon'
 import { EVIDIA_BOCHUM, LocatieModal } from '@/ontwerp/LocatieModal'
 import { useTaal } from '@/i18n/taalContext'
 import { ApiFout } from '@/api/httpClient'
+import { isOrderbevestigingAfspraak } from '@/api/orderBevestiging'
 
 export function AfspraakDetailPagina() {
   const { t } = useTaal()
@@ -20,11 +21,25 @@ export function AfspraakDetailPagina() {
   const crm = krijgCrm()
   const { data, status, foutTekst } = useCrmQuery(() => crm.haalAfspraak(id), [id])
   const [locatieOpen, setLocatieOpen] = useState(false)
-  const [verzoekType, setVerzoekType] = useState<'change' | 'cancel'>('change')
+  const [verzoekType, setVerzoekType] = useState<'change' | 'cancel' | null>(null)
   const [toelichting, setToelichting] = useState('')
   const [verzoekBezig, setVerzoekBezig] = useState(false)
   const [verzoekFout, setVerzoekFout] = useState('')
   const [verzoekKlaar, setVerzoekKlaar] = useState(false)
+  const toelichtingRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    setVerzoekType(null)
+    setToelichting('')
+    setVerzoekFout('')
+    setVerzoekKlaar(false)
+    setVerzoekBezig(false)
+  }, [id])
+
+  useEffect(() => {
+    if (!verzoekType || verzoekKlaar) return
+    toelichtingRef.current?.focus()
+  }, [verzoekType, verzoekKlaar])
 
   if (status !== 'klaar' || !data) {
     return <StatusWeergave status={status} foutTekst={foutTekst} />
@@ -35,6 +50,7 @@ export function AfspraakDetailPagina() {
   const toekomstig = new Date(data.start).getTime() >= Date.now()
 
   async function verstuurVerzoek() {
+    if (!verzoekType) return
     if (!toelichting.trim()) {
       setVerzoekFout(t.afspraken.verzoekToelichtingNodig)
       return
@@ -155,8 +171,15 @@ export function AfspraakDetailPagina() {
             ) : null}
           </div>
 
-          {toekomstig ? (
-            <section className="form-kaart" style={{ marginTop: 24 }}>
+          {toekomstig && isOrderbevestigingAfspraak(data.id) ? (
+            <section className="form-kaart afspraak-verzoek-kaart" style={{ marginTop: 24 }}>
+              <h2 className="sectie-titel sectie-titel--panel">{t.afspraken.verzoekTitel}</h2>
+              <p className="pagina-lead pagina-lead--kort">{t.afspraken.verzoekAlleenBevestiging}</p>
+            </section>
+          ) : null}
+
+          {toekomstig && !isOrderbevestigingAfspraak(data.id) ? (
+            <section className="form-kaart afspraak-verzoek-kaart" style={{ marginTop: 24 }}>
               <h2 className="sectie-titel sectie-titel--panel">{t.afspraken.verzoekTitel}</h2>
               <p className="pagina-lead pagina-lead--kort">{t.afspraken.verzoekLead}</p>
               {verzoekKlaar ? (
@@ -165,41 +188,54 @@ export function AfspraakDetailPagina() {
                 </p>
               ) : (
                 <>
-                  <div className="u-gap-acties" style={{ marginBottom: 12 }}>
+                  <div className="u-gap-acties">
                     <button
                       type="button"
                       className={`btn btn--pill btn--sm${verzoekType === 'change' ? ' btn--primair' : ' btn--ghost'}`}
-                      onClick={() => setVerzoekType('change')}
+                      aria-pressed={verzoekType === 'change'}
+                      onClick={() => {
+                        setVerzoekType('change')
+                        setVerzoekFout('')
+                      }}
                     >
                       {t.afspraken.verzoekWijzigen}
                     </button>
                     <button
                       type="button"
                       className={`btn btn--pill btn--sm${verzoekType === 'cancel' ? ' btn--primair' : ' btn--ghost'}`}
-                      onClick={() => setVerzoekType('cancel')}
+                      aria-pressed={verzoekType === 'cancel'}
+                      onClick={() => {
+                        setVerzoekType('cancel')
+                        setVerzoekFout('')
+                      }}
                     >
                       {t.afspraken.verzoekAnnuleren}
                     </button>
                   </div>
-                  <div className="veld">
-                    <label htmlFor="afspraak-toelichting">{t.afspraken.verzoekToelichting}</label>
-                    <textarea
-                      id="afspraak-toelichting"
-                      rows={4}
-                      value={toelichting}
-                      placeholder={t.afspraken.verzoekToelichtingHint}
-                      onChange={(e) => setToelichting(e.target.value)}
-                    />
-                  </div>
-                  {verzoekFout ? <p className="veld__fout">{verzoekFout}</p> : null}
-                  <button
-                    type="button"
-                    className="btn btn--primair btn--pill btn--sm"
-                    disabled={verzoekBezig}
-                    onClick={() => void verstuurVerzoek()}
-                  >
-                    {t.afspraken.verzoekVersturen}
-                  </button>
+                  {verzoekType ? (
+                    <div className="afspraak-verzoek">
+                      <div className="veld">
+                        <label htmlFor="afspraak-toelichting">{t.afspraken.verzoekToelichting}</label>
+                        <textarea
+                          ref={toelichtingRef}
+                          id="afspraak-toelichting"
+                          rows={4}
+                          value={toelichting}
+                          placeholder={t.afspraken.verzoekToelichtingHint}
+                          onChange={(e) => setToelichting(e.target.value)}
+                        />
+                      </div>
+                      {verzoekFout ? <p className="veld__fout">{verzoekFout}</p> : null}
+                      <button
+                        type="button"
+                        className="btn btn--primair btn--pill"
+                        disabled={verzoekBezig}
+                        onClick={() => void verstuurVerzoek()}
+                      >
+                        {t.afspraken.verzoekVersturen}
+                      </button>
+                    </div>
+                  ) : null}
                 </>
               )}
             </section>

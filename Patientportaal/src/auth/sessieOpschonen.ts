@@ -3,7 +3,8 @@
  * Medische inhoud mag niet via bfcache of service worker terugkomen.
  */
 
-import { wisCrmClientCaches } from '@/api/crmClient'
+import { wisCrmClientCaches, wisGedeeldeToegang } from '@/api/crmClient'
+import { wisDossierKeuze } from '@/api/dossierKeuze'
 
 export async function wisServiceWorkerCaches(): Promise<void> {
   if (!('caches' in window)) return
@@ -19,6 +20,8 @@ export async function wisServiceWorkerCaches(): Promise<void> {
 export function wisSessieGeheugenCaches(): void {
   try {
     wisCrmClientCaches()
+    wisDossierKeuze()
+    wisGedeeldeToegang()
   } catch {
     /* stil falen */
   }

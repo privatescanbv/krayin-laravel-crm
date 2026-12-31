@@ -133,7 +133,7 @@ export async function handelS2sProxy(req, res, env = process.env) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Accept: 'application/json',
+        Accept: /\/share-links\/documents\/\d+\/(view|download)$/.test(s2sPad) ? '*/*' : 'application/json',
         'X-API-KEY': key,
       },
       body,
@@ -151,14 +151,44 @@ export async function handelS2sProxy(req, res, env = process.env) {
     return true
   }
 
+  const deel = schoonPad.startsWith('/share-links/')
+  const bestand = /\/share-links\/documents\/\d+\/(view|download)$/.test(schoonPad)
+  if (bestand) {
+    const buffer = Buffer.from(await upstreamRes.arrayBuffer())
+    if (buffer.length > 20 * 1024 * 1024) {
+      json(res, 502, { ok: false })
+      return true
+    }
+    if (!upstreamRes.ok) {
+      json(res, upstreamRes.status === 429 ? 429 : upstreamRes.status === 404 ? 404 : 400, { ok: false })
+      return true
+    }
+    const type = String(upstreamRes.headers.get('content-type') || 'application/pdf').split(';')[0].trim().toLowerCase()
+    const pdf = buffer.length >= 4 && buffer.slice(0, 4).toString('latin1') === '%PDF'
+    const jpeg = buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
+    const png = buffer.length >= 4 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47
+    const toegestaan = new Set(['application/pdf', 'image/jpeg', 'image/png'])
+    if (!toegestaan.has(type) || !(pdf || jpeg || png)) {
+      json(res, 502, { ok: false })
+      return true
+    }
+    res.statusCode = 200
+    res.setHeader('Content-Type', pdf ? 'application/pdf' : jpeg ? 'image/jpeg' : 'image/png')
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.end(buffer)
+    return true
+  }
+
   const tekst = await upstreamRes.text()
-  if (tekst.length > 16_384) {
+  if (tekst.length > (deel ? 64_000 : 16_384)) {
     json(res, 502, { ok: false })
     return true
   }
 
   if (!upstreamRes.ok) {
-    json(res, upstreamRes.status === 429 ? 429 : 400, { ok: false })
+    const status = upstreamRes.status
+    json(res, deel && [404, 422, 429].includes(status) ? status : status === 429 ? 429 : 400, { ok: false })
     return true
   }
 

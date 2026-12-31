@@ -3,6 +3,25 @@ import { krijgCrm } from '@/api'
 import { useCrmQuery } from '@/app/useCrmQuery'
 import { StatusWeergave } from '@/ontwerp/StatusWeergave'
 import { useEffect } from 'react'
+import { zetDossierKeuze } from '@/api/dossierKeuze'
+import { wisCrmClientCaches } from '@/api/crmClient'
+import type { PatientContext } from '@/api/types'
+
+function kies(context: PatientContext): void {
+  if (context.relatie === 'gemachtigde' && context.mandateId && context.saleId) {
+    zetDossierKeuze({
+      soort: 'gemachtigde',
+      mandateId: context.mandateId,
+      saleId: context.saleId,
+      canAct: context.canAct === true,
+      scopes: context.scopes ?? [],
+      naam: context.weergaveNaam,
+    })
+  } else {
+    zetDossierKeuze({ soort: 'zelf' })
+  }
+  wisCrmClientCaches()
+}
 
 export function DossierKiezenPagina() {
   const crm = krijgCrm()
@@ -10,7 +29,8 @@ export function DossierKiezenPagina() {
   const { data, status, foutTekst } = useCrmQuery(() => crm.haalPatientContexten(), [])
 
   useEffect(() => {
-    if (data && data.length === 1) {
+    if (data && data.length === 1 && data[0]) {
+      kies(data[0])
       navigate('/', { replace: true })
     }
   }, [data, navigate])
@@ -22,13 +42,16 @@ export function DossierKiezenPagina() {
         <StatusWeergave status={status} foutTekst={foutTekst}>
           <ul className="lijst-kaarten">
             {(data ?? []).map((c) => (
-              <li key={c.patientId}>
+              <li key={`${c.relatie}-${c.patientId}`}>
                 <button
                   type="button"
                   className="btn btn--primair"
-                  onClick={() => navigate('/')}
+                  onClick={() => {
+                    kies(c)
+                    navigate('/')
+                  }}
                 >
-                  {c.weergaveNaam} ({c.relatie})
+                  {c.weergaveNaam} ({c.relatie === 'gemachtigde' ? 'gemachtigde' : 'eigen dossier'})
                 </button>
               </li>
             ))}

@@ -8,6 +8,19 @@ export function s2sBodyFout(pad, bodyTekst) {
     return true
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return true
+  if (pad === '/share-links/code') {
+    const token = typeof data.token === 'string' ? data.token.trim() : ''
+    return !token || token.length > 255
+  }
+  if (pad === '/share-links/verify') {
+    const token = typeof data.token === 'string' ? data.token.trim() : ''
+    const code = typeof data.code === 'string' ? data.code.trim() : ''
+    return !token || token.length > 255 || !code || code.length > 20
+  }
+  if (pad === '/share-links/documents' || /^\/share-links\/documents\/\d+\/(view|download)$/.test(pad)) {
+    const access = typeof data.access_token === 'string' ? data.access_token.trim() : ''
+    return !access || access.length > 255
+  }
   const email = typeof data.email === 'string' ? data.email.trim() : ''
   if (!email || email.length > 254 || !email.includes('@')) return true
   if (pad === '/patient/forgot-password') return false

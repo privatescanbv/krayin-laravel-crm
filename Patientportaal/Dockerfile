@@ -49,6 +49,8 @@ ENV VITE_KEYCLOAK_REALM=crm
 ENV VITE_KEYCLOAK_CLIENT_ID=patient-portal
 ENV AUTH_SESSIE_PORT=8081
 ENV AUTH_SESSIE_HOST=127.0.0.1
+ENV NODE_ENV=production
+ENV FORCE_SECURE_COOKIE=1
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
   CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1

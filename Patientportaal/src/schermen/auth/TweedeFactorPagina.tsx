@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
+import { leesTweeFactorAdres } from '@/auth/tweeFactor'
 import { Icon } from '@/ontwerp/Icon'
 import { TaalKiezer } from '@/ontwerp/TaalKiezer'
 import { useToast } from '@/ontwerp/Toast'
@@ -30,6 +31,7 @@ export function TweedeFactorPagina() {
   const [bezig, setBezig] = useState(false)
   const [opnieuwBezig, setOpnieuwBezig] = useState(false)
   const [opnieuwOver, setOpnieuwOver] = useState(0)
+  const [adres, setAdres] = useState('')
   const verzondenRef = useRef(false)
   const veldenRef = useRef<Array<HTMLInputElement | null>>([])
 
@@ -38,6 +40,7 @@ export function TweedeFactorPagina() {
   useEffect(() => {
     if (!ingelogd || tweedeFactor !== 'wachtend' || verzondenRef.current) return
     verzondenRef.current = true
+    void leesTweeFactorAdres().then(setAdres)
     void verzendTweedeFactorCode().then((ok) => {
       setVerzendFout(!ok)
       if (ok) {
@@ -170,8 +173,10 @@ export function TweedeFactorPagina() {
 
         <h1>{t.tweeFactor.titel}</h1>
         <p className="auth-kaart__sub">{t.tweeFactor.lead}</p>
-        {maskeerEmail(gebruiker?.email ?? '') ? (
-          <p className="auth-kaart__2fa-adres">{t.tweeFactor.naarAdres(maskeerEmail(gebruiker?.email ?? ''))}</p>
+        {adres || maskeerEmail(gebruiker?.email ?? '') ? (
+          <p className="auth-kaart__2fa-adres">
+            {t.tweeFactor.naarAdres(adres || maskeerEmail(gebruiker?.email ?? ''))}
+          </p>
         ) : null}
 
         <form className="auth-form" onSubmit={(e) => void indienen(e)}>

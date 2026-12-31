@@ -158,4 +158,15 @@ describe('apiDownload', () => {
     expect(responses).toHaveLength(0)
     vi.useRealTimers()
   })
+
+  it('geeft een eigen melding bij HTTP 409', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ message: 'verouderd' }), { status: 409 })),
+    )
+    await expect(apiRequest('/api/patient/me/info-cards/12/read')).rejects.toMatchObject({
+      status: 409,
+      code: 'conflict',
+    })
+  })
 })

@@ -22,6 +22,7 @@ import { GesprekRij } from './GesprekRij'
 import { bereidBijlageVoor, standaardBerichtTekst } from '@/berichten/bijlageVoorbereiden'
 import { verversNavigatieBadges } from '@/ontwerp/navigatie'
 import { formatBerichtKlok, formatChatDag } from '@/berichten/gesprekTijd'
+import { leesDossierKeuze } from '@/api/dossierKeuze'
 
 export function ConversatiePagina() {
   const { t } = useTaal()
@@ -297,6 +298,12 @@ export function ConversatiePagina() {
               })}
               <div ref={eindeRef} />
             </div>
+            {(() => {
+              const keuze = leesDossierKeuze()
+              return keuze?.soort === 'gemachtigde' && !keuze.canAct
+            })() ? (
+              <p className="pagina-noot">Je kunt dit gesprek lezen. Antwoorden is voor deze machtiging niet toegestaan.</p>
+            ) : (
             <form className="chat-composer" onSubmit={(e) => void verstuur(e)}>
               <div className="chat-composer__rij">
                 <BerichtMediaBalk
@@ -329,6 +336,7 @@ export function ConversatiePagina() {
                 Berichten worden op werkdagen gelezen. Je krijgt meestal binnen één werkdag antwoord.
               </p>
             </form>
+            )}
           </StatusWeergave>
         </div>
       </div>

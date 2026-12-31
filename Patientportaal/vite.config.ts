@@ -13,6 +13,20 @@ import { maakApiProxyViteMiddleware } from './server/apiProxy.mjs'
 // @ts-expect-error JS middleware without project moduleResolution for .mjs
 import { maakS2sProxyViteMiddleware } from './server/s2sProxy.mjs'
 
+function cspHeader(env: Record<string, string>, ontwikkel = false): string {
+  let keycloak = ''
+  try {
+    keycloak = env.VITE_KEYCLOAK_URL ? new URL(env.VITE_KEYCLOAK_URL).origin : ''
+  } catch {
+    keycloak = ''
+  }
+  const extra = keycloak ? ` ${keycloak}` : ''
+  // Vite zet in ontwikkeling een inline refresh-script. Productie blijft script-src 'self'.
+  const script = ontwikkel ? "script-src 'self' 'unsafe-inline'" : "script-src 'self'"
+  const stijl = ontwikkel ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'"
+  return `default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; ${stijl}; ${script}; connect-src 'self'${extra}; frame-src 'self' blob${extra}; worker-src 'self'; manifest-src 'self'`
+}
+
 const BEVEILIGINGSHEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
@@ -37,11 +51,9 @@ function authSessiePlugin(env: Record<string, string>): Plugin {
   return {
     name: 'auth-sessie',
     configureServer(server) {
-      // Localhost-dev: geen 2FA-poort. Live Node/PHP zetten deze vlag niet.
-      const lokaalEnv = { ...env, PORTAL_TWEE_FACTOR_OVERSLAAN: '1' }
-      server.middlewares.use(maakAuthSessieViteMiddleware(lokaalEnv))
-      server.middlewares.use(maakApiProxyViteMiddleware(lokaalEnv))
-      server.middlewares.use(maakS2sProxyViteMiddleware(lokaalEnv))
+      server.middlewares.use(maakAuthSessieViteMiddleware(env))
+      server.middlewares.use(maakApiProxyViteMiddleware(env))
+      server.middlewares.use(maakS2sProxyViteMiddleware(env))
     },
   }
 }
@@ -119,10 +131,16 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      headers: BEVEILIGINGSHEADERS,
+      headers: {
+        ...BEVEILIGINGSHEADERS,
+        'Content-Security-Policy': cspHeader(env, true),
+      },
     },
     preview: {
-      headers: BEVEILIGINGSHEADERS,
+      headers: {
+        ...BEVEILIGINGSHEADERS,
+        'Content-Security-Policy': cspHeader(env),
+      },
     },
     test: {
       environment: 'jsdom',

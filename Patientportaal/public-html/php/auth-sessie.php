@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 /**
@@ -7,8 +6,8 @@ declare(strict_types=1);
  * POST/DELETE /auth/sessie — POST /auth/sessie/vernieuw
  */
 
-require __DIR__.'/bootstrap.php';
-require __DIR__.'/twee-factor.php';
+require __DIR__ . '/bootstrap.php';
+require __DIR__ . '/twee-factor.php';
 
 const PP_COOKIE = 'pp_rt';
 const PP_COOKIE_PAD = '/auth/sessie';
@@ -30,7 +29,7 @@ if ($pad === '/auth/sessie/wachtwoord-policy' && $methode === 'GET') {
     if (pp_rate_beperkt('auth-policy', 10, 60)) {
         pp_json(429, ['ok' => false]);
     }
-    require __DIR__.'/wachtwoord-policy.php';
+    require __DIR__ . '/wachtwoord-policy.php';
     pp_json(200, pp_wachtwoord_policy());
 }
 
@@ -43,76 +42,70 @@ $secure = pp_is_https();
 function pp_zet_cookie(string $refresh, bool $secure): void
 {
     $opts = [
-        'expires'  => time() + PP_COOKIE_MAX,
-        'path'     => PP_COOKIE_PAD,
+        'expires' => time() + PP_COOKIE_MAX,
+        'path' => PP_COOKIE_PAD,
         'httponly' => true,
         'samesite' => 'Strict',
-        'secure'   => $secure,
+        'secure' => $secure,
     ];
     setcookie(PP_COOKIE, $refresh, $opts);
+}
+
+function pp_profiel_uit_verzoek(bool $secure): ?array
+{
+    $bearer = pp_bearer();
+    if ($bearer !== '') {
+        return pp_keycloak_profiel($bearer);
+    }
+    $refresh = isset($_COOKIE[PP_COOKIE]) ? (string) $_COOKIE[PP_COOKIE] : '';
+    if ($refresh === '') {
+        return null;
+    }
+    $cfg = pp_config();
+    $kc = pp_https_basis((string) ($cfg['keycloak_url'] ?? ''));
+    $realm = pp_veilige_naam((string) ($cfg['keycloak_realm'] ?? ''), 'crm');
+    $client = pp_veilige_naam((string) ($cfg['keycloak_client_id'] ?? ''), 'patient-portal');
+    if ($kc === '' || $realm === '' || $client === '') {
+        return null;
+    }
+    $res = pp_http('POST', $kc . '/realms/' . rawurlencode($realm) . '/protocol/openid-connect/token', http_build_query([
+        'grant_type' => 'refresh_token',
+        'client_id' => $client,
+        'refresh_token' => $refresh,
+    ]), [
+        'Content-Type' => 'application/x-www-form-urlencoded',
+        'Accept' => 'application/json',
+    ], 10);
+    $data = json_decode($res['body'], true);
+    if ($res['status'] < 200 || $res['status'] >= 300 || !is_array($data) || empty($data['access_token'])) {
+        return null;
+    }
+    if (!empty($data['refresh_token']) && is_string($data['refresh_token'])) {
+        pp_zet_cookie($data['refresh_token'], $secure);
+        $_COOKIE[PP_COOKIE] = $data['refresh_token'];
+    }
+    return pp_keycloak_profiel((string) $data['access_token']);
 }
 
 function pp_wis_cookie(bool $secure): void
 {
     $opts = [
-        'expires'  => time() - 3600,
-        'path'     => PP_COOKIE_PAD,
+        'expires' => time() - 3600,
+        'path' => PP_COOKIE_PAD,
         'httponly' => true,
         'samesite' => 'Strict',
-        'secure'   => $secure,
+        'secure' => $secure,
     ];
     setcookie(PP_COOKIE, '', $opts);
 }
 
 if ($pad === '/auth/sessie/login' && $methode === 'POST') {
-    $type = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? ''));
-    if (! str_starts_with($type, 'application/json')) {
-        pp_json(415, ['ok' => false]);
-    }
-    $body = pp_lees_json_body();
-    $email = isset($body['email']) && is_string($body['email']) ? trim($body['email']) : '';
-    $wachtwoord = isset($body['password']) && is_string($body['password']) ? $body['password'] : '';
-    if ($email === '' || $wachtwoord === '' || strlen($email) > 254 || strlen($wachtwoord) > 256) {
-        pp_json(400, ['ok' => false]);
-    }
-    $cfg = pp_config();
-    if (pp_rate_beperkt('auth-login', 10, 60)) {
-        pp_json(429, ['ok' => false]);
-    }
-    $kc = pp_https_basis((string) ($cfg['keycloak_url'] ?? ''));
-    $realm = pp_veilige_naam((string) ($cfg['keycloak_realm'] ?? ''), 'crm');
-    $client = pp_veilige_naam((string) ($cfg['keycloak_client_id'] ?? ''), 'patient-portal');
-    if ($realm === '' || $client === '') {
-        pp_json(503, ['ok' => false]);
-    }
-    $tokenUrl = $kc.'/realms/'.rawurlencode($realm).'/protocol/openid-connect/token';
-    $res = pp_http('POST', $tokenUrl, http_build_query([
-        'grant_type' => 'password',
-        'client_id'  => $client,
-        'username'   => $email,
-        'password'   => $wachtwoord,
-        'scope'      => 'openid',
-    ]), [
-        'Content-Type' => 'application/x-www-form-urlencoded',
-        'Accept'       => 'application/json',
-    ], 15);
-    $data = json_decode($res['body'], true);
-    if ($res['status'] < 200 || $res['status'] >= 300 || ! is_array($data) || empty($data['access_token']) || empty($data['refresh_token'])) {
-        pp_json($res['status'] === 429 ? 429 : 401, ['ok' => false]);
-    }
-    pp_zet_cookie((string) $data['refresh_token'], $secure);
-    pp_wis_2fa_cookie($secure);
-    pp_eis_activiteit(pp_jwt_sub((string) $data['access_token']));
-    pp_json(200, [
-        'access_token' => $data['access_token'],
-        'id_token'     => $data['id_token'] ?? null,
-        'expires_in'   => $data['expires_in'] ?? null,
-    ]);
+    pp_json(410, ['ok' => false]);
 }
 
 if ($pad === '/auth/sessie/koppel' && $methode === 'POST') {
     $type = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? ''));
-    if (! str_starts_with($type, 'application/json')) {
+    if (!str_starts_with($type, 'application/json')) {
         pp_json(415, ['ok' => false]);
     }
     $body = pp_lees_json_body();
@@ -129,29 +122,26 @@ if ($pad === '/auth/sessie/koppel' && $methode === 'POST') {
     if ($realm === '' || $client === '') {
         pp_json(503, ['ok' => false]);
     }
-    $res = pp_http('POST', $kc.'/realms/'.rawurlencode($realm).'/protocol/openid-connect/token', http_build_query([
-        'grant_type'    => 'refresh_token',
-        'client_id'     => $client,
+    $res = pp_http('POST', $kc . '/realms/' . rawurlencode($realm) . '/protocol/openid-connect/token', http_build_query([
+        'grant_type' => 'refresh_token',
+        'client_id' => $client,
         'refresh_token' => $refresh,
     ]), [
         'Content-Type' => 'application/x-www-form-urlencoded',
-        'Accept'       => 'application/json',
+        'Accept' => 'application/json',
     ], 15);
     $data = json_decode($res['body'], true);
-    if ($res['status'] < 200 || $res['status'] >= 300 || ! is_array($data) || empty($data['access_token']) || empty($data['refresh_token'])) {
+    if ($res['status'] < 200 || $res['status'] >= 300 || !is_array($data) || empty($data['access_token']) || empty($data['refresh_token'])) {
         pp_json(401, ['ok' => false]);
     }
     $nieuw = pp_keycloak_profiel((string) $data['access_token']);
-    if ($nieuw === null || ! hash_equals($profiel['sub'], $nieuw['sub'])) {
+    if ($nieuw === null || !hash_equals($profiel['sub'], $nieuw['sub'])) {
         pp_json(401, ['ok' => false]);
     }
     pp_zet_cookie((string) $data['refresh_token'], $secure);
+    pp_zet_sid_cookie(pp_nieuwe_sessie_id(), $secure);
     pp_wis_2fa_cookie($secure);
-    pp_json(200, [
-        'access_token' => $data['access_token'],
-        'id_token'     => $data['id_token'] ?? null,
-        'expires_in'   => $data['expires_in'] ?? null,
-    ]);
+    pp_json(200, ['ok' => true, 'twee_factor_nodig' => true]);
 }
 
 if ($pad === '/auth/sessie' && $methode === 'POST') {
@@ -168,14 +158,14 @@ if ($pad === '/auth/sessie' && $methode === 'DELETE') {
         if ($kc !== '' && str_starts_with($kc, 'https://') && $realm !== '' && $client !== '') {
             pp_http(
                 'POST',
-                $kc.'/realms/'.rawurlencode($realm).'/protocol/openid-connect/logout',
+                $kc . '/realms/' . rawurlencode($realm) . '/protocol/openid-connect/logout',
                 http_build_query([
-                    'client_id'     => $client,
+                    'client_id' => $client,
                     'refresh_token' => $refresh,
                 ]),
                 [
                     'Content-Type' => 'application/x-www-form-urlencoded',
-                    'Accept'       => 'application/json',
+                    'Accept' => 'application/json',
                 ],
                 8,
             );
@@ -183,31 +173,40 @@ if ($pad === '/auth/sessie' && $methode === 'DELETE') {
     }
     pp_wis_cookie($secure);
     pp_wis_2fa_cookie($secure);
+    pp_zet_sid_cookie('', $secure, 0);
     pp_no_content();
 }
 
 if ($pad === '/auth/sessie/2fa' && $methode === 'GET') {
-    $profiel = pp_keycloak_profiel(pp_bearer());
+    $profiel = pp_profiel_uit_verzoek($secure);
     $cookieSub = pp_lees_2fa_sub();
     $geverifieerd = is_array($profiel) && $cookieSub !== '' && hash_equals($profiel['sub'], $cookieSub);
-    pp_json(200, ['ok' => true, 'geverifieerd' => $geverifieerd]);
+    $email = is_array($profiel) ? (string) ($profiel['email'] ?? '') : '';
+    $at = strpos($email, '@');
+    $adres = ($at !== false && $at > 0) ? $email[0] . '***' . substr($email, $at) : '';
+    pp_json(200, [
+        'ok' => true,
+        'geverifieerd' => $geverifieerd,
+        'sessie' => is_array($profiel),
+        'adres' => $adres,
+    ]);
 }
 
 if ($pad === '/auth/sessie/2fa/verzend' && $methode === 'POST') {
-    $profiel = pp_keycloak_profiel(pp_bearer());
+    $profiel = pp_profiel_uit_verzoek($secure);
     if ($profiel === null || $profiel['email'] === '') {
         pp_json(401, ['ok' => false]);
     }
     $body = pp_lees_json_body();
     $opnieuw = is_array($body) && (($body['opnieuw'] ?? false) === true);
-    if (! $opnieuw && pp_heeft_geldige_otp($profiel['sub'])) {
+    if (!$opnieuw && pp_heeft_geldige_otp($profiel['sub'])) {
         pp_json(200, ['ok' => true, 'hergebruikt' => true]);
     }
-    if (pp_rate_beperkt('auth-2fa-verzend', 5, 900)) {
+    if (pp_rate_beperkt('auth-2fa-verzend', 5, 900) || pp_rate_beperkt('auth-2fa-verzend-' . $profiel['sub'], 5, 900)) {
         pp_json(429, ['ok' => false]);
     }
     $code = (string) random_int(100000, 999999);
-    if (! pp_verstuur_2fa_mail($profiel, $code)) {
+    if (!pp_verstuur_2fa_mail($profiel, $code)) {
         pp_json(502, ['ok' => false]);
     }
     pp_bewaar_otp($profiel['sub'], $code);
@@ -215,7 +214,7 @@ if ($pad === '/auth/sessie/2fa/verzend' && $methode === 'POST') {
 }
 
 if ($pad === '/auth/sessie/2fa/verifieer' && $methode === 'POST') {
-    $profiel = pp_keycloak_profiel(pp_bearer());
+    $profiel = pp_profiel_uit_verzoek($secure);
     if ($profiel === null) {
         pp_json(401, ['ok' => false]);
     }
@@ -224,12 +223,43 @@ if ($pad === '/auth/sessie/2fa/verifieer' && $methode === 'POST') {
     if (pp_rate_beperkt('auth-2fa-verifieer', 10, 60)) {
         pp_json(429, ['ok' => false]);
     }
-    if (preg_match('/^[0-9]{6}$/', $code) !== 1 || ! pp_verifieer_otp($profiel['sub'], $code)) {
+    if (preg_match('/^[0-9]{6}$/', $code) !== 1 || !pp_verifieer_otp($profiel['sub'], $code)) {
+        pp_json(401, ['ok' => false]);
+    }
+    if (pp_lees_sid() === '') {
         pp_json(401, ['ok' => false]);
     }
     pp_zet_2fa_cookie($profiel['sub'], $secure);
     pp_eis_activiteit($profiel['sub']);
-    pp_json(200, ['ok' => true]);
+    $refresh = isset($_COOKIE[PP_COOKIE]) ? (string) $_COOKIE[PP_COOKIE] : '';
+    if ($refresh === '') {
+        pp_json(200, ['ok' => true]);
+    }
+    $cfg = pp_config();
+    $kc = pp_https_basis((string) ($cfg['keycloak_url'] ?? ''));
+    $realm = pp_veilige_naam((string) ($cfg['keycloak_realm'] ?? ''), 'crm');
+    $client = pp_veilige_naam((string) ($cfg['keycloak_client_id'] ?? ''), 'patient-portal');
+    $res = pp_http('POST', $kc . '/realms/' . rawurlencode($realm) . '/protocol/openid-connect/token', http_build_query([
+        'grant_type' => 'refresh_token',
+        'client_id' => $client,
+        'refresh_token' => $refresh,
+    ]), [
+        'Content-Type' => 'application/x-www-form-urlencoded',
+        'Accept' => 'application/json',
+    ], 10);
+    $data = json_decode($res['body'], true);
+    if ($res['status'] < 200 || !is_array($data) || empty($data['access_token'])) {
+        pp_json(401, ['ok' => false]);
+    }
+    if (!empty($data['refresh_token']) && is_string($data['refresh_token'])) {
+        pp_zet_cookie($data['refresh_token'], $secure);
+    }
+    pp_json(200, [
+        'ok' => true,
+        'access_token' => $data['access_token'],
+        'id_token' => $data['id_token'] ?? null,
+        'expires_in' => $data['expires_in'] ?? null,
+    ]);
 }
 
 if ($pad === '/auth/sessie/voorwaarden' && ($methode === 'GET' || $methode === 'PUT')) {
@@ -249,11 +279,11 @@ if ($pad === '/auth/sessie/voorwaarden' && ($methode === 'GET' || $methode === '
     }
     $userinfo = pp_http(
         'GET',
-        $kc.'/realms/'.rawurlencode($realm).'/protocol/openid-connect/userinfo',
+        $kc . '/realms/' . rawurlencode($realm) . '/protocol/openid-connect/userinfo',
         null,
         [
-            'Authorization' => 'Bearer '.$token,
-            'Accept'        => 'application/json',
+            'Authorization' => 'Bearer ' . $token,
+            'Accept' => 'application/json',
         ],
         10,
     );
@@ -261,12 +291,13 @@ if ($pad === '/auth/sessie/voorwaarden' && ($methode === 'GET' || $methode === '
     $userId = is_array($profiel) && isset($profiel['sub']) && is_string($profiel['sub'])
         ? $profiel['sub']
         : '';
-    if ($userinfo['status'] < 200 || $userinfo['status'] >= 300 || $userId === '') {
+    $cookieSub = pp_lees_2fa_sub();
+    if ($userinfo['status'] < 200 || $userinfo['status'] >= 300 || $userId === '' || $cookieSub === '' || !hash_equals($cookieSub, $userId)) {
         pp_json(401, ['ok' => false]);
     }
 
-    $map = __DIR__.DIRECTORY_SEPARATOR.'data';
-    $bestand = $map.DIRECTORY_SEPARATOR.'voorwaarden.json';
+    $map = __DIR__ . DIRECTORY_SEPARATOR . 'data';
+    $bestand = $map . DIRECTORY_SEPARATOR . 'voorwaarden.json';
     $users = [];
     if (is_file($bestand)) {
         $gelezen = json_decode((string) file_get_contents($bestand), true);
@@ -277,7 +308,7 @@ if ($pad === '/auth/sessie/voorwaarden' && ($methode === 'GET' || $methode === '
 
     if ($methode === 'GET') {
         $versie = isset($users[$userId]) && is_string($users[$userId]) ? $users[$userId] : null;
-        if (! is_string($versie) || preg_match('/^[0-9]{4}\.[0-9]+$/', $versie) !== 1) {
+        if (!is_string($versie) || preg_match('/^[0-9]{4}\.[0-9]+$/', $versie) !== 1) {
             $versie = null;
         }
         pp_json(200, ['ok' => true, 'versie' => $versie]);
@@ -288,17 +319,17 @@ if ($pad === '/auth/sessie/voorwaarden' && ($methode === 'GET' || $methode === '
     if (preg_match('/^[0-9]{4}\.[0-9]+$/', $versie) !== 1) {
         pp_json(400, ['ok' => false]);
     }
-    if (! is_dir($map) && ! mkdir($map, 0700, true) && ! is_dir($map)) {
+    if (!is_dir($map) && !mkdir($map, 0700, true) && !is_dir($map)) {
         pp_json(500, ['ok' => false]);
     }
     $users[$userId] = $versie;
-    $tijdelijk = $bestand.'.'.getmypid().'.tmp';
+    $tijdelijk = $bestand . '.' . getmypid() . '.tmp';
     if (file_put_contents($tijdelijk, json_encode(['users' => $users]), LOCK_EX) === false) {
         pp_json(500, ['ok' => false]);
     }
     @chmod($tijdelijk, 0600);
-    if (! rename($tijdelijk, $bestand)) {
-        if (! copy($tijdelijk, $bestand)) {
+    if (!rename($tijdelijk, $bestand)) {
+        if (!copy($tijdelijk, $bestand)) {
             pp_json(500, ['ok' => false]);
         }
         @unlink($tijdelijk);
@@ -322,19 +353,19 @@ if ($pad === '/auth/sessie/vernieuw' && $methode === 'POST') {
         pp_json(503, ['ok' => false, 'error' => 'keycloak-url-ontbreekt']);
     }
 
-    $tokenUrl = $kc.'/realms/'.rawurlencode($realm).'/protocol/openid-connect/token';
+    $tokenUrl = $kc . '/realms/' . rawurlencode($realm) . '/protocol/openid-connect/token';
     $form = http_build_query([
-        'grant_type'    => 'refresh_token',
-        'client_id'     => $client,
+        'grant_type' => 'refresh_token',
+        'client_id' => $client,
         'refresh_token' => $refresh,
     ]);
     $res = pp_http('POST', $tokenUrl, $form, [
         'Content-Type' => 'application/x-www-form-urlencoded',
-        'Accept'       => 'application/json',
+        'Accept' => 'application/json',
     ], 10);
 
     $data = json_decode($res['body'], true);
-    if (! is_array($data)) {
+    if (!is_array($data)) {
         $data = [];
     }
 
@@ -342,27 +373,53 @@ if ($pad === '/auth/sessie/vernieuw' && $methode === 'POST') {
         if (in_array($res['status'], [400, 401, 403], true)) {
             pp_wis_cookie($secure);
             pp_wis_2fa_cookie($secure);
+            pp_zet_sid_cookie('', $secure, 0);
         }
         pp_json($res['status'] === 429 ? 429 : 401, ['ok' => false]);
     }
 
     $sub = pp_jwt_sub((string) $data['access_token']);
-    if (! pp_eis_activiteit($sub)) {
+    if (!pp_eis_activiteit($sub)) {
+        $cfgIdle = pp_config();
+        $kcIdle = pp_https_basis((string) ($cfgIdle['keycloak_url'] ?? ''));
+        $realmIdle = pp_veilige_naam((string) ($cfgIdle['keycloak_realm'] ?? ''), 'crm');
+        $clientIdle = pp_veilige_naam((string) ($cfgIdle['keycloak_client_id'] ?? ''), 'patient-portal');
+        if ($kcIdle !== '' && $realmIdle !== '' && $clientIdle !== '') {
+            pp_http(
+                'POST',
+                $kcIdle . '/realms/' . rawurlencode($realmIdle) . '/protocol/openid-connect/logout',
+                http_build_query([
+                    'client_id' => $clientIdle,
+                    'refresh_token' => $refresh,
+                ]),
+                [
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                    'Accept' => 'application/json',
+                ],
+                8,
+            );
+        }
         pp_wis_cookie($secure);
         pp_wis_2fa_cookie($secure);
+        pp_zet_sid_cookie('', $secure, 0);
         pp_wis_activiteit($sub);
         pp_json(401, ['ok' => false]);
     }
-    $nieuw = ! empty($data['refresh_token']) && is_string($data['refresh_token'])
+    $cookieSub = pp_lees_2fa_sub();
+    $nieuw = !empty($data['refresh_token']) && is_string($data['refresh_token'])
         ? $data['refresh_token']
         : $refresh;
+    if ($cookieSub === '' || !hash_equals($cookieSub, $sub)) {
+        pp_zet_cookie($nieuw, $secure);
+        pp_json(403, ['ok' => false, 'twee_factor_nodig' => true]);
+    }
     pp_zet_cookie($nieuw, $secure);
 
     // Geen refresh_token in JSON.
     pp_json(200, [
         'access_token' => $data['access_token'],
-        'id_token'     => $data['id_token'] ?? null,
-        'expires_in'   => $data['expires_in'] ?? null,
+        'id_token' => $data['id_token'] ?? null,
+        'expires_in' => $data['expires_in'] ?? null,
     ]);
 }
 

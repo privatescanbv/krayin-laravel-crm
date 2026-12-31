@@ -35,6 +35,18 @@ export async function leesTweeFactorStand(): Promise<boolean> {
   }
 }
 
+export async function leesTweeFactorAdres(): Promise<string> {
+  try {
+    const response = await authFetch('/auth/sessie/2fa', { method: 'GET' })
+    if (!response.ok) return ''
+    const data = (await response.json()) as { adres?: string }
+    return typeof data.adres === 'string' ? data.adres : ''
+  } catch {
+    logVeiligeFout('2fa', 'adres')
+    return ''
+  }
+}
+
 export async function verstuurTweeFactorCode(opnieuw = false): Promise<boolean> {
   try {
     const response = await authFetch('/auth/sessie/2fa/verzend', {
@@ -49,16 +61,29 @@ export async function verstuurTweeFactorCode(opnieuw = false): Promise<boolean> 
   }
 }
 
-export async function verifieerTweeFactorCode(code: string): Promise<boolean> {
+export async function verifieerTweeFactorCode(
+  code: string,
+): Promise<{ ok: boolean; accessToken?: string; idToken?: string; expiresAt?: number }> {
   try {
     const response = await authFetch('/auth/sessie/2fa/verifieer', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: code.trim() }),
     })
-    return response.ok
+    if (!response.ok) return { ok: false }
+    const data = (await response.json()) as {
+      access_token?: string
+      id_token?: string
+      expires_in?: number
+    }
+    return {
+      ok: true,
+      accessToken: data.access_token,
+      idToken: data.id_token,
+      expiresAt: data.expires_in ? Date.now() + data.expires_in * 1000 : undefined,
+    }
   } catch {
     logVeiligeFout('2fa', 'verifieer')
-    return false
+    return { ok: false }
   }
 }

@@ -1,6 +1,5 @@
 /**
- * Adressuggesties via OpenStreetMap Nominatim.
- * Bij timeout of netwerkfout blijft handmatige invoer de terugval.
+ * Adresinvoer blijft lokaal. Er gaat geen getypt adres naar een externe dienst.
  */
 
 export interface AdresSuggestie {
@@ -29,8 +28,6 @@ interface NominatimHit {
   display_name?: string
   address?: NominatimAdres
 }
-
-const NOMINATIM = 'https://nominatim.openstreetmap.org/search'
 
 function splitsHuisnummer(waarde: string): { huisnummer: string; toevoeging: string } {
   const schoon = waarde.trim()
@@ -62,36 +59,7 @@ export async function zoekAdresSuggesties(
 ): Promise<{ bereikbaar: boolean; items: AdresSuggestie[] }> {
   const q = zoekterm.trim()
   if (q.length < 3) return { bereikbaar: true, items: [] }
-
-  const url = new URL(NOMINATIM)
-  url.searchParams.set('format', 'jsonv2')
-  url.searchParams.set('addressdetails', '1')
-  url.searchParams.set('limit', '5')
-  url.searchParams.set('countrycodes', 'nl')
-  url.searchParams.set('q', q)
-
-  const timeout = new AbortController()
-  const timer = setTimeout(() => timeout.abort(), 4000)
-  const opAbort = () => timeout.abort()
-  signal?.addEventListener('abort', opAbort, { once: true })
-
-  try {
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: timeout.signal,
-    })
-    if (!res.ok) return { bereikbaar: false, items: [] }
-    const data = (await res.json()) as NominatimHit[]
-    if (!Array.isArray(data)) return { bereikbaar: false, items: [] }
-    return {
-      bereikbaar: true,
-      items: data.map(mapNominatimHit).filter((item): item is AdresSuggestie => item !== null),
-    }
-  } catch {
-    return { bereikbaar: false, items: [] }
-  } finally {
-    clearTimeout(timer)
-    signal?.removeEventListener('abort', opAbort)
-  }
+  // Geen adres naar een externe dienst sturen. Handmatige invoer blijft beschikbaar.
+  void signal
+  return { bereikbaar: true, items: [] }
 }

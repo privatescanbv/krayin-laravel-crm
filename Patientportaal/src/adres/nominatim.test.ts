@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mapNominatimHit } from './nominatim'
+import { describe, expect, it, vi } from 'vitest'
+import { mapNominatimHit, zoekAdresSuggesties } from './nominatim'
 
 describe('mapNominatimHit', () => {
   it('zet een Nederlands adres om naar de portalvelden', () => {
@@ -21,5 +21,13 @@ describe('mapNominatimHit', () => {
       stad: 'Plaats',
       land: 'Nederland',
     })
+  })
+
+  it('stuurt geen adres naar een externe dienst', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(zoekAdresSuggesties('Voorbeeldstraat 12')).resolves.toEqual({ bereikbaar: true, items: [] })
+    expect(fetchMock).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })

@@ -1,5 +1,6 @@
 /**
- * S-14E / S-14F: uitnodiging bekijken zonder dossiertoegang vóór acceptatie.
+ * Uitnodiging bekijken zonder dossiertoegang vóór acceptatie.
+ * De ontvanger moet ingelogd zijn met het uitgenodigde e-mailadres.
  */
 
 import { Link, useSearchParams } from 'react-router-dom'
@@ -8,11 +9,13 @@ import { krijgCrm } from '@/api'
 import { ApiFout } from '@/api/httpClient'
 import { useToast } from '@/ontwerp/Toast'
 import { useTaal } from '@/i18n/taalContext'
+import { useAuth } from '@/auth/useAuth'
 
 let uitnodigingToken: string | null = null
 
 export function UitnodigingLanding() {
   const { t } = useTaal()
+  const { ingelogd } = useAuth()
   const [params] = useSearchParams()
   const uitQuery = params.get('token')?.trim() || ''
   if (uitQuery) uitnodigingToken = uitQuery
@@ -23,6 +26,9 @@ export function UitnodigingLanding() {
     token ? 'open' : 'ongeldig',
   )
   const [bezig, setBezig] = useState(false)
+  const [weergave, setWeergave] = useState<{ naam: string; doel: string; rechten: string[]; canAct: boolean } | null>(
+    null,
+  )
 
   useEffect(() => {
     if (!params.get('token')) return
@@ -30,6 +36,14 @@ export function UitnodigingLanding() {
     schoon.searchParams.delete('token')
     window.history.replaceState(null, '', `${schoon.pathname}${schoon.search}`)
   }, [params])
+
+  useEffect(() => {
+    if (!token || !ingelogd) return
+    void crm
+      .haalUitnodiging(token)
+      .then(setWeergave)
+      .catch(() => setStatus('ongeldig'))
+  }, [crm, ingelogd, token])
 
   async function accepteer() {
     if (!token || bezig) return
@@ -61,16 +75,28 @@ export function UitnodigingLanding() {
     }
   }
 
+  if (!ingelogd) {
+    return (
+      <div className="status-scherm">
+        <div className="panel u-max-w-md">
+          <h1 className="pagina-titel">Log in om de uitnodiging te openen</h1>
+          <p>Gebruik het e-mailadres waarop de uitnodiging is ontvangen.</p>
+          <Link className="btn btn--primair" to="/auth/inloggen" state={{ van: '/machtiging/uitnodiging' }}>
+            Naar inloggen
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   if (status === 'ongeldig') {
     return (
       <div className="status-scherm">
         <div className="panel u-max-w-md">
           <h1 className="pagina-titel">Uitnodiging niet beschikbaar</h1>
-          <p>
-            Deze uitnodiging is verlopen, ingetrokken of al verwerkt. Er is geen dossiertoegang.
-          </p>
-          <Link className="btn btn--primair" to="/auth/inloggen">
-            Naar inloggen
+          <p>Deze uitnodiging is verlopen, ingetrokken of al verwerkt. Er is geen dossiertoegang.</p>
+          <Link className="btn btn--primair" to="/">
+            Naar het portaal
           </Link>
         </div>
       </div>
@@ -86,11 +112,11 @@ export function UitnodigingLanding() {
           </h1>
           <p>
             {status === 'geaccepteerd'
-              ? 'Na inloggen opent het juiste dossier of de dossierkeuze.'
+              ? 'Na het kiezen van het dossier kun je meekijken.'
               : 'Er is geen dossiertoegang verleend.'}
           </p>
-          <Link className="btn btn--primair" to="/auth/inloggen">
-            Naar inloggen
+          <Link className="btn btn--primair" to="/auth/dossier-kiezen">
+            Verder
           </Link>
         </div>
       </div>
@@ -101,31 +127,22 @@ export function UitnodigingLanding() {
     <div className="status-scherm">
       <div className="panel u-max-w-lg">
         <h1 className="pagina-titel">Machtigingsuitnodiging</h1>
+        <p>Vóór acceptatie heeft u geen dossiertoegang.</p>
         <p>
-          U bent uitgenodigd om namens een patiënt bepaalde handelingen te doen. Vóór acceptatie
-          heeft u geen dossiertoegang.
+          <strong>Patiënt:</strong> {weergave?.naam || '…'}
         </p>
         <p>
-          <strong>Doel:</strong> Begeleiding bij afspraken
+          <strong>Doel:</strong> {weergave?.doel || '…'}
         </p>
         <p>
-          <strong>Rechten:</strong> Afspraken bekijken, documenten bekijken
+          <strong>Rechten:</strong> {(weergave?.rechten ?? []).join(', ') || '…'}
         </p>
+        <p>{weergave?.canAct ? 'U mag ook handelen.' : 'U mag alleen meekijken.'}</p>
         <div className="app-header__acties u-flex-start">
-          <button
-            type="button"
-            className="btn btn--primair"
-            disabled={bezig}
-            onClick={() => void accepteer()}
-          >
+          <button type="button" className="btn btn--primair" disabled={bezig || !weergave} onClick={() => void accepteer()}>
             Accepteren
           </button>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            disabled={bezig}
-            onClick={() => void wijsAf()}
-          >
+          <button type="button" className="btn btn--ghost" disabled={bezig || !weergave} onClick={() => void wijsAf()}>
             Afwijzen
           </button>
         </div>

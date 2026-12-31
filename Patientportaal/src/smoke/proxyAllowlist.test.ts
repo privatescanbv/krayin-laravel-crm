@@ -29,9 +29,27 @@ describe('proxy-allowlist', () => {
   })
 
   it('koppelt een item-id aan de eigen lijst', () => {
-    expect(resourceEis('/api/patient/me/documents/35/download')).toEqual({ soort: 'documents', id: '35' })
+    expect(resourceEis('/api/patient/me/documents/35/download')).toEqual({
+      soort: 'documents',
+      id: '35',
+      mandateId: '',
+    })
     expect(resourceEis('/api/patient/me/messages/mark_as_read')).toBeNull()
     expect(resourceEis('/api/patient/me/naw')).toBeNull()
+    expect(resourceEis('/api/patient/me/mandates/7')).toEqual({ soort: 'mandates', id: '7', mandateId: '' })
+    expect(resourceEis('/api/patient/me/shares/31')).toEqual({ soort: 'shares', id: '31', mandateId: '' })
+    expect(resourceEis('/api/patient/me/info-cards/12/pdf')).toEqual({ soort: 'info-cards', id: '12', mandateId: '' })
+    expect(resourceEis('/api/patient/me/email-change-requests/verify')).toBeNull()
+    expect(resourceEis('/api/patient/me/email-change-requests/12/cancel')).toEqual({
+      soort: 'email-change-requests',
+      id: '12',
+      mandateId: '',
+    })
+    expect(resourceEis('/api/patient/me/mandates/7/documents/35/download')).toEqual({
+      soort: 'documents',
+      id: '35',
+      mandateId: '7',
+    })
   })
 
   it('weigert een upload waarvan de inhoud niet bij het type past', () => {
@@ -60,14 +78,22 @@ describe('proxy-allowlist', () => {
 
   it('weigert puntsegmenten op de S2S-resetroute', () => {
     expect(isS2sPadToegestaan('POST', '/patient/forgot-password')).toBe(true)
+    expect(isS2sPadToegestaan('POST', '/share-links/code')).toBe(true)
+    expect(isS2sPadToegestaan('POST', '/share-links/documents/12/view')).toBe(true)
+    expect(isS2sPadToegestaan('GET', '/share-links/code')).toBe(false)
     expect(isS2sPadToegestaan('POST', '/patient/./password/reset')).toBe(false)
     expect(isS2sPadToegestaan('POST', '/patient/../password/reset')).toBe(false)
   })
 
   it('leest de 2FA-cookie in hetzelfde formaat als hij wordt gezet', async () => {
     const env = { AUTH_SESSIE_SECRET: 'x'.repeat(32) }
-    const waarde = await maakTweeFactorCookieWaarde(env, 'patient-1')
-    const sub = await leesTweeFactorSubject({ headers: { cookie: `pp_2fa=${waarde}` } }, env)
+    const waarde = await maakTweeFactorCookieWaarde(env, 'patient-1', 'sessieid-12345678')
+    const sub = await leesTweeFactorSubject(
+      { headers: { cookie: `pp_2fa=${waarde}; pp_sid=sessieid-12345678` } },
+      env,
+    )
     expect(sub).toBe('patient-1')
+    const zonderSessie = await leesTweeFactorSubject({ headers: { cookie: `pp_2fa=${waarde}` } }, env)
+    expect(zonderSessie).toBe('')
   })
 })

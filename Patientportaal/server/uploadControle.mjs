@@ -37,10 +37,40 @@ function documentInhoudOk(naam, bytes) {
   return false
 }
 
+function zipMediaOk(naam, bytes) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 30 || bytes.readUInt32LE(0) !== 0x04034b50) return false
+  if (bytes.readUInt16LE(8) !== 0) return false
+  const comp = bytes.readUInt32LE(18)
+  const nameLen = bytes.readUInt16LE(26)
+  const extra = bytes.readUInt16LE(28)
+  const start = 30 + nameLen + extra
+  if (start + comp > bytes.length || comp <= 0) return false
+  const binnenNaam = bytes.slice(30, 30 + nameLen).toString('utf8').toLowerCase()
+  if (binnenNaam.includes('..') || binnenNaam.includes('/') || binnenNaam.includes('\\')) return false
+  const volgende = start + comp
+  if (volgende + 4 <= bytes.length && bytes.readUInt32LE(volgende) === 0x04034b50) return false
+  const inhoud = bytes.slice(start, start + comp)
+  const audio = naam.toLowerCase() === 'spraakmemo.zip'
+  if (audio) {
+    return (
+      binnenNaam.startsWith('spraakmemo.') &&
+      (begintMet(inhoud, [0x1a, 0x45, 0xdf, 0xa3]) ||
+        inhoud.slice(0, 4).toString('latin1') === 'OggS' ||
+        inhoud.slice(0, 4).toString('latin1') === 'RIFF' ||
+        inhoud.slice(0, 3).toString('latin1') === 'ID3' ||
+        (inhoud[0] === 0xff && (inhoud[1] & 0xe0) === 0xe0) ||
+        inhoud.slice(4, 8).toString('latin1') === 'ftyp')
+    )
+  }
+  return binnenNaam.startsWith('video.') && (inhoud.slice(4, 8).toString('latin1') === 'ftyp' || begintMet(inhoud, [0x1a, 0x45, 0xdf, 0xa3]))
+}
+
 function audioInhoudOk(naam, bytes) {
   if (bytes.length <= 0 || bytes.length > MAX_BESTAND) return false
   const ext = extensie(naam)
-  if (naam.toLowerCase() === 'spraakmemo.zip') return begintMet(bytes, [0x50, 0x4b])
+  if (naam.toLowerCase() === 'spraakmemo.zip' || naam.toLowerCase() === 'video.zip') {
+    return zipMediaOk(naam, bytes)
+  }
   if (ext === 'webm') return begintMet(bytes, [0x1a, 0x45, 0xdf, 0xa3])
   if (ext === 'ogg') return bytes.slice(0, 4).toString('latin1') === 'OggS'
   if (ext === 'wav') return bytes.slice(0, 4).toString('latin1') === 'RIFF'

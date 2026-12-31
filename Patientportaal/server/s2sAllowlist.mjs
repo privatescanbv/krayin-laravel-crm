@@ -7,6 +7,10 @@ const ALLOWED = [
   { method: 'POST', pattern: /^\/patient\/forgot-password$/ },
   { method: 'POST', pattern: /^\/patient\/[A-Za-z0-9._-]+\/password\/reset$/ },
   { method: 'POST', pattern: /^\/patient\/password\/reset$/ },
+  { method: 'POST', pattern: /^\/share-links\/code$/ },
+  { method: 'POST', pattern: /^\/share-links\/verify$/ },
+  { method: 'POST', pattern: /^\/share-links\/documents$/ },
+  { method: 'POST', pattern: /^\/share-links\/documents\/\d+\/(view|download)$/ },
 ]
 
 /**

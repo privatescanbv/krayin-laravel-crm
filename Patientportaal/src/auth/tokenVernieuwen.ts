@@ -44,7 +44,9 @@ async function doeVernieuwenViaCookie(): Promise<boolean | 'tijdelijk'> {
   if (!viaCookie) {
     cookieCooldownTot = Date.now() + 60_000
     logVeiligeFout('auth', 'cookie-refresh-mislukt')
-    if (heeftRefreshCookieVlag() && !leesTokens()?.accessToken) sessieVerlopen?.()
+    if (heeftRefreshCookieVlag() && !leesTokens()?.accessToken && !leesTokens()?.heeftRefreshCookie) {
+      sessieVerlopen?.()
+    }
     return false
   }
   bewaarTokens({

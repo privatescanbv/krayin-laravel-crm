@@ -66,6 +66,8 @@ export const nl = {
     verzoekVerstuurd: 'Je verzoek ligt bij het team. De afspraak blijft staan tot zij reageren.',
     verzoekMislukt: 'Het verzoek kon niet worden verstuurd. Probeer het later opnieuw.',
     verzoekToelichtingNodig: 'Vul een korte toelichting in.',
+    verzoekAlleenBevestiging:
+      'Deze planning staat alleen in je orderbevestiging. Een wijzigingsverzoek kan pas als de afspraak in het portaal is ingepland. Neem contact op met het team.',
   },
   zorg: {
     titel: 'Mijn zorg',
@@ -273,6 +275,7 @@ export const nl = {
   login: {
     titel: 'Inloggen',
     sub: 'Login op jouw persoonlijke account',
+    pkceSub: 'U logt in via de beveiligde aanmeldpagina. Daarna volgt een code per e-mail.',
     email: 'E-mail',
     wachtwoord: 'Wachtwoord',
     wachtwoordTonen: 'Wachtwoord tonen',

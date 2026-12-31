@@ -120,14 +120,6 @@ export const COOKIE_CATEGORIEEN: CookieCategorie[] = [
         bewaartermijn: 'Tot u wijzigt of wist',
         aanbieder: 'Patiëntportaal (zorgaanbieder)',
       },
-      {
-        naam: 'pp.voorwaarden.versie',
-        categorie: 'Portaalvoorkeuren',
-        doel: 'Onthoudt welke versie van de gebruikersvoorwaarden is geaccepteerd, zodat die niet bij elk bezoek opnieuw wordt gevraagd.',
-        type: 'localStorage',
-        bewaartermijn: 'Tot een nieuwe versie of tot u wist',
-        aanbieder: 'Patiëntportaal (zorgaanbieder)',
-      },
     ],
   },
   {

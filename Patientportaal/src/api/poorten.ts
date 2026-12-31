@@ -18,6 +18,9 @@ import type {
   Profiel,
   Toestemming,
   ToestemmingHistorie,
+  Infokaart,
+  ToegangHistorieItem,
+  ToegangOverzicht,
   Vragenlijst,
   Zorgtraject,
   TijdlijnItem,
@@ -52,6 +55,7 @@ export interface PortalVoorkeuren {
 export interface DocumentTypeOptie {
   id: string
   label: string
+  key?: string | null
 }
 
 export interface BerichtCategorieOptie {
@@ -150,10 +154,43 @@ export interface CrmPoorten {
     doel: string
     bericht?: string
     rechten: string[]
+    saleId: string
+    canAct?: boolean
+    geldigTot?: string
   }): Promise<Machtiging>
   werkMachtigingBij(id: string, rechten: string[]): Promise<Machtiging>
   trekMachtigingIn(id: string): Promise<void>
   annuleerUitnodiging(id: string): Promise<void>
+  verstuurUitnodigingOpnieuw(id: string): Promise<void>
+  haalUitnodiging(token: string): Promise<{
+    naam: string
+    doel: string
+    rechten: string[]
+    canAct: boolean
+    status: string
+  }>
+  haalDossierContext(saleId: string): Promise<import('./mappers/acc').DossierContext>
+  haalToegang(): Promise<ToegangOverzicht[]>
+  haalToegangHistorie(filters?: {
+    saleId?: string
+    van?: string
+    tot?: string
+    actor?: string
+    actie?: string
+    uitkomst?: string
+    before?: string
+  }): Promise<{ items: ToegangHistorieItem[]; volgende: string | null }>
+  haalInfokaarten(saleId: string): Promise<Infokaart[]>
+  haalInfokaart(saleId: string, cardId: string): Promise<Infokaart>
+  downloadInfokaart(saleId: string, cardId: string): Promise<Blob>
+  markeerInfokaartGelezen(saleId: string, cardId: string, versieId: string): Promise<Infokaart>
+  haalEmailWijziging(): Promise<import('./mappers/acc').EmailWijziging | null>
+  startEmailWijziging(nieuwEmail: string, huidigWachtwoord: string): Promise<import('./mappers/acc').EmailWijziging>
+  bevestigEmailWijziging(token: string): Promise<void>
+  annuleerEmailWijziging(id: string): Promise<void>
+  vraagDeelcode(token: string): Promise<void>
+  controleerDeelcode(token: string, code: string): Promise<void>
+  downloadGedeeldDocument(id: string, soort: 'view' | 'download'): Promise<Blob>
   haalAdresboek(): Promise<AdresboekContact[]>
   bewaarAdresboekContact(contact: Omit<AdresboekContact, 'id'> & { id?: string }): Promise<AdresboekContact>
   verwijderAdresboekContact(id: string): Promise<void>
@@ -163,6 +200,8 @@ export interface CrmPoorten {
     ontvangerNaam: string
     ontvangerEmail: string
     opslaanInAdresboek?: boolean
+    doel?: string
+    downloaden?: boolean
   }): Promise<DeelRegistratie>
   trekDeellinkIn(id: string): Promise<void>
   haalGedeeldeDocumentenExtern(token: string): Promise<DocumentItem[]>

@@ -13,14 +13,16 @@ import {
   bewaarOtp,
   heeftGeldigeOtp,
   leesKeycloakProfiel,
+  leesSessieId,
   leesTweeFactorSubject,
   maakOtp,
   maakTweeFactorCookieWaarde,
+  nieuweSessieId,
+  sessieCookieRegel,
   verifieerOtp,
   verstuurTweeFactorMail,
   wisOtp,
   wisTweeFactorCookieHeader,
-  zetTweeFactorCookie,
 } from './tweeFactor.mjs'
 
 const COOKIE_NAAM = 'pp_rt'
@@ -162,7 +164,15 @@ function wisSessieCookies(res, secure) {
   zetCookies(res, [
     refreshCookieRegel('', secure, 0),
     wisTweeFactorCookieHeader(secure),
+    sessieCookieRegel('', secure, 0),
   ])
+}
+
+function maskeerEmail(email) {
+  const schoon = String(email || '').trim()
+  const at = schoon.indexOf('@')
+  if (at < 1 || at === schoon.length - 1) return ''
+  return `${schoon[0]}***${schoon.slice(at)}`
 }
 
 function json(res, status, body) {
@@ -181,6 +191,26 @@ function noContent(res) {
 async function leesKeycloakSubject(env, token) {
   const profiel = await leesKeycloakProfiel(env, token)
   return profiel?.sub ?? ''
+}
+
+async function profielUitVerzoek(req, env, res, secure) {
+  const bearer = leesBearer(req)
+  if (bearer) return leesKeycloakProfiel(env, bearer)
+  const refresh = leesCookies(req)[COOKIE_NAAM]
+  if (!refresh) return null
+  const { response, data } = await vernieuwBijKeycloak(env, refresh)
+  if (!response.ok || typeof data.access_token !== 'string') return null
+  if (typeof data.refresh_token === 'string' && data.refresh_token) {
+    req.headers.cookie = String(req.headers.cookie || '').replace(
+      new RegExp(`${COOKIE_NAAM}=[^;]*`),
+      `${COOKIE_NAAM}=${encodeURIComponent(data.refresh_token)}`,
+    )
+    if (!String(req.headers.cookie).includes(`${COOKIE_NAAM}=`)) {
+      req.headers.cookie = `${req.headers.cookie ? `${req.headers.cookie}; ` : ''}${COOKIE_NAAM}=${encodeURIComponent(data.refresh_token)}`
+    }
+    if (res) zetRefreshCookie(res, data.refresh_token, secure)
+  }
+  return leesKeycloakProfiel(env, data.access_token)
 }
 
 async function trekRefreshIn(env, refreshToken) {
@@ -271,70 +301,7 @@ export async function handelAuthSessie(req, res, env = process.env) {
 
   try {
     if (pad === '/auth/sessie/login' && methode === 'POST') {
-      if (isLoginBeperkt(req)) {
-        json(res, 429, { ok: false })
-        return true
-      }
-      const type = String(req.headers['content-type'] || '')
-      if (!type.toLowerCase().startsWith('application/json')) {
-        json(res, 415, { ok: false })
-        return true
-      }
-      let body = {}
-      try {
-        body = await leesBody(req)
-      } catch {
-        json(res, 400, { ok: false })
-        return true
-      }
-      const email = typeof body.email === 'string' ? body.email.trim() : ''
-      const wachtwoord = typeof body.password === 'string' ? body.password : ''
-      if (!email || !wachtwoord || email.length > 254 || wachtwoord.length > 256) {
-        json(res, 400, { ok: false })
-        return true
-      }
-      const url = veiligeKeycloakBasis(env)
-      const realm = veiligeNaam(env.VITE_KEYCLOAK_REALM || env.KEYCLOAK_REALM, 'crm')
-      const clientId = veiligeNaam(env.VITE_KEYCLOAK_CLIENT_ID || env.KEYCLOAK_CLIENT_ID, 'patient-portal')
-      if (!url || !realm || !clientId) {
-        json(res, 503, { ok: false })
-        return true
-      }
-      const tokenUrl = `${url}/realms/${encodeURIComponent(realm)}/protocol/openid-connect/token`
-      const form = new URLSearchParams({
-        grant_type: 'password',
-        client_id: clientId,
-        username: email,
-        password: wachtwoord,
-        scope: 'openid',
-      })
-      let response
-      try {
-        response = await veiligeFetch(tokenUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: form,
-          timeoutMs: 15_000,
-        })
-      } catch {
-        json(res, 502, { ok: false })
-        return true
-      }
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok || typeof data.access_token !== 'string' || typeof data.refresh_token !== 'string') {
-        json(res, response.status === 429 ? 429 : 401, { ok: false })
-        return true
-      }
-      eisActiviteit(jwtSubject(data.access_token), env)
-      zetCookies(res, [
-        refreshCookieRegel(encodeURIComponent(data.refresh_token), secure, MAX_LEEFTIJD_SEC),
-        wisTweeFactorCookieHeader(secure),
-      ])
-      json(res, 200, {
-        access_token: data.access_token,
-        id_token: data.id_token,
-        expires_in: data.expires_in,
-      })
+      json(res, 410, { ok: false })
       return true
     }
 
@@ -392,13 +359,10 @@ export async function handelAuthSessie(req, res, env = process.env) {
       }
       zetCookies(res, [
         refreshCookieRegel(encodeURIComponent(data.refresh_token), secure, MAX_LEEFTIJD_SEC),
+        sessieCookieRegel(nieuweSessieId(), secure),
         wisTweeFactorCookieHeader(secure),
       ])
-      json(res, 200, {
-        access_token: data.access_token,
-        id_token: data.id_token,
-        expires_in: data.expires_in,
-      })
+      json(res, 200, { ok: true, twee_factor_nodig: true })
       return true
     }
 
@@ -418,17 +382,20 @@ export async function handelAuthSessie(req, res, env = process.env) {
     }
 
     if (pad === '/auth/sessie/2fa' && methode === 'GET') {
-      const token = leesBearer(req)
-      const profiel = await leesKeycloakProfiel(env, token)
+      const profiel = await profielUitVerzoek(req, env, res, secure)
       const cookieSub = await leesTweeFactorSubject(req, env)
       const geverifieerd = Boolean(profiel?.sub && cookieSub && profiel.sub === cookieSub)
-      json(res, 200, { ok: true, geverifieerd })
+      json(res, 200, {
+        ok: true,
+        geverifieerd,
+        sessie: Boolean(profiel?.sub),
+        adres: maskeerEmail(profiel?.email),
+      })
       return true
     }
 
     if (pad === '/auth/sessie/2fa/verzend' && methode === 'POST') {
-      const token = leesBearer(req)
-      const profiel = await leesKeycloakProfiel(env, token)
+      const profiel = await profielUitVerzoek(req, env, res, secure)
       if (!profiel?.sub || !profiel.email) {
         json(res, 401, { ok: false })
         return true
@@ -464,8 +431,7 @@ export async function handelAuthSessie(req, res, env = process.env) {
     }
 
     if (pad === '/auth/sessie/2fa/verifieer' && methode === 'POST') {
-      const token = leesBearer(req)
-      const profiel = await leesKeycloakProfiel(env, token)
+      const profiel = await profielUitVerzoek(req, env, res, secure)
       if (!profiel?.sub) {
         json(res, 401, { ok: false })
         return true
@@ -491,10 +457,38 @@ export async function handelAuthSessie(req, res, env = process.env) {
         json(res, 401, { ok: false })
         return true
       }
-      const waarde = await maakTweeFactorCookieWaarde(env, profiel.sub)
-      zetTweeFactorCookie(res, waarde, secure)
+      const sessieId = leesSessieId(req)
+      if (!sessieId) {
+        json(res, 401, { ok: false })
+        return true
+      }
+      const waarde = await maakTweeFactorCookieWaarde(env, profiel.sub, sessieId)
       eisActiviteit(profiel.sub, env)
-      json(res, 200, { ok: true })
+      const refresh = leesCookies(req)[COOKIE_NAAM]
+      if (!refresh) {
+        json(res, 401, { ok: false })
+        return true
+      }
+      const vernieuwd = await vernieuwBijKeycloak(env, refresh)
+      if (!vernieuwd.response.ok || typeof vernieuwd.data.access_token !== 'string') {
+        json(res, 401, { ok: false })
+        return true
+      }
+      const nieuwRefresh =
+        typeof vernieuwd.data.refresh_token === 'string' && vernieuwd.data.refresh_token
+          ? vernieuwd.data.refresh_token
+          : refresh
+      zetCookies(res, [
+        refreshCookieRegel(encodeURIComponent(nieuwRefresh), secure, MAX_LEEFTIJD_SEC),
+        sessieCookieRegel(sessieId, secure),
+        `pp_2fa=${waarde}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${8 * 60 * 60}${secure ? '; Secure' : ''}`,
+      ])
+      json(res, 200, {
+        ok: true,
+        access_token: vernieuwd.data.access_token,
+        id_token: vernieuwd.data.id_token,
+        expires_in: vernieuwd.data.expires_in,
+      })
       return true
     }
 
@@ -515,7 +509,8 @@ export async function handelAuthSessie(req, res, env = process.env) {
     if (pad === '/auth/sessie/voorwaarden' && (methode === 'GET' || methode === 'PUT')) {
       const token = leesBearer(req)
       const userId = await leesKeycloakSubject(env, token)
-      if (!userId) {
+      const cookieSub = await leesTweeFactorSubject(req, env)
+      if (!userId || !cookieSub || cookieSub !== userId) {
         json(res, 401, { ok: false })
         return true
       }
@@ -557,7 +552,8 @@ export async function handelAuthSessie(req, res, env = process.env) {
         json(res, response.status === 429 ? 429 : 401, { ok: false })
         return true
       }
-      if (!eisActiviteit(jwtSubject(data.access_token), env)) {
+      const sub = jwtSubject(data.access_token)
+      if (!eisActiviteit(sub, env)) {
         await trekRefreshIn(env, refresh)
         wisSessieCookies(res, secure)
         json(res, 401, { ok: false })
@@ -567,6 +563,12 @@ export async function handelAuthSessie(req, res, env = process.env) {
         typeof data.refresh_token === 'string' && data.refresh_token
           ? data.refresh_token
           : refresh
+      const cookieSub = await leesTweeFactorSubject(req, env)
+      if (!cookieSub || cookieSub !== sub) {
+        zetRefreshCookie(res, nieuwRefresh, secure)
+        json(res, 403, { ok: false, twee_factor_nodig: true })
+        return true
+      }
       zetRefreshCookie(res, nieuwRefresh, secure)
       // Geen refresh_token in JSON — blijft uitsluitend in httpOnly-cookie.
       json(res, 200, {

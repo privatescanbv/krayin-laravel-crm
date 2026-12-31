@@ -68,6 +68,8 @@ export const en: Vertalingen = {
     verzoekVerstuurd: 'Your request is with the team. The appointment stays in place until they respond.',
     verzoekMislukt: 'The request could not be sent. Please try again later.',
     verzoekToelichtingNodig: 'Please add a short explanation.',
+    verzoekAlleenBevestiging:
+      'This planning is only in your order confirmation. A change request is possible once the appointment is scheduled in the portal. Please contact the team.',
   },
   zorg: {
     titel: 'My care',
@@ -275,6 +277,7 @@ export const en: Vertalingen = {
   login: {
     titel: 'Sign in',
     sub: 'Sign in to your personal account',
+    pkceSub: 'You sign in on the secure login page. After that you receive a code by email.',
     email: 'Email',
     wachtwoord: 'Password',
     wachtwoordTonen: 'Show password',

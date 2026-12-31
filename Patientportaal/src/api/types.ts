@@ -12,6 +12,10 @@ export interface PatientContext {
   weergaveNaam: string
   initialen: string
   relatie: 'zelf' | 'gemachtigde' | 'impersonatie'
+  mandateId?: string
+  saleId?: string
+  canAct?: boolean
+  scopes?: string[]
 }
 
 export interface Afspraak {
@@ -89,6 +93,7 @@ export interface Betaling {
   betaald: boolean
   deadline?: string
   regels: Array<{ label: string }>
+  documenten?: Array<{ id: string; titel: string }>
 }
 
 export interface Overeenkomst {
@@ -161,6 +166,10 @@ export interface DocumentItem {
   gerelateerdeIds?: string[]
   /** Bestand staat niet in het CRM en is alleen als placeholder getoond. */
   placeholder?: boolean
+  /** Vaste typesleutel uit het CRM, bijvoorbeeld financial of report. */
+  typeKey?: string
+  /** True als de patiënt dit document mag delen. */
+  deelbaar?: boolean
 }
 
 export interface Zorgtraject {
@@ -220,6 +229,8 @@ export interface Profiel {
   geboortedatum: string
   telefoons: { nummer: string; standaard: boolean }[]
   emails: { adres: string; standaard: boolean; label?: string }[]
+  /** Loginadres van het portaalaccount. Alleen wijzigen via e-mailwijziging. */
+  loginEmail?: string
   adres: {
     straat: string
     huisnummer: string
@@ -253,6 +264,39 @@ export interface Machtiging {
   status: 'actief' | 'in-afwachting' | 'afgewezen' | 'ingetrokken' | 'verlopen' | 'geannuleerd'
   rechten: string[]
   sinds?: string
+  richting?: 'uitgaand' | 'inkomend'
+  canAct?: boolean
+  saleId?: string
+  saleLabel?: string
+  geldigTot?: string
+}
+
+export interface Infokaart {
+  id: string
+  naam: string
+  versieId: string
+  versie: string
+  taal: string
+  taalTerugval: boolean
+  status: 'unread' | 'read' | 'updated'
+  inhoud?: string
+  inhoudOnleesbaar?: boolean
+  gepubliceerdOp?: string
+}
+
+export interface ToegangOverzicht {
+  saleId: string
+  saleLabel: string
+  gemachtigden: Array<{ mandateId: string; naam: string; rechten: string[]; canAct: boolean }>
+}
+
+export interface ToegangHistorieItem {
+  id: string
+  wanneer: string
+  actor: string
+  actie: string
+  uitkomst: string
+  dossier?: string
 }
 
 export interface AdresboekContact {

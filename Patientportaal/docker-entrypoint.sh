@@ -24,11 +24,7 @@ CSP_CONNECT_SRC="${CSP_CONNECT_SRC:-}"
 if [ -f /tmp/csp-connect-src.txt ]; then
   CSP_CONNECT_SRC="$(cat /tmp/csp-connect-src.txt)"
 fi
-case " ${CSP_CONNECT_SRC} " in
-  *" https://nominatim.openstreetmap.org "*) ;;
-  *) CSP_CONNECT_SRC="${CSP_CONNECT_SRC} https://nominatim.openstreetmap.org" ;;
-esac
-CSP_CONNECT_SRC="$(echo "$CSP_CONNECT_SRC" | sed 's/^ *//;s/ *$//')"
+CSP_CONNECT_SRC="$(echo "$CSP_CONNECT_SRC" | sed 's/https:\/\/nominatim.openstreetmap.org//g; s/^ *//;s/ *$//')"
 
 # Veilige substitutie zonder sed-metacharacters (API-key kan | & \ bevatten).
 export TEMPLATE CONF CRM_UPSTREAM CRM_API_KEY CSP_CONNECT_SRC

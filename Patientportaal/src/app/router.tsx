@@ -42,6 +42,10 @@ import { ImpersonatiePagina } from '@/schermen/auth/ImpersonatiePagina'
 import { DossierKiezenPagina } from '@/schermen/auth/DossierKiezenPagina'
 import { VoorwaardenPagina } from '@/schermen/auth/VoorwaardenPagina'
 import { ActiverenPagina } from '@/schermen/auth/ActiverenPagina'
+import { InfokaartenPagina } from '@/schermen/zorg/InfokaartenPagina'
+import { InfokaartDetailPagina } from '@/schermen/zorg/InfokaartDetailPagina'
+import { ToegangPagina } from '@/schermen/account/ToegangPagina'
+import { EmailBevestigenPagina } from '@/schermen/account/EmailBevestigenPagina'
 
 export function AppRouter() {
   return (
@@ -55,6 +59,7 @@ export function AppRouter() {
       <Route path="/auth/voorwaarden" element={<VoorwaardenPagina />} />
       <Route path="/juridisch/:document" element={<JuridischePagina />} />
       <Route path="/machtiging/uitnodiging" element={<UitnodigingLanding />} />
+      <Route path="/machtiging-accepteren" element={<UitnodigingLanding />} />
       <Route path="/gedeeld/:token" element={<ExternGedeeldPagina />} />
       <Route path="/gedeeld" element={<ExternGedeeldPagina />} />
 
@@ -69,6 +74,8 @@ export function AppRouter() {
           <Route path="afspraken/:id" element={<AfspraakDetailPagina />} />
           <Route path="zorg" element={<ZorgPagina />} />
           <Route path="zorg/:id" element={<ZorgDetailPagina />} />
+          <Route path="zorg/:id/infokaarten" element={<InfokaartenPagina />} />
+          <Route path="zorg/:id/infokaarten/:kaartId" element={<InfokaartDetailPagina />} />
           <Route path="zorg/:id/overeenkomst" element={<OvereenkomstPagina />} />
           <Route path="zorg/:id/taak/betaling" element={<BetalingPagina />} />
           <Route path="zorg/:id/taak/:taakId" element={<ZorgTaakPagina />} />
@@ -83,6 +90,8 @@ export function AppRouter() {
           <Route path="berichten/nieuw" element={<NieuwBerichtPagina />} />
           <Route path="berichten/:id" element={<ConversatiePagina />} />
           <Route path="account" element={<AccountPagina />} />
+          <Route path="account/toegang" element={<ToegangPagina />} />
+          <Route path="e-mailadres-bevestigen" element={<EmailBevestigenPagina />} />
           <Route path="account/notificaties" element={<NotificatiesPagina />} />
           <Route path="help" element={<HelpPagina />} />
           <Route path="toegankelijkheid" element={<ToegankelijkheidPagina />} />

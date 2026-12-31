@@ -26,6 +26,7 @@ import {
 } from './ToegankelijkheidModal'
 import { useToast } from './Toast'
 import { useTaal } from '@/i18n/taalContext'
+import { leesDossierKeuze } from '@/api/dossierKeuze'
 
 export function AppSchil() {
   const { gebruiker, logout, isMedewerkerImpersonatie, ingelogd } = useAuth()
@@ -48,6 +49,24 @@ export function AppSchil() {
     window.addEventListener(A11Y_OPEN_EVENT, open)
     return () => window.removeEventListener(A11Y_OPEN_EVENT, open)
   }, [])
+
+  useEffect(() => {
+    if (!ingelogd || leesDossierKeuze()) return
+    let actief = true
+    void krijgCrm()
+      .haalPatientContexten()
+      .then((contexten) => {
+        if (!actief || leesDossierKeuze()) return
+        if (contexten.length > 1) navigate('/auth/dossier-kiezen', { replace: true })
+        else if (contexten[0]?.relatie === 'gemachtigde' && contexten[0].mandateId && contexten[0].saleId) {
+          navigate('/auth/dossier-kiezen', { replace: true })
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      actief = false
+    }
+  }, [ingelogd, navigate])
 
   useEffect(() => {
     if (!ingelogd) return
@@ -314,6 +333,12 @@ export function AppSchil() {
         </header>
 
         <main id="hoofdinhoud" className="app-inhoud">
+          {leesDossierKeuze()?.soort === 'gemachtigde' ? (
+            <p className="inzage-banner" role="status">
+              Je bekijkt het dossier van {(leesDossierKeuze() as { naam: string }).naam}.{' '}
+              <Link to="/auth/dossier-kiezen">Ander dossier kiezen</Link>
+            </p>
+          ) : null}
           <Outlet />
         </main>
         <footer className="juridische-voet" aria-label={t.footer.label}>

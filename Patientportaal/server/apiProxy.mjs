@@ -17,10 +17,27 @@ import {
 import { leesKeycloakProfiel, tweeFactorPastBijVerzoek } from './tweeFactor.mjs'
 import { eisActiviteit } from './sessieActiviteit.mjs'
 import { uploadGeweigerd } from './uploadControle.mjs'
-import { eigenResourceOntbreekt, vreemdGesprekOfTraject } from './resourceEigendom.mjs'
+import { eigenResourceOntbreekt, mandaatSchrijvenGeweigerd, vreemdGesprekOfTraject } from './resourceEigendom.mjs'
+import { clientSleutel } from './proxyBeveiliging.mjs'
 
 const MAX_BODY = 21 * 1024 * 1024
 const MAX_ANTWOORD = 25 * 1024 * 1024
+const API_RATE_VENSTER_MS = 60_000
+const API_RATE_MAX = 120
+/** @type {Map<string, { start: number, count: number }>} */
+const apiRate = new Map()
+
+function apiRateBeperkt(req) {
+  const sleutel = clientSleutel(req)
+  const nu = Date.now()
+  const bucket = apiRate.get(sleutel)
+  if (!bucket || nu - bucket.start > API_RATE_VENSTER_MS) {
+    apiRate.set(sleutel, { start: nu, count: 1 })
+    return false
+  }
+  bucket.count += 1
+  return bucket.count > API_RATE_MAX
+}
 
 function json(res, status, body) {
   res.statusCode = status
@@ -52,11 +69,6 @@ function mockPoortOpen(env) {
   return env.VITE_AUTH_MODE === 'mock' && env.NODE_ENV !== 'production'
 }
 
-/** Alleen de Vite-devserver zet deze vlag. Live Node/PHP blijft 2FA eisen. */
-function lokaleTweeFactorOvergeslagen(env) {
-  return env.PORTAL_TWEE_FACTOR_OVERSLAAN === '1' && env.NODE_ENV !== 'production'
-}
-
 /**
  * @returns {Promise<boolean>}
  */
@@ -77,6 +89,11 @@ export async function handelApiProxy(req, res, env = process.env) {
 
   if (!isToegestaneApiMethode(methode) || !isVeiligApiPad(pad) || !isVeiligeQuery(query)) {
     json(res, 404, { ok: false })
+    return true
+  }
+
+  if (apiRateBeperkt(req)) {
+    json(res, 429, { ok: false })
     return true
   }
 
@@ -103,7 +120,7 @@ export async function handelApiProxy(req, res, env = process.env) {
     return true
   }
 
-  if (!mockPoortOpen(env) && !lokaleTweeFactorOvergeslagen(env)) {
+  if (!mockPoortOpen(env)) {
     const poort = await tweeFactorPastBijVerzoek(req, env, sub)
     if (!poort) {
       json(res, 401, { ok: false })
@@ -162,12 +179,16 @@ export async function handelApiProxy(req, res, env = process.env) {
   }
 
   try {
-    if (await eigenResourceOntbreekt(pad, upstream, token)) {
+    if (await eigenResourceOntbreekt(pad, upstream, token, query)) {
       json(res, 404, { ok: false })
       return true
     }
     if (await vreemdGesprekOfTraject(pad, upstream, token, body, req.headers['content-type'])) {
       json(res, 404, { ok: false })
+      return true
+    }
+    if (await mandaatSchrijvenGeweigerd(pad, methode, upstream, token)) {
+      json(res, 403, { ok: false })
       return true
     }
   } catch {

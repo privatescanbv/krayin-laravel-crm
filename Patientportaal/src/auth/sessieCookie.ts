@@ -12,54 +12,8 @@ export interface CookieVernieuwResultaat {
   expiresAt?: number
 }
 
-export interface SessieLoginResultaat {
-  accessToken: string
-  idToken?: string
-  expiresAt?: number
-}
-
-/** Logt in via de portalserver. Het refresh-token blijft op de server en in de httpOnly-cookie. */
-export async function loginViaSessie(email: string, wachtwoord: string): Promise<SessieLoginResultaat> {
-  let response: Response
-  try {
-    response = await fetchMetTimeout(
-      '/auth/sessie/login',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email, password: wachtwoord }),
-        credentials: 'same-origin',
-        cache: 'no-store',
-      },
-      15_000,
-    )
-  } catch {
-    throw new Error('verbinding')
-  }
-  if (response.status === 401 || response.status === 400) {
-    throw new Error('onjuist')
-  }
-  if (!response.ok) {
-    throw new Error('verbinding')
-  }
-  const data = (await response.json()) as {
-    access_token?: string
-    id_token?: string
-    expires_in?: number
-  }
-  if (!data.access_token) throw new Error('opnieuw')
-  return {
-    accessToken: data.access_token,
-    idToken: data.id_token,
-    expiresAt: data.expires_in ? Date.now() + data.expires_in * 1000 : undefined,
-  }
-}
-
-/** Zet een door Keycloak uitgegeven refresh-token in de httpOnly-cookie (PKCE). */
-export async function koppelViaSessie(
-  accessToken: string,
-  refreshToken: string,
-): Promise<SessieLoginResultaat> {
+/** Zet een door Keycloak uitgegeven refresh-token in de httpOnly-cookie (PKCE). Geeft geen access-token terug. */
+export async function koppelViaSessie(accessToken: string, refreshToken: string): Promise<void> {
   const response = await fetchMetTimeout(
     '/auth/sessie/koppel',
     {
@@ -72,16 +26,21 @@ export async function koppelViaSessie(
     15_000,
   )
   if (!response.ok) throw new Error('verbinding')
-  const data = (await response.json()) as {
-    access_token?: string
-    id_token?: string
-    expires_in?: number
-  }
-  if (!data.access_token) throw new Error('opnieuw')
-  return {
-    accessToken: data.access_token,
-    idToken: data.id_token,
-    expiresAt: data.expires_in ? Date.now() + data.expires_in * 1000 : undefined,
+}
+
+/** True als de refresh-cookie geldig is maar de mailcode nog ontbreekt. */
+export async function sessieWachtOpTweeFactor(): Promise<boolean> {
+  try {
+    const response = await fetchMetTimeout(
+      '/auth/sessie/2fa',
+      { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' },
+      10_000,
+    )
+    if (!response.ok) return false
+    const data = (await response.json()) as { sessie?: boolean; geverifieerd?: boolean }
+    return data.sessie === true && data.geverifieerd !== true
+  } catch {
+    return false
   }
 }
 
@@ -129,7 +88,7 @@ export async function vernieuwViaCookie(): Promise<CookieVernieuwResultaat | nul
     return null
   }
 
-  if (response.status === 204) {
+  if (response.status === 204 || response.status === 403) {
     return null
   }
   if (response.status === 429) {

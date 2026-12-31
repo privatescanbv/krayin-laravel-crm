@@ -15,6 +15,7 @@ import { maakVragenlijstDownload, moetVragenlijstPdfMaken } from '@/bestanden/vr
 import { formatDatumTijd } from '@/app/datums'
 import { UploadModal } from './UploadModal'
 import type { DocumentItem } from '@/api/types'
+import { leesDossierKeuze } from '@/api/dossierKeuze'
 
 function uniekeWaarden(waarden: Array<string | undefined>): string[] {
   const gezien = new Set<string>()
@@ -193,10 +194,16 @@ export function BestandenPagina({ startUpload = false }: { startUpload?: boolean
           </>
         )}
         <div className="doc-filters__rechts">
+          {leesDossierKeuze()?.soort === 'gemachtigde' ? null : (
           <Link className="doc-filters__delen" to="/bestanden/delen">
             <Icon name="share" size={15} />
             {t.bestanden.delen}
           </Link>
+          )}
+          {(() => {
+            const keuze = leesDossierKeuze()
+            return keuze?.soort === 'gemachtigde' && !keuze.canAct
+          })() ? null : (
           <button
             type="button"
             className="btn btn--primair btn--pill doc-filters__upload"
@@ -205,6 +212,7 @@ export function BestandenPagina({ startUpload = false }: { startUpload?: boolean
             <Icon name="upload" size={16} />
             {t.bestanden.upload}
           </button>
+          )}
         </div>
       </div>
 

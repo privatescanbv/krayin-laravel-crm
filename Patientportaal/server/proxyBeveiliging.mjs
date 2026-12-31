@@ -15,8 +15,9 @@ export function clientSleutel(req) {
   if (peerIsLokaal(req)) {
     const forwarded = req.headers['x-forwarded-for']
     if (typeof forwarded === 'string' && forwarded.trim()) {
-      const eerste = forwarded.split(',')[0].trim()
-      if (eerste) return eerste.slice(0, 128)
+      const delen = forwarded.split(',').map((deel) => deel.trim()).filter(Boolean)
+      const laatste = delen[delen.length - 1]
+      if (laatste) return laatste.slice(0, 128)
     }
   }
   return req.socket?.remoteAddress || 'onbekend'
@@ -24,6 +25,10 @@ export function clientSleutel(req) {
 
 export function isSecureRequest(req, env = process.env) {
   if (env.FORCE_SECURE_COOKIE === '1') return true
+  const host = String(req.headers.host || '')
+    .trim()
+    .toLowerCase()
+  if (host && !host.startsWith('localhost') && !host.startsWith('127.0.0.1')) return true
   if (req.socket?.encrypted) return true
   if (peerIsLokaal(req)) {
     const proto = String(req.headers['x-forwarded-proto'] || '')

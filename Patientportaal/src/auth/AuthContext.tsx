@@ -40,8 +40,8 @@ import {
   vernieuwTokens,
   zorgVoorGeldigAccessToken,
 } from './tokenVernieuwen'
-import { koppelViaSessie, loginViaSessie, wisRefreshCookie } from './sessieCookie'
-import { loginViaKeycloak, logoutViaKeycloak } from './keycloakNative'
+import { koppelViaSessie, sessieWachtOpTweeFactor, wisRefreshCookie } from './sessieCookie'
+import { logoutViaKeycloak } from './keycloakNative'
 import { hadActieveSessie, markeerSessieActief, wisSessieVlag } from './sessieVlag'
 import { registreerUnauthorizedHandler, zetCrmPoort } from '@/api/httpClient'
 import { wisVoorwaardenCache } from './voorwaardenAkkoord'
@@ -117,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isMedewerkerImpersonatie] = useState(false)
   const [keycloak, setKeycloak] = useState<Keycloak | null>(null)
   const [sessieVerlopen, setSessieVerlopen] = useState(false)
+  const [wachtOpToken, setWachtOpToken] = useState(false)
   const logoutRef = useRef<() => Promise<void>>(async () => undefined)
 
   const otpGeheugenRef = useRef<string | null>(null)
@@ -130,6 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setGebruiker(null)
     setIngelogd(false)
     setTweedeFactor('niet-nodig')
+    setWachtOpToken(false)
     setSessieVerlopen(true)
     otpGeheugenRef.current = null
     otpPogingenRef.current = 0
@@ -247,6 +249,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const hervat = () => {
       if (document.visibilityState === 'hidden') return
+      if (!leesAccessToken()) return
       void zorgVoorGeldigAccessToken().then(() => {
         if (gestopt) return
         if (!heeftGeldigeSessie()) void beeindigVerlopenSessie()
@@ -273,6 +276,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setGereed(true)
         return
       }
+      let wachtOpCode = false
 
       const herstelUitGeheugen = async () => {
         if (!leesAccessToken()) return false
@@ -319,6 +323,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (actief) setGereed(true)
             return
           }
+          if (await sessieWachtOpTweeFactor()) {
+            wachtOpCode = true
+            setWachtOpToken(true)
+            setIngelogd(true)
+            setTweedeFactor('wachtend')
+            markeerSessieActief()
+            if (actief) setGereed(true)
+            return
+          }
         } catch {
           logVeiligeFout('auth', 'cookie-herstel')
         }
@@ -358,20 +371,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setKeycloak(kc)
 
           if (authenticated && kc.token && kc.refreshToken) {
-            const gekoppeld = await koppelViaSessie(kc.token, kc.refreshToken)
-            bewaarTokens({
-              accessToken: gekoppeld.accessToken,
-              idToken: gekoppeld.idToken ?? kc.idToken,
-              expiresAt:
-                gekoppeld.expiresAt ??
-                (kc.tokenParsed?.exp ? kc.tokenParsed.exp * 1000 : undefined),
-              heeftRefreshCookie: true,
-            })
+            await koppelViaSessie(kc.token, kc.refreshToken)
+            await kc.clearToken()
             wisKeycloakWebstorage()
-            await zetIngelogdeGebruiker(
-              gekoppeld.accessToken,
-              Array.isArray(kc.realmAccess?.roles) ? kc.realmAccess.roles : [],
-            )
+            wachtOpCode = true
+            setWachtOpToken(true)
+            setIngelogd(true)
+            setTweedeFactor('wachtend')
             markeerSessieActief()
           }
         } else {
@@ -397,7 +403,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } finally {
         if (actief) {
-          if (!heeftGeldigeSessie() && hadActieveSessie()) setSessieVerlopen(true)
+          if (!wachtOpCode && !heeftGeldigeSessie() && hadActieveSessie()) setSessieVerlopen(true)
           setGereed(true)
         }
       }
@@ -439,50 +445,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
 
-      // Gebundelde APK: Keycloak rechtstreeks. Web en portal-origin: portalserver, refresh blijft in de cookie.
-      if (credentials?.email.trim() && credentials.wachtwoord) {
-        let sessie
-        try {
-          sessie = gebruiktDirecteKeycloak()
-            ? await loginViaKeycloak(credentials.email.trim(), credentials.wachtwoord)
-            : await loginViaSessie(credentials.email.trim(), credentials.wachtwoord)
-        } catch (fout) {
-          const code = fout instanceof Error ? fout.message : 'verbinding'
-          logVeiligeFout('auth', `login-${code}`)
-          throw new AuthFout(code === 'onjuist' ? 'onjuist' : code === 'opnieuw' ? 'opnieuw' : 'verbinding')
-        }
-        const parsed = leesJwtClaims(sessie.accessToken)
-        bewaarTokens({
-          accessToken: sessie.accessToken,
-          refreshToken:
-            'refreshToken' in sessie && typeof sessie.refreshToken === 'string'
-              ? sessie.refreshToken
-              : undefined,
-          idToken: sessie.idToken,
-          expiresAt: sessie.expiresAt ?? (parsed.exp ? parsed.exp * 1000 : undefined),
-          heeftRefreshCookie: !gebruiktDirecteKeycloak(),
-        })
-        wisKeycloakWebstorage()
-        const weergave = String(
-          parsed.name ?? parsed.preferred_username ?? credentials.email.trim(),
-        )
-        setGebruiker({
-          id: String(parsed.sub ?? ''),
-          weergaveNaam: weergave,
-          email: String(parsed.email ?? credentials.email.trim()),
-          initialen: initials(weergave),
-          rollen: Array.isArray(parsed.realm_access?.roles) ? parsed.realm_access.roles : [],
-        })
-        setIngelogd(true)
-        setTweedeFactor(tweeFactorVereist() ? 'wachtend' : 'geverifieerd')
-        setSessieVerlopen(false)
-        markeerSessieActief()
-        return
-      }
-
-      // Zonder credentials: Keycloak hosted login (PKCE) als fallback.
+      // Keycloak hosted login met PKCE. Het wachtwoord komt niet in het portaal.
       if (!keycloak || !isToegestaneKeycloakUrl(leesKeycloakConfig().url)) {
-        throw new AuthFout('vulBeide')
+        throw new AuthFout('opnieuw')
       }
       await keycloak.login({
         redirectUri: `${window.location.origin}${pad}`,
@@ -501,6 +466,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     zetCrmPoort(false)
     if (gebruiktDirecteKeycloak() && refresh) await logoutViaKeycloak(refresh)
     else await wisRefreshCookie()
+    wisKeycloakWebstorage()
+    const kc = leesKeycloakConfig()
+    setWachtOpToken(false)
+    if (leesAuthMode() === 'keycloak' && kc.url && kc.realm && kc.clientId && !gebruiktDirecteKeycloak()) {
+      const uit = new URL(`${kc.url.replace(/\/$/, '')}/realms/${encodeURIComponent(kc.realm)}/protocol/openid-connect/logout`)
+      uit.searchParams.set('client_id', kc.clientId)
+      uit.searchParams.set('post_logout_redirect_uri', `${window.location.origin}/auth/uitgelogd`)
+      window.location.assign(uit.toString())
+      return
+    }
     await wisServiceWorkerCaches()
     setGebruiker(null)
     setIngelogd(false)
@@ -531,8 +506,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (otpPogingenRef.current >= MOCK_OTP_MAX_POGINGEN) await logoutRef.current()
       return false
     }
-    const ok = await verifieerTweeFactorCode(code)
-    if (ok) {
+    const uitkomst = await verifieerTweeFactorCode(code)
+    if (uitkomst.ok && uitkomst.accessToken) {
+      bewaarTokens({
+        accessToken: uitkomst.accessToken,
+        idToken: uitkomst.idToken,
+        expiresAt: uitkomst.expiresAt,
+        heeftRefreshCookie: true,
+      })
+      setWachtOpToken(false)
+      await zetIngelogdeGebruiker(uitkomst.accessToken)
+      otpPogingenRef.current = 0
+      setTweedeFactor('geverifieerd')
+      return true
+    }
+    if (uitkomst.ok) {
       otpPogingenRef.current = 0
       setTweedeFactor('geverifieerd')
       return true
@@ -559,7 +547,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const waarde = useMemo<AuthContextWaarde>(
     () => ({
       gereed,
-      ingelogd: ingelogd && heeftGeldigeSessie(),
+      ingelogd: (ingelogd && heeftGeldigeSessie()) || wachtOpToken,
       gebruiker,
       tweedeFactor,
       isMedewerkerImpersonatie,
@@ -585,6 +573,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       naarInloggen,
       verifieerTweedeFactor,
       verzendTweedeFactorCode,
+      wachtOpToken,
     ],
   )
 

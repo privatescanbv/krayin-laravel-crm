@@ -18,19 +18,17 @@ import {
 import { vernieuwTokens, zorgVoorGeldigAccessToken } from '@/auth/tokenVernieuwen'
 import { fetchMetTimeout } from '@/auth/fetchMetTimeout'
 import { veiligeBlob } from '@/bestanden/blobVeilig'
-import {
-  isPatientMePad,
-  onthoudPatientMeTerugval,
-  patientPadTerugval,
-  resetPatientPadVoorTests,
-} from '@/api/patientId'
+import { resetPatientPadVoorTests } from '@/api/patientId'
 
 export type ApiFoutCode =
   | 'geen-toegang'
   | 'niet-ingelogd'
   | 'storing'
   | 'validatie'
+  | 'conflict'
   | 'api-niet-gebouwd'
+
+export const VEROUDERD_MELDING = 'Deze gegevens zijn intussen gewijzigd. Laad de pagina opnieuw.'
 
 export class ApiFout extends Error {
   constructor(
@@ -121,6 +119,12 @@ async function verwerkResponse<T>(
 
   if (response.status === 403 || response.status === 404) {
     throw new ApiFout(response.status, 'geen-toegang', GEEN_TOEGANG_MELDING)
+  }
+
+  if (response.status === 409) {
+    await response.text().catch(() => undefined)
+    logVeiligeFout('http', 'conflict-409')
+    throw new ApiFout(409, 'conflict', VEROUDERD_MELDING)
   }
 
   if (response.status === 422) {
@@ -391,48 +395,6 @@ async function fetchLiveApi(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
-/**
- * 429-wacht en token-refresh gebeuren buiten de concurrency-slot,
- * zodat andere navigatie niet achter retries blijft hangen.
- */
-function padUitUrl(url: string): string {
-  try {
-    const doel = url.startsWith('http') ? new URL(url) : new URL(url, 'https://portaal.local')
-    return `${doel.pathname}${doel.search}`
-  } catch {
-    return url
-  }
-}
-
-/**
- * `patient/me` is de bedoelde route. Zolang die 403 of 404 geeft,
- * één keer hetzelfde verzoek via `patient/{subject}` doen.
- */
-async function patientMeTerugvalAntwoord(
-  url: string,
-  init: RequestInit,
-  eerste: Response,
-): Promise<Response | null> {
-  const pad = padUitUrl(url)
-  if (!isPatientMePad(pad)) return null
-  let terugvalPad: string | null = null
-  try {
-    terugvalPad = patientPadTerugval(pad)
-  } catch {
-    return null
-  }
-  if (!terugvalPad) return null
-  const terugvalUrl = url.startsWith('http')
-    ? url.replace(pad, terugvalPad)
-    : terugvalPad
-  const tweede = await fetchLiveApi(terugvalUrl, init)
-  if (tweede.ok || (tweede.status !== 403 && tweede.status !== 404)) {
-    onthoudPatientMeTerugval()
-    return tweede
-  }
-  return eerste
-}
-
 async function fetchMetTokenRetry(
   url: string,
   init: RequestInit,
@@ -465,10 +427,6 @@ async function fetchMetTokenRetry(
   }
   if (response.status === 429) {
     registreer429(response, 3)
-  }
-  if (!s2s && (response.status === 403 || response.status === 404)) {
-    const terugval = await patientMeTerugvalAntwoord(url, initMetAbort, response)
-    if (terugval) return terugval
   }
   if (response.status !== 401 || s2s) return response
   if (!leesRefreshToken() && !heeftRefreshCookieVlag()) return response
@@ -592,21 +550,6 @@ export async function apiUploadMetVoortgang<T>(
       const vernieuwd = await vernieuwTokens()
       if (vernieuwd) xhr = await verstuurUpload(url, formData, leesAccessToken(), opties)
     }
-    if (xhr.status === 403 || xhr.status === 404) {
-      let terugvalPad: string | null = null
-      try {
-        terugvalPad = isPatientMePad(pad) ? patientPadTerugval(pad) : null
-      } catch {
-        terugvalPad = null
-      }
-      if (terugvalPad) {
-        const tweede = await verstuurUpload(bouwUrl(terugvalPad), formData, leesAccessToken(), opties)
-        if (tweede.status !== 403 && tweede.status !== 404) {
-          onthoudPatientMeTerugval()
-          xhr = tweede
-        }
-      }
-    }
   } catch (fout) {
     if (fout instanceof ApiFout) throw fout
     logVeiligeFout('http', 'netwerk')
@@ -686,4 +629,27 @@ export async function apiDownload(
     logVeiligeFout('http', 'download-geen-bestand')
     throw new ApiFout(502, 'storing', VEILIGE_FOUTMELDING)
   }
+}
+
+/** Bestand via de server-side S2S-proxy. De API-key blijft op de server. */
+export async function apiS2sBestand(pad: string, body: unknown): Promise<Blob> {
+  const url = bouwUrl(pad, true)
+  const response = await fetchMetTokenRetry(
+    url,
+    {
+      method: 'POST',
+      headers: { Accept: '*/*', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'same-origin',
+      cache: 'no-store',
+    },
+    true,
+    true,
+  )
+  const blob = await verwerkResponse<Blob>(response, { expectBlob: true })
+  const type = blob.type.toLowerCase()
+  if (type.includes('text/html') || type.includes('application/json') || type.includes('svg')) {
+    throw new ApiFout(502, 'storing', VEILIGE_FOUTMELDING)
+  }
+  return veiligeBlob(blob)
 }

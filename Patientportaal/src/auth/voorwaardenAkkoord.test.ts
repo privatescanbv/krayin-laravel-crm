@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { JURIDISCH_VERSIE } from '@/schermen/juridisch/inhoud'
-import { veiligSchrijven } from '@/beveiliging/opslag'
 import {
   heeftVoorwaardenAkkoord,
   leesLokaalVoorwaardenAkkoord,
@@ -29,21 +28,15 @@ describe('voorwaardenAkkoord', () => {
     vi.unstubAllGlobals()
   })
 
-  it('vraagt opnieuw bij een andere versie', () => {
-    veiligSchrijven('pp.voorwaarden.versie', `user-1|oud`)
-    expect(leesLokaalVoorwaardenAkkoord('user-1')).toBe(false)
-  })
-
-  it('koppelt akkoord aan de gebruiker', () => {
+  it('bewaart het Keycloak-subject niet in localStorage', () => {
     schrijfLokaalVoorwaardenAkkoord('user-1')
-    expect(leesLokaalVoorwaardenAkkoord('user-1')).toBe(true)
-    expect(leesLokaalVoorwaardenAkkoord('user-2')).toBe(false)
+    expect(leesLokaalVoorwaardenAkkoord('user-1')).toBe(false)
+    expect(localStorage.getItem('pp.voorwaarden.versie')).toBeNull()
   })
 
   it('accepteert geen anoniem voorwaardenakkoord', () => {
     schrijfLokaalVoorwaardenAkkoord(null)
     expect(leesLokaalVoorwaardenAkkoord(null)).toBe(false)
-    expect(leesLokaalVoorwaardenAkkoord('user-1')).toBe(false)
     expect(JURIDISCH_VERSIE).toBeTruthy()
   })
 
@@ -56,6 +49,6 @@ describe('voorwaardenAkkoord', () => {
       })),
     )
     await expect(heeftVoorwaardenAkkoord('user-1')).resolves.toBe(true)
-    expect(leesLokaalVoorwaardenAkkoord('user-1')).toBe(true)
+    expect(leesLokaalVoorwaardenAkkoord('user-1')).toBe(false)
   })
 })

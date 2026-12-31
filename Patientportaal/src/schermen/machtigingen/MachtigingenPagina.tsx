@@ -108,13 +108,22 @@ export function MachtigingenPagina() {
                   </button>
                 ) : null}
                 {m.status === 'in-afwachting' ? (
-                  <button
-                    type="button"
-                    className="btn--link"
-                    onClick={() => void crm.annuleerUitnodiging(m.id).then(() => herlaad())}
-                  >
-                    Annuleren
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="btn--link"
+                      onClick={() => void crm.verstuurUitnodigingOpnieuw(m.id).then(() => herlaad())}
+                    >
+                      Opnieuw
+                    </button>
+                    <button
+                      type="button"
+                      className="btn--link"
+                      onClick={() => void crm.annuleerUitnodiging(m.id).then(() => herlaad())}
+                    >
+                      Annuleren
+                    </button>
+                  </>
                 ) : null}
               </span>
             </div>

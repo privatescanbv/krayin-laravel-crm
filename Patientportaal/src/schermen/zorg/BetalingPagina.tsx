@@ -6,6 +6,8 @@ import { formatDatumTijd } from '@/app/datums'
 import { useTaal } from '@/i18n/taalContext'
 import { Icon } from '@/ontwerp/Icon'
 import { StatusWeergave } from '@/ontwerp/StatusWeergave'
+import { leesDossierKeuze } from '@/api/dossierKeuze'
+import { GEEN_TOEGANG_MELDING } from '@/beveiliging/fouten'
 import { useThema } from '@/ontwerp/ThemaProvider'
 import './betaling.css'
 
@@ -28,6 +30,11 @@ export function BetalingPagina() {
   useEffect(() => {
     if (data?.merk) setMerk(data.merk)
   }, [data?.merk, setMerk])
+
+  const keuze = leesDossierKeuze()
+  if (keuze?.soort === 'gemachtigde' && !keuze.scopes.includes('financial')) {
+    return <StatusWeergave status="fout" foutTekst={GEEN_TOEGANG_MELDING} />
+  }
 
   if (status !== 'klaar' || !data) {
     return <StatusWeergave status={status} foutTekst={foutTekst} />
@@ -85,6 +92,16 @@ export function BetalingPagina() {
         <h1 className="pagina-titel pagina-titel--sm">{t.zorg.betalingTitel}</h1>
         <p className="pagina-lead">{t.zorg.betalingIntro}</p>
       </div>
+
+      {(data.documenten ?? []).length > 0 ? (
+        <ul className="lijst-kaarten">
+          {(data.documenten ?? []).map((doc) => (
+            <li key={doc.id}>
+              <Link to={`/bestanden/${doc.id}`}>{doc.titel}</Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div className="betaling-box">
         <div>

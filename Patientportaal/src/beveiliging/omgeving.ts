@@ -56,10 +56,9 @@ export function gebruiktDirecteKeycloak(): boolean {
   return isNativeSchil() && !paginaOpPortalOrigin()
 }
 
-/** Localhost/dev vraagt geen portal-mailcode. Demo, live web en de app blijven 2FA eisen. */
+/** Elke Keycloak-sessie vraagt de portal-mailcode, ook op de lokale Vite-server. */
 export function tweeFactorVereist(): boolean {
-  if (import.meta.env.DEV) return false
-  return true
+  return leesAuthMode() === 'keycloak'
 }
 
 /**

@@ -8,6 +8,10 @@ function alsTekst(waarde: unknown): string {
 }
 
 export function leesBedrag(waarde: unknown): number | undefined {
+  if (waarde && typeof waarde === 'object' && 'amount' in waarde) {
+    const centen = Number((waarde as { amount?: unknown }).amount)
+    if (Number.isFinite(centen)) return centen / 100
+  }
   if (typeof waarde === 'number' && Number.isFinite(waarde)) return waarde
   if (typeof waarde !== 'string') return undefined
   const schoon = waarde.replace(/[^\d,.-]/g, '').trim()

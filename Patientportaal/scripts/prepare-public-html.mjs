@@ -32,7 +32,6 @@ for (const v of [env.VITE_KEYCLOAK_URL]) {
     /* negeer ongeldige URL */
   }
 }
-origins.add('https://nominatim.openstreetmap.org')
 const cspConnect = [...origins].join(' ')
 // Alleen Keycloak mag in een iframe (silent check-sso). CRM blijft same-origin via de proxy.
 let cspFrame = ''

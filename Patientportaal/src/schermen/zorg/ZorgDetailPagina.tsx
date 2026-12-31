@@ -139,6 +139,8 @@ export function ZorgDetailPagina() {
   const { setMerk } = useThema()
   const { data, status, foutTekst, herlaad } = useCrmQuery(() => crm.haalTraject(id), [id])
   const documentenQuery = useCrmQuery(() => crm.haalDocumenten(), [])
+  const contextQuery = useCrmQuery(() => crm.haalDossierContext(id).catch(() => null), [id])
+  const context = contextQuery.data
   const herlaadDocumenten = documentenQuery.herlaad
   const [faqOpen, setFaqOpen] = useState(0)
   const [uploadActie, setUploadActie] = useState<OpenActie | null>(null)
@@ -258,7 +260,15 @@ export function ZorgDetailPagina() {
         </div>
       </header>
 
-      {data.typeLabel || data.betaalStatus || data.openstaandBedrag != null || (data.features && data.features.length > 0) ? (
+      {context?.modules.includes('info_cards') ? (
+        <p>
+          <Link className="link-pijl" to={`/zorg/${id}/infokaarten`}>
+            Infokaarten bekijken
+          </Link>
+        </p>
+      ) : null}
+
+      {data.typeLabel || ((context?.scopes.includes('financial') ?? true) && (data.betaalStatus || data.openstaandBedrag != null)) || (data.features && data.features.length > 0) ? (
         <section className="panel">
           <h2 className="sectie-titel">Trajectgegevens</h2>
           {data.typeLabel ? (
@@ -267,13 +277,13 @@ export function ZorgDetailPagina() {
               <span className="kv__waarde">{data.typeLabel}</span>
             </div>
           ) : null}
-          {data.betaalStatus ? (
+          {(context?.scopes.includes('financial') ?? true) && data.betaalStatus ? (
             <div className="kv" data-m="kv">
               <span className="kv__label">Betaalstatus</span>
               <span className="kv__waarde">{data.betaalStatus}</span>
             </div>
           ) : null}
-          {data.openstaandBedrag != null ? (
+          {(context?.scopes.includes('financial') ?? true) && data.openstaandBedrag != null ? (
             <div className="kv" data-m="kv">
               <span className="kv__label">Openstaand bedrag</span>
               <span className="kv__waarde">
@@ -405,7 +415,7 @@ export function ZorgDetailPagina() {
         </div>
 
         <aside className="zorg-detail__zij">
-          {bestandRijen.length === 0 ? (
+          {context && !context.modules.includes('documents') ? null : bestandRijen.length === 0 ? (
             <section className="prep-aside">
               <h2>Bestanden</h2>
               <p className="prep-aside__lead">Er staan nog geen bestanden bij dit traject.</p>

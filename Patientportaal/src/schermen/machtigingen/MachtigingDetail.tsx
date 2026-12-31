@@ -85,6 +85,21 @@ export function MachtigingDetail() {
           ))}
         </div>
 
+        {data.status === 'actief' && data.rechten.includes('dossier') ? (
+          <button
+            type="button"
+            className="btn btn--ghost btn--pill btn--sm"
+            onClick={() => {
+              const volgende = data.rechten.includes('financial')
+                ? data.rechten.filter((recht) => recht !== 'financial')
+                : [...data.rechten, 'financial']
+              void crm.werkMachtigingBij(data.id, volgende).then(() => herlaad())
+            }}
+          >
+            {data.rechten.includes('financial') ? 'Financiële inzage uitzetten' : 'Financiële inzage toestaan'}
+          </button>
+        ) : null}
+
         {bevestig ? (
           <div style={{ marginTop: 8 }}>
             <p className="pagina-lead">Weet je zeker dat je deze machtiging wilt intrekken?</p>

@@ -15,7 +15,6 @@ const TOEGESTANE_SLEUTELS = new Set([
   'pp.sidebar.ingeklapt',
   'pp.onboarding.klaar',
   'pp.taal',
-  'pp.voorwaarden.versie',
 ])
 
 const VERBODEN_PATRONEN = [

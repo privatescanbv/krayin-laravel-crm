@@ -30,6 +30,7 @@ import {
 import { zichtbareNotificaties } from './notificatieZichtbaar'
 import {
   isOrderbevestiging,
+  isOrderbevestigingAfspraak,
   parseOrderbevestiging,
   vulAanMetOrderregels,
 } from './orderBevestiging'
@@ -39,7 +40,23 @@ import {
   documentHoortBijVragenlijst,
   documentIdsVan,
 } from '@/bestanden/vragenlijstDocumenten'
-import { isEigenPatientPad, keycloakPersonPad, leesKeycloakSubject, patientPad } from './patientId'
+import { isEigenPatientPad, leesKeycloakSubject, patientPad } from './patientId'
+import { leesDossierKeuze } from './dossierKeuze'
+import {
+  mapDeel,
+  mapDelen,
+  mapDossierContext,
+  mapEmailWijziging,
+  mapGedeeldeDocumenten,
+  mapInfokaart,
+  mapInfokaarten,
+  mapMachtiging,
+  mapMachtigingen,
+  mapToegang,
+  mapToegangHistorie,
+  mapUitnodiging,
+} from './mappers/acc'
+import { apiS2sBestand } from './httpClient'
 import {
   INBOX_ID,
   leesPreferenceBool,
@@ -129,6 +146,43 @@ function berichtFormulier(input: {
 
 function nogNietBeschikbaar(): never {
   throw new ApiFout(501, 'api-niet-gebouwd', API_NIET_GEBOUWD_MELDING)
+}
+
+function tekstOfLeegEmail(waarde: unknown): string {
+  return typeof waarde === 'string' ? waarde.trim() : ''
+}
+
+function leesDetailsBody(raw: CrmNaw | { data?: CrmNaw }): CrmNaw {
+  if (raw && typeof raw === 'object' && 'data' in raw && raw.data && !('first_name' in raw)) {
+    return raw.data
+  }
+  return raw as CrmNaw
+}
+
+async function haalDetails(): Promise<CrmNaw> {
+  const raw = await apiRequest<CrmNaw | { data?: CrmNaw }>(patientPad('/details'))
+  return leesDetailsBody(raw)
+}
+
+function eisHandelen(): void {
+  const keuze = leesDossierKeuze()
+  if (keuze?.soort === 'gemachtigde' && !keuze.canAct) {
+    throw new ApiFout(403, 'geen-toegang', GEEN_TOEGANG_MELDING)
+  }
+}
+
+function zonderFinancieel<T extends { betaalStatus?: string; openstaandBedrag?: number }>(item: T): T {
+  const keuze = leesDossierKeuze()
+  if (keuze?.soort === 'gemachtigde' && !keuze.scopes.includes('financial')) {
+    return { ...item, betaalStatus: undefined, openstaandBedrag: undefined }
+  }
+  return item
+}
+
+let gedeeldeToegang: { token: string; tot: number } | null = null
+
+export function wisGedeeldeToegang(): void {
+  gedeeldeToegang = null
 }
 
 /** Collectie-404 betekent dat `/address-book` nog niet live is. */
@@ -419,7 +473,7 @@ async function laadDocumenten(
 ) {
   try {
     const params = new URLSearchParams({ per_page: '50' })
-    if (filters?.trajectId) params.set('order_id', filters.trajectId)
+    if (filters?.trajectId) params.set('sale_id', filters.trajectId)
     if (filters?.categorie && /^\d+$/.test(filters.categorie)) {
       params.set('type', filters.categorie)
     }
@@ -430,6 +484,10 @@ async function laadDocumenten(
     let items = (Array.isArray(ruw) ? ruw : []).map(mapDocument).map((doc) =>
       isDocumentLokaalGelezen(doc.id) ? { ...doc, ongelezen: false } : doc,
     )
+    const keuze = leesDossierKeuze()
+    if (keuze?.soort === 'gemachtigde' && !keuze.scopes.includes('financial')) {
+      items = items.filter((doc) => doc.typeKey !== 'financial' && doc.categorie !== 'financieel')
+    }
     items = bundelVragenlijstDocumenten(items).map((doc) =>
       documentIdsVan(doc).every((docId) => isDocumentLokaalGelezen(docId))
         ? { ...doc, ongelezen: false }
@@ -474,13 +532,35 @@ async function laadVragenlijsten(): Promise<Vragenlijst[]> {
 export const crmClient: CrmPoorten = {
   async haalPatientContexten() {
     const subject = leesKeycloakSubject()
+    const contexten: import('./types').PatientContext[] = []
     try {
-      await apiRequest<{ success?: boolean }>(keycloakPersonPad())
+      const details = await haalDetails()
+      contexten.push(mapNawNaarContext(details, subject))
     } catch {
-      /* person-mapping optioneel; NAW is leidend */
+      /* Geen eigen dossier: alleen ontvangen machtigingen. */
     }
-    const naw = await apiRequest<CrmNaw>(patientPad('/naw'))
-    return [mapNawNaarContext(naw, subject)]
+    try {
+      const raw = await apiRequest<unknown>('/api/patient/me/mandates')
+      for (const machtiging of mapMachtigingen(raw)) {
+        if (machtiging.richting !== 'inkomend' || machtiging.status !== 'actief' || !machtiging.saleId) continue
+        contexten.push({
+          patientId: machtiging.id,
+          weergaveNaam: machtiging.naam,
+          initialen: machtiging.naam.slice(0, 2).toUpperCase() || '?',
+          relatie: 'gemachtigde',
+          mandateId: machtiging.id,
+          saleId: machtiging.saleId,
+          canAct: machtiging.canAct === true,
+          scopes: machtiging.rechten,
+        })
+      }
+    } catch {
+      /* Machtigingen zijn optioneel zolang het eigen dossier laadt. */
+    }
+    if (contexten.length === 0) {
+      throw new ApiFout(404, 'geen-toegang', GEEN_TOEGANG_MELDING)
+    }
+    return contexten
   },
 
   async haalOverzicht() {
@@ -495,7 +575,11 @@ export const crmClient: CrmPoorten = {
     const houdVast = new AbortController()
     overzichtInFlight = metUiAbort(houdVast.signal, async (): Promise<OverzichtData> => {
       try {
-        const naw = await apiRequest<CrmNaw>(patientPad('/naw'))
+        const keuze = leesDossierKeuze()
+        const naw =
+          keuze?.soort === 'gemachtigde'
+            ? ({ first_name: keuze.naam, name: keuze.naam } as CrmNaw)
+            : await haalDetails()
         const leegCounters = { berichten: 0, afspraken: 0, documenten: 0 }
         const fallbackPrefs = (): PortalVoorkeuren => ({
           emailNotificationsEnabled: true,
@@ -693,6 +777,14 @@ export const crmClient: CrmPoorten = {
   },
 
   async vraagAfspraakVerzoek(id, input) {
+    eisHandelen()
+    if (isOrderbevestigingAfspraak(id)) {
+      throw new ApiFout(
+        422,
+        'validatie',
+        'Deze planning staat alleen in je orderbevestiging. Een wijzigingsverzoek kan pas als de afspraak in het portaal is ingepland.',
+      )
+    }
     const reason = input.reason.trim()
     if (input.type !== 'change' && input.type !== 'cancel') {
       throw new ApiFout(400, 'validatie', 'Kies of je de afspraak wilt wijzigen of annuleren.')
@@ -714,6 +806,16 @@ export const crmClient: CrmPoorten = {
     if (salesCache && Date.now() < salesCache.tot) return salesCache.data
     if (salesInFlight) return salesInFlight
     salesInFlight = (async () => {
+      const keuze = leesDossierKeuze()
+      if (keuze?.soort === 'gemachtigde') {
+        const raw = await apiRequest<CrmSale | { data?: CrmSale }>(
+          patientPad(`/sales/${encodeURIComponent(keuze.saleId)}`),
+        )
+        const detail = raw && typeof raw === 'object' && 'data' in raw && raw.data ? raw.data : (raw as CrmSale)
+        const sales = [zonderFinancieel(mapSale({ ...detail, id: detail.id ?? keuze.saleId }))]
+        salesCache = { data: sales, tot: Date.now() + SALES_CACHE_MS }
+        return sales
+      }
       const res = await apiRequest<Paginated<CrmSale> | CrmSale[]>(patientPad('/sales?per_page=50'))
       const lijst = Array.isArray(res) ? res : (res.data ?? [])
       const sales: TrajectSale[] = []
@@ -821,13 +923,17 @@ export const crmClient: CrmPoorten = {
       ...item,
       tijdlijn,
       typeLabel: detail?.typeLabel,
-      betaalStatus: detail?.betaalStatus,
-      openstaandBedrag: detail?.openstaandBedrag,
+      betaalStatus: zonderFinancieel({ betaalStatus: detail?.betaalStatus }).betaalStatus,
+      openstaandBedrag: zonderFinancieel({ openstaandBedrag: detail?.openstaandBedrag }).openstaandBedrag,
       features: detail?.features,
     }
   },
 
   async haalBetaling(trajectId: string): Promise<Betaling> {
+    const keuze = leesDossierKeuze()
+    if (keuze?.soort === 'gemachtigde' && !keuze.scopes.includes('financial')) {
+      throw new ApiFout(403, 'geen-toegang', GEEN_TOEGANG_MELDING)
+    }
     const traject = await this.haalTraject(trajectId)
     const sales = await this.haalSales().catch(() => [])
     const sale = sales.find((item) => item.id === trajectId)
@@ -852,15 +958,23 @@ export const crmClient: CrmPoorten = {
       if (label && titel && (label === titel || label.includes(titel) || titel.includes(label))) return true
       return Boolean(taak)
     })
-    return bouwBetaling({
-      trajectId,
-      traject,
-      sale,
-      detail,
-      deadline: taak?.deadline || betaalActie?.due_at || undefined,
-      titel: taak?.titel || betaalActie?.label || undefined,
-      behandeling: sale?.behandeling || betaalActie?.target?.label || detail?.description || traject.titel,
-    })
+    const types = await this.haalDocumentTypes().catch(() => [])
+    const financieel = types.find((type) => type.key === 'financial')
+    const documenten = financieel
+      ? await this.haalDocumenten({ trajectId, categorie: financieel.id }).catch(() => [])
+      : []
+    return {
+      ...bouwBetaling({
+        trajectId,
+        traject,
+        sale,
+        detail,
+        deadline: taak?.deadline || betaalActie?.due_at || undefined,
+        titel: taak?.titel || betaalActie?.label || undefined,
+        behandeling: sale?.behandeling || betaalActie?.target?.label || detail?.description || traject.titel,
+      }),
+      documenten: documenten.map((doc) => ({ id: doc.id, titel: doc.titel })),
+    }
   },
 
   async bouwOvereenkomstGegevens(trajectId: string): Promise<Overeenkomst> {
@@ -906,7 +1020,7 @@ export const crmClient: CrmPoorten = {
       const pdf = await maakOvereenkomstPdf({ ...gegevens, ondertekend: false })
       const file = overeenkomstPdfBestand(pdf, false)
       const types = await this.haalDocumentTypes().catch(() => [])
-      const informatie = types.find((type) => /informatie/i.test(type.label))
+      const informatie = types.find((type) => type.key === 'own_upload')
       await this.uploadDocument({
         titel: OVEREENKOMST_TITEL,
         type: informatie?.label || 'Informatie',
@@ -933,6 +1047,7 @@ export const crmClient: CrmPoorten = {
   },
 
   async ondertekenOvereenkomst(trajectId, handtekening) {
+    eisHandelen()
     if (!isGetekendeHandtekening(handtekening)) {
       throw new ApiFout(400, 'validatie', 'Teken je handtekening.')
     }
@@ -943,7 +1058,7 @@ export const crmClient: CrmPoorten = {
     const pdf = await maakOvereenkomstPdf(gegevens, handtekening)
     const file = overeenkomstPdfBestand(pdf, true)
     const types = await this.haalDocumentTypes().catch(() => [])
-    const informatie = types.find((type) => /informatie/i.test(type.label))
+      const informatie = types.find((type) => type.key === 'own_upload')
     const opgeslagen = await this.uploadDocument({
       titel: OVEREENKOMST_ONDERTEKEND_TITEL,
       type: informatie?.label || 'Informatie',
@@ -1022,12 +1137,13 @@ export const crmClient: CrmPoorten = {
   },
 
   async haalDocumentTypes() {
-    const res = await apiRequest<{ data?: Array<{ id?: number | string; label?: string }> }>(
+    const res = await apiRequest<{ data?: Array<{ id?: number | string; key?: string | null; label?: string }> }>(
       patientPad('/document-types'),
     )
     return (res.data ?? []).map((t) => ({
       id: String(t.id ?? ''),
       label: String(t.label ?? 'Type'),
+      key: t.key ?? null,
     }))
   },
 
@@ -1063,6 +1179,7 @@ export const crmClient: CrmPoorten = {
   },
 
   async uploadDocument(meta) {
+    eisHandelen()
     if (!meta.file) {
       throw new ApiFout(400, 'validatie', 'Kies een bestand om te uploaden.')
     }
@@ -1162,6 +1279,7 @@ export const crmClient: CrmPoorten = {
       throw new ApiFout(400, 'validatie', 'Bestanden kunnen niet via de chat worden verstuurd.')
     }
     if (conversatieId) {
+      eisHandelen()
       const raw =
         bijlagen.length > 0
           ? await apiUpload<unknown>(patientPad('/messages'), berichtFormulier({
@@ -1187,6 +1305,7 @@ export const crmClient: CrmPoorten = {
       })
     }
 
+    eisHandelen()
     const onderwerp = (input.onderwerp ?? input.categorie).trim() || 'Bericht'
     let raw: unknown
     if (bijlagen.length > 0) {
@@ -1293,22 +1412,24 @@ export const crmClient: CrmPoorten = {
   },
 
   async haalProfiel() {
-    const raw = await apiRequest<CrmNaw | { data?: CrmNaw }>(patientPad('/naw'))
-    const naw =
-      raw && typeof raw === 'object' && 'data' in raw && raw.data && !('first_name' in raw)
-        ? raw.data
-        : (raw as CrmNaw)
-    return mapNawNaarProfiel(naw ?? {})
+    return mapNawNaarProfiel(await haalDetails())
   },
 
   async werkContactBij(patch) {
+    const huidig = await haalDetails()
     const { emails: _emails, ...zonderEmail } = patch
     const body = mapProfielNaarNawPatch(zonderEmail)
-    const naw = await apiRequest<CrmNaw>(patientPad('/naw'), {
-      method: 'PUT',
+    const login = tekstOfLeegEmail(huidig.login_email)
+    const emails = Array.isArray(huidig.emails) ? [...huidig.emails] : []
+    if (login && !emails.some((item) => (item.value ?? '').trim().toLowerCase() === login.toLowerCase())) {
+      emails.push({ value: login, label: 'eigen', is_default: emails.length === 0 })
+    }
+    if (emails.length > 0) body.emails = emails
+    const raw = await apiRequest<CrmNaw | { data?: CrmNaw }>(patientPad('/details'), {
+      method: 'PATCH',
       body,
     })
-    return mapNawNaarProfiel(naw)
+    return mapNawNaarProfiel(leesDetailsBody(raw))
   },
 
   async haalVoorkeuren() {
@@ -1374,7 +1495,7 @@ export const crmClient: CrmPoorten = {
       throw new ApiFout(404, 'geen-toegang', 'Dit onderdeel is niet beschikbaar.')
     }
     if (item.status === 'verzonden' || item.stappen.length === 0) return item
-    const naw = await apiRequest<CrmNaw>(patientPad('/naw'))
+    const naw = await haalDetails()
     const concept = vragenlijstConcepten.get(id) ?? {}
     return {
       ...item,
@@ -1382,6 +1503,7 @@ export const crmClient: CrmPoorten = {
     }
   },
   async bewaarVragenlijstAntwoorden(id, antwoorden) {
+    eisHandelen()
     const lijst = await this.haalVragenlijsten()
     const item = lijst.find((v) => v.id === id)
     if (!item || item.status === 'verzonden') {
@@ -1390,6 +1512,7 @@ export const crmClient: CrmPoorten = {
     vragenlijstConcepten.set(id, { ...antwoorden })
   },
   async verzendVragenlijst(id, antwoorden, handtekening) {
+    eisHandelen()
     const item: Vragenlijst = await this.haalVragenlijst(id)
     if (item.status === 'verzonden' || item.stappen.length === 0) {
       throw new ApiFout(404, 'geen-toegang', 'Dit onderdeel is niet beschikbaar.')
@@ -1445,19 +1568,167 @@ export const crmClient: CrmPoorten = {
     }
   },
   async haalMachtigingen() {
-    nogNietBeschikbaar()
+    const raw = await apiRequest<unknown>('/api/patient/me/mandates')
+    return mapMachtigingen(raw).filter((item) => item.richting !== 'inkomend')
   },
-  async nodigMachtigingUit() {
-    nogNietBeschikbaar()
+  async nodigMachtigingUit(input) {
+    if (input.rechten.includes('financial') && !input.rechten.includes('dossier')) {
+      throw new ApiFout(422, 'validatie', 'Financiële gegevens kunnen alleen samen met het dossier worden gedeeld.')
+    }
+    const raw = await apiRequest<unknown>('/api/patient/me/mandates/invitations', {
+      method: 'POST',
+      body: {
+        sale_id: Number(input.saleId),
+        name: input.naam,
+        email: input.email,
+        purpose: input.doel,
+        permissions: input.rechten,
+        can_act: input.canAct === true,
+        ...(input.geldigTot ? { valid_until: input.geldigTot } : {}),
+      },
+    })
+    const item = mapMachtiging(raw)
+    if (!item) throw new ApiFout(502, 'storing', VEILIGE_FOUTMELDING)
+    return item
   },
-  async werkMachtigingBij() {
-    nogNietBeschikbaar()
+  async werkMachtigingBij(id, rechten) {
+    const raw = await apiRequest<unknown>(`/api/patient/me/mandates/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: { financial: rechten.includes('financial') },
+    })
+    const item = mapMachtiging(raw)
+    if (!item) throw new ApiFout(502, 'storing', VEILIGE_FOUTMELDING)
+    return item
   },
-  async trekMachtigingIn() {
-    nogNietBeschikbaar()
+  async trekMachtigingIn(id) {
+    await apiRequest(`/api/patient/me/mandates/${encodeURIComponent(id)}/revoke`, { method: 'POST' })
   },
-  async annuleerUitnodiging() {
-    nogNietBeschikbaar()
+  async annuleerUitnodiging(id) {
+    await apiRequest(`/api/patient/me/mandates/invitations/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
+  },
+  async verstuurUitnodigingOpnieuw(id) {
+    await apiRequest(`/api/patient/me/mandates/invitations/${encodeURIComponent(id)}/resend`, { method: 'POST' })
+  },
+  async haalUitnodiging(token) {
+    const raw = await apiRequest<unknown>('/api/patient/me/mandate-invitations/show', {
+      method: 'POST',
+      body: { token },
+    })
+    const item = mapUitnodiging(raw)
+    if (!item) throw new ApiFout(404, 'geen-toegang', GEEN_TOEGANG_MELDING)
+    return item
+  },
+  async haalDossierContext(saleId) {
+    const raw = await apiRequest<unknown>(patientPad(`/sales/${encodeURIComponent(saleId)}/context`))
+    const item = mapDossierContext(raw)
+    if (!item) throw new ApiFout(404, 'geen-toegang', GEEN_TOEGANG_MELDING)
+    return item
+  },
+  async haalToegang() {
+    return mapToegang(await apiRequest<unknown>('/api/patient/me/access'))
+  },
+  async haalToegangHistorie(filters) {
+    const params = new URLSearchParams()
+    if (filters?.saleId) params.set('sale_id', filters.saleId)
+    if (filters?.van) params.set('from', filters.van)
+    if (filters?.tot) params.set('to', filters.tot)
+    if (filters?.actor) params.set('actor_category', filters.actor)
+    if (filters?.actie) params.set('action', filters.actie)
+    if (filters?.uitkomst) params.set('outcome', filters.uitkomst)
+    if (filters?.before) params.set('before', filters.before)
+    const query = params.toString()
+    return mapToegangHistorie(await apiRequest<unknown>(`/api/patient/me/access-history${query ? `?${query}` : ''}`))
+  },
+  async haalInfokaarten(saleId) {
+    const taal = (await this.haalVoorkeuren().catch(() => ({ language: 'nl' }))).language || 'nl'
+    const locale = taal === 'en' || taal === 'de' ? taal : 'nl'
+    const raw = await apiRequest<unknown>(
+      patientPad(`/info-cards?sale_id=${encodeURIComponent(saleId)}&locale=${locale}`),
+    )
+    return mapInfokaarten(raw)
+  },
+  async haalInfokaart(saleId, cardId) {
+    const taal = (await this.haalVoorkeuren().catch(() => ({ language: 'nl' }))).language || 'nl'
+    const locale = taal === 'en' || taal === 'de' ? taal : 'nl'
+    const raw = await apiRequest<unknown>(
+      patientPad(
+        `/info-cards/${encodeURIComponent(cardId)}?sale_id=${encodeURIComponent(saleId)}&locale=${locale}`,
+      ),
+    )
+    const item = mapInfokaart(raw)
+    if (!item) throw new ApiFout(404, 'geen-toegang', GEEN_TOEGANG_MELDING)
+    return item
+  },
+  async downloadInfokaart(saleId, cardId) {
+    const taal = (await this.haalVoorkeuren().catch(() => ({ language: 'nl' }))).language || 'nl'
+    const locale = taal === 'en' || taal === 'de' ? taal : 'nl'
+    return apiDownload(
+      patientPad(
+        `/info-cards/${encodeURIComponent(cardId)}/pdf?sale_id=${encodeURIComponent(saleId)}&locale=${locale}`,
+      ),
+    )
+  },
+  async markeerInfokaartGelezen(saleId, cardId, versieId) {
+    eisHandelen()
+    const taal = (await this.haalVoorkeuren().catch(() => ({ language: 'nl' }))).language || 'nl'
+    const locale = taal === 'en' || taal === 'de' ? taal : 'nl'
+    const raw = await apiRequest<unknown>(patientPad(`/info-cards/${encodeURIComponent(cardId)}/read`), {
+      method: 'POST',
+      body: { sale_id: Number(saleId), locale, version_id: Number(versieId) },
+    })
+    const item = mapInfokaart(raw)
+    if (!item) throw new ApiFout(502, 'storing', VEILIGE_FOUTMELDING)
+    return item
+  },
+  async haalEmailWijziging() {
+    try {
+      return mapEmailWijziging(await apiRequest<unknown>('/api/patient/me/email-change-requests/current'))
+    } catch (fout) {
+      if (fout instanceof ApiFout && fout.status === 404) return null
+      throw fout
+    }
+  },
+  async startEmailWijziging(nieuwEmail, huidigWachtwoord) {
+    const item = mapEmailWijziging(
+      await apiRequest<unknown>('/api/patient/me/email-change-requests', {
+        method: 'POST',
+        body: { new_email: nieuwEmail, current_password: huidigWachtwoord },
+      }),
+    )
+    if (!item) throw new ApiFout(502, 'storing', VEILIGE_FOUTMELDING)
+    return item
+  },
+  async bevestigEmailWijziging(token) {
+    await apiRequest('/api/patient/me/email-change-requests/verify', {
+      method: 'POST',
+      body: { token },
+    })
+  },
+  async annuleerEmailWijziging(id) {
+    await apiRequest(`/api/patient/me/email-change-requests/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+    })
+  },
+  async vraagDeelcode(token) {
+    await apiRequest('/api/share-links/code', { method: 'POST', body: { token }, s2s: true })
+  },
+  async controleerDeelcode(token, code) {
+    const raw = await apiRequest<{ data?: { access_token?: string; access_expires_at?: string } }>(
+      '/api/share-links/verify',
+      { method: 'POST', body: { token, code }, s2s: true },
+    )
+    const access = raw?.data?.access_token?.trim() ?? ''
+    if (!access) throw new ApiFout(422, 'validatie', 'De code is onjuist, al gebruikt of verlopen.')
+    const einde = Date.parse(raw.data?.access_expires_at ?? '')
+    gedeeldeToegang = { token: access, tot: Number.isFinite(einde) ? einde : Date.now() + 30 * 60_000 }
+  },
+  async downloadGedeeldDocument(id, soort) {
+    if (!gedeeldeToegang || Date.now() > gedeeldeToegang.tot) {
+      throw new ApiFout(401, 'geen-toegang', GEEN_TOEGANG_MELDING)
+    }
+    return apiS2sBestand(`/api/share-links/documents/${encodeURIComponent(id)}/${soort}`, {
+      access_token: gedeeldeToegang.token,
+    })
   },
   async haalAdresboek() {
     try {
@@ -1476,7 +1747,7 @@ export const crmClient: CrmPoorten = {
       if (contact.id) {
         const raw = await apiRequest<unknown>(
           patientPad(`/address-book/${encodeURIComponent(contact.id)}`),
-          { method: 'PUT', body },
+          { method: 'PATCH', body },
         )
         return contactNaSchrijven(raw, { id: contact.id, naam, email }, () => this.haalAdresboek())
       }
@@ -1496,16 +1767,53 @@ export const crmClient: CrmPoorten = {
     })
   },
   async haalDeelHistorie() {
-    nogNietBeschikbaar()
+    return mapDelen(await apiRequest<unknown>('/api/patient/me/shares'))
   },
-  async deelDocumenten() {
-    nogNietBeschikbaar()
+  async deelDocumenten(input) {
+    const documenten = await this.haalDocumenten()
+    const gekozen = input.documentIds.map((id) => documenten.find((doc) => doc.id === id))
+    if (gekozen.some((doc) => !doc?.deelbaar)) {
+      throw new ApiFout(422, 'validatie', 'Alleen deelbare documenten kunnen worden gedeeld.')
+    }
+    if (input.opslaanInAdresboek) {
+      await this.bewaarAdresboekContact({ naam: input.ontvangerNaam, email: input.ontvangerEmail }).catch(() => undefined)
+    }
+    const raw = await apiRequest<unknown>('/api/patient/me/shares', {
+      method: 'POST',
+      body: {
+        document_ids: input.documentIds.map((id) => Number(id)),
+        name: input.ontvangerNaam,
+        email: input.ontvangerEmail,
+        purpose: (input.doel || 'Delen van documenten').trim(),
+        actions: input.downloaden === false ? ['view'] : ['view', 'download'],
+        confirmed: true,
+      },
+    })
+    const item = mapDeel(raw)
+    if (!item) throw new ApiFout(502, 'storing', VEILIGE_FOUTMELDING)
+    return item
   },
-  async trekDeellinkIn() {
-    nogNietBeschikbaar()
+  async trekDeellinkIn(id) {
+    await apiRequest(`/api/patient/me/shares/${encodeURIComponent(id)}/revoke`, { method: 'POST' })
   },
   async haalGedeeldeDocumentenExtern() {
-    nogNietBeschikbaar()
+    if (!gedeeldeToegang || Date.now() > gedeeldeToegang.tot) {
+      throw new ApiFout(401, 'geen-toegang', GEEN_TOEGANG_MELDING)
+    }
+    const raw = await apiRequest<unknown>('/api/share-links/documents', {
+      method: 'POST',
+      body: { access_token: gedeeldeToegang.token },
+      s2s: true,
+    })
+    return mapGedeeldeDocumenten(raw).map((doc) => ({
+      id: doc.id,
+      titel: doc.titel,
+      type: 'Document',
+      categorie: 'algemeen' as const,
+      datum: '',
+      downloadbaar: true,
+      bestandsnaam: doc.bestandsnaam,
+    }))
   },
 
   async registreerAudit() {
@@ -1574,10 +1882,16 @@ export const crmClient: CrmPoorten = {
     })
   },
 
-  async accepteerMachtigingUitnodiging() {
-    nogNietBeschikbaar()
+  async accepteerMachtigingUitnodiging(token) {
+    await apiRequest('/api/patient/me/mandate-invitations/accept', {
+      method: 'POST',
+      body: { token },
+    })
   },
-  async wijsMachtigingUitnodigingAf() {
-    nogNietBeschikbaar()
+  async wijsMachtigingUitnodigingAf(token) {
+    await apiRequest('/api/patient/me/mandate-invitations/decline', {
+      method: 'POST',
+      body: { token },
+    })
   },
 }

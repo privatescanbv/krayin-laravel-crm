@@ -260,11 +260,11 @@ assertBevat(docker, '/app/live-zetten', 'Dockerfile kopieert live-zetten')
 assertNietBevat(docker, 'COPY .env', 'Dockerfile kopieert geen .env')
 assertNietBevat(docker, 'PORTAL_TWEE_FACTOR_OVERSLAAN', 'Docker zet geen 2FA-skip')
 
-// Live Node/PHP: 2FA blijft verplicht. Skip-vlag alleen op de Vite-devserver.
-assertBevat(vite, "PORTAL_TWEE_FACTOR_OVERSLAAN: '1'", 'Vite-dev zet lokale 2FA-skip')
+// Live Node/PHP en Vite: 2FA blijft verplicht.
+assertNietBevat(vite, 'PORTAL_TWEE_FACTOR_OVERSLAAN', 'Vite-dev slaat 2FA niet over')
 const apiProxyBron = leesTekst(join(root, 'server', 'apiProxy.mjs'))
 assertBevat(apiProxyBron, 'tweeFactorPastBijVerzoek', 'live Node API-proxy eist 2FA-cookie')
-assertBevat(apiProxyBron, "env.NODE_ENV !== 'production'", 'localhost-skip geldt niet in productie-NODE_ENV')
+assertNietBevat(apiProxyBron, 'PORTAL_TWEE_FACTOR_OVERSLAAN', 'Node API-proxy slaat 2FA niet over')
 const authServerBron = leesTekst(join(root, 'server', 'auth-sessie-server.mjs'))
 assertNietBevat(authServerBron, 'PORTAL_TWEE_FACTOR_OVERSLAAN', 'live auth-server zet geen 2FA-skip')
 const phpProxyBron = leesTekst(join(root, 'public-html', 'php', 'api-proxy.php'))
@@ -312,10 +312,11 @@ const srcFiles = verzamelBestanden(join(root, 'src'), (_p, n) => {
   return n.endsWith('.ts') || n.endsWith('.tsx')
 })
 const srcMetHtml = srcFiles.filter((p) => leesTekst(p).includes('dangerouslySetInnerHTML'))
-if (srcMetHtml.length) {
-  fail(`bron gebruikt dangerouslySetInnerHTML: ${srcMetHtml.map((p) => relative(root, p)).join(', ')}`)
+const htmlZonderFilter = srcMetHtml.filter((p) => !leesTekst(p).includes('veiligeInfokaartHtml'))
+if (htmlZonderFilter.length) {
+  fail(`bron gebruikt dangerouslySetInnerHTML zonder filter: ${htmlZonderFilter.map((p) => relative(root, p)).join(', ')}`)
 } else {
-  ok('bron zonder dangerouslySetInnerHTML')
+  ok('infokaart-HTML gaat alleen door de allowlist-filter')
 }
 
 const srcMetDebugLog = srcFiles.filter((p) => {

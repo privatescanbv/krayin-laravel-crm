@@ -44,7 +44,8 @@ export function DelenWizard() {
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState('')
 
-  const gekozen = (docs.data ?? []).filter((d) => ids.includes(d.id))
+  const deelbaar = (docs.data ?? []).filter((d) => d.deelbaar)
+  const gekozen = deelbaar.filter((d) => ids.includes(d.id))
 
   function toggle(id: string) {
     setIds((huidig) => (huidig.includes(id) ? huidig.filter((x) => x !== id) : [...huidig, id]))
@@ -59,6 +60,8 @@ export function DelenWizard() {
         ontvangerNaam: naam,
         ontvangerEmail: email,
         opslaanInAdresboek: opslaan,
+        doel: 'Delen van documenten',
+        downloaden: true,
       })
       navigate('/bestanden/deelhistorie', { state: { nieuw: reg.id } })
     } catch (err) {
@@ -111,7 +114,7 @@ export function DelenWizard() {
             </div>
 
             <div className="delen-lijst">
-              {(docs.data ?? []).map((doc) => {
+              {deelbaar.map((doc) => {
                 const aan = ids.includes(doc.id)
                 return (
                   <button

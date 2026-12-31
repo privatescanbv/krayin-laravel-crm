@@ -39,6 +39,7 @@ export interface CrmNaw {
   gender?: string | null
   phones?: Array<{ value?: string; label?: string; is_default?: boolean }> | null
   emails?: Array<{ value?: string; label?: string; is_default?: boolean }> | null
+  login_email?: string | null
   address?: {
     street?: string | null
     house_number?: string | null
@@ -73,7 +74,8 @@ export interface CrmAppointment {
 export interface CrmDocument {
   id?: number | string
   patient_id?: number | string
-  type?: { id?: number; label?: string } | string | null
+  type?: { id?: number; key?: string | null; label?: string } | string | null
+  is_shareable?: boolean | null
   group?: string | null
   title?: string | null
   file_name?: string | null
@@ -278,6 +280,7 @@ export function mapNawNaarProfiel(naw: CrmNaw): Profiel {
     geboortedatum: alsTekst(bron.date_of_birth),
     telefoons: telefoons.length > 0 ? telefoons : [{ nummer: '', standaard: true }],
     emails: emails.length > 0 ? emails : [{ adres: '', standaard: true }],
+    loginEmail: tekstOfLeeg(bron.login_email) || undefined,
     adres: {
       straat: alsTekst(bron.address?.street),
       huisnummer: alsTekst(bron.address?.house_number),
@@ -430,6 +433,10 @@ function betaalStatusTekst(status: CrmSale['payment_status']): string | undefine
 }
 
 function leesSaleBedrag(waarde: unknown): number | undefined {
+  if (waarde && typeof waarde === 'object' && 'amount' in waarde) {
+    const centen = Number((waarde as { amount?: unknown }).amount)
+    if (Number.isFinite(centen)) return centen / 100
+  }
   if (typeof waarde === 'number' && Number.isFinite(waarde)) return waarde
   if (typeof waarde !== 'string') return undefined
   const schoon = waarde.replace(/[^\d,.-]/g, '').trim()
@@ -777,16 +784,19 @@ export function bouwDossier(bron: {
   return items.sort((a, b) => b.wanneer.localeCompare(a.wanneer))
 }
 
-function documentCategorie(typeLabel: string): DocumentItem['categorie'] {
+function documentCategorie(typeLabel: string, typeKey?: string): DocumentItem['categorie'] {
+  if (typeKey === 'financial') return 'financieel'
+  if (typeKey === 'report') return 'algemeen'
   const t = typeLabel.toLowerCase()
   if (t.includes('mri') || t.includes('beeld')) return 'mri'
-  if (t.includes('factuur') || t.includes('financ')) return 'financieel'
+  if (typeKey === 'financial' || t.includes('factuur') || t.includes('financ')) return 'financieel'
   if (t.includes('vragenlijst') || t.includes('form')) return 'vragenlijst'
   if (t.includes('info')) return 'infokaart'
   return 'algemeen'
 }
 
 export function mapDocument(raw: CrmDocument): DocumentItem {
+  const typeKey = typeof raw.type === 'object' && raw.type ? alsTekst(raw.type.key) : ''
   const typeLabel =
     typeof raw.type === 'object' && raw.type
       ? alsTekst(raw.type.label, 'Document')
@@ -799,7 +809,9 @@ export function mapDocument(raw: CrmDocument): DocumentItem {
     id: alsTekst(raw.id),
     titel: alsTekst(raw.title) || alsTekst(raw.file_name, 'Document'),
     type: typeLabel,
-    categorie: documentCategorie(typeLabel),
+    categorie: documentCategorie(typeLabel, typeKey || undefined),
+    typeKey: typeKey || undefined,
+    deelbaar: raw.is_shareable === true,
     datum: alsTekst(raw.created_at),
     trajectId: saleId || undefined,
     trajectLabel,

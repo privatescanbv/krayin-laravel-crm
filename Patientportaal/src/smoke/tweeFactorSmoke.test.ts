@@ -1,5 +1,5 @@
 /**
- * Smoke: localhost/dev slaat 2FA over, live/productie eist de mailcode.
+ * Smoke: elke Keycloak-sessie eist de mailcode, ook lokaal.
  * Draait zonder live-zetten/; artefact-checks staan in scripts/smoke-build.mjs.
  */
 
@@ -52,17 +52,15 @@ async function apiStatus(env: Record<string, string>, sub: string): Promise<numb
 }
 
 describe('2FA-smoke (localhost vs live)', () => {
-  it('dev/localhost vraagt geen 2FA', () => {
+  it('ook lokaal vraagt een Keycloak-sessie om 2FA', () => {
     expect(import.meta.env.DEV).toBe(true)
-    expect(tweeFactorVereist()).toBe(false)
+    expect(tweeFactorVereist()).toBe(true)
   })
 
   it('productieformule: 2FA blijft verplicht buiten DEV, ook in demo', () => {
-    const vereist = (dev: boolean) => !dev
-    expect(vereist(false)).toBe(true)
-    expect(vereist(true)).toBe(false)
     const omgeving = lees('src/beveiliging/omgeving.ts')
-    expect(omgeving).toContain('if (import.meta.env.DEV) return false')
+    expect(omgeving).toContain("return leesAuthMode() === 'keycloak'")
+    expect(omgeving).not.toContain('if (import.meta.env.DEV) return false')
     expect(omgeving).not.toContain('if (isDemoOmgeving()) return false')
     expect(omgeving).toContain('export function tweeFactorVereist')
     expect(lees('src/schermen/auth/InloggenPagina.tsx')).not.toContain('t.login.demo2faUit')
@@ -80,11 +78,9 @@ describe('2FA-smoke (localhost vs live)', () => {
     expect(lees('src/app/router.tsx')).toContain('path="/auth/2fa"')
   })
 
-  it('alleen de Vite-devserver zet de lokale skip-vlag', () => {
+  it('ook de Vite-devserver slaat de tweede factor niet over', () => {
     const vite = lees('vite.config.ts')
-    expect(vite).toContain("PORTAL_TWEE_FACTOR_OVERSLAAN: '1'")
-    expect(vite).toMatch(/configureServer\(server\)[\s\S]*PORTAL_TWEE_FACTOR_OVERSLAAN/)
-    expect(vite).not.toMatch(/configurePreview[\s\S]*PORTAL_TWEE_FACTOR_OVERSLAAN/)
+    expect(vite).not.toContain('PORTAL_TWEE_FACTOR_OVERSLAAN')
     expect(lees('server/auth-sessie-server.mjs')).not.toContain('PORTAL_TWEE_FACTOR_OVERSLAAN')
     expect(lees('Dockerfile')).not.toContain('PORTAL_TWEE_FACTOR_OVERSLAAN')
     expect(lees('docker-entrypoint.sh')).not.toContain('PORTAL_TWEE_FACTOR_OVERSLAAN')
@@ -93,7 +89,8 @@ describe('2FA-smoke (localhost vs live)', () => {
   it('live Node en PHP blijven de 2FA-cookie eisen', () => {
     const proxy = lees('server/apiProxy.mjs')
     expect(proxy).toContain('tweeFactorPastBijVerzoek')
-    expect(proxy).toContain("env.NODE_ENV !== 'production'")
+    expect(proxy).toContain('tweeFactorPastBijVerzoek')
+    expect(proxy).not.toContain('PORTAL_TWEE_FACTOR_OVERSLAAN')
     expect(lees('public-html/php/api-proxy.php')).toContain('pp_2fa_past_bij_bearer()')
     expect(lees('public-html/php/api-proxy.php')).toContain('!pp_2fa_past_bij_bearer()')
     expect(lees('public-html/php/api-proxy.php')).not.toContain('$demoOmgeving')
@@ -130,7 +127,7 @@ describe('2FA-smoke (localhost vs live)', () => {
     expect(status).toBe(401)
   })
 
-  it('Vite-dev laat Bearer door zonder 2FA-cookie', async () => {
+  it('ook met een oude skip-vlag blijft de API dicht zonder geldige sessie', async () => {
     const status = await apiStatus(
       {
         VITE_AUTH_MODE: 'keycloak',
@@ -139,7 +136,6 @@ describe('2FA-smoke (localhost vs live)', () => {
       },
       'smoke-dev-skip',
     )
-    // Zonder geldig Keycloak-token blijft de poort dicht, ook als 2FA lokaal wordt overgeslagen.
     expect(status).toBe(401)
   })
 })

@@ -18,6 +18,7 @@ const ONDERDELEN = [
   { to: '/account/notificaties', label: 'Notificaties' },
   { to: '/machtigingen', label: 'Machtigingen' },
   { to: '/adresboek', label: 'Adresboek' },
+  { to: '/account/toegang', label: 'Toegang en historie' },
   { to: '/toestemmingen', label: 'Toestemmingen gegevensdeling' },
   { to: '/bestanden/delen', label: 'Documenten delen' },
   { to: '/bestanden/deelhistorie', label: 'Deelhistorie' },
@@ -40,6 +41,9 @@ export function AccountPagina() {
   const [suggesties, setSuggesties] = useState<AdresSuggestie[]>([])
   const [zoekMislukt, setZoekMislukt] = useState(false)
   const [policy, setPolicy] = useState<WachtwoordPolicy>({ beschikbaar: false, regels: [] })
+  const [nieuwEmail, setNieuwEmail] = useState('')
+  const [emailWachtwoord, setEmailWachtwoord] = useState('')
+  const emailWijziging = useCrmQuery(() => crm.haalEmailWijziging(), [])
 
   useEffect(() => {
     void haalWachtwoordPolicy().then(setPolicy)
@@ -158,9 +162,8 @@ export function AccountPagina() {
             </div>
             <div className="veld">
               <label htmlFor="email">E-mail (standaard)</label>
-              <input id="email" type="email" value={form.emails[0]?.adres ?? ''} readOnly />
+              <input id="email" type="email" value={form.loginEmail || form.emails[0]?.adres || ''} readOnly />
               <p className="pagina-lead">{t.account.emailAlleenLezen}</p>
-              <p className="pagina-lead">{t.account.emailAanvraag}</p>
             </div>
           </div>
 
@@ -275,6 +278,55 @@ export function AccountPagina() {
 
           <button type="submit" className="btn btn--primair btn--pill btn--sm">
             {t.account.opslaan}
+          </button>
+        </form>
+
+        <form
+          className="panel"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void crm
+              .startEmailWijziging(nieuwEmail, emailWachtwoord)
+              .then(() => {
+                setNieuwEmail('')
+                setEmailWachtwoord('')
+                toast.succes('Er is een bevestigingslink naar het nieuwe adres gestuurd.')
+                void emailWijziging.herlaad()
+              })
+              .catch((err: unknown) => toast.fout(err instanceof Error ? err.message : t.meldingen.opslaanMislukt))
+          }}
+        >
+          <h2 className="sectie-titel sectie-titel--panel">Loginadres wijzigen</h2>
+          <p className="pagina-lead">De link is 24 uur geldig. Na bevestiging moet je opnieuw inloggen.</p>
+          {emailWijziging.data?.status === 'pending' ? (
+            <p>
+              Open verzoek voor een nieuw adres, geldig tot {emailWijziging.data.verlooptOp || 'onbekend'}.{' '}
+              <button
+                type="button"
+                className="btn--link"
+                onClick={() => void crm.annuleerEmailWijziging(emailWijziging.data!.id).then(() => emailWijziging.herlaad())}
+              >
+                Verzoek intrekken
+              </button>
+            </p>
+          ) : null}
+          <div className="veld">
+            <label htmlFor="nieuw-email">Nieuw e-mailadres</label>
+            <input id="nieuw-email" type="email" value={nieuwEmail} onChange={(e) => setNieuwEmail(e.target.value)} required />
+          </div>
+          <div className="veld">
+            <label htmlFor="email-ww">Huidig wachtwoord</label>
+            <input
+              id="email-ww"
+              type="password"
+              autoComplete="current-password"
+              value={emailWachtwoord}
+              onChange={(e) => setEmailWachtwoord(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className="btn btn--primair btn--pill btn--sm">
+            Wijziging aanvragen
           </button>
         </form>
 

@@ -6,34 +6,17 @@
 import { krijgCrm } from '@/api'
 import { leesKeycloakSubject } from '@/api/patientId'
 import { leesAccessToken } from '@/auth/tokenOpslag'
-import { veiligLezen, veiligSchrijven } from '@/beveiliging/opslag'
 import { JURIDISCH_VERSIE } from '@/schermen/juridisch/inhoud'
-
-const OPSLAG_SLEUTEL = 'pp.voorwaarden.versie'
 
 type Cache = { userId: string; akkoord: boolean }
 let cache: Cache | null = null
 
-function parseLokaal(raw: string | null): { userId: string; versie: string } | null {
-  if (!raw) return null
-  const scheiding = raw.indexOf('|')
-  if (scheiding <= 0) return null
-  const userId = raw.slice(0, scheiding)
-  const versie = raw.slice(scheiding + 1)
-  if (!userId || !versie) return null
-  return { userId, versie }
+export function leesLokaalVoorwaardenAkkoord(_userId: string | null): boolean {
+  return false
 }
 
-export function leesLokaalVoorwaardenAkkoord(userId: string | null): boolean {
-  const opgeslagen = parseLokaal(veiligLezen(OPSLAG_SLEUTEL))
-  if (!opgeslagen || opgeslagen.versie !== JURIDISCH_VERSIE) return false
-  if (!userId) return false
-  return opgeslagen.userId === userId
-}
-
-export function schrijfLokaalVoorwaardenAkkoord(userId: string | null): void {
-  if (!userId) return
-  veiligSchrijven(OPSLAG_SLEUTEL, `${userId}|${JURIDISCH_VERSIE}`)
+export function schrijfLokaalVoorwaardenAkkoord(_userId: string | null): void {
+  /* Akkoord blijft in geheugen en op de portalserver, niet in localStorage. */
 }
 
 export function wisVoorwaardenCache(): void {

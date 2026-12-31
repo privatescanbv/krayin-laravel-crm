@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { krijgCrm } from '@/api'
+import { leesDossierKeuze } from '@/api/dossierKeuze'
 import type { Bericht } from '@/api/types'
 import { useCrmQuery } from '@/app/useCrmQuery'
 import {
@@ -52,9 +53,14 @@ export function BerichtenPagina() {
       <div className="berichten-kop">
         <div className="berichten-kop__rij">
           <h1 className="pagina-titel pagina-titel--sm">{t.berichten.titel}</h1>
+          {(() => {
+            const keuze = leesDossierKeuze()
+            return keuze?.soort === 'gemachtigde' && !keuze.canAct
+          })() ? null : (
           <Link className="btn btn--primair btn--pill btn--sm" to="/berichten/nieuw">
             Nieuw gesprek
           </Link>
+          )}
         </div>
         <p className="berichten-kop__lead">{t.berichten.lead}</p>
         <p className="berichten-kop__spoed">{t.berichten.spoed}</p>
